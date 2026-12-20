@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>La Constitución Española - Título I (Artículo 53)</title>
+    <style>
+        :root {
+            --bg-body: #f1f5f9;
+            --bg-card: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --primary: #1d4ed8;
+            --primary-hover: #1e40af;
+            --primary-light: #eff6ff;
+            --border: #e2e8f0;
+            --correct-bg: #dcfce7;
+            --correct-border: #16a34a;
+            --correct-text: #14532d;
+            --incorrect-bg: #fee2e2;
+            --incorrect-border: #dc2626;
+            --incorrect-text: #7f1d1d;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            min-height: 100vh;
+            padding: 2rem 1rem;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 820px;
+            margin: 0 auto;
+        }
+
+        .header-banner {
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .header-banner h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        .header-banner p {
+            font-size: 0.92rem;
+            color: var(--text-muted);
+            margin-top: 0.25rem;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border-radius: 14px;
+            box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 10px -6px rgba(15, 23, 42, 0.05);
+            padding: 2rem;
+            border: 1px solid var(--border);
+        }
+
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+            font-size: 0.92rem;
+        }
+
+        .q-counter {
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .scoreboard {
+            display: flex;
+            gap: 1.25rem;
+            font-weight: 600;
+        }
+
+        .score-hits {
+            color: #15803d;
+        }
+
+        .score-misses {
+            color: #b91c1c;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 10px;
+            background-color: #e2e8f0;
+            border-radius: 999px;
+            overflow: hidden;
+            margin-bottom: 1.75rem;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 10%;
+            background-color: var(--primary);
+            transition: width 0.3s ease;
+        }
+
+        .article-badge {
+            display: inline-block;
+            background-color: #e0e7ff;
+            color: #1e3a8a;
+            font-size: 0.78rem;
+            font-weight: 700;
+            padding: 0.25rem 0.65rem;
+            border-radius: 6px;
+            margin-bottom: 0.75rem;
+            letter-spacing: 0.02em;
+            text-transform: uppercase;
+        }
+
+        .question-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 1.5rem;
+            line-height: 1.5;
+        }
+
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.85rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .option-btn {
+            width: 100%;
+            text-align: left;
+            padding: 1rem 1.15rem;
+            background: #ffffff;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            font-size: 1rem;
+            color: var(--text-main);
+            cursor: pointer;
+            transition: all 0.18s ease;
+            font-family: inherit;
+            line-height: 1.45;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            border-color: #93c5fd;
+            background-color: #f8fafc;
+        }
+
+        .option-btn.selected {
+            border-color: var(--primary);
+            background-color: var(--primary-light);
+            font-weight: 600;
+        }
+
+        .option-btn.correct {
+            background-color: var(--correct-bg) !important;
+            border-color: var(--correct-border) !important;
+            color: var(--correct-text) !important;
+            font-weight: 600;
+        }
+
+        .option-btn.incorrect {
+            background-color: var(--incorrect-bg) !important;
+            border-color: var(--incorrect-border) !important;
+            color: var(--incorrect-text) !important;
+        }
+
+        .option-btn:disabled {
+            cursor: default;
+        }
+
+        .feedback-box {
+            display: none;
+            margin-top: 1.5rem;
+            padding: 1.25rem 1.35rem;
+            border-radius: 10px;
+            border-left: 5px solid;
+            font-size: 0.97rem;
+        }
+
+        .feedback-box.visible {
+            display: block;
+        }
+
+        .feedback-box.ok {
+            background-color: #f0fdf4;
+            border-left-color: #16a34a;
+            color: #14532d;
+        }
+
+        .feedback-box.fail {
+            background-color: #fef2f2;
+            border-left-color: #dc2626;
+            color: #7f1d1d;
+        }
+
+        .feedback-header {
+            font-size: 1.05rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+
+        .feedback-correct-answer {
+            font-weight: 600;
+            margin-bottom: 0.65rem;
+            display: block;
+            color: #0f172a;
+        }
+
+        .feedback-explanation {
+            color: #1e293b;
+            line-height: 1.65;
+            text-align: justify;
+        }
+
+        .action-btn {
+            width: 100%;
+            margin-top: 1.5rem;
+            padding: 0.95rem 1.5rem;
+            background-color: var(--primary);
+            color: #ffffff;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.05rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+            font-family: inherit;
+        }
+
+        .action-btn:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .alert-msg {
+            display: none;
+            margin-top: 1rem;
+            padding: 0.75rem 1rem;
+            background-color: #fef3c7;
+            border: 1px solid #f59e0b;
+            color: #92400e;
+            border-radius: 8px;
+            font-size: 0.92rem;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .results-screen {
+            text-align: center;
+            padding: 1rem 0.5rem;
+        }
+
+        .results-screen h2 {
+            font-size: 1.75rem;
+            color: #0f172a;
+            margin-bottom: 1.5rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.25rem 0.75rem;
+        }
+
+        .stat-label {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            font-weight: 600;
+            text-transform: uppercase;
+            margin-bottom: 0.4rem;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 800;
+        }
+
+        .stat-value.hits { color: #16a34a; }
+        .stat-value.misses { color: #dc2626; }
+        .stat-value.pct-pass { color: #1d4ed8; }
+        .stat-value.pct-fail { color: #dc2626; }
+
+        @media (max-width: 600px) {
+            .card { padding: 1.35rem; }
+            .stats-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header-banner">
+            <h1>La Constitución Española - Título I (Artículo 53)</h1>
+        </div>
+
+        <div id="quiz-container" class="card">
+            <div class="status-bar">
+                <span id="q-counter" class="q-counter">Pregunta 1 de 10</span>
+                <div class="scoreboard">
+                    <span class="score-hits">Aciertos: <span id="hits">0</span></span>
+                    <span class="score-misses">Fallos: <span id="misses">0</span></span>
+                </div>
+            </div>
+
+            <div class="progress-track">
+                <div id="progress" class="progress-fill"></div>
+            </div>
+
+            <span id="article-badge" class="article-badge">Artículo 53.1 CE</span>
+            <h2 id="question-text" class="question-title"></h2>
+
+            <div id="options-container" class="options-list"></div>
+
+            <div id="alert-box" class="alert-msg">Por favor, selecciona una de las cuatro opciones antes de comprobar.</div>
+
+            <div id="feedback" class="feedback-box">
+                <span id="feedback-status" class="feedback-header"></span>
+                <span id="feedback-correct" class="feedback-correct-answer"></span>
+                <p id="feedback-text" class="feedback-explanation"></p>
+            </div>
+
+            <button id="action-btn" type="button" class="action-btn" onclick="handleBtn()">Comprobar</button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                id: 1,
+                articulo: "Artículo 53.1 CE",
+                pregunta: "1. Según el artículo 53.1 de la Constitución Española, ¿a quiénes vinculan los derechos y libertades reconocidos en el Capítulo Segundo del Título I (artículos 14 a 38)?",
+                opciones: [
+                    "A. A todos los poderes públicos.",
+                    "B. Únicamente al Gobierno, a la Administración General del Estado y a los Jueces y Tribunales.",
+                    "C. A los ciudadanos y a los poderes públicos.",
+                    "D. Exclusivamente al Poder Legislativo y al Tribunal Constitucional."
+                ],
+                correcta: 0,
+                explicacion: "El artículo 53.1 comienza afirmando literalmente: «Los derechos y libertades reconocidos en el Capítulo segundo del presente Título vinculan a todos los poderes públicos». Este es uno de los contrastes más preguntados en exámenes de oposición frente al artículo 9.1 CE: mientras que el artículo 9.1 establece que «los ciudadanos y los poderes públicos» están sujetos a la Constitución y al resto del ordenamiento jurídico, el artículo 53.1 dispone específicamente que los derechos y libertades del Capítulo Segundo (arts. 14 a 38) «vinculan a todos los poderes públicos» (sin mencionar a los ciudadanos en ese inciso)."
+            },
+            {
+                id: 2,
+                articulo: "Artículo 53.1 CE",
+                pregunta: "2. De conformidad con el artículo 53.1 de la Constitución Española, el ejercicio de los derechos y libertades reconocidos en el Capítulo Segundo del Título I podrá regularse:",
+                opciones: [
+                    "A. Sólo por ley, que en todo caso deberá respetar su contenido esencial.",
+                    "B. Por ley o por reglamento ejecutivo del Gobierno, respetando su contenido esencial.",
+                    "C. Únicamente mediante Ley Orgánica aprobada por mayoría de tres quintos.",
+                    "D. Mediante Decreto-ley en casos de extraordinaria y urgente necesidad, pudiendo afectar a su núcleo esencial."
+                ],
+                correcta: 0,
+                explicacion: "El artículo 53.1 establece dos garantías normativas fundamentales para todo el Capítulo Segundo (tanto Sección 1.ª como Sección 2.ª): primera, la reserva de ley («Sólo por ley... podrá regularse el ejercicio de tales derechos y libertades»); y segunda, el límite al propio legislador («que en todo caso deberá respetar su contenido esencial»). Conviene recordar además que, conforme al artículo 81.1 CE, el desarrollo directo de los derechos fundamentales y de las libertades públicas (Sección 1.ª, arts. 15 a 29) exige Ley Orgánica, mientras que los derechos y deberes de los ciudadanos (Sección 2.ª, arts. 30 a 38) requieren ley ordinaria, pero en ambos casos debe respetarse siempre su contenido esencial."
+            },
+            {
+                id: 3,
+                articulo: "Artículo 53.1 CE",
+                pregunta: "3. Según el artículo 53.1 de la Constitución Española, ¿a través de qué vía se tutelarán los derechos y libertades del Capítulo Segundo del Título I frente a las leyes que vulneren su contenido esencial?",
+                opciones: [
+                    "A. De acuerdo con lo previsto en el artículo 161, 1, a) (recurso de inconstitucionalidad ante el Tribunal Constitucional).",
+                    "B. Mediante el recurso de amparo ordinario ante la Sala Tercera del Tribunal Supremo.",
+                    "C. A través de queja vinculante ante el Defensor del Pueblo.",
+                    "D. Mediante recurso contencioso-administrativo especial ante la Audiencia Nacional."
+                ],
+                correcta: 0,
+                explicacion: "El inciso final del artículo 53.1 remite expresamente al control de constitucionalidad de las leyes: «...y se tutelarán de acuerdo con lo previsto en el artículo 161, 1, a)». El artículo 161.1.a) de la Constitución regula precisamente la competencia del Tribunal Constitucional para conocer del «recurso de inconstitucionalidad contra leyes y disposiciones normativas con fuerza de ley». Esta remisión exacta al «artículo 161, 1, a)» aparece literalmente en numerosos cuestionarios tipo test de oposiciones."
+            },
+            {
+                id: 4,
+                articulo: "Artículo 53.2 CE",
+                pregunta: "4. Conforme al artículo 53.2 de la Constitución Española, cualquier ciudadano podrá recabar la tutela de las libertades y derechos reconocidos en el artículo 14 y la Sección primera del Capítulo segundo ante los Tribunales ordinarios por un procedimiento basado en los principios de:",
+                opciones: [
+                    "A. Celeridad y gratuidad.",
+                    "B. Preferencia y sumariedad.",
+                    "C. Oralidad, inmediación y doble instancia.",
+                    "D. Publicidad, contradicción y oficialidad."
+                ],
+                correcta: 1,
+                explicacion: "El artículo 53.2 establece literalmente que cualquier ciudadano podrá recabar la tutela de dichas libertades y derechos ante los Tribunales ordinarios «por un procedimiento basado en los principios de preferencia y sumariedad y, en su caso, a través del recurso de amparo ante el Tribunal Constitucional». La «preferencia» implica prioridad absoluta en su tramitación respecto a otros asuntos judiciales, y la «sumariedad» supone un proceso rápido y concentrado en el objeto de la lesión del derecho fundamental."
+            },
+            {
+                id: 5,
+                articulo: "Artículo 53.2 CE",
+                pregunta: "5. Según el artículo 53.2 de la Constitución Española, ¿qué derechos y libertades gozan de la tutela reforzada mediante el procedimiento preferente y sumario ante los Tribunales ordinarios y, en su caso, el recurso de amparo ante el Tribunal Constitucional?",
+                opciones: [
+                    "A. Todos los derechos y deberes comprendidos en los artículos 10 a 55 de la Constitución.",
+                    "B. El artículo 14, la Sección 1.ª del Capítulo Segundo (arts. 15 a 29) y, respecto al recurso de amparo, la objeción de conciencia reconocida en el artículo 30.",
+                    "C. Únicamente los derechos de la Sección 1.ª del Capítulo Segundo (artículos 15 a 29), quedando excluido el artículo 14.",
+                    "D. Todo el Capítulo Segundo (artículos 14 a 38) y el derecho a la protección de la salud del artículo 43."
+                ],
+                correcta: 1,
+                explicacion: "El artículo 53.2 delimita con absoluta precisión el ámbito objetivo de la tutela jurisdiccional reforzada y del recurso de amparo constitucional: 1) el principio de igualdad y no discriminación del artículo 14; 2) los derechos fundamentales y libertades públicas de la Sección 1.ª del Capítulo Segundo (artículos 15 a 29); y 3) añade expresamente en su inciso final que «Este último recurso [el recurso de amparo ante el Tribunal Constitucional] será aplicable a la objeción de conciencia reconocida en el artículo 30». Quedan fuera del amparo constitucional el resto de artículos de la Sección 2.ª (arts. 30.1, 30.3, 30.4 y 31 a 38) y todos los principios rectores del Capítulo Tercero (arts. 39 a 52)."
+            },
+            {
+                id: 6,
+                articulo: "Artículo 53.2 CE",
+                pregunta: "6. ¿Cuál de los siguientes derechos reconocidos en la Sección Segunda del Capítulo Segundo del Título I es el ÚNICO al que resulta aplicable el recurso de amparo ante el Tribunal Constitucional según el artículo 53.2 CE?",
+                opciones: [
+                    "A. El derecho a la propiedad privada y a la herencia (artículo 33).",
+                    "B. El derecho al trabajo y a la libre elección de profesión u oficio (artículo 35).",
+                    "C. La objeción de conciencia reconocida en el artículo 30.",
+                    "D. La libertad de empresa en el marco de la economía de mercado (artículo 38)."
+                ],
+                correcta: 2,
+                explicacion: "El último inciso del artículo 53.2 dispone textualmente: «Este último recurso [el recurso de amparo ante el Tribunal Constitucional] será aplicable a la objeción de conciencia reconocida en el artículo 30». De toda la Sección 2.ª del Capítulo Segundo (artículos 30 a 38), únicamente la objeción de conciencia del artículo 30.2 disfruta de esta extensión expresa del recurso de amparo constitucional, siendo una de las preguntas más clásicas y rentables en cualquier examen de oposiciones."
+            },
+            {
+                id: 7,
+                articulo: "Artículo 53.3 CE",
+                pregunta: "7. De acuerdo con el artículo 53.3 de la Constitución Española, el reconocimiento, el respeto y la protección de los principios reconocidos en el Capítulo Tercero del Título I (artículos 39 a 52, entre ellos el derecho a la protección de la salud del artículo 43) informarán:",
+                opciones: [
+                    "A. La legislación positiva, la práctica judicial y la actuación de los poderes públicos.",
+                    "B. Únicamente la acción ejecutiva del Gobierno y de las Comunidades Autónomas.",
+                    "C. Exclusivamente la elaboración de las leyes orgánicas de desarrollo constitucional.",
+                    "D. La jurisprudencia del Tribunal Constitucional, sin vincular a los Jueces y Tribunales ordinarios."
+                ],
+                correcta: 0,
+                explicacion: "El artículo 53.3 establece en su primera frase que «El reconocimiento, el respeto y la protección de los principios reconocidos en el Capítulo tercero informarán la legislación positiva, la práctica judicial y la actuación de los poderes públicos». Es fundamental memorizar esta triple proyección: 1) la legislación positiva (Poder Legislativo), 2) la práctica judicial (Poder Judicial) y 3) la actuación de los poderes públicos (Administraciones y Gobierno)."
+            },
+            {
+                id: 8,
+                articulo: "Artículo 53.3 CE",
+                pregunta: "8. Según el artículo 53.3 de la Constitución Española, los principios rectores de la política social y económica reconocidos en el Capítulo Tercero del Título I (artículos 39 a 52):",
+                opciones: [
+                    "A. Podrán ser alegados directamente ante cualquier jurisdicción desde la entrada en vigor de la Constitución, sin necesidad de ley previa.",
+                    "B. Sólo podrán ser alegados ante la Jurisdicción ordinaria de acuerdo con lo que dispongan las leyes que los desarrollen.",
+                    "C. Son directamente susceptibles de recurso de amparo ante el Tribunal Constitucional.",
+                    "D. Carecen de cualquier eficacia jurídica e interpretativa para los órganos judiciales."
+                ],
+                correcta: 1,
+                explicacion: "El segundo inciso del artículo 53.3 fija el régimen procesal exacto de los principios rectores del Capítulo Tercero (arts. 39 a 52, como la protección de la familia, la Seguridad Social, la protección de la salud del art. 43, el medio ambiente o la vivienda): «Sólo podrán ser alegados ante la Jurisdicción ordinaria de acuerdo con lo que dispongan las leyes que los desarrollen». Esto significa que no generan por sí mismos un derecho subjetivo accionable directamente en amparo ni ante los jueces ordinarios al margen de su desarrollo legal, sino que requieren la mediación del legislador para ser invocados ante la Jurisdicción ordinaria."
+            },
+            {
+                id: 9,
+                articulo: "Artículo 53 CE (Esquema global)",
+                pregunta: "9. Señale la afirmación INCORRECTA conforme al sistema de garantías establecido en el artículo 53 de la Constitución Española:",
+                opciones: [
+                    "A. Los derechos y libertades del Capítulo Segundo (arts. 14 a 38) vinculan a todos los poderes públicos y su ejercicio sólo puede regularse por ley.",
+                    "B. El derecho a la protección de la salud (artículo 43) puede ser tutelado directamente mediante recurso de amparo ante el Tribunal Constitucional.",
+                    "C. El artículo 14 y la Sección 1.ª del Capítulo Segundo (arts. 15 a 29) gozan de un procedimiento preferente y sumario ante los Tribunales ordinarios.",
+                    "D. Los principios del Capítulo Tercero informan la legislación positiva, la práctica judicial y la actuación de los poderes públicos."
+                ],
+                correcta: 1,
+                explicacion: "La afirmación B es falsa porque el derecho a la protección de la salud está ubicado en el artículo 43 CE, dentro del Capítulo Tercero del Título I («De los principios rectores de la política social y económica»). Conforme al artículo 53.2 y 53.3, los derechos y principios del Capítulo Tercero NO son susceptibles de recurso de amparo ante el Tribunal Constitucional (reservado exclusivamente al art. 14, arts. 15 a 29 y art. 30.2), y sólo pueden ser alegados ante la Jurisdicción ordinaria de acuerdo con lo que dispongan las leyes que los desarrollen."
+            },
+            {
+                id: 10,
+                articulo: "Artículo 53 CE (Ubicación sistemática)",
+                pregunta: "10. Dentro de la estructura del Título I de la Constitución Española de 1978, ¿en qué Capítulo se encuentra encuadrado el artículo 53?",
+                opciones: [
+                    "A. En el Capítulo Tercero («De los principios rectores de la política social y económica»).",
+                    "B. En el Capítulo Cuarto («De las garantías de las libertades y derechos fundamentales»).",
+                    "C. En el Capítulo Quinto («De la suspensión de los derechos y libertades»).",
+                    "D. En la Sección Segunda del Capítulo Segundo («De los derechos y deberes de los ciudadanos»)."
+                ],
+                correcta: 1,
+                explicacion: "El artículo 53, junto con el artículo 54 (que regula la institución del Defensor del Pueblo), integra el Capítulo Cuarto del Título I de la Constitución Española, denominado «De las garantías de las libertades y derechos fundamentales». Por su parte, el Capítulo Tercero comprende los artículos 39 a 52, y el Capítulo Quinto está formado únicamente por el artículo 55 («De la suspensión de los derechos y libertades»)."
+            }
+        ];
+
+        let idx = 0;
+        let hits = 0;
+        let misses = 0;
+        let selected = null;
+        let answered = false;
+
+        function render() {
+            const q = questions[idx];
+            document.getElementById("q-counter").textContent = "Pregunta " + (idx + 1) + " de " + questions.length;
+            document.getElementById("progress").style.width = (((idx + 1) / questions.length) * 100) + "%";
+            document.getElementById("article-badge").textContent = q.articulo;
+            document.getElementById("question-text").textContent = q.pregunta;
+
+            const container = document.getElementById("options-container");
+            container.innerHTML = "";
+
+            q.opciones.forEach(function (opt, i) {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "option-btn";
+                btn.textContent = opt;
+                btn.onclick = function () {
+                    if (!answered) {
+                        selected = i;
+                        document.getElementById("alert-box").style.display = "none";
+                        Array.from(container.children).forEach(function (el) {
+                            el.classList.remove("selected");
+                        });
+                        btn.classList.add("selected");
+                    }
+                };
+                container.appendChild(btn);
+            });
+
+            const fb = document.getElementById("feedback");
+            fb.className = "feedback-box";
+            document.getElementById("alert-box").style.display = "none";
+            document.getElementById("action-btn").textContent = "Comprobar";
+            answered = false;
+            selected = null;
+        }
+
+        function handleBtn() {
+            const q = questions[idx];
+            const alertBox = document.getElementById("alert-box");
+
+            if (!answered) {
+                if (selected === null) {
+                    alertBox.style.display = "block";
+                    return;
+                }
+                alertBox.style.display = "none";
+                answered = true;
+
+                const container = document.getElementById("options-container");
+                const buttons = Array.from(container.children);
+                const isCorrect = selected === q.correcta;
+
+                buttons.forEach(function (b) {
+                    b.disabled = true;
+                });
+
+                buttons[q.correcta].classList.add("correct");
+                if (!isCorrect) {
+                    buttons[selected].classList.add("incorrect");
+                }
+
+                if (isCorrect) {
+                    hits++;
+                } else {
+                    misses++;
+                }
+
+                document.getElementById("hits").textContent = hits;
+                document.getElementById("misses").textContent = misses;
+
+                const fb = document.getElementById("feedback");
+                fb.className = "feedback-box visible " + (isCorrect ? "ok" : "fail");
+                document.getElementById("feedback-status").textContent = isCorrect
+                    ? "¡Respuesta correcta!"
+                    : "Respuesta incorrecta.";
+                document.getElementById("feedback-correct").textContent = "Respuesta correcta: " + q.opciones[q.correcta];
+                document.getElementById("feedback-text").textContent = q.explicacion;
+
+                document.getElementById("action-btn").textContent =
+                    idx === questions.length - 1 ? "Ver resultados finales" : "Siguiente pregunta";
+            } else if (idx < questions.length - 1) {
+                idx++;
+                render();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            const pct = Math.round((hits / questions.length) * 100);
+            const container = document.getElementById("quiz-container");
+            container.innerHTML = "";
+
+            const wrapper = document.createElement("div");
+            wrapper.className = "results-screen";
+
+            const title = document.createElement("h2");
+            title.textContent = "¡Cuestionario finalizado!";
+            wrapper.appendChild(title);
+
+            const grid = document.createElement("div");
+            grid.className = "stats-grid";
+
+            const cardHits = document.createElement("div");
+            cardHits.className = "stat-card";
+            cardHits.innerHTML = '<div class="stat-label">Aciertos</div><div class="stat-value hits">' + hits + '</div>';
+
+            const cardMisses = document.createElement("div");
+            cardMisses.className = "stat-card";
+            cardMisses.innerHTML = '<div class="stat-label">Fallos</div><div class="stat-value misses">' + misses + '</div>';
+
+            const cardPct = document.createElement("div");
+            cardPct.className = "stat-card";
+            cardPct.innerHTML = '<div class="stat-label">Porcentaje de acierto</div><div class="stat-value ' +
+                (pct >= 50 ? 'pct-pass' : 'pct-fail') + '">' + pct + '%</div>';
+
+            grid.appendChild(cardHits);
+            grid.appendChild(cardMisses);
+            grid.appendChild(cardPct);
+            wrapper.appendChild(grid);
+
+            const restartBtn = document.createElement("button");
+            restartBtn.type = "button";
+            restartBtn.className = "action-btn";
+            restartBtn.textContent = "Reiniciar cuestionario";
+            restartBtn.onclick = function () {
+                location.reload();
+            };
+            wrapper.appendChild(restartBtn);
+
+            container.appendChild(wrapper);
+        }
+
+        render();
+    </script>
+</body>
+</html>
