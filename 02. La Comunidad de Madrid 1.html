@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Interactivo - Estatuto de Autonomía de la Comunidad de Madrid (LO 3/1983)</title>
+    <style>
+        :root {
+            --bg-body: #f1f5f9;
+            --bg-card: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --primary: #1d4ed8;
+            --primary-hover: #1e40af;
+            --primary-light: #eff6ff;
+            --border: #e2e8f0;
+            --correct-bg: #dcfce7;
+            --correct-border: #16a34a;
+            --correct-text: #14532d;
+            --incorrect-bg: #fee2e2;
+            --incorrect-border: #dc2626;
+            --incorrect-text: #7f1d1d;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            min-height: 100vh;
+            padding: 2rem 1rem;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 820px;
+            margin: 0 auto;
+        }
+
+        .header-banner {
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .header-banner h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        .header-banner p {
+            font-size: 0.92rem;
+            color: var(--text-muted);
+            margin-top: 0.25rem;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border-radius: 14px;
+            box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 10px -6px rgba(15, 23, 42, 0.05);
+            padding: 2rem;
+            border: 1px solid var(--border);
+        }
+
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+            font-size: 0.92rem;
+        }
+
+        .q-counter {
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .scoreboard {
+            display: flex;
+            gap: 1.25rem;
+            font-weight: 600;
+        }
+
+        .score-hits {
+            color: #15803d;
+        }
+
+        .score-misses {
+            color: #b91c1c;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 10px;
+            background-color: #e2e8f0;
+            border-radius: 999px;
+            overflow: hidden;
+            margin-bottom: 1.75rem;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 10%;
+            background-color: var(--primary);
+            transition: width 0.3s ease;
+        }
+
+        .article-badge {
+            display: inline-block;
+            background-color: #e0e7ff;
+            color: #1e3a8a;
+            font-size: 0.78rem;
+            font-weight: 700;
+            padding: 0.25rem 0.65rem;
+            border-radius: 6px;
+            margin-bottom: 0.75rem;
+            letter-spacing: 0.02em;
+            text-transform: uppercase;
+        }
+
+        .question-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 1.5rem;
+            line-height: 1.5;
+        }
+
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.85rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .option-btn {
+            width: 100%;
+            text-align: left;
+            padding: 1rem 1.15rem;
+            background: #ffffff;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            font-size: 1rem;
+            color: var(--text-main);
+            cursor: pointer;
+            transition: all 0.18s ease;
+            font-family: inherit;
+            line-height: 1.45;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            border-color: #93c5fd;
+            background-color: #f8fafc;
+        }
+
+        .option-btn.selected {
+            border-color: var(--primary);
+            background-color: var(--primary-light);
+            font-weight: 600;
+        }
+
+        .option-btn.correct {
+            background-color: var(--correct-bg) !important;
+            border-color: var(--correct-border) !important;
+            color: var(--correct-text) !important;
+            font-weight: 600;
+        }
+
+        .option-btn.incorrect {
+            background-color: var(--incorrect-bg) !important;
+            border-color: var(--incorrect-border) !important;
+            color: var(--incorrect-text) !important;
+        }
+
+        .option-btn:disabled {
+            cursor: default;
+        }
+
+        .feedback-box {
+            display: none;
+            margin-top: 1.5rem;
+            padding: 1.25rem 1.35rem;
+            border-radius: 10px;
+            border-left: 5px solid;
+            font-size: 0.97rem;
+        }
+
+        .feedback-box.visible {
+            display: block;
+        }
+
+        .feedback-box.ok {
+            background-color: #f0fdf4;
+            border-left-color: #16a34a;
+            color: #14532d;
+        }
+
+        .feedback-box.fail {
+            background-color: #fef2f2;
+            border-left-color: #dc2626;
+            color: #7f1d1d;
+        }
+
+        .feedback-header {
+            font-size: 1.05rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+
+        .feedback-correct-answer {
+            font-weight: 600;
+            margin-bottom: 0.65rem;
+            display: block;
+            color: #0f172a;
+        }
+
+        .feedback-explanation {
+            color: #1e293b;
+            line-height: 1.65;
+            text-align: justify;
+        }
+
+        .action-btn {
+            width: 100%;
+            margin-top: 1.5rem;
+            padding: 0.95rem 1.5rem;
+            background-color: var(--primary);
+            color: #ffffff;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.05rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+            font-family: inherit;
+        }
+
+        .action-btn:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .alert-msg {
+            display: none;
+            margin-top: 1rem;
+            padding: 0.75rem 1rem;
+            background-color: #fef3c7;
+            border: 1px solid #f59e0b;
+            color: #92400e;
+            border-radius: 8px;
+            font-size: 0.92rem;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .results-screen {
+            text-align: center;
+            padding: 1rem 0.5rem;
+        }
+
+        .results-screen h2 {
+            font-size: 1.75rem;
+            color: #0f172a;
+            margin-bottom: 1.5rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.25rem 0.75rem;
+        }
+
+        .stat-label {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            font-weight: 600;
+            text-transform: uppercase;
+            margin-bottom: 0.4rem;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 800;
+        }
+
+        .stat-value.hits { color: #16a34a; }
+        .stat-value.misses { color: #dc2626; }
+        .stat-value.pct-pass { color: #1d4ed8; }
+        .stat-value.pct-fail { color: #dc2626; }
+
+        @media (max-width: 600px) {
+            .card { padding: 1.35rem; }
+            .stats-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header-banner">
+            <h1>Estatuto de Autonomía de la Comunidad de Madrid — LO 3/1983</h1>
+            <p>Simulacro de Oposiciones SERMAS (Tema 2) · Organización Institucional y Competencias · 10 Preguntas con Explicación Detallada</p>
+        </div>
+
+        <div id="quiz-container" class="card">
+            <div class="status-bar">
+                <span id="q-counter" class="q-counter">Pregunta 1 de 10</span>
+                <div class="scoreboard">
+                    <span class="score-hits">Aciertos: <span id="hits">0</span></span>
+                    <span class="score-misses">Fallos: <span id="misses">0</span></span>
+                </div>
+            </div>
+
+            <div class="progress-track">
+                <div id="progress" class="progress-fill"></div>
+            </div>
+
+            <span id="article-badge" class="article-badge">Artículos 1 a 5 LO 3/1983</span>
+            <h2 id="question-text" class="question-title"></h2>
+
+            <div id="options-container" class="options-list"></div>
+
+            <div id="alert-box" class="alert-msg">Por favor, selecciona una de las cuatro opciones antes de comprobar.</div>
+
+            <div id="feedback" class="feedback-box">
+                <span id="feedback-status" class="feedback-header"></span>
+                <span id="feedback-correct" class="feedback-correct-answer"></span>
+                <p id="feedback-text" class="feedback-explanation"></p>
+            </div>
+
+            <button id="action-btn" type="button" class="action-btn" onclick="handleBtn()">Comprobar</button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                id: 1,
+                articulo: "Artículo 4 y 5 LO 3/1983",
+                pregunta: "1. Según el artículo 4 de la Ley Orgánica 3/1983, de 25 de febrero, de Estatuto de Autonomía de la Comunidad de Madrid, ¿cómo es la bandera de la Comunidad de Madrid?",
+                opciones: [
+                    "A. Roja carmesí, con siete estrellas en plata, de cinco puntas, colocadas cuatro y tres en el centro del lienzo.",
+                    "B. Roja carmesí, con cinco estrellas doradas de siete puntas dispuestas en círculo en el centro del lienzo.",
+                    "C. Carmesí y blanca a franjas horizontales, con siete estrellas de cinco puntas en el ángulo superior izquierdo.",
+                    "D. Roja carmesí, con siete estrellas de seis puntas en plata colocadas en dos filas de cuatro y tres."
+                ],
+                correcta: 0,
+                explicacion: "El artículo 4.1 de la Ley Orgánica 3/1983 describe con exactitud los símbolos de la Comunidad de Madrid: «La bandera de la Comunidad de Madrid es roja carmesí, con siete estrellas en plata, de cinco puntas, colocadas cuatro y tres en el centro del lienzo». Por su parte, el artículo 4.2 regula el escudo, el artículo 4.3 el himno y el artículo 4.4 fija el día dos de mayo como fiesta de la Comunidad de Madrid. Además, el artículo 5 establece que la capital de la Comunidad es la villa de Madrid, pudiendo sus organismos, servicios y dependencias establecerse en otros lugares del territorio de la Comunidad de acuerdo con criterios de descentralización, desconcentración y coordinación de funciones."
+            },
+            {
+                id: 2,
+                articulo: "Artículo 8 LO 3/1983",
+                pregunta: "2. De conformidad con el artículo 8 del Estatuto de Autonomía de la Comunidad de Madrid (LO 3/1983), ¿qué instituciones ejercen los poderes de la Comunidad de Madrid?",
+                opciones: [
+                    "A. La Asamblea, el Gobierno y el Presidente de la Comunidad.",
+                    "B. La Asamblea, el Consejo de Gobierno y el Tribunal Superior de Justicia de Madrid.",
+                    "C. El Presidente de la Comunidad, los Consejeros y la Cámara de Cuentas.",
+                    "D. Las Cortes de Madrid, el Consejo Ejecutivo y el Defensor del Ciudadano."
+                ],
+                correcta: 0,
+                explicacion: "El artículo 8 del Estatuto de Autonomía de la Comunidad de Madrid dispone literalmente: «Los poderes de la Comunidad de Madrid se ejercen a través de sus instituciones de autogobierno: la Asamblea, el Gobierno y el Presidente de la Comunidad». Esta pregunta es un clásico en exámenes tipo test porque muchos aspirantes caen en la trampa de incluir al Tribunal Superior de Justicia de Madrid (TSJM) entre las instituciones de autogobierno; sin embargo, el Poder Judicial es único en todo el Estado y el TSJM es el órgano jurisdiccional en el que culmina la organización judicial en el ámbito territorial de la Comunidad (art. 47 LO 3/1983), no una institución de autogobierno."
+            },
+            {
+                id: 3,
+                articulo: "Artículo 10 LO 3/1983",
+                pregunta: "3. Según el artículo 10 de la Ley Orgánica 3/1983, de Estatuto de Autonomía de la Comunidad de Madrid, ¿cómo se compone la Asamblea de Madrid y por qué plazo es elegida?",
+                opciones: [
+                    "A. Estará compuesta por un Diputado por cada 50.000 habitantes o fracción superior a 25.000, y será elegida por cuatro años mediante sufragio universal, libre, igual, directo y secreto, atendiendo a criterios de representación proporcional.",
+                    "B. Estará compuesta por un número fijo de 135 Diputados elegidos por cinco años mediante sistema mayoritario a doble vuelta.",
+                    "C. Estará compuesta por un Diputado por cada 100.000 habitantes, elegidos por cuatro años mediante listas abiertas.",
+                    "D. Estará compuesta por un Diputado por cada 50.000 habitantes o fracción superior a 10.000, elegidos por tres años."
+                ],
+                correcta: 0,
+                explicacion: "El artículo 10.2 de la LO 3/1983 establece la regla de cálculo de escaños de la Asamblea de Madrid: «La Asamblea estará compuesta por un Diputado por cada 50.000 habitantes o fracción superior a 25.000, de acuerdo con los datos actualizados del censo de población. El mandato de los Diputados termina cuatro años después de su elección o el día de la disolución de la Cámara en los términos previstos en este Estatuto». Asimismo, el artículo 10.1 señala que la Asamblea es elegida por cuatro años mediante sufragio universal, libre, igual, directo y secreto, atendiendo a criterios de representación proporcional, constituyendo la Comunidad de Madrid una circunscripción electoral única (art. 10.3) y siendo necesarios al menos el 5 por 100 de los votos válidos emitidos para acceder al reparto de escaños (art. 10.4)."
+            },
+            {
+                id: 4,
+                articulo: "Artículo 17 y 18 LO 3/1983",
+                pregunta: "4. Conforme al artículo 18 del Estatuto de Autonomía de la Comunidad de Madrid (LO 3/1983), tras la celebración de elecciones a la Asamblea, ¿quién propone candidato a Presidente de la Comunidad y qué mayoría se exige en primera votación para su investidura?",
+                opciones: [
+                    "A. El Presidente de la Asamblea, previa consulta con los representantes designados por los Grupos Políticos con representación en la Cámara, requiriéndose mayoría absoluta en primera votación.",
+                    "B. El Rey, previa consulta con el Presidente del Gobierno de la Nación, requiriéndose mayoría de tres quintos en primera votación.",
+                    "C. El Presidente de la Asamblea, requiriéndose mayoría simple en primera votación y unanimidad en segunda.",
+                    "D. El Consejo de Gobierno saliente, requiriéndose mayoría de dos tercios de los Diputados."
+                ],
+                correcta: 0,
+                explicacion: "El artículo 18.1 y 18.2 de la LO 3/1983 regula la investidura del Presidente de la Comunidad de Madrid: después de cada renovación de la Asamblea, y en los demás supuestos en que se produzca vacante en la Presidencia, el Presidente de la Asamblea, previa consulta con los representantes designados por los Grupos Políticos con representación en la Cámara, propondrá un candidato a Presidente de la Comunidad. Para ser elegido en primera votación se requiere el voto favorable de la mayoría absoluta de los miembros de la Asamblea; de no alcanzarse dicha mayoría, se someterá la misma propuesta a nueva votación cuarenta y ocho horas después y la confianza se entenderá otorgada si obtuviere mayoría simple. Si transcurrido el plazo de dos meses desde la primera votación de investidura ningún candidato hubiere obtenido la confianza, la Asamblea quedará disuelta y se convocarán nuevas elecciones (art. 18.5)."
+            },
+            {
+                id: 5,
+                articulo: "Artículo 22 LO 3/1983",
+                pregunta: "5. De acuerdo con el artículo 22 del Estatuto de Autonomía de la Comunidad de Madrid (LO 3/1983), ¿cómo se compone el Gobierno de la Comunidad de Madrid?",
+                opciones: [
+                    "A. Por el Presidente, el o los Vicepresidentes, en su caso, y los Consejeros.",
+                    "B. Por el Presidente, los Vicepresidentes obligatorios, los Consejeros y los Directores Generales.",
+                    "C. Exclusivamente por el Presidente y diez Consejeros nombrados por la Asamblea.",
+                    "D. Por el Presidente, los Consejeros y los Alcaldes de los municipios de más de 100.000 habitantes."
+                ],
+                correcta: 0,
+                explicacion: "El artículo 22.1 de la LO 3/1983 define al Gobierno como el órgano colegiado que dirige la política de la Comunidad de Madrid, correspondiéndole las funciones ejecutivas y administrativas, así como el ejercicio de la potestad reglamentaria en materias no reservadas en este Estatuto a la Asamblea. El artículo 22.2 precisa su composición exacta: «El Gobierno estará compuesto por el Presidente, el o los Vicepresidentes, en su caso, y los Consejeros. Los miembros del Gobierno serán nombrados y cesados por el Presidente». Fíjate en el matiz «en su caso»: la existencia de Vicepresidentes es potestativa para el Presidente."
+            },
+            {
+                id: 6,
+                articulo: "Artículo 26 LO 3/1983",
+                pregunta: "6. Según el artículo 26.1 de la Ley Orgánica 3/1983, de Estatuto de Autonomía de la Comunidad de Madrid, ¿cuál de las siguientes materias es competencia EXCLUSIVA de la Comunidad de Madrid?",
+                opciones: [
+                    "A. La organización, régimen y funcionamiento de sus instituciones de autogobierno.",
+                    "B. La sanidad e higiene en todo el territorio nacional, incluida la legislación sobre productos farmacéuticos.",
+                    "C. El régimen jurídico de las Administraciones Públicas y el régimen estatutario de sus funcionarios con carácter básico.",
+                    "D. La legislación laboral y el régimen económico de la Seguridad Social."
+                ],
+                correcta: 0,
+                explicacion: "El artículo 26.1.1 de la LO 3/1983 atribuye a la Comunidad de Madrid la plenitud de la función legislativa (competencia exclusiva) sobre «Organización, régimen y funcionamiento de sus instituciones de autogobierno» (junto con otras materias como ordenación del territorio, urbanismo y vivienda, obras públicas de interés de la Comunidad, ferrocarriles y carreteras cuyo itinerario se desarrolle íntegramente en su territorio, etc.). En cambio, la sanidad e higiene (art. 27.4) y el régimen jurídico y estatutario (art. 27.2) se encuadran en el artículo 27 (desarrollo legislativo, potestad reglamentaria y ejecución en el marco de la legislación básica del Estado), mientras que la legislación laboral y el régimen económico de la Seguridad Social corresponden al Estado (art. 149.1.7.ª y 17.ª CE, correspondiendo a Madrid su ejecución conforme al art. 28)."
+            },
+            {
+                id: 7,
+                articulo: "Artículo 27 LO 3/1983 (Enfoque SERMAS)",
+                pregunta: "7. Conforme al artículo 27.4 y 27.5 del Estatuto de Autonomía de la Comunidad de Madrid (LO 3/1983), ¿qué nivel competencial corresponde a la Comunidad de Madrid en materia de «sanidad e higiene» y «coordinación hospitalaria en general, incluida la de la Seguridad Social»?",
+                opciones: [
+                    "A. En el marco de la legislación básica del Estado y, en su caso, en los términos que la misma establezca, le corresponde el desarrollo legislativo, la potestad reglamentaria y la ejecución.",
+                    "B. Competencia exclusiva absoluta, sin sujeción alguna a la legislación básica del Estado ni a la alta inspección estatal.",
+                    "C. Únicamente la función ejecutiva y de gestión de centros, careciendo de potestad reglamentaria y de desarrollo legislativo.",
+                    "D. Ninguna competencia estatutaria propia, ejerciendo sus funciones exclusivamente por delegación ministerial revocable."
+                ],
+                correcta: 0,
+                explicacion: "Esta pregunta es esencial en el temario del SERMAS. El artículo 27 de la LO 3/1983 establece que «En el marco de la legislación básica del Estado y, en su caso, en los términos que la misma establezca, corresponde a la Comunidad de Madrid el desarrollo legislativo, la potestad reglamentaria y la ejecución de las siguientes materias», incluyendo expresamente en su apartado 4 la «Sanidad e higiene» y en su apartado 5 la «Coordinación hospitalaria en general, incluida la de la Seguridad Social» (así como en el apartado 2 el régimen jurídico y sistema de responsabilidad de la Administración pública de la Comunidad de Madrid y los entes públicos dependientes de ella, así como el régimen estatutario de sus funcionarios)."
+            },
+            {
+                id: 8,
+                articulo: "Artículo 28 LO 3/1983 (Enfoque SERMAS)",
+                pregunta: "8. Según el artículo 28.1 del Estatuto de Autonomía de la Comunidad de Madrid (LO 3/1983), ¿qué función corresponde a la Comunidad de Madrid en materia de «gestión de la asistencia sanitaria de la Seguridad Social» y «productos farmacéuticos»?",
+                opciones: [
+                    "A. La función ejecutiva, en los términos que establezcan las leyes y las normas reglamentarias que en desarrollo de su legislación dicte el Estado.",
+                    "B. La competencia exclusiva plena, incluida la fijación de precios de medicamentos y la legislación básica.",
+                    "C. El desarrollo legislativo mediante Leyes de la Asamblea de Madrid sin sujeción a reglamentos estatales.",
+                    "D. Únicamente la inspección laboral en oficinas de farmacia privadas."
+                ],
+                correcta: 0,
+                explicacion: "Fíjate en la distinción crucial entre el artículo 27 y el artículo 28 de la LO 3/1983: mientras que en «sanidad e higiene» y «coordinación hospitalaria» (art. 27.4 y 27.5) la Comunidad de Madrid tiene desarrollo legislativo, potestad reglamentaria y ejecución, el artículo 28.1 dispone que «Corresponde a la Comunidad de Madrid la función ejecutiva en las siguientes materias, en los términos que establezcan las leyes y las normas reglamentarias que en desarrollo de su legislación dicte el Estado», enumerando expresamente entre ellas la «Gestión de la asistencia sanitaria de la Seguridad Social, de acuerdo con lo previsto en la materia número 17.ª del apartado 1 del artículo 149 de la Constitución» (art. 28.1.1) y los «Productos farmacéuticos» (art. 28.1.8)."
+            },
+            {
+                id: 9,
+                articulo: "Artículo 40 LO 3/1983",
+                pregunta: "9. De acuerdo con el artículo 40 de la Ley Orgánica 3/1983, de Estatuto de Autonomía de la Comunidad de Madrid, ¿cómo entran en vigor las leyes aprobadas por la Asamblea de Madrid?",
+                opciones: [
+                    "A. Son promulgadas en nombre del Rey por el Presidente de la Comunidad, quien ordenará su publicación en el «Boletín Oficial de la Comunidad de Madrid» y en el «Boletín Oficial del Estado», entrando en vigor al día siguiente de su publicación en el BOCM, salvo que en ellas se disponga otra cosa.",
+                    "B. Son sancionadas por el Presidente de la Asamblea y entran en vigor a los veinte días de su publicación exclusiva en el Boletín Oficial del Estado.",
+                    "C. Son promulgadas por el Ministro de Política Territorial y entran en vigor el mismo día de su votación en el Pleno de la Asamblea.",
+                    "D. Son promulgadas en nombre del Rey por el Presidente de la Comunidad y entran en vigor únicamente tras su publicación en el Boletín Oficial del Estado."
+                ],
+                correcta: 0,
+                explicacion: "El artículo 40.2 de la LO 3/1983 regula la promulgación, publicación y entrada en vigor de las leyes autonómicas madrileñas con dos reglas que suelen preguntarse mucho en test: 1) Las leyes aprobadas por la Asamblea serán promulgadas en nombre del Rey por el Presidente de la Comunidad, quien ordenará su publicación en el «Boletín Oficial de la Comunidad de Madrid» y en el «Boletín Oficial del Estado»; y 2) «A efectos de su entrada en vigor regirá la fecha de su publicación en el "Boletín Oficial de la Comunidad de Madrid". Salvo que en ellas se disponga otra cosa, entrarán en vigor al día siguiente de su publicación en dicho Boletín» (a diferencia del plazo general de 20 días del Código Civil)."
+            },
+            {
+                id: 10,
+                articulo: "Artículo 64 LO 3/1983",
+                pregunta: "10. Conforme al artículo 64 del Estatuto de Autonomía de la Comunidad de Madrid (LO 3/1983), ¿qué requisitos se exigen para la aprobación de una reforma del propio Estatuto?",
+                opciones: [
+                    "A. La aprobación por la Asamblea por mayoría de dos tercios y la posterior aprobación de las Cortes Generales mediante Ley Orgánica.",
+                    "B. La aprobación por la Asamblea por mayoría absoluta y la ratificación directa del Consejo de Ministros mediante Real Decreto.",
+                    "C. La aprobación por la Asamblea por mayoría simple y su posterior referéndum obligatorio en todos los municipios de Madrid.",
+                    "D. La aprobación por mayoría de tres quintos de la Asamblea, sin intervención posterior de las Cortes Generales."
+                ],
+                correcta: 0,
+                explicacion: "El artículo 64 de la LO 3/1983 regula el procedimiento de reforma del Estatuto de Autonomía de la Comunidad de Madrid: la iniciativa corresponde al Gobierno o a la Asamblea (a propuesta de una tercera parte de sus miembros o de dos tercios de los municipios de la Comunidad cuya población represente la mayoría absoluta de la Comunidad de Madrid), y «La propuesta de reforma requerirá, en todo caso, la aprobación de la Asamblea por mayoría de dos tercios y la aprobación de las Cortes Generales mediante Ley Orgánica» (art. 64.2). Si la propuesta de reforma no es aprobada por la Asamblea o por las Cortes Generales, no podrá ser sometida nuevamente a debate y votación de la Asamblea hasta que haya transcurrido un año (art. 64.3)."
+            }
+        ];
+
+        let idx = 0;
+        let hits = 0;
+        let misses = 0;
+        let selected = null;
+        let answered = false;
+
+        function render() {
+            const q = questions[idx];
+            document.getElementById("q-counter").textContent = "Pregunta " + (idx + 1) + " de " + questions.length;
+            document.getElementById("progress").style.width = (((idx + 1) / questions.length) * 100) + "%";
+            document.getElementById("article-badge").textContent = q.articulo;
+            document.getElementById("question-text").textContent = q.pregunta;
+
+            const container = document.getElementById("options-container");
+            container.innerHTML = "";
+
+            q.opciones.forEach(function (opt, i) {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "option-btn";
+                btn.textContent = opt;
+                btn.onclick = function () {
+                    if (!answered) {
+                        selected = i;
+                        document.getElementById("alert-box").style.display = "none";
+                        Array.from(container.children).forEach(function (el) {
+                            el.classList.remove("selected");
+                        });
+                        btn.classList.add("selected");
+                    }
+                };
+                container.appendChild(btn);
+            });
+
+            const fb = document.getElementById("feedback");
+            fb.className = "feedback-box";
+            document.getElementById("alert-box").style.display = "none";
+            document.getElementById("action-btn").textContent = "Comprobar";
+            answered = false;
+            selected = null;
+        }
+
+        function handleBtn() {
+            const q = questions[idx];
+            const alertBox = document.getElementById("alert-box");
+
+            if (!answered) {
+                if (selected === null) {
+                    alertBox.style.display = "block";
+                    return;
+                }
+                alertBox.style.display = "none";
+                answered = true;
+
+                const container = document.getElementById("options-container");
+                const buttons = Array.from(container.children);
+                const isCorrect = selected === q.correcta;
+
+                buttons.forEach(function (b) {
+                    b.disabled = true;
+                });
+
+                buttons[q.correcta].classList.add("correct");
+                if (!isCorrect) {
+                    buttons[selected].classList.add("incorrect");
+                }
+
+                if (isCorrect) {
+                    hits++;
+                } else {
+                    misses++;
+                }
+
+                document.getElementById("hits").textContent = hits;
+                document.getElementById("misses").textContent = misses;
+
+                const fb = document.getElementById("feedback");
+                fb.className = "feedback-box visible " + (isCorrect ? "ok" : "fail");
+                document.getElementById("feedback-status").textContent = isCorrect
+                    ? "¡Respuesta correcta!"
+                    : "Respuesta incorrecta.";
+                document.getElementById("feedback-correct").textContent = "Respuesta correcta: " + q.opciones[q.correcta];
+                document.getElementById("feedback-text").textContent = q.explicacion;
+
+                document.getElementById("action-btn").textContent =
+                    idx === questions.length - 1 ? "Ver resultados finales" : "Siguiente pregunta";
+            } else if (idx < questions.length - 1) {
+                idx++;
+                render();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            const pct = Math.round((hits / questions.length) * 100);
+            const container = document.getElementById("quiz-container");
+            container.innerHTML = "";
+
+            const wrapper = document.createElement("div");
+            wrapper.className = "results-screen";
+
+            const title = document.createElement("h2");
+            title.textContent = "¡Cuestionario finalizado!";
+            wrapper.appendChild(title);
+
+            const grid = document.createElement("div");
+            grid.className = "stats-grid";
+
+            const cardHits = document.createElement("div");
+            cardHits.className = "stat-card";
+            cardHits.innerHTML = '<div class="stat-label">Aciertos</div><div class="stat-value hits">' + hits + '</div>';
+
+            const cardMisses = document.createElement("div");
+            cardMisses.className = "stat-card";
+            cardMisses.innerHTML = '<div class="stat-label">Fallos</div><div class="stat-value misses">' + misses + '</div>';
+
+            const cardPct = document.createElement("div");
+            cardPct.className = "stat-card";
+            cardPct.innerHTML = '<div class="stat-label">Porcentaje de acierto</div><div class="stat-value ' +
+                (pct >= 50 ? 'pct-pass' : 'pct-fail') + '">' + pct + '%</div>';
+
+            grid.appendChild(cardHits);
+            grid.appendChild(cardMisses);
+            grid.appendChild(cardPct);
+            wrapper.appendChild(grid);
+
+            const restartBtn = document.createElement("button");
+            restartBtn.type = "button";
+            restartBtn.className = "action-btn";
+            restartBtn.textContent = "Reiniciar cuestionario";
+            restartBtn.onclick = function () {
+                location.reload();
+            };
+            wrapper.appendChild(restartBtn);
+
+            container.appendChild(wrapper);
+        }
+
+        render();
+    </script>
+</body>
+</html>
