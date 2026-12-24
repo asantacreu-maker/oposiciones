@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Interactivo - Constitución Española (Artículo 55)</title>
+    <style>
+        :root {
+            --bg-body: #f1f5f9;
+            --bg-card: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --primary: #1d4ed8;
+            --primary-hover: #1e40af;
+            --primary-light: #eff6ff;
+            --border: #e2e8f0;
+            --correct-bg: #dcfce7;
+            --correct-border: #16a34a;
+            --correct-text: #14532d;
+            --incorrect-bg: #fee2e2;
+            --incorrect-border: #dc2626;
+            --incorrect-text: #7f1d1d;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            min-height: 100vh;
+            padding: 2rem 1rem;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 820px;
+            margin: 0 auto;
+        }
+
+        .header-banner {
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .header-banner h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        .header-banner p {
+            font-size: 0.92rem;
+            color: var(--text-muted);
+            margin-top: 0.25rem;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border-radius: 14px;
+            box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 10px -6px rgba(15, 23, 42, 0.05);
+            padding: 2rem;
+            border: 1px solid var(--border);
+        }
+
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+            font-size: 0.92rem;
+        }
+
+        .q-counter {
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .scoreboard {
+            display: flex;
+            gap: 1.25rem;
+            font-weight: 600;
+        }
+
+        .score-hits {
+            color: #15803d;
+        }
+
+        .score-misses {
+            color: #b91c1c;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 10px;
+            background-color: #e2e8f0;
+            border-radius: 999px;
+            overflow: hidden;
+            margin-bottom: 1.75rem;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 10%;
+            background-color: var(--primary);
+            transition: width 0.3s ease;
+        }
+
+        .article-badge {
+            display: inline-block;
+            background-color: #e0e7ff;
+            color: #1e3a8a;
+            font-size: 0.78rem;
+            font-weight: 700;
+            padding: 0.25rem 0.65rem;
+            border-radius: 6px;
+            margin-bottom: 0.75rem;
+            letter-spacing: 0.02em;
+            text-transform: uppercase;
+        }
+
+        .question-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 1.5rem;
+            line-height: 1.5;
+        }
+
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.85rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .option-btn {
+            width: 100%;
+            text-align: left;
+            padding: 1rem 1.15rem;
+            background: #ffffff;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            font-size: 1rem;
+            color: var(--text-main);
+            cursor: pointer;
+            transition: all 0.18s ease;
+            font-family: inherit;
+            line-height: 1.45;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            border-color: #93c5fd;
+            background-color: #f8fafc;
+        }
+
+        .option-btn.selected {
+            border-color: var(--primary);
+            background-color: var(--primary-light);
+            font-weight: 600;
+        }
+
+        .option-btn.correct {
+            background-color: var(--correct-bg) !important;
+            border-color: var(--correct-border) !important;
+            color: var(--correct-text) !important;
+            font-weight: 600;
+        }
+
+        .option-btn.incorrect {
+            background-color: var(--incorrect-bg) !important;
+            border-color: var(--incorrect-border) !important;
+            color: var(--incorrect-text) !important;
+        }
+
+        .option-btn:disabled {
+            cursor: default;
+        }
+
+        .feedback-box {
+            display: none;
+            margin-top: 1.5rem;
+            padding: 1.25rem 1.35rem;
+            border-radius: 10px;
+            border-left: 5px solid;
+            font-size: 0.97rem;
+        }
+
+        .feedback-box.visible {
+            display: block;
+        }
+
+        .feedback-box.ok {
+            background-color: #f0fdf4;
+            border-left-color: #16a34a;
+            color: #14532d;
+        }
+
+        .feedback-box.fail {
+            background-color: #fef2f2;
+            border-left-color: #dc2626;
+            color: #7f1d1d;
+        }
+
+        .feedback-header {
+            font-size: 1.05rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+
+        .feedback-correct-answer {
+            font-weight: 600;
+            margin-bottom: 0.65rem;
+            display: block;
+            color: #0f172a;
+        }
+
+        .feedback-explanation {
+            color: #1e293b;
+            line-height: 1.65;
+            text-align: justify;
+        }
+
+        .action-btn {
+            width: 100%;
+            margin-top: 1.5rem;
+            padding: 0.95rem 1.5rem;
+            background-color: var(--primary);
+            color: #ffffff;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.05rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+            font-family: inherit;
+        }
+
+        .action-btn:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .alert-msg {
+            display: none;
+            margin-top: 1rem;
+            padding: 0.75rem 1rem;
+            background-color: #fef3c7;
+            border: 1px solid #f59e0b;
+            color: #92400e;
+            border-radius: 8px;
+            font-size: 0.92rem;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .results-screen {
+            text-align: center;
+            padding: 1rem 0.5rem;
+        }
+
+        .results-screen h2 {
+            font-size: 1.75rem;
+            color: #0f172a;
+            margin-bottom: 1.5rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.25rem 0.75rem;
+        }
+
+        .stat-label {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            font-weight: 600;
+            text-transform: uppercase;
+            margin-bottom: 0.4rem;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 800;
+        }
+
+        .stat-value.hits { color: #16a34a; }
+        .stat-value.misses { color: #dc2626; }
+        .stat-value.pct-pass { color: #1d4ed8; }
+        .stat-value.pct-fail { color: #dc2626; }
+
+        @media (max-width: 600px) {
+            .card { padding: 1.35rem; }
+            .stats-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header-banner">
+            <h1>La Constitución Española - Título I (Artículo 55)</h1>
+        </div>
+
+        <div id="quiz-container" class="card">
+            <div class="status-bar">
+                <span id="q-counter" class="q-counter">Pregunta 1 de 10</span>
+                <div class="scoreboard">
+                    <span class="score-hits">Aciertos: <span id="hits">0</span></span>
+                    <span class="score-misses">Fallos: <span id="misses">0</span></span>
+                </div>
+            </div>
+
+            <div class="progress-track">
+                <div id="progress" class="progress-fill"></div>
+            </div>
+
+            <span id="article-badge" class="article-badge">Artículo 55.1 CE</span>
+            <h2 id="question-text" class="question-title"></h2>
+
+            <div id="options-container" class="options-list"></div>
+
+            <div id="alert-box" class="alert-msg">Por favor, selecciona una de las cuatro opciones antes de comprobar.</div>
+
+            <div id="feedback" class="feedback-box">
+                <span id="feedback-status" class="feedback-header"></span>
+                <span id="feedback-correct" class="feedback-correct-answer"></span>
+                <p id="feedback-text" class="feedback-explanation"></p>
+            </div>
+
+            <button id="action-btn" type="button" class="action-btn" onclick="handleBtn()">Comprobar</button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                id: 1,
+                articulo: "Artículo 55.1 CE",
+                pregunta: "1. Según el artículo 55.1 de la Constitución Española, ¿en qué estados podrá acordarse la suspensión general de determinados derechos y libertades cuando se acuerde su declaración en los términos previstos en la Constitución?",
+                opciones: [
+                    "A. En los estados de alarma, de excepción y de sitio.",
+                    "B. Únicamente cuando se acuerde la declaración del estado de excepción o de sitio.",
+                    "C. Exclusivamente durante la vigencia del estado de sitio.",
+                    "D. En el estado de alarma y en el estado de excepción, pero nunca en el estado de sitio."
+                ],
+                correcta: 1,
+                explicacion: "El artículo 55.1 establece literalmente que determinados derechos podrán ser suspendidos «cuando se acuerde la declaración del estado de excepción o de sitio en los términos previstos en la Constitución». Esta es la pregunta estrella sobre el artículo 55 CE: el estado de alarma (regulado en el artículo 116.2 CE) NO permite la suspensión de derechos fundamentales (únicamente permite limitar o condicionar su ejercicio conforme a la Ley Orgánica 4/1981), mientras que la suspensión propiamente dicha exige la declaración del estado de excepción o del estado de sitio."
+            },
+            {
+                id: 2,
+                articulo: "Artículo 55.1 CE",
+                pregunta: "2. De conformidad con el artículo 55.1 de la Constitución Española, ¿qué derechos del artículo 17 pueden ser suspendidos tanto en el estado de excepción como en el estado de sitio, y cuál queda exceptuado durante el estado de excepción?",
+                opciones: [
+                    "A. Pueden suspenderse todos los apartados del artículo 17 en ambos estados sin excepción alguna.",
+                    "B. Pueden suspenderse los derechos reconocidos en el artículo 17, exceptuándose el apartado 3 del artículo 17 (derechos del detenido y asistencia de abogado) en el supuesto de declaración de estado de excepción.",
+                    "C. Durante el estado de excepción solo puede suspenderse el artículo 17.3, mientras que el plazo de detención de 72 horas del artículo 17.2 es insuspendible.",
+                    "D. Ningún apartado del artículo 17 puede suspenderse en el estado de excepción, reservándose su suspensión exclusivamente al estado de sitio."
+                ],
+                correcta: 1,
+                explicacion: "El inciso final del artículo 55.1 contiene una salvedad fundamental que los tribunales de oposición preguntan constantemente: «Se exceptúa de lo establecido anteriormente el apartado 3 del artículo 17 para el supuesto de declaración de estado de excepción». El artículo 17.3 garantiza que toda persona detenida debe ser informada de forma inmediata y comprensible de sus derechos y de las razones de su detención, no pudiendo ser obligada a declarar, y garantiza la asistencia de abogado al detenido en las diligencias policiales y judiciales. Por tanto, en el estado de excepción NO se puede suspender el art. 17.3, mientras que en el estado de sitio sí cabe suspender todo el artículo 17 (incluidos los apartados 1, 2, 3 y 4)."
+            },
+            {
+                id: 3,
+                articulo: "Artículo 55.1 CE",
+                pregunta: "3. Según el artículo 55.1 de la Constitución Española, ¿cuál de los siguientes derechos NO figura en la relación de preceptos susceptibles de suspensión durante los estados de excepción o de sitio?",
+                opciones: [
+                    "A. El derecho a la inviolabilidad del domicilio y al secreto de las comunicaciones (artículo 18, apartados 2 y 3).",
+                    "B. La libertad de residencia y circulación (artículo 19).",
+                    "C. La libertad ideológica, religiosa y de culto (artículo 16) y la tutela judicial efectiva (artículo 24).",
+                    "D. El derecho de huelga de los trabajadores y el derecho a adoptar medidas de conflicto colectivo (artículo 28, apartado 2, y artículo 37, apartado 2)."
+                ],
+                correcta: 2,
+                explicacion: "El artículo 55.1 enumera de forma taxativa y cerrada los únicos preceptos susceptibles de suspensión en los estados de excepción o de sitio: artículo 17 (libertad y seguridad personal, con la salvedad del 17.3 en el estado de excepción); artículo 18, apartados 2 y 3 (inviolabilidad del domicilio y secreto de las comunicaciones); artículo 19 (libertad de residencia y circulación); artículo 20, apartados 1.a) y d), y 5 (libertad de expresión, libertad de información y prohibición de secuestro administrativo de publicaciones); artículo 21 (derechos de reunión y manifestación); artículo 28, apartado 2 (derecho de huelga); y artículo 37, apartado 2 (medidas de conflicto colectivo). Por tanto, derechos como la vida (art. 15), la libertad religiosa e ideológica (art. 16), el derecho al honor y a la propia imagen (art. 18.1), el derecho de asociación (art. 22) o la tutela judicial efectiva (art. 24) nunca pueden ser suspendidos."
+            },
+            {
+                id: 4,
+                articulo: "Artículo 55.1 CE",
+                pregunta: "4. En relación con el artículo 20 de la Constitución Española, ¿qué apartados concretos pueden ser suspendidos durante la declaración del estado de excepción o de sitio conforme al artículo 55.1 CE?",
+                opciones: [
+                    "A. Todos los apartados del artículo 20, incluida la libertad de cátedra y la prohibición absoluta de censura previa del artículo 20.2.",
+                    "B. Únicamente el artículo 20, apartados 1, a) y d), y apartado 5.",
+                    "C. Exclusivamente el artículo 20, apartado 2 (censura previa) y apartado 3 (acceso a los medios de comunicación públicos).",
+                    "D. Ningún apartado del artículo 20 puede suspenderse en los estados de excepción o de sitio."
+                ],
+                correcta: 1,
+                explicacion: "El artículo 55.1 especifica con precisión quirúrgica que del artículo 20 sólo pueden suspenderse los «apartados 1, a) y d), y 5». Esto significa que pueden suspenderse: el derecho a expresar y difundir libremente los pensamientos, ideas y opiniones (art. 20.1.a), el derecho a comunicar o recibir libremente información veraz (art. 20.1.d) y la garantía de que el secuestro de publicaciones, grabaciones y otros medios de información sólo pueda acordarse por resolución judicial (art. 20.5). Quedan fuera de la suspensión la producción y creación literaria, artística, científica y técnica (20.1.b), la libertad de cátedra (20.1.c) y la prohibición de censura previa (20.2)."
+            },
+            {
+                id: 5,
+                articulo: "Artículo 55.1 CE",
+                pregunta: "5. Conforme al artículo 55.1 de la Constitución Española, respecto al derecho de reunión y asociación durante los estados de excepción o de sitio:",
+                opciones: [
+                    "A. Pueden suspenderse tanto el artículo 21 (reunión) como el artículo 22 (asociación).",
+                    "B. Puede suspenderse el artículo 21 (reunión y manifestación), pero NO el artículo 22 (asociación).",
+                    "C. Puede suspenderse el artículo 22 (asociación), pero NO el artículo 21 (reunión).",
+                    "D. Ninguno de los dos artículos puede ser objeto de suspensión."
+                ],
+                correcta: 1,
+                explicacion: "El artículo 55.1 incluye expresamente el «artículo 21» (derecho de reunión pacífica y sin armas y de manifestación), pero omite por completo el artículo 22 (derecho de asociación). Esta distinción entre el artículo 21 (suspendible) y el artículo 22 (insuspendible) es una trampa muy frecuente en los exámenes tipo test de oposiciones."
+            },
+            {
+                id: 6,
+                articulo: "Artículo 55.1 CE",
+                pregunta: "6. En materia laboral y sindical, ¿qué concretos apartados menciona el artículo 55.1 de la Constitución Española como susceptibles de suspensión en los estados de excepción o de sitio?",
+                opciones: [
+                    "A. El artículo 28, apartado 1 (libertad sindical), y el artículo 35, apartado 1 (derecho al trabajo).",
+                    "B. El artículo 28, apartado 2 (derecho de huelga), y el artículo 37, apartado 2 (derecho a adoptar medidas de conflicto colectivo).",
+                    "C. Todo el artículo 28 y todo el artículo 37 íntegramente.",
+                    "D. Únicamente el artículo 28, apartado 2 (derecho de huelga)."
+                ],
+                correcta: 1,
+                explicacion: "El artículo 55.1 precisa exactamente que pueden suspenderse el «artículo 28, apartado 2» (derecho a la huelga de los trabajadores para la defensa de sus intereses) y el «artículo 37, apartado 2» (derecho de los trabajadores y empresarios a adoptar medidas de conflicto colectivo). En cambio, NO son suspendibles ni la libertad sindical del artículo 28.1 ni el derecho a la negociación colectiva laboral del artículo 37.1."
+            },
+            {
+                id: 7,
+                articulo: "Artículo 55.2 CE",
+                pregunta: "7. Según el artículo 55.2 de la Constitución Española, respecto a la suspensión individual de determinados derechos en relación con las investigaciones correspondientes a la actuación de bandas armadas o elementos terroristas, ¿qué tipo de norma determinará la forma y los casos en que podrá realizarse?",
+                opciones: [
+                    "A. Una ley ordinaria de las Cortes Generales.",
+                    "B. Una ley orgánica.",
+                    "C. Un Real Decreto-ley aprobado por el Consejo de Ministros.",
+                    "D. Un Decreto Legislativo previa delegación parlamentaria."
+                ],
+                correcta: 1,
+                explicacion: "El artículo 55.2 comienza estableciendo literalmente: «Una ley orgánica podrá determinar la forma y los casos en que, de forma individual y con la necesaria intervención judicial y el adecuado control parlamentario, los derechos reconocidos en los artículos 17, apartado 2, y 18, apartados 2 y 3, pueden ser suspendidos para personas determinadas, en relación con las investigaciones correspondientes a la actuación de bandas armadas o elementos terroristas». La exigencia de «ley orgánica» es obligatoria y suele contrastarse en los exámenes con otras reservas de ley ordinaria."
+            },
+            {
+                id: 8,
+                articulo: "Artículo 55.2 CE",
+                pregunta: "8. De conformidad con el artículo 55.2 de la Constitución Española, ¿qué concretos derechos pueden ser suspendidos de forma individual para personas determinadas en investigaciones sobre bandas armadas o elementos terroristas?",
+                opciones: [
+                    "A. Los derechos reconocidos en el artículo 17 completo, el artículo 18 completo y el artículo 19.",
+                    "B. Los derechos reconocidos en los artículos 17, apartado 2, y 18, apartados 2 y 3.",
+                    "C. Los derechos reconocidos en los artículos 17, apartado 3, y 18, apartados 1 y 4.",
+                    "D. Únicamente el secreto de las comunicaciones del artículo 18, apartado 3."
+                ],
+                correcta: 1,
+                explicacion: "La suspensión individual del artículo 55.2 tiene un ámbito objetivo mucho más restringido que la suspensión general del artículo 55.1: únicamente afecta a tres preceptos muy concretos: 1) el artículo 17, apartado 2 (plazo máximo de duración de la detención preventiva); 2) el artículo 18, apartado 2 (inviolabilidad del domicilio); y 3) el artículo 18, apartado 3 (secreto de las comunicaciones). No alcanza a los demás apartados del artículo 17 (como la asistencia letrada del 17.3 o el habeas corpus del 17.4) ni al artículo 18.1 (honor, intimidad y propia imagen)."
+            },
+            {
+                id: 9,
+                articulo: "Artículo 55.2 CE",
+                pregunta: "9. Según el artículo 55.2 de la Constitución Española, ¿qué dos garantías institucionales exige la Constitución para que pueda aplicarse la suspensión individual de derechos en investigaciones relacionadas con bandas armadas o elementos terroristas?",
+                opciones: [
+                    "A. La autorización previa del Consejo de Estado y el informe vinculante del Ministerio Fiscal.",
+                    "B. La necesaria intervención judicial y el adecuado control parlamentario.",
+                    "C. La aprobación del Tribunal Constitucional y la ratificación del Defensor del Pueblo.",
+                    "D. La declaración previa del estado de alarma y el refrendo del Presidente del Gobierno."
+                ],
+                correcta: 1,
+                explicacion: "El artículo 55.2 exige literalmente que esta suspensión individual se realice «de forma individual y con la necesaria intervención judicial y el adecuado control parlamentario». Esta doble garantía (intervención judicial necesaria + control parlamentario adecuado) busca evitar cualquier abuso gubernativo o policial en la aplicación de la legislación antiterrorista."
+            },
+            {
+                id: 10,
+                articulo: "Artículo 55.2 CE",
+                pregunta: "10. Conforme al inciso final del artículo 55.2 de la Constitución Española, ¿qué consecuencia jurídica produce la utilización injustificada o abusiva de las facultades reconocidas en dicha ley orgánica?",
+                opciones: [
+                    "A. La nulidad automática de todas las actuaciones judiciales posteriores, sin responsabilidad personal de la autoridad actuante.",
+                    "B. Producirá responsabilidad penal, como violación de los derechos y libertades reconocidos por las leyes.",
+                    "C. Únicamente dará lugar a responsabilidad disciplinaria o administrativa ante el Ministerio del Interior.",
+                    "D. Acarreará exclusivamente la indemnización patrimonial del Estado conforme al artículo 106.2 de la Constitución."
+                ],
+                correcta: 1,
+                explicacion: "El último párrafo del artículo 55.2 establece de manera contundente: «La utilización injustificada o abusiva de las facultades reconocidas en dicha ley orgánica producirá responsabilidad penal, como violación de los derechos y libertades reconocidos por las leyes». Los tribunales de oposición suelen poner como distractores «responsabilidad administrativa», «responsabilidad disciplinaria» o «responsabilidad civil», cuando el texto constitucional tipifica expresamente «responsabilidad penal»."
+            }
+        ];
+
+        let idx = 0;
+        let hits = 0;
+        let misses = 0;
+        let selected = null;
+        let answered = false;
+
+        function render() {
+            const q = questions[idx];
+            document.getElementById("q-counter").textContent = "Pregunta " + (idx + 1) + " de " + questions.length;
+            document.getElementById("progress").style.width = (((idx + 1) / questions.length) * 100) + "%";
+            document.getElementById("article-badge").textContent = q.articulo;
+            document.getElementById("question-text").textContent = q.pregunta;
+
+            const container = document.getElementById("options-container");
+            container.innerHTML = "";
+
+            q.opciones.forEach(function (opt, i) {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "option-btn";
+                btn.textContent = opt;
+                btn.onclick = function () {
+                    if (!answered) {
+                        selected = i;
+                        document.getElementById("alert-box").style.display = "none";
+                        Array.from(container.children).forEach(function (el) {
+                            el.classList.remove("selected");
+                        });
+                        btn.classList.add("selected");
+                    }
+                };
+                container.appendChild(btn);
+            });
+
+            const fb = document.getElementById("feedback");
+            fb.className = "feedback-box";
+            document.getElementById("alert-box").style.display = "none";
+            document.getElementById("action-btn").textContent = "Comprobar";
+            answered = false;
+            selected = null;
+        }
+
+        function handleBtn() {
+            const q = questions[idx];
+            const alertBox = document.getElementById("alert-box");
+
+            if (!answered) {
+                if (selected === null) {
+                    alertBox.style.display = "block";
+                    return;
+                }
+                alertBox.style.display = "none";
+                answered = true;
+
+                const container = document.getElementById("options-container");
+                const buttons = Array.from(container.children);
+                const isCorrect = selected === q.correcta;
+
+                buttons.forEach(function (b) {
+                    b.disabled = true;
+                });
+
+                buttons[q.correcta].classList.add("correct");
+                if (!isCorrect) {
+                    buttons[selected].classList.add("incorrect");
+                }
+
+                if (isCorrect) {
+                    hits++;
+                } else {
+                    misses++;
+                }
+
+                document.getElementById("hits").textContent = hits;
+                document.getElementById("misses").textContent = misses;
+
+                const fb = document.getElementById("feedback");
+                fb.className = "feedback-box visible " + (isCorrect ? "ok" : "fail");
+                document.getElementById("feedback-status").textContent = isCorrect
+                    ? "¡Respuesta correcta!"
+                    : "Respuesta incorrecta.";
+                document.getElementById("feedback-correct").textContent = "Respuesta correcta: " + q.opciones[q.correcta];
+                document.getElementById("feedback-text").textContent = q.explicacion;
+
+                document.getElementById("action-btn").textContent =
+                    idx === questions.length - 1 ? "Ver resultados finales" : "Siguiente pregunta";
+            } else if (idx < questions.length - 1) {
+                idx++;
+                render();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            const pct = Math.round((hits / questions.length) * 100);
+            const container = document.getElementById("quiz-container");
+            container.innerHTML = "";
+
+            const wrapper = document.createElement("div");
+            wrapper.className = "results-screen";
+
+            const title = document.createElement("h2");
+            title.textContent = "¡Cuestionario finalizado!";
+            wrapper.appendChild(title);
+
+            const grid = document.createElement("div");
+            grid.className = "stats-grid";
+
+            const cardHits = document.createElement("div");
+            cardHits.className = "stat-card";
+            cardHits.innerHTML = '<div class="stat-label">Aciertos</div><div class="stat-value hits">' + hits + '</div>';
+
+            const cardMisses = document.createElement("div");
+            cardMisses.className = "stat-card";
+            cardMisses.innerHTML = '<div class="stat-label">Fallos</div><div class="stat-value misses">' + misses + '</div>';
+
+            const cardPct = document.createElement("div");
+            cardPct.className = "stat-card";
+            cardPct.innerHTML = '<div class="stat-label">Porcentaje de acierto</div><div class="stat-value ' +
+                (pct >= 50 ? 'pct-pass' : 'pct-fail') + '">' + pct + '%</div>';
+
+            grid.appendChild(cardHits);
+            grid.appendChild(cardMisses);
+            grid.appendChild(cardPct);
+            wrapper.appendChild(grid);
+
+            const restartBtn = document.createElement("button");
+            restartBtn.type = "button";
+            restartBtn.className = "action-btn";
+            restartBtn.textContent = "Reiniciar cuestionario";
+            restartBtn.onclick = function () {
+                location.reload();
+            };
+            wrapper.appendChild(restartBtn);
+
+            container.appendChild(wrapper);
+        }
+
+        render();
+    </script>
+</body>
+</html>

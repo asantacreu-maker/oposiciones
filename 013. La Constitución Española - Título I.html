@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Interactivo - Constitución Española (Título I · SERMAS)</title>
+    <style>
+        :root {
+            --bg-body: #f1f5f9;
+            --bg-card: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --primary: #1d4ed8;
+            --primary-hover: #1e40af;
+            --primary-light: #eff6ff;
+            --border: #e2e8f0;
+            --correct-bg: #dcfce7;
+            --correct-border: #16a34a;
+            --correct-text: #14532d;
+            --incorrect-bg: #fee2e2;
+            --incorrect-border: #dc2626;
+            --incorrect-text: #7f1d1d;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            min-height: 100vh;
+            padding: 2rem 1rem;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 820px;
+            margin: 0 auto;
+        }
+
+        .header-banner {
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .header-banner h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        .header-banner p {
+            font-size: 0.92rem;
+            color: var(--text-muted);
+            margin-top: 0.25rem;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border-radius: 14px;
+            box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 10px -6px rgba(15, 23, 42, 0.05);
+            padding: 2rem;
+            border: 1px solid var(--border);
+        }
+
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+            font-size: 0.92rem;
+        }
+
+        .q-counter {
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .scoreboard {
+            display: flex;
+            gap: 1.25rem;
+            font-weight: 600;
+        }
+
+        .score-hits {
+            color: #15803d;
+        }
+
+        .score-misses {
+            color: #b91c1c;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 10px;
+            background-color: #e2e8f0;
+            border-radius: 999px;
+            overflow: hidden;
+            margin-bottom: 1.75rem;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 5%;
+            background-color: var(--primary);
+            transition: width 0.3s ease;
+        }
+
+        .article-badge {
+            display: inline-block;
+            background-color: #e0e7ff;
+            color: #1e3a8a;
+            font-size: 0.78rem;
+            font-weight: 700;
+            padding: 0.25rem 0.65rem;
+            border-radius: 6px;
+            margin-bottom: 0.75rem;
+            letter-spacing: 0.02em;
+            text-transform: uppercase;
+        }
+
+        .question-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 1.5rem;
+            line-height: 1.5;
+        }
+
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.85rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .option-btn {
+            width: 100%;
+            text-align: left;
+            padding: 1rem 1.15rem;
+            background: #ffffff;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            font-size: 1rem;
+            color: var(--text-main);
+            cursor: pointer;
+            transition: all 0.18s ease;
+            font-family: inherit;
+            line-height: 1.45;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            border-color: #93c5fd;
+            background-color: #f8fafc;
+        }
+
+        .option-btn.selected {
+            border-color: var(--primary);
+            background-color: var(--primary-light);
+            font-weight: 600;
+        }
+
+        .option-btn.correct {
+            background-color: var(--correct-bg) !important;
+            border-color: var(--correct-border) !important;
+            color: var(--correct-text) !important;
+            font-weight: 600;
+        }
+
+        .option-btn.incorrect {
+            background-color: var(--incorrect-bg) !important;
+            border-color: var(--incorrect-border) !important;
+            color: var(--incorrect-text) !important;
+        }
+
+        .option-btn:disabled {
+            cursor: default;
+        }
+
+        .feedback-box {
+            display: none;
+            margin-top: 1.5rem;
+            padding: 1.25rem 1.35rem;
+            border-radius: 10px;
+            border-left: 5px solid;
+            font-size: 0.97rem;
+        }
+
+        .feedback-box.visible {
+            display: block;
+        }
+
+        .feedback-box.ok {
+            background-color: #f0fdf4;
+            border-left-color: #16a34a;
+            color: #14532d;
+        }
+
+        .feedback-box.fail {
+            background-color: #fef2f2;
+            border-left-color: #dc2626;
+            color: #7f1d1d;
+        }
+
+        .feedback-header {
+            font-size: 1.05rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+
+        .feedback-correct-answer {
+            font-weight: 600;
+            margin-bottom: 0.65rem;
+            display: block;
+            color: #0f172a;
+        }
+
+        .feedback-explanation {
+            color: #1e293b;
+            line-height: 1.65;
+            text-align: justify;
+        }
+
+        .action-btn {
+            width: 100%;
+            margin-top: 1.5rem;
+            padding: 0.95rem 1.5rem;
+            background-color: var(--primary);
+            color: #ffffff;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.05rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+            font-family: inherit;
+        }
+
+        .action-btn:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .alert-msg {
+            display: none;
+            margin-top: 1rem;
+            padding: 0.75rem 1rem;
+            background-color: #fef3c7;
+            border: 1px solid #f59e0b;
+            color: #92400e;
+            border-radius: 8px;
+            font-size: 0.92rem;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .results-screen {
+            text-align: center;
+            padding: 1rem 0.5rem;
+        }
+
+        .results-screen h2 {
+            font-size: 1.75rem;
+            color: #0f172a;
+            margin-bottom: 1.5rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.25rem 0.75rem;
+        }
+
+        .stat-label {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            font-weight: 600;
+            text-transform: uppercase;
+            margin-bottom: 0.4rem;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 800;
+        }
+
+        .stat-value.hits { color: #16a34a; }
+        .stat-value.misses { color: #dc2626; }
+        .stat-value.pct-pass { color: #1d4ed8; }
+        .stat-value.pct-fail { color: #dc2626; }
+
+        @media (max-width: 600px) {
+            .card { padding: 1.35rem; }
+            .stats-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header-banner">
+            <h1>La Constitución Española — Título I</h1>
+        </div>
+
+        <div id="quiz-container" class="card">
+            <div class="status-bar">
+                <span id="q-counter" class="q-counter">Pregunta 1 de 20</span>
+                <div class="scoreboard">
+                    <span class="score-hits">Aciertos: <span id="hits">0</span></span>
+                    <span class="score-misses">Fallos: <span id="misses">0</span></span>
+                </div>
+            </div>
+
+            <div class="progress-track">
+                <div id="progress" class="progress-fill"></div>
+            </div>
+
+            <span id="article-badge" class="article-badge">Artículo 10 CE</span>
+            <h2 id="question-text" class="question-title"></h2>
+
+            <div id="options-container" class="options-list"></div>
+
+            <div id="alert-box" class="alert-msg">Por favor, selecciona una de las cuatro opciones antes de comprobar.</div>
+
+            <div id="feedback" class="feedback-box">
+                <span id="feedback-status" class="feedback-header"></span>
+                <span id="feedback-correct" class="feedback-correct-answer"></span>
+                <p id="feedback-text" class="feedback-explanation"></p>
+            </div>
+
+            <button id="action-btn" type="button" class="action-btn" onclick="handleBtn()">Comprobar</button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                id: 1,
+                articulo: "Artículo 10.1 y 10.2 CE",
+                pregunta: "1. Según el artículo 10.2 de la Constitución Española, las normas relativas a los derechos fundamentales y a las libertades que la Constitución reconoce se interpretarán de conformidad con:",
+                opciones: [
+                    "A. La Declaración Universal de Derechos Humanos y los tratados y acuerdos internacionales sobre las mismas materias ratificados por España.",
+                    "B. Exclusivamente la jurisprudencia del Tribunal Supremo y los reglamentos de las Cortes Generales.",
+                    "C. La Carta de los Derechos Fundamentales de la Unión Europea y las directivas comunitarias, con carácter vinculante directo.",
+                    "D. Las leyes orgánicas aprobadas por el Congreso de los Diputados en cada legislatura."
+                ],
+                correcta: 0,
+                explicacion: "El artículo 10.2 CE establece un criterio hermenéutico esencial: «Las normas relativas a los derechos fundamentales y a las libertades que la Constitución reconoce se interpretarán de conformidad con la Declaración Universal de Derechos Humanos y los tratados y acuerdos internacionales sobre las mismas materias ratificados por España». Conviene recordar que esto no convierte a dichos textos en parámetro autónomo de inconstitucionalidad, sino en canon interpretativo de los derechos constitucionales, y que el apartado 1 consagra la dignidad de la persona como fundamento del orden político y de la paz social."
+            },
+            {
+                id: 2,
+                articulo: "Artículo 12 CE",
+                pregunta: "2. De acuerdo con el artículo 12 de la Constitución Española, ¿cuál es la edad de mayoría de edad de los españoles?",
+                opciones: [
+                    "A. Dieciocho años.",
+                    "B. Veintiún años.",
+                    "C. Dieciséis años, salvo emancipación.",
+                    "D. La que determine en cada momento una Ley Orgánica."
+                ],
+                correcta: 0,
+                explicacion: "El artículo 12 CE dispone de forma escueta y directa: «Los españoles son mayores de edad a los dieciocho años». Es un dato literal que suele aparecer en preguntas de encuadre del Capítulo Primero del Título I («De los españoles y los extranjeros»), junto con la adquisición y pérdida de la nacionalidad (art. 11) y la igualdad de los extranjeros en los términos de ley y tratados (art. 13)."
+            },
+            {
+                id: 3,
+                articulo: "Artículo 14 CE",
+                pregunta: "3. Según el artículo 14 de la Constitución Española, los españoles son iguales ante la ley, sin que pueda prevalecer discriminación alguna por razón de:",
+                opciones: [
+                    "A. Nacimiento, raza, sexo, religión, opinión o cualquier otra condición o circunstancia personal o social.",
+                    "B. Nacimiento, vecindad administrativa, patrimonio o titulación académica.",
+                    "C. Sexo, religión, ideología política o residencia en una Comunidad Autónoma.",
+                    "D. Edad, nacionalidad comunitaria, estado civil o afiliación sindical."
+                ],
+                correcta: 0,
+                explicacion: "El artículo 14 CE consagra el principio de igualdad ante la ley y prohíbe expresamente la discriminación por razón de «nacimiento, raza, sexo, religión, opinión o cualquier otra condición o circunstancia personal o social». En oposiciones es muy importante recordar que el artículo 14 se ubica en el Capítulo Segundo del Título I, pero ANTES de la Sección 1.ª, por lo que no goza del recurso de amparo por la vía del artículo 53.2 en sí mismo considerado (aunque sí se proyecta sobre los derechos de los arts. 15 a 29 y 30) ni de la tramitación agravada del art. 168."
+            },
+            {
+                id: 4,
+                articulo: "Artículo 15 CE",
+                pregunta: "4. Conforme al artículo 15 de la Constitución Española, ¿qué queda abolido en España, salvo lo que puedan disponer las leyes penales militares para tiempos de guerra?",
+                opciones: [
+                    "A. La pena de muerte.",
+                    "B. La prisión permanente revisable.",
+                    "C. La incomunicación judicial de detenidos.",
+                    "D. La expulsión de ciudadanos de la Unión Europea."
+                ],
+                correcta: 0,
+                explicacion: "El artículo 15 CE reconoce el derecho a la vida y a la integridad física y moral, prohíbe en ningún caso la tortura ni los tratos o penas inhumanos o degradantes y añade: «Queda abolida la pena de muerte, salvo lo que puedan disponer las leyes penales militares para tiempos de guerra». En las oposiciones conviene destacar que el artículo 15 es el primer artículo de la Sección 1.ª del Capítulo Segundo del Título I, por lo que goza de tutela reforzada (recurso de amparo, reserva de Ley Orgánica y procedimiento agravado de reforma del art. 168)."
+            },
+            {
+                id: 5,
+                articulo: "Artículo 17.2 CE",
+                pregunta: "5. Según el artículo 17.2 de la Constitución Española, ¿cuál es el plazo máximo de duración de la detención preventiva antes de que el detenido sea puesto en libertad o a disposición de la autoridad judicial?",
+                opciones: [
+                    "A. Setenta y dos horas.",
+                    "B. Veinticuatro horas.",
+                    "C. Cuarenta y ocho horas.",
+                    "D. Cinco días hábiles."
+                ],
+                correcta: 0,
+                explicacion: "El artículo 17.2 CE establece literalmente: «La detención preventiva no podrá durar más del tiempo estrictamente necesario para la realización de las averiguaciones tendentes al esclarecimiento de los hechos, y, en todo caso, en el plazo máximo de setenta y dos horas, el detenido deberá ser puesto en libertad o a disposición de la autoridad judicial». Además, el artículo 17.4 regula el procedimiento de habeas corpus para lograr la inmediata puesta a disposición judicial de toda persona detenida ilegalmente."
+            },
+            {
+                id: 6,
+                articulo: "Artículo 18.2 y 18.3 CE",
+                pregunta: "6. Conforme al artículo 18 de la Constitución Española, ¿en qué supuestos puede realizarse una entrada o registro en domicilio o una intervención de las comunicaciones postales, telegráficas o telefónicas?",
+                opciones: [
+                    "A. Con resolución judicial, salvo en caso de flagrante delito (para el domicilio), y en todo caso por resolución judicial (para las comunicaciones).",
+                    "B. Mediante orden motivada del Ministerio del Interior o del Delegado del Gobierno, con dación de cuenta posterior al juez.",
+                    "C. Únicamente mediante autorización expresa del Defensor del Pueblo o del Fiscal General del Estado.",
+                    "D. Sin necesidad de resolución judicial cuando exista alerta sanitaria declarada por el Ministerio de Sanidad."
+                ],
+                correcta: 0,
+                explicacion: "El artículo 18.2 CE declara la inviolabilidad del domicilio y exige consentimiento del titular o resolución judicial, «salvo en caso de flagrante delito». Por su parte, el artículo 18.3 CE garantiza el secreto de las comunicaciones (postales, telegráficas y telefónicas), «salvo resolución judicial». En el ámbito sanitario y administrativo de oposiciones (como SERMAS), este matiz es clave: la inspección o entrada en un domicilio particular por motivos de salud pública exige consentimiento o resolución judicial, salvo flagrante delito."
+            },
+            {
+                id: 7,
+                articulo: "Artículo 20 CE",
+                pregunta: "7. De acuerdo con el artículo 20.2 y 20.5 de la Constitución Española, ¿cómo se protegen la libertad de expresión y de información y el secuestro de publicaciones?",
+                opciones: [
+                    "A. El ejercicio de estos derechos no puede restringirse mediante ningún tipo de censura previa, y sólo podrá acordarse el secuestro de publicaciones en virtud de resolución judicial.",
+                    "B. Cabe la censura previa administrativa en tiempos de crisis sanitaria, y el secuestro puede acordarlo el Gobierno por decreto.",
+                    "C. La libertad de expresión admite censura previa por razones de orden público, y el secuestro lo acuerda el Ministerio Fiscal.",
+                    "D. El secuestro de publicaciones puede acordarse por la autoridad gubernativa con ratificación judicial en setenta y dos horas."
+                ],
+                correcta: 0,
+                explicacion: "El artículo 20.2 CE prohíbe de forma absoluta la censura previa («El ejercicio de estos derechos no puede restringirse mediante ningún tipo de censura previa»), y el artículo 20.5 CE dispone que «Sólo podrá acordarse el secuestro de publicaciones, grabaciones y otros medios de información en virtud de resolución judicial». Además, el artículo 20.4 fija los límites de estos derechos (el respeto a los demás derechos del Título I, especialmente honor, intimidad, propia imagen y protección de la juventud y de la infancia)."
+            },
+            {
+                id: 8,
+                articulo: "Artículo 21 CE",
+                pregunta: "8. Según el artículo 21 de la Constitución Española, ¿cuándo se requiere comunicación previa a la autoridad para la celebración de reuniones en lugares de tránsito público y manifestaciones?",
+                opciones: [
+                    "A. Siempre, y sólo podrán prohibirse cuando existan razones fundadas de alteración del orden público, con peligro para personas o bienes.",
+                    "B. Únicamente cuando se prevea una asistencia superior a quinientas personas, y podrán prohibirse por simple conveniencia administrativa.",
+                    "C. Nunca, salvo que se convoquen en las inmediaciones de hospitales o centros educativos.",
+                    "D. Sólo durante los fines de semana y festivos, requiriendo autorización expresa previa del Ayuntamiento."
+                ],
+                correcta: 0,
+                explicacion: "El artículo 21.1 CE reconoce el derecho de reunión pacífica y sin armas, que no necesitará autorización previa. En los lugares de tránsito público y manifestaciones (art. 21.2 CE) se dará comunicación previa a la autoridad, que solo podrá prohibirlas cuando existan razones fundadas de alteración del orden público, con peligro para personas o bienes. Fíjate en la diferencia terminológica clásica de examen: no es «autorización previa», sino «comunicación previa»."
+            },
+            {
+                id: 9,
+                articulo: "Artículo 24 CE",
+                pregunta: "9. Conforme al artículo 24.2 de la Constitución Española, ¿cuál de los siguientes NO figura entre los derechos garantizados en el proceso?",
+                opciones: [
+                    "A. El derecho a la doble instancia penal obligatoria en todo tipo de delitos leves mediante jurado popular.",
+                    "B. El derecho al Juez ordinario predeterminado por la ley.",
+                    "C. El derecho a la defensa y a la asistencia de letrado.",
+                    "D. El derecho a no declarar contra sí mismo y a no confesarse culpable."
+                ],
+                correcta: 0,
+                explicacion: "El artículo 24.2 CE enumera las garantías del proceso: Juez ordinario predeterminado por la ley, defensa y asistencia de letrado, ser informados de la acusación formulada, proceso público sin dilaciones indebidas y con todas las garantías, utilizar los medios de prueba pertinentes, no declarar contra sí mismo, no confesarse culpable y presunción de inocencia. El Tribunal del Jurado se regula en el artículo 125 CE y el derecho a la doble instancia penal se canaliza a través del sistema de recursos previsto en las leyes procesales y tratados internacionales (art. 10.2 CE)."
+            },
+            {
+                id: 10,
+                articulo: "Artículo 27 CE",
+                pregunta: "10. Según el artículo 27.4 de la Constitución Española, ¿qué características tiene la enseñanza básica?",
+                opciones: [
+                    "A. Es obligatoria y gratuita.",
+                    "B. Es voluntaria y gratuita en centros públicos.",
+                    "C. Es obligatoria y de coste compartido mediante concierto.",
+                    "D. Es gratuita únicamente hasta los doce años."
+                ],
+                correcta: 0,
+                explicacion: "El artículo 27.4 CE dispone literalmente: «La enseñanza básica es obligatoria y gratuita». El artículo 27 se sitúa en la Sección 1.ª del Capítulo Segundo del Título I, por lo que la libertad de enseñanza y el derecho a la educación gozan de protección reforzada, y los poderes públicos ayudan a los centros docentes que reúnan los requisitos que la ley establezca (art. 27.9)."
+            },
+            {
+                id: 11,
+                articulo: "Artículo 28 CE",
+                pregunta: "11. De acuerdo con el artículo 28 de la Constitución Española, ¿qué particularidad presenta el derecho a la sindicación y el derecho a la huelga?",
+                opciones: [
+                    "A. La ley podrá limitar o exceptuar el ejercicio de la sindicación a las Fuerzas o Institutos armados, y la huelga se reconoce con las garantías precisas para asegurar el mantenimiento de los servicios esenciales de la comunidad.",
+                    "B. Ambos derechos son absolutos y no admiten limitaciones ni servicios mínimos en el sector sanitario público.",
+                    "C. El derecho de huelga corresponde únicamente a los trabajadores por cuenta ajena del sector privado, quedando excluido el personal estatutario.",
+                    "D. El derecho a la sindicación requiere autorización previa del Ministerio de Trabajo para cada sección sindical."
+                ],
+                correcta: 0,
+                explicacion: "El artículo 28.1 CE reconoce la libertad sindical, pudiendo la ley limitar o exceptuar su ejercicio a las Fuerzas o Institutos armados o a los demás Cuerpos sometidos a disciplina militar y regulando las peculiaridades de su ejercicio para los funcionarios públicos. El artículo 28.2 CE reconoce el derecho a la huelga de los trabajadores para la defensa de sus intereses, exigiendo que la ley que regule su ejercicio establezca las garantías precisas para asegurar el mantenimiento de los servicios esenciales de la comunidad (especialmente relevante en el SERMAS)."
+            },
+            {
+                id: 12,
+                articulo: "Artículo 30 CE",
+                pregunta: "12. Según el artículo 30 de la Constitución Española, ¿en qué Capítulo y Sección se encuadra el derecho de los españoles a defender a España y la objeción de conciencia?",
+                opciones: [
+                    "A. En el Capítulo Segundo, Sección 2.ª («De los derechos y deberes de los ciudadanos»).",
+                    "B. En el Capítulo Segundo, Sección 1.ª («De los derechos fundamentales y de las libertades públicas»).",
+                    "C. En el Capítulo Tercero («De los principios rectores de la política social y económica»).",
+                    "D. En el Capítulo Primero («De los españoles y los extranjeros»)."
+                ],
+                correcta: 0,
+                explicacion: "El artículo 30 CE abre la Sección 2.ª del Capítulo Segundo del Título I («De los derechos y deberes de los ciudadanos»). Regula el derecho y deber de defender a España, las obligaciones militares de los españoles (que la ley fijará), la objeción de conciencia y las causas de exención del servicio militar obligatorio, así como los deberes en casos de grave riesgo, catástrofe o calamidad pública."
+            },
+            {
+                id: 13,
+                articulo: "Artículo 33 CE",
+                pregunta: "13. Conforme al artículo 33 de la Constitución Española, ¿nadie podrá ser privado de sus bienes y derechos sino por causa justificada de utilidad pública o interés social, mediante:",
+                opciones: [
+                    "A. La correspondiente indemnización y de conformidad con lo dispuesto por las leyes.",
+                    "B. Acuerdo del Consejo de Ministros, sin necesidad de indemnización si es por emergencia sanitaria.",
+                    "C. Resolución administrativa firme, con compensación fiscal en el Impuesto sobre Sociedades.",
+                    "D. Ley Orgánica aprobada por mayoría absoluta de ambas Cámaras."
+                ],
+                correcta: 0,
+                explicacion: "El artículo 33.3 CE recoge la garantía expropiatoria: «Nadie podrá ser privado de sus bienes y derechos sino por causa justificada de utilidad pública o interés social, mediante la correspondiente indemnización y de conformidad con lo dispuesto por las leyes». Al pertenecer a la Sección 2.ª del Capítulo Segundo, la propiedad privada no se protege mediante recurso de amparo directo del art. 53.2, aunque sí goza de reserva de ley (art. 53.1) y del control jurisdiccional ordinario y constitucional."
+            },
+            {
+                id: 14,
+                articulo: "Artículo 43.1 CE (SERMAS)",
+                pregunta: "14. Según el artículo 43.1 de la Constitución Española, ¿qué derecho reconoce expresamente a todos los españoles?",
+                opciones: [
+                    "A. El derecho a la protección de la salud.",
+                    "B. El derecho a la asistencia sanitaria gratuita universal en todo caso, sin copago alguno.",
+                    "C. El derecho a la libre elección de médico especialista en cualquier centro privado con cargo a los Presupuestos Generales.",
+                    "D. El derecho a una prestación económica vitalicia por incapacidad temporal."
+                ],
+                correcta: 0,
+                explicacion: "El artículo 43.1 CE establece literalmente: «Se reconoce el derecho a la protección de la salud». En los exámenes del SERMAS es muy frecuente contrastar la literalidad del precepto con opciones trampa que añaden adjetivos no recogidos en el texto constitucional (como «gratuita universal» o «libre elección en la sanidad privada»). El precepto se ubica en el Capítulo Tercero del Título I («De los principios rectores de la política social y económica»)."
+            },
+            {
+                id: 15,
+                articulo: "Artículo 43.2 CE (SERMAS)",
+                pregunta: "15. De conformidad con el artículo 43.2 de la Constitución Española, ¿a quiénes compete organizar y tutelar la salud pública a través de medidas preventivas y de las prestaciones y servicios necesarios?",
+                opciones: [
+                    "A. A los poderes públicos.",
+                    "B. Exclusivamente a la Administración General del Estado a través del Ministerio de Sanidad.",
+                    "C. A los Colegios Profesionales sanitarios y a las Mutuas Colaboradoras con la Seguridad Social.",
+                    "D. A las Comunidades Autónomas mediante decreto-ley sin intervención estatal."
+                ],
+                correcta: 0,
+                explicacion: "El artículo 43.2 CE dispone literalmente: «Compete a los poderes públicos organizar y tutelar la salud pública a través de medidas preventivas y de las prestaciones y servicios necesarios. La ley establecerá los derechos y deberes de todos al respecto». En el marco del Estado autonómico y del SNS (y en concreto del SERMAS en la Comunidad de Madrid), este mandato se articula mediante la Ley 14/1986, General de Sanidad, y la normativa autonómica correspondiente, respetando el reparto competencial del art. 149.1.16.ª CE."
+            },
+            {
+                id: 16,
+                articulo: "Artículo 43.3 CE (SERMAS)",
+                pregunta: "16. Según el artículo 43.3 de la Constitución Española, ¿qué deben fomentar los poderes públicos en estrecha relación con la protección de la salud?",
+                opciones: [
+                    "A. La educación sanitaria, la educación física y el deporte, así como facilitar la adecuada utilización del ocio.",
+                    "B. La privatización de los hospitales comarcales y la concertación obligatoria de seguros médicos.",
+                    "C. La creación de un cuerpo único estatal de policía sanitaria con competencias penales.",
+                    "D. La supresión de los regímenes especiales de Seguridad Social."
+                ],
+                correcta: 0,
+                explicacion: "El artículo 43.3 CE establece literalmente: «Los poderes públicos fomentarán la educación sanitaria, la educación física y el deporte. Asimismo facilitarán la adecuada utilización del ocio». Esta vertiente preventiva y promocional complementa la tutela asistencial del apartado 2 y es un clásico en los temarios comunes de oposiciones sanitarias."
+            },
+            {
+                id: 17,
+                articulo: "Artículo 43 y 53.3 CE (SERMAS)",
+                pregunta: "17. Teniendo en cuenta el artículo 53.3 de la Constitución Española, ¿cuál es el alcance jurídico del derecho a la protección de la salud reconocido en el artículo 43?",
+                opciones: [
+                    "A. Como principio rector del Capítulo III, informa la legislación positiva, la práctica judicial y la actuación de los poderes públicos, y sólo puede ser alegado ante la Jurisdicción ordinaria de acuerdo con lo que dispongan las leyes que lo desarrollen.",
+                    "B. Al ser un derecho fundamental de la Sección 1.ª del Capítulo II, permite acudir directamente en recurso de amparo ante el Tribunal Constitucional sin ley de desarrollo.",
+                    "C. Es un derecho de aplicación directa e inmediata que vincula a los particulares sin mediación legislativa.",
+                    "D. Carece de eficacia jurídica alguna hasta que se apruebe una Ley Orgánica específica."
+                ],
+                correcta: 0,
+                explicacion: "El artículo 43 pertenece al Capítulo Tercero del Título I, por lo que su eficacia jurídica se rige por el artículo 53.3 CE: «El reconocimiento, el respeto y la protección de los principios reconocidos en el Capítulo tercero informarán la legislación positiva, la práctica judicial y la actuación de los poderes públicos. Sólo podrán ser alegados ante la Jurisdicción ordinaria de acuerdo con lo que dispongan las leyes que los desarrollen». Por ello, no cabe el recurso de amparo constitucional autónomo por infracción aislada del art. 43 (salvo conexión con otros derechos como el art. 15 o el art. 14)."
+            },
+            {
+                id: 18,
+                articulo: "Artículo 53.1 y 53.2 CE",
+                pregunta: "18. De acuerdo con el artículo 53.2 de la Constitución Española, ¿qué derechos y libertades son susceptibles de tutela mediante un procedimiento basado en los principios de preferencia y sumariedad ante los Tribunales ordinarios y, en su caso, a través del recurso de amparo ante el Tribunal Constitucional?",
+                opciones: [
+                    "A. Los reconocidos en el artículo 14 y en la Sección primera del Capítulo segundo (artículos 15 a 29), además de la objeción de conciencia del artículo 30.",
+                    "B. Todos los derechos y principios recogidos en el Título I de la Constitución, incluidos los del Capítulo tercero.",
+                    "C. Únicamente los derechos de la Sección segunda del Capítulo segundo (artículos 30 a 38).",
+                    "D. Exclusivamente los derechos fundamentales regulados mediante Ley Orgánica por el Congreso."
+                ],
+                correcta: 0,
+                explicacion: "El artículo 53.2 CE delimita el ámbito del procedimiento preferente y sumario y del recurso de amparo: «Cualquier ciudadano podrá recabar la tutela de las libertades y derechos reconocidos en el artículo 14 y la Sección primera del Capítulo segundo ante los Tribunales ordinarios por un procedimiento basado en los principios de preferencia y sumariedad y, en su caso, a través del recurso de amparo ante el Tribunal Constitucional. Este último recurso será aplicable a la objeción de conciencia reconocida en el artículo 30». Es una de las preguntas de mayor rentabilidad en cualquier oposición."
+            },
+            {
+                id: 19,
+                articulo: "Artículo 54 CE",
+                pregunta: "19. Según el artículo 54 de la Constitución Española, ¿qué figura se regula como alto comisionado de las Cortes Generales, designado por éstas para la defensa de los derechos comprendidos en el Título I?",
+                opciones: [
+                    "A. El Defensor del Pueblo.",
+                    "B. El Consejo de Estado.",
+                    "C. El Tribunal de Cuentas.",
+                    "D. El Ministerio Fiscal."
+                ],
+                correcta: 0,
+                explicacion: "El artículo 54 CE establece literalmente: «Una ley orgánica regulará la institución del Defensor del Pueblo, como alto comisionado de las Cortes Generales, designado por éstas para la defensa de los derechos comprendidos en este Título, a cuyo efecto podrá supervisar la actividad de la Administración, dando cuenta a las Cortes Generales». Su desarrollo normativo se encuentra en la Ley Orgánica 3/1981, de 6 de abril, del Defensor del Pueblo."
+            },
+            {
+                id: 20,
+                articulo: "Artículo 55.1 y 55.2 CE",
+                pregunta: "20. Conforme al artículo 55.1 de la Constitución Española, ¿qué derechos pueden ser suspendidos cuando se acuerde la declaración del estado de excepción o de sitio en los términos previstos en la Constitución?",
+                opciones: [
+                    "A. Los derechos de los artículos 17, 18.2 y 18.3, 19, 20.1.a) y d) y 20.5, 21, 28.2 y 37.2 (con la salvedad de que el art. 17.3 sólo se suspende en estado de sitio).",
+                    "B. Todos los derechos del Título I sin excepción, incluido el derecho a la vida del artículo 15.",
+                    "C. Únicamente el derecho a la protección de la salud del artículo 43 y el derecho a la propiedad del artículo 33.",
+                    "D. Los derechos de los artículos 14, 15, 24 y 27, previa autorización del Tribunal Constitucional."
+                ],
+                correcta: 0,
+                explicacion: "El artículo 55.1 CE enumera los derechos susceptibles de suspensión colectiva durante el estado de excepción o de sitio (nunca durante el estado de alarma): libertad y seguridad (art. 17, con la precisión de que el apartado 3 —derechos del detenido— queda excluido en el estado de excepción), inviolabilidad del domicilio y secreto de las comunicaciones (art. 18.2 y 3), libertad de residencia y circulación (art. 19), libertades de expresión e información y secuestro de publicaciones (art. 20.1.a y d y 20.5), reunión y manifestación (art. 21), huelga (art. 28.2) y conflicto colectivo (art. 37.2). El artículo 55.2 regula, por su parte, la suspensión individual para bandas armadas o elementos terroristas."
+            }
+        ];
+
+        let idx = 0;
+        let hits = 0;
+        let misses = 0;
+        let selected = null;
+        let answered = false;
+
+        function render() {
+            const q = questions[idx];
+            document.getElementById("q-counter").textContent = "Pregunta " + (idx + 1) + " de " + questions.length;
+            document.getElementById("progress").style.width = (((idx + 1) / questions.length) * 100) + "%";
+            document.getElementById("article-badge").textContent = q.articulo;
+            document.getElementById("question-text").textContent = q.pregunta;
+
+            const container = document.getElementById("options-container");
+            container.innerHTML = "";
+
+            q.opciones.forEach(function (opt, i) {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "option-btn";
+                btn.textContent = opt;
+                btn.onclick = function () {
+                    if (!answered) {
+                        selected = i;
+                        document.getElementById("alert-box").style.display = "none";
+                        Array.from(container.children).forEach(function (el) {
+                            el.classList.remove("selected");
+                        });
+                        btn.classList.add("selected");
+                    }
+                };
+                container.appendChild(btn);
+            });
+
+            const fb = document.getElementById("feedback");
+            fb.className = "feedback-box";
+            document.getElementById("alert-box").style.display = "none";
+            document.getElementById("action-btn").textContent = "Comprobar";
+            answered = false;
+            selected = null;
+        }
+
+        function handleBtn() {
+            const q = questions[idx];
+            const alertBox = document.getElementById("alert-box");
+
+            if (!answered) {
+                if (selected === null) {
+                    alertBox.style.display = "block";
+                    return;
+                }
+                alertBox.style.display = "none";
+                answered = true;
+
+                const container = document.getElementById("options-container");
+                const buttons = Array.from(container.children);
+                const isCorrect = selected === q.correcta;
+
+                buttons.forEach(function (b) {
+                    b.disabled = true;
+                });
+
+                buttons[q.correcta].classList.add("correct");
+                if (!isCorrect) {
+                    buttons[selected].classList.add("incorrect");
+                }
+
+                if (isCorrect) {
+                    hits++;
+                } else {
+                    misses++;
+                }
+
+                document.getElementById("hits").textContent = hits;
+                document.getElementById("misses").textContent = misses;
+
+                const fb = document.getElementById("feedback");
+                fb.className = "feedback-box visible " + (isCorrect ? "ok" : "fail");
+                document.getElementById("feedback-status").textContent = isCorrect
+                    ? "¡Respuesta correcta!"
+                    : "Respuesta incorrecta.";
+                document.getElementById("feedback-correct").textContent = "Respuesta correcta: " + q.opciones[q.correcta];
+                document.getElementById("feedback-text").textContent = q.explicacion;
+
+                document.getElementById("action-btn").textContent =
+                    idx === questions.length - 1 ? "Ver resultados finales" : "Siguiente pregunta";
+            } else if (idx < questions.length - 1) {
+                idx++;
+                render();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            const pct = Math.round((hits / questions.length) * 100);
+            const container = document.getElementById("quiz-container");
+            container.innerHTML = "";
+
+            const wrapper = document.createElement("div");
+            wrapper.className = "results-screen";
+
+            const title = document.createElement("h2");
+            title.textContent = "¡Cuestionario finalizado!";
+            wrapper.appendChild(title);
+
+            const grid = document.createElement("div");
+            grid.className = "stats-grid";
+
+            const cardHits = document.createElement("div");
+            cardHits.className = "stat-card";
+            cardHits.innerHTML = '<div class="stat-label">Aciertos</div><div class="stat-value hits">' + hits + '</div>';
+
+            const cardMisses = document.createElement("div");
+            cardMisses.className = "stat-card";
+            cardMisses.innerHTML = '<div class="stat-label">Fallos</div><div class="stat-value misses">' + misses + '</div>';
+
+            const cardPct = document.createElement("div");
+            cardPct.className = "stat-card";
+            cardPct.innerHTML = '<div class="stat-label">Porcentaje de acierto</div><div class="stat-value ' +
+                (pct >= 50 ? 'pct-pass' : 'pct-fail') + '">' + pct + '%</div>';
+
+            grid.appendChild(cardHits);
+            grid.appendChild(cardMisses);
+            grid.appendChild(cardPct);
+            wrapper.appendChild(grid);
+
+            const restartBtn = document.createElement("button");
+            restartBtn.type = "button";
+            restartBtn.className = "action-btn";
+            restartBtn.textContent = "Reiniciar cuestionario";
+            restartBtn.onclick = function () {
+                location.reload();
+            };
+            wrapper.appendChild(restartBtn);
+
+            container.appendChild(wrapper);
+        }
+
+        render();
+    </script>
+</body>
+</html>

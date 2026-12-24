@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Interactivo - Constitución Española (Artículo 116)</title>
+    <style>
+        :root {
+            --bg-body: #f1f5f9;
+            --bg-card: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --primary: #1d4ed8;
+            --primary-hover: #1e40af;
+            --primary-light: #eff6ff;
+            --border: #e2e8f0;
+            --correct-bg: #dcfce7;
+            --correct-border: #16a34a;
+            --correct-text: #14532d;
+            --incorrect-bg: #fee2e2;
+            --incorrect-border: #dc2626;
+            --incorrect-text: #7f1d1d;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            min-height: 100vh;
+            padding: 2rem 1rem;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 820px;
+            margin: 0 auto;
+        }
+
+        .header-banner {
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .header-banner h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        .header-banner p {
+            font-size: 0.92rem;
+            color: var(--text-muted);
+            margin-top: 0.25rem;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border-radius: 14px;
+            box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 10px -6px rgba(15, 23, 42, 0.05);
+            padding: 2rem;
+            border: 1px solid var(--border);
+        }
+
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+            font-size: 0.92rem;
+        }
+
+        .q-counter {
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .scoreboard {
+            display: flex;
+            gap: 1.25rem;
+            font-weight: 600;
+        }
+
+        .score-hits {
+            color: #15803d;
+        }
+
+        .score-misses {
+            color: #b91c1c;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 10px;
+            background-color: #e2e8f0;
+            border-radius: 999px;
+            overflow: hidden;
+            margin-bottom: 1.75rem;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 10%;
+            background-color: var(--primary);
+            transition: width 0.3s ease;
+        }
+
+        .article-badge {
+            display: inline-block;
+            background-color: #e0e7ff;
+            color: #1e3a8a;
+            font-size: 0.78rem;
+            font-weight: 700;
+            padding: 0.25rem 0.65rem;
+            border-radius: 6px;
+            margin-bottom: 0.75rem;
+            letter-spacing: 0.02em;
+            text-transform: uppercase;
+        }
+
+        .question-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 1.5rem;
+            line-height: 1.5;
+        }
+
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.85rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .option-btn {
+            width: 100%;
+            text-align: left;
+            padding: 1rem 1.15rem;
+            background: #ffffff;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            font-size: 1rem;
+            color: var(--text-main);
+            cursor: pointer;
+            transition: all 0.18s ease;
+            font-family: inherit;
+            line-height: 1.45;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            border-color: #93c5fd;
+            background-color: #f8fafc;
+        }
+
+        .option-btn.selected {
+            border-color: var(--primary);
+            background-color: var(--primary-light);
+            font-weight: 600;
+        }
+
+        .option-btn.correct {
+            background-color: var(--correct-bg) !important;
+            border-color: var(--correct-border) !important;
+            color: var(--correct-text) !important;
+            font-weight: 600;
+        }
+
+        .option-btn.incorrect {
+            background-color: var(--incorrect-bg) !important;
+            border-color: var(--incorrect-border) !important;
+            color: var(--incorrect-text) !important;
+        }
+
+        .option-btn:disabled {
+            cursor: default;
+        }
+
+        .feedback-box {
+            display: none;
+            margin-top: 1.5rem;
+            padding: 1.25rem 1.35rem;
+            border-radius: 10px;
+            border-left: 5px solid;
+            font-size: 0.97rem;
+        }
+
+        .feedback-box.visible {
+            display: block;
+        }
+
+        .feedback-box.ok {
+            background-color: #f0fdf4;
+            border-left-color: #16a34a;
+            color: #14532d;
+        }
+
+        .feedback-box.fail {
+            background-color: #fef2f2;
+            border-left-color: #dc2626;
+            color: #7f1d1d;
+        }
+
+        .feedback-header {
+            font-size: 1.05rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+
+        .feedback-correct-answer {
+            font-weight: 600;
+            margin-bottom: 0.65rem;
+            display: block;
+            color: #0f172a;
+        }
+
+        .feedback-explanation {
+            color: #1e293b;
+            line-height: 1.65;
+            text-align: justify;
+        }
+
+        .action-btn {
+            width: 100%;
+            margin-top: 1.5rem;
+            padding: 0.95rem 1.5rem;
+            background-color: var(--primary);
+            color: #ffffff;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.05rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+            font-family: inherit;
+        }
+
+        .action-btn:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .alert-msg {
+            display: none;
+            margin-top: 1rem;
+            padding: 0.75rem 1rem;
+            background-color: #fef3c7;
+            border: 1px solid #f59e0b;
+            color: #92400e;
+            border-radius: 8px;
+            font-size: 0.92rem;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .results-screen {
+            text-align: center;
+            padding: 1rem 0.5rem;
+        }
+
+        .results-screen h2 {
+            font-size: 1.75rem;
+            color: #0f172a;
+            margin-bottom: 1.5rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.25rem 0.75rem;
+        }
+
+        .stat-label {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            font-weight: 600;
+            text-transform: uppercase;
+            margin-bottom: 0.4rem;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 800;
+        }
+
+        .stat-value.hits { color: #16a34a; }
+        .stat-value.misses { color: #dc2626; }
+        .stat-value.pct-pass { color: #1d4ed8; }
+        .stat-value.pct-fail { color: #dc2626; }
+
+        @media (max-width: 600px) {
+            .card { padding: 1.35rem; }
+            .stats-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header-banner">
+            <h1>La Constitución Española - Título V (Artículo 116)</h1>
+        </div>
+
+        <div id="quiz-container" class="card">
+            <div class="status-bar">
+                <span id="q-counter" class="q-counter">Pregunta 1 de 10</span>
+                <div class="scoreboard">
+                    <span class="score-hits">Aciertos: <span id="hits">0</span></span>
+                    <span class="score-misses">Fallos: <span id="misses">0</span></span>
+                </div>
+            </div>
+
+            <div class="progress-track">
+                <div id="progress" class="progress-fill"></div>
+            </div>
+
+            <span id="article-badge" class="article-badge">Artículo 116.1 CE</span>
+            <h2 id="question-text" class="question-title"></h2>
+
+            <div id="options-container" class="options-list"></div>
+
+            <div id="alert-box" class="alert-msg">Por favor, selecciona una de las cuatro opciones antes de comprobar.</div>
+
+            <div id="feedback" class="feedback-box">
+                <span id="feedback-status" class="feedback-header"></span>
+                <span id="feedback-correct" class="feedback-correct-answer"></span>
+                <p id="feedback-text" class="feedback-explanation"></p>
+            </div>
+
+            <button id="action-btn" type="button" class="action-btn" onclick="handleBtn()">Comprobar</button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                id: 1,
+                articulo: "Artículo 116.1 CE",
+                pregunta: "1. Según el artículo 116.1 de la Constitución Española, ¿qué tipo de norma regulará los estados de alarma, de excepción y de sitio, así como las competencias y limitaciones correspondientes?",
+                opciones: [
+                    "A. Una ley orgánica.",
+                    "B. Una ley ordinaria de las Cortes Generales.",
+                    "C. Un Real Decreto-ley aprobado por el Consejo de Ministros.",
+                    "D. Un Reglamento conjunto del Congreso de los Diputados y del Senado."
+                ],
+                correcta: 0,
+                explicacion: "El artículo 116.1 de la Constitución Española establece literalmente: «Una ley orgánica regulará los estados de alarma, de excepción y de sitio, y las competencias y limitaciones correspondientes». En cumplimiento de este mandato constitucional se dictó la Ley Orgánica 4/1981, de 1 de junio, de los estados de alarma, excepción y sitio. En los exámenes tipo test es muy habitual preguntar qué rango normativo exige el artículo 116.1 para regular estos tres estados."
+            },
+            {
+                id: 2,
+                articulo: "Artículo 116.2 CE",
+                pregunta: "2. De conformidad con el artículo 116.2 de la Constitución Española, ¿quién declara el estado de alarma, mediante qué forma jurídica y por qué plazo máximo inicial?",
+                opciones: [
+                    "A. El Gobierno mediante decreto acordado en Consejo de Ministros por un plazo máximo de quince días, dando cuenta al Congreso de los Diputados.",
+                    "B. El Congreso de los Diputados por mayoría absoluta a propuesta del Gobierno, por un plazo máximo de treinta días.",
+                    "C. El Rey, previa autorización del Senado, por un plazo máximo de quince días.",
+                    "D. El Presidente del Gobierno mediante Orden Ministerial por un plazo máximo de veinte días."
+                ],
+                correcta: 0,
+                explicacion: "El artículo 116.2 dispone literalmente: «El estado de alarma será declarado por el Gobierno mediante decreto acordado en Consejo de Ministros por un plazo máximo de quince días, dando cuenta al Congreso de los Diputados, reunido inmediatamente al efecto y sin cuya autorización no podrá ser prorrogado dicho plazo». Es fundamental distinguir los órganos competentes en cada estado: el estado de alarma lo declara directamente el Gobierno mediante decreto acordado en Consejo de Ministros (hasta 15 días), sin necesidad de autorización previa del Congreso para la declaración inicial (aunque sí debe darle cuenta inmediata y sí exige autorización del Congreso para prorrogarlo)."
+            },
+            {
+                id: 3,
+                articulo: "Artículo 116.2 CE",
+                pregunta: "3. En relación con el estado de alarma regulado en el artículo 116.2 de la Constitución Española, ¿qué establece dicho precepto sobre el ámbito territorial y la prórroga del plazo inicial de quince días?",
+                opciones: [
+                    "A. El decreto determinará el ámbito territorial a que se extienden los efectos de la declaración, y el plazo de quince días no podrá ser prorrogado sin la autorización del Congreso de los Diputados.",
+                    "B. Afectará obligatoriamente a todo el territorio nacional, y el Gobierno puede prorrogarlo por otros quince días sin intervención parlamentaria.",
+                    "C. El decreto determinará el ámbito territorial, y su prórroga requiere la autorización conjunta del Congreso y del Senado por mayoría de dos tercios.",
+                    "D. Sólo puede declararse en una Comunidad Autónoma a la vez, y su prórroga máxima es de siete días autorizada por el Rey."
+                ],
+                correcta: 0,
+                explicacion: "El artículo 116.2 señala en su segundo inciso que «El decreto determinará el ámbito territorial a que se extienden los efectos de la declaración», y en el inciso anterior establece que, tras el plazo máximo inicial de quince días, «sin cuya autorización [la del Congreso de los Diputados] no podrá ser prorrogado dicho plazo». Por tanto, el estado de alarma puede circunscribirse a todo o parte del territorio nacional según determine el decreto del Consejo de Ministros, y cualquier prórroga exige inexcusablemente la autorización previa del Congreso."
+            },
+            {
+                id: 4,
+                articulo: "Artículo 116.3 CE",
+                pregunta: "4. Según el artículo 116.3 de la Constitución Española, ¿cómo se declara el estado de excepción?",
+                opciones: [
+                    "A. Por el Gobierno mediante decreto acordado en Consejo de Ministros, previa autorización del Congreso de los Diputados.",
+                    "B. Por el Congreso de los Diputados por mayoría absoluta, a propuesta exclusiva del Gobierno.",
+                    "C. Directamente por el Gobierno mediante decreto acordado en Consejo de Ministros, dando cuenta posterior al Senado.",
+                    "D. Por el Rey, a propuesta del Presidente del Gobierno y previa deliberación del Consejo de Estado."
+                ],
+                correcta: 0,
+                explicacion: "El artículo 116.3 comienza diciendo textualmente: «El estado de excepción será declarado por el Gobierno mediante decreto acordado en Consejo de Ministros, previa autorización del Congreso de los Diputados». Fíjate en la diferencia exacta frente al estado de alarma y al estado de sitio: en el estado de alarma declara el Gobierno SIN autorización previa (solo dando cuenta al Congreso); en el estado de excepción declara también el Gobierno mediante decreto acordado en Consejo de Ministros, pero CON previa autorización del Congreso; y en el estado de sitio lo declara directamente el propio Congreso de los Diputados por mayoría absoluta."
+            },
+            {
+                id: 5,
+                articulo: "Artículo 116.3 CE",
+                pregunta: "5. Conforme al artículo 116.3 de la Constitución Española, ¿cuál es la duración máxima inicial del estado de excepción y por cuánto tiempo puede ser prorrogado?",
+                opciones: [
+                    "A. No podrá exceder de treinta días, prorrogables por otro plazo igual, con los mismos requisitos.",
+                    "B. No podrá exceder de quince días, prorrogables por otros quince días mediante acuerdo del Consejo de Ministros.",
+                    "C. No podrá exceder de sesenta días, improrrogables en ningún caso.",
+                    "D. No tiene plazo máximo fijado en la Constitución, determinándolo libremente el Gobierno."
+                ],
+                correcta: 0,
+                explicacion: "El inciso final del artículo 116.3 establece de forma taxativa: «La duración del estado de excepción no podrá exceder de treinta días, prorrogables por otro plazo igual, con los mismos requisitos». Además, la autorización y proclamación del estado de excepción deberá determinar expresamente los efectos del mismo, el ámbito territorial a que se extiende y su duración. Este dato («treinta días, prorrogables por otro plazo igual») es un clásico indiscutible de los cuestionarios de oposición."
+            },
+            {
+                id: 6,
+                articulo: "Artículo 116.4 CE",
+                pregunta: "6. De acuerdo con el artículo 116.4 de la Constitución Española, ¿qué órgano declara el estado de sitio, por qué mayoría y a propuesta de quién?",
+                opciones: [
+                    "A. El Congreso de los Diputados por mayoría absoluta, a propuesta exclusiva del Gobierno.",
+                    "B. El Gobierno mediante decreto acordado en Consejo de Ministros, previa autorización del Congreso por mayoría de tres quintos.",
+                    "C. Las Cortes Generales en sesión conjunta por mayoría de dos tercios, a propuesta del Rey.",
+                    "D. El Congreso de los Diputados por mayoría simple, a propuesta del Gobierno o de una quinta parte de los Diputados."
+                ],
+                correcta: 0,
+                explicacion: "El artículo 116.4 dispone literalmente: «El estado de sitio será declarado por la mayoría absoluta del Congreso de los Diputados, a propuesta exclusiva del Gobierno. El Congreso determinará su ámbito territorial, duración y condiciones». Aquí los examinadores suelen poner dos trampas: primera, cambiar el órgano declarante (es el Congreso de los Diputados, no el Gobierno ni el Senado); y segunda, cambiar la legitimación para proponerlo (es a propuesta «exclusiva» del Gobierno, no cabe iniciativa parlamentaria)."
+            },
+            {
+                id: 7,
+                articulo: "Artículo 116.4 CE",
+                pregunta: "7. En relación con el estado de sitio regulado en el artículo 116.4 de la Constitución Española, ¿qué duración máxima fija expresamente la Constitución para dicho estado?",
+                opciones: [
+                    "A. Un plazo máximo de quince días, prorrogable por otros quince.",
+                    "B. Un plazo máximo de treinta días, prorrogable por otro plazo igual.",
+                    "C. La Constitución no fija un plazo cerrado en días, sino que establece que el Congreso determinará su ámbito territorial, duración y condiciones.",
+                    "D. Un plazo máximo de noventa días improrrogables."
+                ],
+                correcta: 2,
+                explicacion: "A diferencia del estado de alarma (máximo 15 días, art. 116.2) y del estado de excepción (máximo 30 días prorrogables por otros 30, art. 116.3), el artículo 116.4 no fija un número cerrado de días para el estado de sitio, sino que dispone literalmente: «El Congreso determinará su ámbito territorial, duración y condiciones». Conocer esta diferencia entre los tres apartados evita caer en las preguntas que atribuyen al estado de sitio un límite constitucional de 15 o 30 días."
+            },
+            {
+                id: 8,
+                articulo: "Artículo 116.5 CE",
+                pregunta: "8. Según el artículo 116.5 de la Constitución Española, ¿qué ocurre con el Congreso de los Diputados y con las Cámaras mientras estén declarados algunos de los estados comprendidos en dicho artículo (alarma, excepción o sitio)?",
+                opciones: [
+                    "A. No podrá procederse a la disolución del Congreso, quedando automáticamente convocadas las Cámaras si no estuvieren en período de sesiones.",
+                    "B. El Congreso quedará disuelto automáticamente hasta que finalice la situación excepcional, asumiendo sus funciones el Gobierno.",
+                    "C. Quedará suspendido el funcionamiento de las Cortes Generales y de las demás instituciones constitucionales del Estado.",
+                    "D. Sólo se prohíbe la disolución del Congreso durante el estado de sitio, pero puede disolverse libremente durante los estados de alarma y de excepción."
+                ],
+                correcta: 0,
+                explicacion: "El artículo 116.5 recoge las garantías parlamentarias durante cualquiera de los tres estados excepcionales: «No podrá procederse a la disolución del Congreso mientras estén declarados algunos de los estados comprendidos en el presente artículo, quedando automáticamente convocadas las Cámaras si no estuvieren en período de sesiones. Su funcionamiento, así como el de los demás poderes constitucionales del Estado, no podrán interrumpirse durante la vigencia de estos estados». Además, si el Congreso ya estuviere disuelto o hubiere expirado su mandato al producirse alguna de aquellas situaciones, sus competencias serán asumidas por su Diputación Permanente."
+            },
+            {
+                id: 9,
+                articulo: "Artículo 116.5 CE",
+                pregunta: "9. Conforme al inciso final del artículo 116.5 de la Constitución Española, si el Congreso de los Diputados estuviere disuelto o hubiere expirado su mandato y se produjere alguna de las situaciones que dan lugar a cualquiera de los estados previstos en el artículo 116, ¿qué órgano asumirá las competencias del Congreso?",
+                opciones: [
+                    "A. La Diputación Permanente del Congreso de los Diputados.",
+                    "B. El Senado en sesión extraordinaria.",
+                    "C. El Gobierno de la Nación mediante Decretos-leyes.",
+                    "D. El Tribunal Constitucional en Pleno."
+                ],
+                correcta: 0,
+                explicacion: "El último párrafo del artículo 116.5 establece literalmente: «Disuelto el Congreso o expirado su mandato, si se produjere alguna de las situaciones que dan lugar a cualquiera de dichos estados, las competencias del Congreso serán asumidas por su Diputación Permanente». Esta regla guarda plena coherencia con el artículo 78.2 de la Constitución, que atribuye a la Diputación Permanente del Congreso asumir las facultades que correspondan a la Cámara de acuerdo con los artículos 86 y 116 en caso de que ésta hubiere sido disuelta o hubiere expirado su mandato."
+            },
+            {
+                id: 10,
+                articulo: "Artículo 116.6 CE",
+                pregunta: "10. De conformidad con el artículo 116.6 de la Constitución Española, ¿qué efecto produce la declaración de los estados de alarma, de excepción y de sitio sobre el principio de responsabilidad del Gobierno y de sus agentes?",
+                opciones: [
+                    "A. No modificará el principio de responsabilidad del Gobierno y de sus agentes reconocidos en la Constitución y en las leyes.",
+                    "B. Exime de responsabilidad patrimonial y administrativa al Gobierno y a sus agentes por los daños causados durante la vigencia de dichos estados.",
+                    "C. Suspende toda responsabilidad política y jurídica del Gobierno mientras dure la situación excepcional.",
+                    "D. Limita la responsabilidad del Gobierno exclusivamente a los supuestos de dolo penal declarado por el Tribunal Supremo."
+                ],
+                correcta: 0,
+                explicacion: "El artículo 116.6 cierra el precepto con una cláusula esencial propia del Estado de Derecho: «La declaración de los estados de alarma, de excepción y de sitio no modificará el principio de responsabilidad del Gobierno y de sus agentes reconocidos en la Constitución y en las leyes». Esto significa que, incluso bajo los estados excepcionales, el Gobierno y las autoridades o agentes públicos siguen sujetos al control jurídico y político y responden por sus actos conforme a la Constitución y a las leyes (artículo 3.2 de la LO 4/1981 reconoce igualmente el derecho a ser indemnizado por los daños y perjuicios sufridos en personas o bienes por actos que no sean imputables a los afectados)."
+            }
+        ];
+
+        let idx = 0;
+        let hits = 0;
+        let misses = 0;
+        let selected = null;
+        let answered = false;
+
+        function render() {
+            const q = questions[idx];
+            document.getElementById("q-counter").textContent = "Pregunta " + (idx + 1) + " de " + questions.length;
+            document.getElementById("progress").style.width = (((idx + 1) / questions.length) * 100) + "%";
+            document.getElementById("article-badge").textContent = q.articulo;
+            document.getElementById("question-text").textContent = q.pregunta;
+
+            const container = document.getElementById("options-container");
+            container.innerHTML = "";
+
+            q.opciones.forEach(function (opt, i) {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "option-btn";
+                btn.textContent = opt;
+                btn.onclick = function () {
+                    if (!answered) {
+                        selected = i;
+                        document.getElementById("alert-box").style.display = "none";
+                        Array.from(container.children).forEach(function (el) {
+                            el.classList.remove("selected");
+                        });
+                        btn.classList.add("selected");
+                    }
+                };
+                container.appendChild(btn);
+            });
+
+            const fb = document.getElementById("feedback");
+            fb.className = "feedback-box";
+            document.getElementById("alert-box").style.display = "none";
+            document.getElementById("action-btn").textContent = "Comprobar";
+            answered = false;
+            selected = null;
+        }
+
+        function handleBtn() {
+            const q = questions[idx];
+            const alertBox = document.getElementById("alert-box");
+
+            if (!answered) {
+                if (selected === null) {
+                    alertBox.style.display = "block";
+                    return;
+                }
+                alertBox.style.display = "none";
+                answered = true;
+
+                const container = document.getElementById("options-container");
+                const buttons = Array.from(container.children);
+                const isCorrect = selected === q.correcta;
+
+                buttons.forEach(function (b) {
+                    b.disabled = true;
+                });
+
+                buttons[q.correcta].classList.add("correct");
+                if (!isCorrect) {
+                    buttons[selected].classList.add("incorrect");
+                }
+
+                if (isCorrect) {
+                    hits++;
+                } else {
+                    misses++;
+                }
+
+                document.getElementById("hits").textContent = hits;
+                document.getElementById("misses").textContent = misses;
+
+                const fb = document.getElementById("feedback");
+                fb.className = "feedback-box visible " + (isCorrect ? "ok" : "fail");
+                document.getElementById("feedback-status").textContent = isCorrect
+                    ? "¡Respuesta correcta!"
+                    : "Respuesta incorrecta.";
+                document.getElementById("feedback-correct").textContent = "Respuesta correcta: " + q.opciones[q.correcta];
+                document.getElementById("feedback-text").textContent = q.explicacion;
+
+                document.getElementById("action-btn").textContent =
+                    idx === questions.length - 1 ? "Ver resultados finales" : "Siguiente pregunta";
+            } else if (idx < questions.length - 1) {
+                idx++;
+                render();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            const pct = Math.round((hits / questions.length) * 100);
+            const container = document.getElementById("quiz-container");
+            container.innerHTML = "";
+
+            const wrapper = document.createElement("div");
+            wrapper.className = "results-screen";
+
+            const title = document.createElement("h2");
+            title.textContent = "¡Cuestionario finalizado!";
+            wrapper.appendChild(title);
+
+            const grid = document.createElement("div");
+            grid.className = "stats-grid";
+
+            const cardHits = document.createElement("div");
+            cardHits.className = "stat-card";
+            cardHits.innerHTML = '<div class="stat-label">Aciertos</div><div class="stat-value hits">' + hits + '</div>';
+
+            const cardMisses = document.createElement("div");
+            cardMisses.className = "stat-card";
+            cardMisses.innerHTML = '<div class="stat-label">Fallos</div><div class="stat-value misses">' + misses + '</div>';
+
+            const cardPct = document.createElement("div");
+            cardPct.className = "stat-card";
+            cardPct.innerHTML = '<div class="stat-label">Porcentaje de acierto</div><div class="stat-value ' +
+                (pct >= 50 ? 'pct-pass' : 'pct-fail') + '">' + pct + '%</div>';
+
+            grid.appendChild(cardHits);
+            grid.appendChild(cardMisses);
+            grid.appendChild(cardPct);
+            wrapper.appendChild(grid);
+
+            const restartBtn = document.createElement("button");
+            restartBtn.type = "button";
+            restartBtn.className = "action-btn";
+            restartBtn.textContent = "Reiniciar cuestionario";
+            restartBtn.onclick = function () {
+                location.reload();
+            };
+            wrapper.appendChild(restartBtn);
+
+            container.appendChild(wrapper);
+        }
+
+        render();
+    </script>
+</body>
+</html>
