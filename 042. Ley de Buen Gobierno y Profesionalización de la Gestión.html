@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Interactivo - Ley 11/2017, de Buen Gobierno y Profesionalización de la Gestión (SERMAS)</title>
+    <style>
+        :root {
+            --bg-body: #f1f5f9;
+            --bg-card: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --primary: #1d4ed8;
+            --primary-hover: #1e40af;
+            --primary-light: #eff6ff;
+            --border: #e2e8f0;
+            --correct-bg: #dcfce7;
+            --correct-border: #16a34a;
+            --correct-text: #14532d;
+            --incorrect-bg: #fee2e2;
+            --incorrect-border: #dc2626;
+            --incorrect-text: #7f1d1d;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            min-height: 100vh;
+            padding: 2rem 1rem;
+            line-height: 1.6;
+        }
+        .container { max-width: 820px; margin: 0 auto; }
+        .header-banner { text-align: center; margin-bottom: 1.5rem; }
+        .header-banner h1 { font-size: 1.5rem; font-weight: 700; color: #0f172a; }
+        .header-banner p { font-size: 0.92rem; color: var(--text-muted); margin-top: 0.25rem; }
+        .card {
+            background: var(--bg-card);
+            border-radius: 14px;
+            box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 10px -6px rgba(15, 23, 42, 0.05);
+            padding: 2rem;
+            border: 1px solid var(--border);
+        }
+        .status-bar {
+            display: flex; justify-content: space-between; align-items: center;
+            flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1rem; font-size: 0.92rem;
+        }
+        .q-counter { font-weight: 600; color: var(--text-muted); }
+        .scoreboard { display: flex; gap: 1.25rem; font-weight: 600; }
+        .score-hits { color: #15803d; }
+        .score-misses { color: #b91c1c; }
+        .progress-track {
+            width: 100%; height: 10px; background-color: #e2e8f0;
+            border-radius: 999px; overflow: hidden; margin-bottom: 1.75rem;
+        }
+        .progress-fill { height: 100%; width: 10%; background-color: var(--primary); transition: width 0.3s ease; }
+        .article-badge {
+            display: inline-block; background-color: #e0e7ff; color: #1e3a8a;
+            font-size: 0.78rem; font-weight: 700; padding: 0.25rem 0.65rem;
+            border-radius: 6px; margin-bottom: 0.75rem; letter-spacing: 0.02em; text-transform: uppercase;
+        }
+        .question-title { font-size: 1.2rem; font-weight: 700; color: #0f172a; margin-bottom: 1.5rem; line-height: 1.5; }
+        .options-list { display: flex; flex-direction: column; gap: 0.85rem; margin-bottom: 1.5rem; }
+        .option-btn {
+            width: 100%; text-align: left; padding: 1rem 1.15rem; background: #ffffff;
+            border: 2px solid var(--border); border-radius: 10px; font-size: 1rem;
+            color: var(--text-main); cursor: pointer; transition: all 0.18s ease; font-family: inherit; line-height: 1.45;
+        }
+        .option-btn:hover:not(:disabled) { border-color: #93c5fd; background-color: #f8fafc; }
+        .option-btn.selected { border-color: var(--primary); background-color: var(--primary-light); font-weight: 600; }
+        .option-btn.correct { background-color: var(--correct-bg) !important; border-color: var(--correct-border) !important; color: var(--correct-text) !important; font-weight: 600; }
+        .option-btn.incorrect { background-color: var(--incorrect-bg) !important; border-color: var(--incorrect-border) !important; color: var(--incorrect-text) !important; }
+        .option-btn:disabled { cursor: default; }
+        .feedback-box {
+            display: none; margin-top: 1.5rem; padding: 1.25rem 1.35rem;
+            border-radius: 10px; border-left: 5px solid; font-size: 0.97rem;
+        }
+        .feedback-box.visible { display: block; }
+        .feedback-box.ok { background-color: #f0fdf4; border-left-color: #16a34a; color: #14532d; }
+        .feedback-box.fail { background-color: #fef2f2; border-left-color: #dc2626; color: #7f1d1d; }
+        .feedback-header { font-size: 1.05rem; font-weight: 700; margin-bottom: 0.5rem; display: block; }
+        .feedback-correct-answer { font-weight: 600; margin-bottom: 0.65rem; display: block; color: #0f172a; }
+        .feedback-explanation { color: #1e293b; line-height: 1.65; text-align: justify; }
+        .action-btn {
+            width: 100%; margin-top: 1.5rem; padding: 0.95rem 1.5rem;
+            background-color: var(--primary); color: #ffffff; border: none;
+            border-radius: 10px; font-size: 1.05rem; font-weight: 700;
+            cursor: pointer; transition: background-color 0.2s ease; font-family: inherit;
+        }
+        .action-btn:hover { background-color: var(--primary-hover); }
+        .alert-msg {
+            display: none; margin-top: 1rem; padding: 0.75rem 1rem;
+            background-color: #fef3c7; border: 1px solid #f59e0b; color: #92400e;
+            border-radius: 8px; font-size: 0.92rem; font-weight: 600; text-align: center;
+        }
+        .results-screen { text-align: center; padding: 1rem 0.5rem; }
+        .results-screen h2 { font-size: 1.75rem; color: #0f172a; margin-bottom: 1.5rem; }
+        .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 2rem; }
+        .stat-card { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 1.25rem 0.75rem; }
+        .stat-label { font-size: 0.85rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; margin-bottom: 0.4rem; }
+        .stat-value { font-size: 2rem; font-weight: 800; }
+        .stat-value.hits { color: #16a34a; }
+        .stat-value.misses { color: #dc2626; }
+        .stat-value.pct-pass { color: #1d4ed8; }
+        .stat-value.pct-fail { color: #dc2626; }
+        @media (max-width: 600px) { .card { padding: 1.35rem; } .stats-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header-banner">
+            <h1>Ley 11/2017, de Buen Gobierno y Profesionalización de la Gestión</h1>
+        </div>
+
+        <div id="quiz-container" class="card">
+            <div class="status-bar">
+                <span id="q-counter" class="q-counter">Pregunta 1 de 10</span>
+                <div class="scoreboard">
+                    <span class="score-hits">Aciertos: <span id="hits">0</span></span>
+                    <span class="score-misses">Fallos: <span id="misses">0</span></span>
+                </div>
+            </div>
+
+            <div class="progress-track">
+                <div id="progress" class="progress-fill"></div>
+            </div>
+
+            <span id="article-badge" class="article-badge">Objeto y Finalidad (Ley 11/2017)</span>
+            <h2 id="question-text" class="question-title"></h2>
+
+            <div id="options-container" class="options-list"></div>
+
+            <div id="alert-box" class="alert-msg">Por favor, selecciona una de las cuatro opciones antes de comprobar.</div>
+
+            <div id="feedback" class="feedback-box">
+                <span id="feedback-status" class="feedback-header"></span>
+                <span id="feedback-correct" class="feedback-correct-answer"></span>
+                <p id="feedback-text" class="feedback-explanation"></p>
+            </div>
+
+            <button id="action-btn" type="button" class="action-btn" onclick="handleBtn()">Comprobar</button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                        "id": 1,
+                        "articulo": "Objeto y Finalidad (Ley 11/2017)",
+                        "pregunta": "1. Según la Ley 11/2017, de 22 de diciembre, de Buen Gobierno y Profesionalización de la Gestión de los Centros y Organizaciones Sanitarias del Servicio Madrileño de Salud, ¿cuál es su finalidad esencial?",
+                        "opciones": [
+                                    "A. Sustituir el Estatuto Marco del personal estatutario (Ley 55/2003) para eliminar los procesos selectivos de oposición en todas las categorías sanitarias.",
+                                    "B. Transferir la titularidad de los hospitales públicos de la Comunidad de Madrid a sociedades mercantiles cotizadas.",
+                                    "C. Regular exclusivamente el régimen disciplinario de los alumnos en prácticas de Formación Profesional sanitaria.",
+                                    "D. Establecer principios de buen gobierno, ética pública, transparencia, rendición de cuentas y criterios de mérito, capacidad e idoneidad en la provisión y evaluación de los cargos directivos de los centros y organizaciones sanitarias del SERMAS."
+                        ],
+                        "correcta": 3,
+                        "explicacion": "La Ley 11/2017 responde a la necesidad de reforzar la calidad institucional, la integridad y la eficacia directiva en el Servicio Madrileño de Salud. Su eje central consiste en someter la designación, desempeño y control de los puestos directivos a criterios objetivos de profesionalización (mérito, capacidad, idoneidad y experiencia), junto con deberes de buen gobierno, transparencia, prevención de conflictos de interés y evaluación por objetivos. En oposiciones es importante no confundirla con una norma de empleo público ordinario ni con una ley de privatización de centros."
+            },
+            {
+                        "id": 2,
+                        "articulo": "Ámbito de Aplicación",
+                        "pregunta": "2. En relación con el ámbito de aplicación de la Ley 11/2017, ¿qué centros y organizaciones sanitarias se ven afectados por sus previsiones?",
+                        "opciones": [
+                                    "A. Los centros y organizaciones sanitarias integrados o adscritos al Servicio Madrileño de Salud, incluyendo hospitales, atención primaria, urgencias y entidades vinculadas en los términos que fije la norma.",
+                                    "B. Solo los centros sociosanitarios de titularidad municipal que no presten asistencia sanitaria.",
+                                    "C. Exclusivamente las clínicas dentales y farmacias privadas sin concierto ni relación con el SERMAS.",
+                                    "D. Únicamente los servicios centrales del Ministerio de Sanidad situados en el Paseo del Prado."
+                        ],
+                        "correcta": 0,
+                        "explicacion": "El ámbito subjetivo e institucional de la Ley 11/2017 se proyecta sobre el entramado directivo de los centros y organizaciones sanitarias del SERMAS. En preguntas de test conviene fijarse en la distinción entre la red pública/vinculada del Servicio Madrileño de Salud (donde operan las reglas de gobernanza y provisión directiva) y los operadores privados puramente mercantiles ajenos al sistema."
+            },
+            {
+                        "id": 3,
+                        "articulo": "Principios de Buen Gobierno",
+                        "pregunta": "3. ¿Cuál de los siguientes conjuntos de principios recoge de forma coherente el ideario de buen gobierno exigido a los responsables directivos bajo la Ley 11/2017?",
+                        "opciones": [
+                                    "A. Opacidad presupuestaria, discrecionalidad absoluta en nombramientos, ausencia de memorias de gestión y primacía del interés corporativo.",
+                                    "B. Exención de deberes de abstención cuando exista parentesco directo con proveedores adjudicatarios.",
+                                    "C. Inamovilidad vitalicia en el cargo directivo con independencia de los resultados asistenciales o económicos.",
+                                    "D. Objetividad, imparcialidad, integridad, austeridad, transparencia, responsabilidad por la gestión y servicio al interés general."
+                        ],
+                        "correcta": 3,
+                        "explicacion": "El buen gobierno en la gestión sanitaria pública exige que la autoridad directiva se ejerza con sujeción a la legalidad y al interés general. Ello incluye deberes éticos (integridad, imparcialidad, abstención ante conflictos), eficiencia en el uso de fondos públicos (austeridad y control) y rendición de cuentas (transparencia y evaluación periódica)."
+            },
+            {
+                        "id": 4,
+                        "articulo": "Profesionalización de la Gestión",
+                        "pregunta": "4. ¿Qué significa jurídicamente la «profesionalización de la gestión» en los cargos directivos de los centros sanitarios del SERMAS según la Ley 11/2017?",
+                        "opciones": [
+                                    "A. Que la dirección de los hospitales quede reservada en exclusiva a consultoras externas privadas.",
+                                    "B. Que el acceso a los puestos directivos se base en convocatorias públicas o procedimientos reglados que acrediten idoneidad, formación, experiencia de gestión y competencia profesional, superando la libre designación puramente discrecional sin perfil.",
+                                    "C. Que se suprima cualquier requisito de titulación o experiencia previa si el candidato cuenta con aval político.",
+                                    "D. Que todo cargo directivo deba ser elegido exclusivamente por votación secreta de los pacientes ingresados cada año."
+                        ],
+                        "correcta": 1,
+                        "explicacion": "La profesionalización directiva busca alinear el perfil del puesto con las exigencias técnicas, organizativas y de liderazgo del centro o gerencia. En exámenes tipo test suele contrastarse frente a opciones que equiparan profesionalización con externalización privada o con ausencia de criterios objetivos de selección."
+            },
+            {
+                        "id": 5,
+                        "articulo": "Procedimientos de Provisión",
+                        "pregunta": "5. En los procesos de provisión de puestos directivos regulados por la Ley 11/2017, ¿qué garantía procedimental resulta característica para asegurar la transparencia y el control?",
+                        "opciones": [
+                                    "A. La definición previa del perfil y requisitos del puesto, la publicidad de la convocatoria y la valoración objetiva de méritos y capacidades por órganos o criterios establecidos.",
+                                    "B. La sustitución de cualquier expediente administrativo por una comunicación verbal del gerente saliente.",
+                                    "C. La prohibición de publicar las bases o criterios de valoración para proteger la confidencialidad de la Administración.",
+                                    "D. La publicación retroactiva del nombramiento tras cinco años de ejercicio sin expediente ni memoria justificativa."
+                        ],
+                        "correcta": 0,
+                        "explicacion": "La trazabilidad del procedimiento de provisión es uno de los pilares de la Ley 11/2017: predeterminar el perfil, dar publicidad adecuada y documentar la adecuación del candidato permiten auditar la decisión y reducir el riesgo de arbitrariedad."
+            },
+            {
+                        "id": 6,
+                        "articulo": "Evaluación y Responsabilidad por Objetivos",
+                        "pregunta": "6. ¿Cómo se vincula el desempeño de los directivos del SERMAS con la continuidad en el cargo según el enfoque de la Ley 11/2017?",
+                        "opciones": [
+                                    "A. Únicamente mediante encuestas informales en redes sociales sin validez administrativa.",
+                                    "B. Mediante sistemas de evaluación periódica basados en objetivos asistenciales, de calidad, accesibilidad y eficiencia económico-financiera, pudiendo derivar en la remoción o cese si no se cumplen.",
+                                    "C. Mediante renovación automática indefinida sin auditorías ni indicadores de resultados.",
+                                    "D. Mediante incentivos económicos desligados por completo del presupuesto y de la seguridad clínica."
+                        ],
+                        "correcta": 1,
+                        "explicacion": "La profesionalización no termina en el nombramiento: exige dirección por objetivos, cuadros de mando y evaluación del desempeño. El incumplimiento grave o reiterado de metas, la pérdida de idoneidad o las deficiencias de gestión justifican mecanismos de cese o remoción conforme al régimen aplicable."
+            },
+            {
+                        "id": 7,
+                        "articulo": "Conflictos de Interés e Incompatibilidades",
+                        "pregunta": "7. En materia de ética y prevención de conflictos de interés, ¿qué obligación pesa sobre quienes ejercen funciones directivas en el ámbito de la Ley 11/2017?",
+                        "opciones": [
+                                    "A. Quedar exentos de la normativa general de incompatibilidades del sector público por razón de urgencia asistencial.",
+                                    "B. Autorizar sus propios contratos menores con sociedades familiares sin declarar el vínculo.",
+                                    "C. Someterse al régimen de incompatibilidades, declarar intereses o actividades que puedan comprometer su imparcialidad y abstenerse en los asuntos en que concurra conflicto.",
+                                    "D. Mantener participaciones accionariales ocultas en empresas proveedoras del centro siempre que no superen el 50 %."
+                        ],
+                        "correcta": 2,
+                        "explicacion": "La prevención de conflictos de interés es un clásico en las preguntas sobre buen gobierno. El directivo público debe evitar cualquier interferencia entre su esfera privada y la decisión administrativa o contractual, aplicando deberes de declaración, abstención y sujeción a la normativa de incompatibilidades."
+            },
+            {
+                        "id": 8,
+                        "articulo": "Transparencia y Rendición de Cuentas",
+                        "pregunta": "8. ¿Qué papel cumple la transparencia en el marco de la Ley 11/2017 respecto a la gestión de los centros y organizaciones sanitarias?",
+                        "opciones": [
+                                    "A. Sustituye la obligación de custodiar la historia clínica y permite publicar datos personales identificativos de pacientes.",
+                                    "B. Limita el acceso a la información pública únicamente a los miembros del Consejo de Administración.",
+                                    "C. Refuerza el control democrático y social mediante la difusión de información relevante sobre estructura directiva, designaciones, objetivos y resultados, en coordinación con la legislación de transparencia.",
+                                    "D. Exime de publicar convocatorias o acuerdos de gobernanza cuando existan listas de espera."
+                        ],
+                        "correcta": 2,
+                        "explicacion": "La transparencia en la gobernanza sanitaria convive necesariamente con los límites legales de protección de datos de carácter personal, confidencialidad clínica y secretos comerciales o de seguridad. En oposiciones es frecuente encontrar distractores que oponen transparencia a confidencialidad, cuando en realidad ambas deben armonizarse."
+            },
+            {
+                        "id": 9,
+                        "articulo": "Relación con la Autonomía de Gestión y el Marco Normativo",
+                        "pregunta": "9. ¿Cómo se articula la Ley 11/2017 con la Ley 12/2001 (LOSCAM) y con la normativa básica estatal en el funcionamiento del SERMAS?",
+                        "opciones": [
+                                    "A. Convierte a los gerentes de hospital en órganos legislativos con potestad para aprobar leyes autonómicas.",
+                                    "B. Actúa como complemento de ordenación y gobernanza directiva dentro del marco de la Ley 12/2001 y de la legislación básica estatal, sin desplazar las competencias ni garantías esenciales del sistema público.",
+                                    "C. Permite inaplicar los controles de intervención presupuestaria o de contratación pública de la Ley 9/2017.",
+                                    "D. Deroga íntegramente la Ley 14/1986 General de Sanidad en el territorio de la Comunidad de Madrid."
+                        ],
+                        "correcta": 1,
+                        "explicacion": "El sistema jurídico sanitario es multinivel: la Ley 11/2017 se inserta sobre la arquitectura de la Ley 12/2001 (LOSCAM) y respeta las bases estatales (Ley 14/1986, contratación, función pública/estatuto marco y protección de datos). Identificar esta relación jerárquica y complementaria evita errores en preguntas transversales del temario."
+            },
+            {
+                        "id": 10,
+                        "articulo": "Participación, Calidad y Enfoque Asistencial",
+                        "pregunta": "10. Desde el punto de vista del servicio público, ¿cuál es el criterio último que debe guiar la profesionalización y el buen gobierno de los centros del SERMAS?",
+                        "opciones": [
+                                    "A. La mejora continua de la calidad asistencial, la seguridad del paciente, la equidad en el acceso y la sostenibilidad del sistema sanitario público.",
+                                    "B. La reducción de los mecanismos de control de calidad para acelerar trámites internos.",
+                                    "C. La homogeneización rígida que impida adaptar los recursos a las necesidades clínicas de la población.",
+                                    "D. La maximización del beneficio financiero a corto plazo aun a costa de reducir prestaciones básicas."
+                        ],
+                        "correcta": 0,
+                        "explicacion": "La profesionalización de la gestión no es un fin en sí mismo, sino un instrumento para sostener un servicio público seguro, equitativo y eficiente. En el temario del SERMAS (y en especial en preguntas de síntesis del Tema 4), vincular gobernanza con calidad, seguridad y sostenibilidad es la clave de la respuesta correcta."
+            }
+];
+
+        let idx = 0, hits = 0, misses = 0, selected = null, answered = false;
+
+        function render() {
+            const q = questions[idx];
+            document.getElementById("q-counter").textContent = "Pregunta " + (idx + 1) + " de " + questions.length;
+            document.getElementById("progress").style.width = (((idx + 1) / questions.length) * 100) + "%";
+            document.getElementById("article-badge").textContent = q.articulo;
+            document.getElementById("question-text").textContent = q.pregunta;
+
+            const container = document.getElementById("options-container");
+            container.innerHTML = "";
+
+            q.opciones.forEach(function (opt, i) {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "option-btn";
+                btn.textContent = opt;
+                btn.onclick = function () {
+                    if (!answered) {
+                        selected = i;
+                        document.getElementById("alert-box").style.display = "none";
+                        Array.from(container.children).forEach(function (el) { el.classList.remove("selected"); });
+                        btn.classList.add("selected");
+                    }
+                };
+                container.appendChild(btn);
+            });
+
+            document.getElementById("feedback").className = "feedback-box";
+            document.getElementById("alert-box").style.display = "none";
+            document.getElementById("action-btn").textContent = "Comprobar";
+            answered = false;
+            selected = null;
+        }
+
+        function handleBtn() {
+            const q = questions[idx];
+            const alertBox = document.getElementById("alert-box");
+
+            if (!answered) {
+                if (selected === null) { alertBox.style.display = "block"; return; }
+                alertBox.style.display = "none";
+                answered = true;
+
+                const buttons = Array.from(document.getElementById("options-container").children);
+                const isCorrect = selected === q.correcta;
+
+                buttons.forEach(function (b) { b.disabled = true; });
+                buttons[q.correcta].classList.add("correct");
+                if (!isCorrect) buttons[selected].classList.add("incorrect");
+
+                if (isCorrect) hits++; else misses++;
+                document.getElementById("hits").textContent = hits;
+                document.getElementById("misses").textContent = misses;
+
+                const fb = document.getElementById("feedback");
+                fb.className = "feedback-box visible " + (isCorrect ? "ok" : "fail");
+                document.getElementById("feedback-status").textContent = isCorrect ? "¡Respuesta correcta!" : "Respuesta incorrecta.";
+                document.getElementById("feedback-correct").textContent = "Respuesta correcta: " + q.opciones[q.correcta];
+                document.getElementById("feedback-text").textContent = q.explicacion;
+
+                document.getElementById("action-btn").textContent =
+                    idx === questions.length - 1 ? "Ver resultados finales" : "Siguiente pregunta";
+            } else if (idx < questions.length - 1) {
+                idx++;
+                render();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            const pct = Math.round((hits / questions.length) * 100);
+            const container = document.getElementById("quiz-container");
+            container.innerHTML = "";
+
+            const wrapper = document.createElement("div");
+            wrapper.className = "results-screen";
+            wrapper.innerHTML =
+                '<h2>¡Cuestionario finalizado!</h2>' +
+                '<div class="stats-grid">' +
+                    '<div class="stat-card"><div class="stat-label">Aciertos</div><div class="stat-value hits">' + hits + '</div></div>' +
+                    '<div class="stat-card"><div class="stat-label">Fallos</div><div class="stat-value misses">' + misses + '</div></div>' +
+                    '<div class="stat-card"><div class="stat-label">Porcentaje de acierto</div><div class="stat-value ' + (pct >= 50 ? 'pct-pass' : 'pct-fail') + '">' + pct + '%</div></div>' +
+                '</div>' +
+                '<button type="button" class="action-btn" onclick="location.reload()">Reiniciar cuestionario</button>';
+
+            container.appendChild(wrapper);
+        }
+
+        render();
+    </script>
+</body>
+</html>

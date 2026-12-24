@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Interactivo - Estructura, Régimen Jurídico y Funcionamiento del SERMAS</title>
+    <style>
+        :root {
+            --bg-body: #f1f5f9;
+            --bg-card: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --primary: #1d4ed8;
+            --primary-hover: #1e40af;
+            --primary-light: #eff6ff;
+            --border: #e2e8f0;
+            --correct-bg: #dcfce7;
+            --correct-border: #16a34a;
+            --correct-text: #14532d;
+            --incorrect-bg: #fee2e2;
+            --incorrect-border: #dc2626;
+            --incorrect-text: #7f1d1d;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            min-height: 100vh;
+            padding: 2rem 1rem;
+            line-height: 1.6;
+        }
+        .container { max-width: 820px; margin: 0 auto; }
+        .header-banner { text-align: center; margin-bottom: 1.5rem; }
+        .header-banner h1 { font-size: 1.5rem; font-weight: 700; color: #0f172a; }
+        .header-banner p { font-size: 0.92rem; color: var(--text-muted); margin-top: 0.25rem; }
+        .card {
+            background: var(--bg-card);
+            border-radius: 14px;
+            box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 10px -6px rgba(15, 23, 42, 0.05);
+            padding: 2rem;
+            border: 1px solid var(--border);
+        }
+        .status-bar {
+            display: flex; justify-content: space-between; align-items: center;
+            flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1rem; font-size: 0.92rem;
+        }
+        .q-counter { font-weight: 600; color: var(--text-muted); }
+        .scoreboard { display: flex; gap: 1.25rem; font-weight: 600; }
+        .score-hits { color: #15803d; }
+        .score-misses { color: #b91c1c; }
+        .progress-track {
+            width: 100%; height: 10px; background-color: #e2e8f0;
+            border-radius: 999px; overflow: hidden; margin-bottom: 1.75rem;
+        }
+        .progress-fill { height: 100%; width: 10%; background-color: var(--primary); transition: width 0.3s ease; }
+        .article-badge {
+            display: inline-block; background-color: #e0e7ff; color: #1e3a8a;
+            font-size: 0.78rem; font-weight: 700; padding: 0.25rem 0.65rem;
+            border-radius: 6px; margin-bottom: 0.75rem; letter-spacing: 0.02em; text-transform: uppercase;
+        }
+        .question-title { font-size: 1.2rem; font-weight: 700; color: #0f172a; margin-bottom: 1.5rem; line-height: 1.5; }
+        .options-list { display: flex; flex-direction: column; gap: 0.85rem; margin-bottom: 1.5rem; }
+        .option-btn {
+            width: 100%; text-align: left; padding: 1rem 1.15rem; background: #ffffff;
+            border: 2px solid var(--border); border-radius: 10px; font-size: 1rem;
+            color: var(--text-main); cursor: pointer; transition: all 0.18s ease; font-family: inherit; line-height: 1.45;
+        }
+        .option-btn:hover:not(:disabled) { border-color: #93c5fd; background-color: #f8fafc; }
+        .option-btn.selected { border-color: var(--primary); background-color: var(--primary-light); font-weight: 600; }
+        .option-btn.correct { background-color: var(--correct-bg) !important; border-color: var(--correct-border) !important; color: var(--correct-text) !important; font-weight: 600; }
+        .option-btn.incorrect { background-color: var(--incorrect-bg) !important; border-color: var(--incorrect-border) !important; color: var(--incorrect-text) !important; }
+        .option-btn:disabled { cursor: default; }
+        .feedback-box {
+            display: none; margin-top: 1.5rem; padding: 1.25rem 1.35rem;
+            border-radius: 10px; border-left: 5px solid; font-size: 0.97rem;
+        }
+        .feedback-box.visible { display: block; }
+        .feedback-box.ok { background-color: #f0fdf4; border-left-color: #16a34a; color: #14532d; }
+        .feedback-box.fail { background-color: #fef2f2; border-left-color: #dc2626; color: #7f1d1d; }
+        .feedback-header { font-size: 1.05rem; font-weight: 700; margin-bottom: 0.5rem; display: block; }
+        .feedback-correct-answer { font-weight: 600; margin-bottom: 0.65rem; display: block; color: #0f172a; }
+        .feedback-explanation { color: #1e293b; line-height: 1.65; text-align: justify; }
+        .action-btn {
+            width: 100%; margin-top: 1.5rem; padding: 0.95rem 1.5rem;
+            background-color: var(--primary); color: #ffffff; border: none;
+            border-radius: 10px; font-size: 1.05rem; font-weight: 700;
+            cursor: pointer; transition: background-color 0.2s ease; font-family: inherit;
+        }
+        .action-btn:hover { background-color: var(--primary-hover); }
+        .alert-msg {
+            display: none; margin-top: 1rem; padding: 0.75rem 1rem;
+            background-color: #fef3c7; border: 1px solid #f59e0b; color: #92400e;
+            border-radius: 8px; font-size: 0.92rem; font-weight: 600; text-align: center;
+        }
+        .results-screen { text-align: center; padding: 1rem 0.5rem; }
+        .results-screen h2 { font-size: 1.75rem; color: #0f172a; margin-bottom: 1.5rem; }
+        .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 2rem; }
+        .stat-card { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 1.25rem 0.75rem; }
+        .stat-label { font-size: 0.85rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; margin-bottom: 0.4rem; }
+        .stat-value { font-size: 2rem; font-weight: 800; }
+        .stat-value.hits { color: #16a34a; }
+        .stat-value.misses { color: #dc2626; }
+        .stat-value.pct-pass { color: #1d4ed8; }
+        .stat-value.pct-fail { color: #dc2626; }
+        @media (max-width: 600px) { .card { padding: 1.35rem; } .stats-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header-banner">
+            <h1>Estructura, Régimen Jurídico y Funcionamiento del SERMAS</h1>
+        </div>
+
+        <div id="quiz-container" class="card">
+            <div class="status-bar">
+                <span id="q-counter" class="q-counter">Pregunta 1 de 10</span>
+                <div class="scoreboard">
+                    <span class="score-hits">Aciertos: <span id="hits">0</span></span>
+                    <span class="score-misses">Fallos: <span id="misses">0</span></span>
+                </div>
+            </div>
+
+            <div class="progress-track">
+                <div id="progress" class="progress-fill"></div>
+            </div>
+
+            <span id="article-badge" class="article-badge">Artículos 60 y 61 Ley 12/2001 (Naturaleza del SERMAS)</span>
+            <h2 id="question-text" class="question-title"></h2>
+
+            <div id="options-container" class="options-list"></div>
+
+            <div id="alert-box" class="alert-msg">Por favor, selecciona una de las cuatro opciones antes de comprobar.</div>
+
+            <div id="feedback" class="feedback-box">
+                <span id="feedback-status" class="feedback-header"></span>
+                <span id="feedback-correct" class="feedback-correct-answer"></span>
+                <p id="feedback-text" class="feedback-explanation"></p>
+            </div>
+
+            <button id="action-btn" type="button" class="action-btn" onclick="handleBtn()">Comprobar</button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                        "id": 1,
+                        "articulo": "Artículos 60 y 61 Ley 12/2001 (Naturaleza del SERMAS)",
+                        "pregunta": "1. Según la Ley 12/2001, de 21 de diciembre, de Ordenación Sanitaria de la Comunidad de Madrid, ¿cuál es la naturaleza jurídica exacta del Servicio Madrileño de Salud (SERMAS) y a qué departamento se adscribe?",
+                        "opciones": [
+                                    "A. Es una sociedad mercantil pública de capital mixto adscrita a la Consejería de Economía, Hacienda y Empleo, sometida íntegramente al Derecho privado en su contratación y personal.",
+                                    "B. Es un Ente de Derecho Público con personalidad jurídica propia y plena capacidad de obrar, adscrito a la Consejería competente en materia de sanidad, rigiéndose por su Ley de creación, por la normativa de Hacienda de la Comunidad de Madrid y, supletoriamente, por el Derecho administrativo.",
+                                    "C. Es un organismo autónomo estatal sin personalidad jurídica propia, integrado en el Ministerio de Sanidad y financiado exclusivamente mediante cotizaciones del Régimen General.",
+                                    "D. Es un consorcio interautonómico sin presupuesto propio, dependiente de la Presidencia de la Asamblea de Madrid."
+                        ],
+                        "correcta": 1,
+                        "explicacion": "El Servicio Madrileño de Salud (SERMAS) se configura como un Ente de Derecho Público de los previstos en la Ley Reguladora de la Hacienda de la Comunidad de Madrid, dotado de personalidad jurídica propia y plena capacidad de obrar para el cumplimiento de sus fines sanitarios y asistenciales. Su adscripción orgánica corresponde a la Consejería competente en materia de sanidad. En el plano jurídico, combina el ejercicio de potestades administrativas y la gestión de personal estatutario con instrumentos de gestión propios de su naturaleza pública, evitando confundirlo con sociedades mercantiles o entidades estatales sin autonomía autonómica."
+            },
+            {
+                        "id": 2,
+                        "articulo": "Artículos 63 a 66 Ley 12/2001 (Órganos de Gobierno)",
+                        "pregunta": "2. En relación con los órganos superiores de gobierno y dirección del SERMAS, ¿qué distinción funcional es correcta entre el Consejo de Administración y la Dirección General / Viceconsejería?",
+                        "opciones": [
+                                    "A. La Dirección General carece de representación legal del Ente y sólo puede actuar mediante delegación expresa del Consejo de Gobierno de la Nación.",
+                                    "B. El Consejo de Administración tiene funciones exclusivamente consultivas y no puede aprobar directrices presupuestarias, que corresponden en exclusiva a los gerentes de hospital.",
+                                    "C. El Consejo de Administración es el órgano colegiado superior de gobierno y dirección (aprobación de anteproyectos de presupuesto, planes de actuación y directrices generales), mientras que la Dirección General ejerce la gestión ordinaria, representación legal y jefatura ejecutiva del Ente.",
+                                    "D. Ambos órganos son idénticos en composición y se eligen por sufragio universal directo de los trabajadores sanitarios."
+                        ],
+                        "correcta": 2,
+                        "explicacion": "La arquitectura directiva del SERMAS separa la función colegiada de impulso, planificación y control presupuestario (Consejo de Administración, presidido por la autoridad sanitaria autonómica) de la ejecución ordinaria, gestión de recursos y representación institucional (Dirección General del SERMAS, articulada en la estructura orgánica vigente junto a la Viceconsejería de Sanidad). En exámenes de oposiciones es habitual contrastar esta dualidad frente a respuestas que atribuyen potestades de dirección general a órganos periféricos o consultivos."
+            },
+            {
+                        "id": 3,
+                        "articulo": "Estructura Orgánica SERMAS (Decreto 246/2023)",
+                        "pregunta": "3. Dentro de la estructura directiva del SERMAS, ¿cuál es el ámbito propio de la Dirección General Asistencial frente a las Direcciones Generales de soporte?",
+                        "opciones": [
+                                    "A. Depende orgánicamente del Ministerio del Interior para coordinar los cuerpos de policía local en urgencias.",
+                                    "B. Coordina y dirige la actividad asistencial de la red pública a través de las Gerencias Asistenciales de Atención Primaria, Atención Hospitalaria y el SUMMA 112, mientras que áreas transversales como Recursos Humanos, Gestión Económico-Financiera, Infraestructuras y Sistemas de Información cuentan con direcciones específicas.",
+                                    "C. Asume en exclusiva la negociación colectiva sindical, la auditoría contable de la Comunidad y la defensa judicial ante el Tribunal Constitucional.",
+                                    "D. Se limita a la inspección farmacéutica de oficinas privadas y a la expedición de títulos universitarios sanitarios."
+                        ],
+                        "correcta": 1,
+                        "explicacion": "El funcionamiento del SERMAS reparte competencias entre el eje asistencial y los ejes instrumentales para asegurar la continuidad del servicio. La Dirección General Asistencial articula las gerencias que operan sobre el terreno (Atención Primaria, Atención Hospitalaria y SUMMA 112), apoyándose en direcciones generales especializadas en personal, presupuesto/contratación, obras/infraestructuras y sistemas de información y salud digital. Para perfiles TIC (como Técnico Especialista en Sistemas y Tecnologías de la Información), conocer este reparto ayuda a situar dónde se planifican los recursos y la gobernanza digital."
+            },
+            {
+                        "id": 4,
+                        "articulo": "Área Única y Gerencias Asistenciales",
+                        "pregunta": "4. En el funcionamiento ordinario del SERMAS bajo el modelo de Área Única de Salud, ¿cómo se articulan la Atención Primaria, la Atención Hospitalaria y la urgencia extrahospitalaria?",
+                        "opciones": [
+                                    "A. Mediante la supresión de los centros de salud y la concentración de toda consulta médica en los servicios de urgencias hospitalarios.",
+                                    "B. Mediante gestión exclusivamente municipal, sin coordinación autonómica en derivaciones ni historia clínica.",
+                                    "C. Mediante compartimentos estancos donde un paciente de Atención Primaria no puede ser derivado a un hospital de otra zona de Madrid.",
+                                    "D. Mediante gerencias asistenciales específicas y coordinadas dentro de un marco territorial único, permitiendo la libre elección de facultativo y centro y la continuidad asistencial entre niveles."
+                        ],
+                        "correcta": 3,
+                        "explicacion": "La organización en Área Única de Salud busca superar rigideces de compartimentos provinciales o comarcales anteriores, manteniendo Zonas Básicas de Salud para la proximidad en Atención Primaria y redes hospitalarias jerarquizadas por complejidad, junto con el SUMMA 112 para emergencias extrahospitalarias. El funcionamiento efectivo exige interoperabilidad clínica, circuitos de derivación y gestión centralizada o coordinada de recursos compartidos."
+            },
+            {
+                        "id": 5,
+                        "articulo": "Régimen Presupuestario y Económico-Financiero",
+                        "pregunta": "5. Respecto al régimen económico-financiero y presupuestario del SERMAS, ¿qué afirmación se ajusta a su condición de Ente de Derecho Público de la Comunidad de Madrid?",
+                        "opciones": [
+                                    "A. Cuenta con presupuesto propio integrado en el marco presupuestario de la Comunidad de Madrid, sujeto a control financiero, fiscalización e intervención conforme a la normativa autonómica y a la rendición de cuentas.",
+                                    "B. Sus gastos de capítulo I (personal) se aprueban por decreto de cada Director Médico sin consignación presupuestaria previa.",
+                                    "C. Puede emitir deuda pública soberana en mercados internacionales sin autorización del Gobierno autonómico ni del Estado.",
+                                    "D. Se autofinancia íntegramente mediante cuotas privadas de abonados y está exento de cualquier control de la Intervención General o de la Cámara de Cuentas."
+                        ],
+                        "correcta": 0,
+                        "explicacion": "Aunque el SERMAS disponga de personalidad jurídica y autonomía de gestión para su actividad cotidiana, el gasto sanitario público está sometido a principios de estabilidad presupuestaria, consignación previa, control interno (intervención/control financiero) y control externo. En preguntas tipo test se suele intentar colar la idea de que la autonomía de gestión equivale a ausencia de fiscalización presupuestaria o de límites de contratación pública."
+            },
+            {
+                        "id": 6,
+                        "articulo": "Régimen de Contratación Pública",
+                        "pregunta": "6. En materia de contratación administrativa, ¿qué régimen jurídico aplica el SERMAS en la adquisición de suministros, servicios sanitarios, obras o tecnologías de la información?",
+                        "opciones": [
+                                    "A. El Código de Comercio exclusivamente, sin necesidad de pliegos, anuncios de licitación ni control de recursos especiales.",
+                                    "B. Las normas internas de cada hospital sin sujeción a umbrales ni a requisitos de solvencia técnica.",
+                                    "C. La legislación básica estatal de Contratos del Sector Público (Ley 9/2017) y sus normas de desarrollo, respetando los principios de publicidad, concurrencia, transparencia, confidencialidad e igualdad de trato.",
+                                    "D. Únicamente la contratación verbal directa cuando el importe supere los límites del contrato menor."
+                        ],
+                        "correcta": 2,
+                        "explicacion": "El SERMAS es poder adjudicador del sector público y, por tanto, sus expedientes de contratación —incluidos los contratos de suministro de equipamiento, mantenimiento, licencias, servicios cloud o desarrollo de sistemas— deben ajustarse a la Ley 9/2017 de Contratos del Sector Público. Es un clásico de examen recordar que la especialidad sanitaria o tecnológica no exonera de los procedimientos ordinarios ni de la protección de datos y seguridad en los pliegos."
+            },
+            {
+                        "id": 7,
+                        "articulo": "Régimen de Personal y Vinculación Jurídica",
+                        "pregunta": "7. ¿Cuál es el régimen jurídico predominante del personal que presta servicios en los centros sanitarios de gestión directa del SERMAS, sin perjuicio de otras figuras previstas legalmente?",
+                        "opciones": [
+                                    "A. El régimen estatutario regulado por el Estatuto Marco del personal estatutario de los servicios de salud (Ley 55/2003) y su normativa de desarrollo, conviviendo puntualmente con personal funcionario o laboral según el origen o naturaleza del centro.",
+                                    "B. Exclusivamente el régimen de funcionarios de cuerpos generales de la Administración del Estado.",
+                                    "C. Un estatuto laboral privado negociado al margen de cualquier límite legal de jornada o incompatibilidades.",
+                                    "D. Exclusivamente el régimen de autónomos mercantiles facturando por acto médico sin sujeción a plantilla orgánica."
+                        ],
+                        "correcta": 0,
+                        "explicacion": "El funcionamiento del SERMAS descansa mayoritariamente en personal estatutario (sanitario y de gestión y servicios, donde se encuadran perfiles técnicos), si bien en determinados centros, unidades o entidades vinculadas pueden coexistir funcionarios y personal laboral. En oposiciones es clave no confundir el vínculo estatutario propio del SNS con el régimen laboral común o el funcionarial clásico."
+            },
+            {
+                        "id": 8,
+                        "articulo": "Autonomía de Gestión de Centros y Unidades",
+                        "pregunta": "8. ¿Qué implica la autonomía de gestión de los centros y organizaciones sanitarias del SERMAS en su funcionamiento diario?",
+                        "opciones": [
+                                    "A. Facultad para modificar unilateralmente la cartera común de servicios del Sistema Nacional de Salud o cobrar tarifas arbitrarias a los pacientes.",
+                                    "B. Potestad para crear nuevas categorías profesionales estatutarias o convocar oposiciones al margen de la oferta de empleo público.",
+                                    "C. Independencia orgánica frente a la inspección sanitaria y a las instrucciones de seguridad de la información de la Comunidad de Madrid.",
+                                    "D. Capacidad para organizar procesos, asignar recursos operativos y ejecutar objetivos asistenciales y de calidad dentro de los límites presupuestarios, normativos y de cartera de servicios fijados por el Ente y la Consejería."
+                        ],
+                        "correcta": 3,
+                        "explicacion": "La autonomía de gestión de centros (hospitales, centros de salud, gerencias) permite adaptar la operativa a la demanda asistencial, medir resultados y responsabilizar a los equipos directivos, pero nunca supone desvinculación del marco legal, presupuestario ni de la autoridad sanitaria. Las grandes decisiones de cartera de servicios, plantillas estructurales, selección de personal fijo y políticas corporativas siguen centralizadas."
+            },
+            {
+                        "id": 9,
+                        "articulo": "Coordinación, Continuidad y Sistemas Corporativos",
+                        "pregunta": "9. Desde la perspectiva del funcionamiento operativo del SERMAS, ¿por qué son críticos los mecanismos de coordinación intercentros y la gobernanza de sistemas de información?",
+                        "opciones": [
+                                    "A. Porque garantizan la continuidad asistencial, la trazabilidad clínica y administrativa, la seguridad del paciente y el uso eficiente de recursos compartidos en toda la red.",
+                                    "B. Porque reducen el control de accesos a meras contraseñas compartidas entre turnos.",
+                                    "C. Porque sustituyen la necesidad de cumplir el Esquema Nacional de Seguridad o la normativa de protección de datos.",
+                                    "D. Porque permiten duplicar bases de datos de pacientes en cada centro sin sincronización para evitar auditorías."
+                        ],
+                        "correcta": 0,
+                        "explicacion": "En un servicio de salud de gran escala como el SERMAS, el funcionamiento diario depende de la integración de procesos entre centros, urgencias y servicios centrales. La estandarización, el control de identidades, la interoperabilidad y el cumplimiento normativo (ENS, RGPD/LOPDGDD) son condiciones estructurales para que la red funcione como un sistema cohesionado y seguro."
+            },
+            {
+                        "id": 10,
+                        "articulo": "Control, Transparencia y Revisión de Actos",
+                        "pregunta": "10. En el régimen jurídico de actuación del SERMAS, ¿cómo se articulan el control de su actividad y la garantía frente a las decisiones administrativas?",
+                        "opciones": [
+                                    "A. Mediante silencio administrativo positivo automático en todos los expedientes de acceso a historia clínica de terceros.",
+                                    "B. Mediante controles internos y externos (presupuestarios, de calidad e inspección), obligaciones de transparencia y publicidad activa, y el sistema de recursos administrativos y contencioso-administrativos cuando proceda.",
+                                    "C. Únicamente mediante quejas verbales internas sin registro ni posibilidad de revisión jurídica.",
+                                    "D. Mediante inmunidad jurisdiccional de los actos de gestión sanitaria ante los juzgados y tribunales."
+                        ],
+                        "correcta": 1,
+                        "explicacion": "La actuación administrativa del SERMAS está sujeta al principio de legalidad y al control jurisdiccional, además de a mecanismos de transparencia, participación y reclamación. Distinguir entre la actuación puramente asistencial/técnica y los actos administrativos recurribles —así como los límites de confidencialidad y protección de datos en materia de transparencia— es un punto recurrente en los temas transversales de oposiciones."
+            }
+];
+
+        let idx = 0, hits = 0, misses = 0, selected = null, answered = false;
+
+        function render() {
+            const q = questions[idx];
+            document.getElementById("q-counter").textContent = "Pregunta " + (idx + 1) + " de " + questions.length;
+            document.getElementById("progress").style.width = (((idx + 1) / questions.length) * 100) + "%";
+            document.getElementById("article-badge").textContent = q.articulo;
+            document.getElementById("question-text").textContent = q.pregunta;
+
+            const container = document.getElementById("options-container");
+            container.innerHTML = "";
+
+            q.opciones.forEach(function (opt, i) {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "option-btn";
+                btn.textContent = opt;
+                btn.onclick = function () {
+                    if (!answered) {
+                        selected = i;
+                        document.getElementById("alert-box").style.display = "none";
+                        Array.from(container.children).forEach(function (el) { el.classList.remove("selected"); });
+                        btn.classList.add("selected");
+                    }
+                };
+                container.appendChild(btn);
+            });
+
+            document.getElementById("feedback").className = "feedback-box";
+            document.getElementById("alert-box").style.display = "none";
+            document.getElementById("action-btn").textContent = "Comprobar";
+            answered = false;
+            selected = null;
+        }
+
+        function handleBtn() {
+            const q = questions[idx];
+            const alertBox = document.getElementById("alert-box");
+
+            if (!answered) {
+                if (selected === null) { alertBox.style.display = "block"; return; }
+                alertBox.style.display = "none";
+                answered = true;
+
+                const buttons = Array.from(document.getElementById("options-container").children);
+                const isCorrect = selected === q.correcta;
+
+                buttons.forEach(function (b) { b.disabled = true; });
+                buttons[q.correcta].classList.add("correct");
+                if (!isCorrect) buttons[selected].classList.add("incorrect");
+
+                if (isCorrect) hits++; else misses++;
+                document.getElementById("hits").textContent = hits;
+                document.getElementById("misses").textContent = misses;
+
+                const fb = document.getElementById("feedback");
+                fb.className = "feedback-box visible " + (isCorrect ? "ok" : "fail");
+                document.getElementById("feedback-status").textContent = isCorrect ? "¡Respuesta correcta!" : "Respuesta incorrecta.";
+                document.getElementById("feedback-correct").textContent = "Respuesta correcta: " + q.opciones[q.correcta];
+                document.getElementById("feedback-text").textContent = q.explicacion;
+
+                document.getElementById("action-btn").textContent =
+                    idx === questions.length - 1 ? "Ver resultados finales" : "Siguiente pregunta";
+            } else if (idx < questions.length - 1) {
+                idx++;
+                render();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            const pct = Math.round((hits / questions.length) * 100);
+            const container = document.getElementById("quiz-container");
+            container.innerHTML = "";
+
+            const wrapper = document.createElement("div");
+            wrapper.className = "results-screen";
+            wrapper.innerHTML =
+                '<h2>¡Cuestionario finalizado!</h2>' +
+                '<div class="stats-grid">' +
+                    '<div class="stat-card"><div class="stat-label">Aciertos</div><div class="stat-value hits">' + hits + '</div></div>' +
+                    '<div class="stat-card"><div class="stat-label">Fallos</div><div class="stat-value misses">' + misses + '</div></div>' +
+                    '<div class="stat-card"><div class="stat-label">Porcentaje de acierto</div><div class="stat-value ' + (pct >= 50 ? 'pct-pass' : 'pct-fail') + '">' + pct + '%</div></div>' +
+                '</div>' +
+                '<button type="button" class="action-btn" onclick="location.reload()">Reiniciar cuestionario</button>';
+
+            container.appendChild(wrapper);
+        }
+
+        render();
+    </script>
+</body>
+</html>
