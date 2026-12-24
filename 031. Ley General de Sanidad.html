@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Interactivo - Ley 14/1986, de 25 de abril, General de Sanidad</title>
+    <style>
+        :root {
+            --bg-body: #f1f5f9;
+            --bg-card: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --primary: #1d4ed8;
+            --primary-hover: #1e40af;
+            --primary-light: #eff6ff;
+            --border: #e2e8f0;
+            --correct-bg: #dcfce7;
+            --correct-border: #16a34a;
+            --correct-text: #14532d;
+            --incorrect-bg: #fee2e2;
+            --incorrect-border: #dc2626;
+            --incorrect-text: #7f1d1d;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            min-height: 100vh;
+            padding: 2rem 1rem;
+            line-height: 1.6;
+        }
+        .container { max-width: 820px; margin: 0 auto; }
+        .header-banner { text-align: center; margin-bottom: 1.5rem; }
+        .header-banner h1 { font-size: 1.5rem; font-weight: 700; color: #0f172a; }
+        .header-banner p { font-size: 0.92rem; color: var(--text-muted); margin-top: 0.25rem; }
+        .card {
+            background: var(--bg-card);
+            border-radius: 14px;
+            box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 10px -6px rgba(15, 23, 42, 0.05);
+            padding: 2rem;
+            border: 1px solid var(--border);
+        }
+        .status-bar {
+            display: flex; justify-content: space-between; align-items: center;
+            flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1rem; font-size: 0.92rem;
+        }
+        .q-counter { font-weight: 600; color: var(--text-muted); }
+        .scoreboard { display: flex; gap: 1.25rem; font-weight: 600; }
+        .score-hits { color: #15803d; }
+        .score-misses { color: #b91c1c; }
+        .progress-track {
+            width: 100%; height: 10px; background-color: #e2e8f0;
+            border-radius: 999px; overflow: hidden; margin-bottom: 1.75rem;
+        }
+        .progress-fill { height: 100%; width: 10%; background-color: var(--primary); transition: width 0.3s ease; }
+        .article-badge {
+            display: inline-block; background-color: #e0e7ff; color: #1e3a8a;
+            font-size: 0.78rem; font-weight: 700; padding: 0.25rem 0.65rem;
+            border-radius: 6px; margin-bottom: 0.75rem; letter-spacing: 0.02em; text-transform: uppercase;
+        }
+        .question-title { font-size: 1.2rem; font-weight: 700; color: #0f172a; margin-bottom: 1.5rem; line-height: 1.5; }
+        .options-list { display: flex; flex-direction: column; gap: 0.85rem; margin-bottom: 1.5rem; }
+        .option-btn {
+            width: 100%; text-align: left; padding: 1rem 1.15rem; background: #ffffff;
+            border: 2px solid var(--border); border-radius: 10px; font-size: 1rem;
+            color: var(--text-main); cursor: pointer; transition: all 0.18s ease; font-family: inherit; line-height: 1.45;
+        }
+        .option-btn:hover:not(:disabled) { border-color: #93c5fd; background-color: #f8fafc; }
+        .option-btn.selected { border-color: var(--primary); background-color: var(--primary-light); font-weight: 600; }
+        .option-btn.correct { background-color: var(--correct-bg) !important; border-color: var(--correct-border) !important; color: var(--correct-text) !important; font-weight: 600; }
+        .option-btn.incorrect { background-color: var(--incorrect-bg) !important; border-color: var(--incorrect-border) !important; color: var(--incorrect-text) !important; }
+        .option-btn:disabled { cursor: default; }
+        .feedback-box {
+            display: none; margin-top: 1.5rem; padding: 1.25rem 1.35rem;
+            border-radius: 10px; border-left: 5px solid; font-size: 0.97rem;
+        }
+        .feedback-box.visible { display: block; }
+        .feedback-box.ok { background-color: #f0fdf4; border-left-color: #16a34a; color: #14532d; }
+        .feedback-box.fail { background-color: #fef2f2; border-left-color: #dc2626; color: #7f1d1d; }
+        .feedback-header { font-size: 1.05rem; font-weight: 700; margin-bottom: 0.5rem; display: block; }
+        .feedback-correct-answer { font-weight: 600; margin-bottom: 0.65rem; display: block; color: #0f172a; }
+        .feedback-explanation { color: #1e293b; line-height: 1.65; text-align: justify; }
+        .action-btn {
+            width: 100%; margin-top: 1.5rem; padding: 0.95rem 1.5rem;
+            background-color: var(--primary); color: #ffffff; border: none;
+            border-radius: 10px; font-size: 1.05rem; font-weight: 700;
+            cursor: pointer; transition: background-color 0.2s ease; font-family: inherit;
+        }
+        .action-btn:hover { background-color: var(--primary-hover); }
+        .alert-msg {
+            display: none; margin-top: 1rem; padding: 0.75rem 1rem;
+            background-color: #fef3c7; border: 1px solid #f59e0b; color: #92400e;
+            border-radius: 8px; font-size: 0.92rem; font-weight: 600; text-align: center;
+        }
+        .results-screen { text-align: center; padding: 1rem 0.5rem; }
+        .results-screen h2 { font-size: 1.75rem; color: #0f172a; margin-bottom: 1.5rem; }
+        .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 2rem; }
+        .stat-card { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 1.25rem 0.75rem; }
+        .stat-label { font-size: 0.85rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; margin-bottom: 0.4rem; }
+        .stat-value { font-size: 2rem; font-weight: 800; }
+        .stat-value.hits { color: #16a34a; }
+        .stat-value.misses { color: #dc2626; }
+        .stat-value.pct-pass { color: #1d4ed8; }
+        .stat-value.pct-fail { color: #dc2626; }
+        @media (max-width: 600px) { .card { padding: 1.35rem; } .stats-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header-banner">
+            <h1>Ley 14/1986, de 25 de abril, General de Sanidad</h1>
+        </div>
+
+        <div id="quiz-container" class="card">
+            <div class="status-bar">
+                <span id="q-counter" class="q-counter">Pregunta 1 de 10</span>
+                <div class="scoreboard">
+                    <span class="score-hits">Aciertos: <span id="hits">0</span></span>
+                    <span class="score-misses">Fallos: <span id="misses">0</span></span>
+                </div>
+            </div>
+
+            <div class="progress-track">
+                <div id="progress" class="progress-fill"></div>
+            </div>
+
+            <span id="article-badge" class="article-badge">Artículos 1 y 2 Ley 14/1986</span>
+            <h2 id="question-text" class="question-title"></h2>
+
+            <div id="options-container" class="options-list"></div>
+
+            <div id="alert-box" class="alert-msg">Por favor, selecciona una de las cuatro opciones antes de comprobar.</div>
+
+            <div id="feedback" class="feedback-box">
+                <span id="feedback-status" class="feedback-header"></span>
+                <span id="feedback-correct" class="feedback-correct-answer"></span>
+                <p id="feedback-text" class="feedback-explanation"></p>
+            </div>
+
+            <button id="action-btn" type="button" class="action-btn" onclick="handleBtn()">Comprobar</button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                        "id": 1,
+                        "articulo": "Artículos 1 y 2 Ley 14/1986",
+                        "pregunta": "1. Según los artículos 1 y 2 de la Ley 14/1986, de 25 de abril, General de Sanidad, ¿cuál es el objeto principal de esta norma y qué carácter tiene su articulado respecto al reparto competencial entre el Estado y las Comunidades Autónomas?",
+                        "opciones": [
+                                    "A. Tiene por objeto la regulación general de todas las acciones que permitan hacer efectivo el derecho a la protección de la salud reconocido en el artículo 43 de la Constitución, teniendo sus preceptos la condición de norma básica en el sentido previsto en el artículo 149.1.16.ª de la Constitución.",
+                                    "B. Tiene por objeto regular exclusivamente la asistencia sanitaria privada concertada, careciendo de carácter básico en todo su articulado.",
+                                    "C. Tiene por objeto regular el régimen retributivo de los funcionarios de la Seguridad Social, siendo de aplicación supletoria únicamente en las Comunidades Autónomas sin Estatuto.",
+                                    "D. Tiene por objeto la ordenación exclusiva de la sanidad exterior, correspondiendo a cada municipio dictar la legislación básica sanitaria."
+                        ],
+                        "correcta": 0,
+                        "explicacion": "El artículo 1.1 de la Ley 14/1986 determina que su finalidad es la regulación general de todas las acciones que permitan hacer efectivo el derecho a la protección de la salud reconocido en el artículo 43 y concordantes de la Constitución Española. Además, el artículo 1.2 reconoce como titulares del derecho a la protección de la salud y a la atención sanitaria a todos los españoles y a los ciudadanos extranjeros que tengan establecida su residencia en el territorio nacional (con las precisiones posteriores sobre extranjeros no residentes y tratados internacionales). En el plano competencial, el artículo 2.1 establece que la Ley tiene la condición de norma básica en el sentido previsto en el artículo 149.1.16.ª de la Constitución y es de aplicación a todo el territorio del Estado, excepto los artículos que regulan materias propias de la competencia exclusiva estatal o aquellos en que se admite expresamente el desarrollo normativo autonómico."
+            },
+            {
+                        "id": 2,
+                        "articulo": "Artículos 3, 6 y 7 Ley 14/1986",
+                        "pregunta": "2. De conformidad con los artículos 3, 6 y 7 de la Ley 14/1986, General de Sanidad, ¿cuáles son los principios generales y criterios de organización a los que deben orientarse las actuaciones de las Administraciones Públicas Sanitarias?",
+                        "opciones": [
+                                    "A. La promoción de la salud y la prevención de las enfermedades, la extensión de los servicios sanitarios a toda la población en condiciones de igualdad efectiva, la superación de los desequilibrios territoriales y sociales, y la eficacia, celeridad, economía y flexibilidad de los servicios.",
+                                    "B. La prioridad absoluta de la medicina curativa hospitalaria sobre la prevención, la financiación exclusiva mediante copagos directos por acto médico y la gestión descentralizada por diputaciones.",
+                                    "C. La limitación de las prestaciones sanitarias públicas a los trabajadores afiliados en alta en el Régimen General de la Seguridad Social.",
+                                    "D. La separación orgánica entre la salud pública y la asistencia sanitaria individual sin mecanismos de coordinación territorial."
+                        ],
+                        "correcta": 0,
+                        "explicacion": "La Ley 14/1986 diseña un modelo sanitario inspirado en los principios de universalidad, equidad, concepción integral de la salud y eficiencia organizativa. Conforme al artículo 3, los medios y actuaciones del sistema sanitario estarán orientados prioritariamente a la promoción de la salud y a la prevención de las enfermedades, garantizando que la asistencia sanitaria pública se extienda a toda la población española en condiciones de igualdad efectiva y orientándose las políticas de gasto hacia la corrección de desigualdades sanitarias y la superación de los desequilibrios territoriales y sociales. Asimismo, el artículo 6 detalla los fines de las actuaciones de las Administraciones Públicas Sanitarias (promoción, educación sanitaria, prevención, asistencia sanitaria, rehabilitación física y reinserción social), mientras que el artículo 7 exige que los servicios sanitarios adecuen su organización y funcionamiento a los principios de eficacia, celeridad, economía y flexibilidad."
+            },
+            {
+                        "id": 3,
+                        "articulo": "Artículos 10 y 11 Ley 14/1986",
+                        "pregunta": "3. En relación con el catálogo de derechos y deberes de los ciudadanos respecto a las distintas Administraciones Públicas Sanitarias recogido en los artículos 10 y 11 de la Ley 14/1986, General de Sanidad, ¿cuál de las siguientes afirmaciones es correcta?",
+                        "opciones": [
+                                    "A. El ciudadano tiene derecho a la confidencialidad de toda la información relacionada con su proceso y estancia en instituciones sanitarias, a que se le asigne un médico identificado como interlocutor principal y a elegir médico y demás sanitarios titulados de acuerdo con las condiciones contempladas en la Ley, teniendo como deber cumplir las prescripciones generales de naturaleza sanitaria comunes a toda la población.",
+                                    "B. El derecho a la información sobre los servicios sanitarios y sobre su propio proceso asistencial corresponde únicamente a los familiares directos, quedando excluido el paciente titular.",
+                                    "C. La negativa del paciente a recibir un tratamiento médico implica automáticamente la pérdida de su derecho a recibir el alta voluntaria y a continuar recibiendo cuidados paliativos básicos.",
+                                    "D. Los usuarios del sistema sanitario no tienen obligación alguna de cuidar las instalaciones ni de colaborar en el mantenimiento de la habitabilidad de las instituciones sanitarias."
+                        ],
+                        "correcta": 0,
+                        "explicacion": "Los artículos 10 y 11 de la Ley 14/1986 (complementados hoy por la Ley 41/2002 de Autonomía del Paciente) constituyen uno de los bloques más preguntados en oposiciones sanitarias. El artículo 10 reconoce a todos el derecho al respeto a su personalidad, dignidad humana e intimidad sin discriminación alguna; a la información sobre los servicios sanitarios a que puede acceder; a la confidencialidad de toda la información relacionada con su proceso y con su estancia en instituciones sanitarias públicas y privadas que colaboren con el sistema público; a que se le asigne un médico cuyo nombre se le dará a conocer y que será su interlocutor principal con el equipo asistencial (y, en caso de ausencia, otro facultativo del equipo que asumirá tal responsabilidad); a participar en las actividades sanitarias a través de los cauces comunitarios; a utilizar las vías de reclamación y propuesta de sugerencias; y a elegir médico y demás sanitarios titulados conforme a la Ley. Por su parte, el artículo 11 establece tres deberes esenciales de los ciudadanos: cumplir las prescripciones generales de naturaleza sanitaria comunes a toda la población y las específicas determinadas por los servicios sanitarios; cuidar las instalaciones y colaborar en el mantenimiento de la habitabilidad de las instituciones sanitarias; y responsabilizarse del uso adecuado de las prestaciones ofrecidas por el sistema sanitario."
+            },
+            {
+                        "id": 4,
+                        "articulo": "Artículos 44 a 47 Ley 14/1986",
+                        "pregunta": "4. Conforme a los artículos 44 a 47 de la Ley 14/1986, General de Sanidad, ¿qué es el Sistema Nacional de Salud y cómo se integra funcionalmente?",
+                        "opciones": [
+                                    "A. Es el conjunto de los Servicios de Salud de la Administración del Estado y de los Servicios de Salud de las Comunidades Autónomas en los términos establecidos en la Ley, integrando todas las funciones y prestaciones sanitarias que son responsabilidad de los poderes públicos.",
+                                    "B. Es un organismo autónomo adscrito exclusivamente al Ministerio de Sanidad que gestiona directamente todos los hospitales públicos de España sin intervención autonómica.",
+                                    "C. Es una federación voluntaria de mutualidades laborales y colegios profesionales encargada de fijar los presupuestos sanitarios regionales.",
+                                    "D. Es el órgano consultivo del Consejo de Estado encargado de autorizar la apertura de oficinas de farmacia en todo el territorio nacional."
+                        ],
+                        "correcta": 0,
+                        "explicacion": "El artículo 44.2 de la Ley 14/1986 define con precisión el Sistema Nacional de Salud (SNS) como «el conjunto de los Servicios de Salud de la Administración del Estado y de los Servicios de Salud de las Comunidades Autónomas en los términos establecidos en la presente Ley». A su vez, el artículo 45 dispone que el Sistema Nacional de Salud integra todas las funciones y prestaciones sanitarias que, de acuerdo con lo previsto en la Ley, son responsabilidad de los poderes públicos para el debido cumplimiento del derecho a la protección de la salud. El artículo 46 enumera sus características fundamentales: extensión de sus servicios a toda la población; organización adecuada para prestar una atención integral (comprensiva tanto de la promoción de la salud y prevención de la enfermedad como de la curación y rehabilitación); coordinación y, en su caso, integración de todos los recursos sanitarios públicos en un dispositivo único; financiación de las obligaciones derivadas de la Ley mediante recursos de las Administraciones Públicas, cotizaciones y tasas por prestación de determinados servicios; y prestación de una atención integral de la salud procurando altos niveles de calidad debidamente evaluados y controlados."
+            },
+            {
+                        "id": 5,
+                        "articulo": "Artículo 47 Ley 14/1986",
+                        "pregunta": "5. Según el artículo 47 de la Ley 14/1986, General de Sanidad, ¿qué órgano permanente de comunicación e información entre los distintos Servicios de Salud autonómicos y la Administración del Estado se crea para coordinar las líneas básicas de la política sanitaria?",
+                        "opciones": [
+                                    "A. El Consejo Interterritorial del Sistema Nacional de Salud.",
+                                    "B. La Comisión Delegada del Gobierno para Asuntos Económicos.",
+                                    "C. El Consejo Superior de Investigaciones Científicas en materia Biomédica.",
+                                    "D. La Junta Consultiva de Contratación Administrativa Sanitaria."
+                        ],
+                        "correcta": 0,
+                        "explicacion": "El artículo 47 de la Ley 14/1986 (desarrollado posteriormente por la Ley 16/2003 de Cohesión y Calidad del Sistema Nacional de Salud) crea el Consejo Interterritorial del Sistema Nacional de Salud como órgano permanente de comunicación e información de los distintos Servicios de Salud entre ellos y con la Administración Estatal. Su misión central es coordinar las líneas básicas de la política de contrataciones, adquisiciones de productos farmacéuticos, sanitarios y de otros bienes y servicios, así como los principios básicos de la política de personal y la planificación general del sistema, garantizando la cohesión y equidad en todo el territorio nacional."
+            },
+            {
+                        "id": 6,
+                        "articulo": "Artículos 49 a 53 Ley 14/1986",
+                        "pregunta": "6. De acuerdo con los artículos 49 a 53 de la Ley 14/1986, General de Sanidad, ¿cómo se estructuran los Servicios de Salud de las Comunidades Autónomas?",
+                        "opciones": [
+                                    "A. Cada Comunidad Autónoma constituirá un Servicio de Salud integrado por todos los centros, servicios y establecimientos de la propia Comunidad, Diputaciones, Ayuntamientos y cualesquiera otras Administraciones territoriales intracomunitarias, gestionado bajo la responsabilidad de la respectiva Comunidad Autónoma.",
+                                    "B. Cada provincia española constituye un Servicio de Salud autónomo e independiente del Gobierno autonómico.",
+                                    "C. Los hospitales dependen exclusivamente del Ministerio de Sanidad y los centros de salud dependen exclusivamente de los Ayuntamientos sin integración autonómica.",
+                                    "D. Los Servicios de Salud autonómicos sólo integran los centros hospitalarios de agudos, quedando fuera la salud mental y la atención primaria."
+                        ],
+                        "correcta": 0,
+                        "explicacion": "El artículo 50.1 de la Ley 14/1986 ordena que en cada Comunidad Autónoma se constituya un Servicio de Salud integrado por todos los centros, servicios y establecimientos de la propia Comunidad, Diputaciones, Ayuntamientos y cualesquiera otras Administraciones territoriales intracomunitarias, que estará gestionado, como se establece en los artículos siguientes, bajo la responsabilidad de la respectiva Comunidad Autónoma. El artículo 51 añade que los Servicios de Salud que se creen en las Comunidades Autónomas se planificarán con criterios de racionalización de los recursos, de acuerdo con las necesidades sanitarias de cada territorio, y que la ordenación territorial de los servicios será competencia de las Comunidades Autónomas, basándose en la aplicación de un concepto integrado de atención a la salud."
+            },
+            {
+                        "id": 7,
+                        "articulo": "Artículo 56 Ley 14/1986 (Áreas de Salud)",
+                        "pregunta": "7. Conforme al artículo 56 de la Ley 14/1986, General de Sanidad, ¿qué son las Áreas de Salud y qué criterios poblacionales y geográficos rigen su delimitación por parte de las Comunidades Autónomas?",
+                        "opciones": [
+                                    "A. Son las estructuras fundamentales del sistema sanitario responsabilizadas de la gestión unitaria de los centros y establecimientos del Servicio de Salud de la Comunidad Autónoma en su demarcación territorial y de las prestaciones sanitarias y programas sanitarios a desarrollar por ellos; como regla general, extenderán su acción a una población no inferior a 200.000 habitantes ni superior a 250.000.",
+                                    "B. Son demarcaciones municipales destinadas exclusivamente a la inspección de higiene alimentaria, con una población obligatoria inferior a 15.000 habitantes.",
+                                    "C. Son unidades administrativas creadas por el Ministerio de Hacienda para gestionar el cobro de tasas hospitalarias, con un mínimo de 1.000.000 de habitantes.",
+                                    "D. Son agrupaciones voluntarias de hospitales privados concertados sin límites poblacionales ni vinculación territorial."
+                        ],
+                        "correcta": 0,
+                        "explicacion": "Esta pregunta es una de las más recurrentes en cualquier examen sobre la Ley General de Sanidad. El artículo 56.2 define las Áreas de Salud como las estructuras fundamentales del sistema sanitario, responsabilizadas de la gestión unitaria de los centros y establecimientos del Servicio de Salud de la Comunidad Autónoma en su demarcación territorial y de las prestaciones sanitarias y programas sanitarios a desarrollar por ellos. En cuanto a su dimensión, el artículo 56.5 establece como regla general que el Área de Salud extenderá su acción a una población no inferior a 200.000 habitantes ni superior a 250.000 (exceptuando de esta regla general a las Comunidades Autónomas de Baleares y Canarias y a las ciudades de Ceuta y Melilla, que podrán acomodarse a sus específicas peculiaridades, y permitiendo que en todo caso cada provincia tenga como mínimo un Área). Asimismo, el artículo 56.3 exige que las Áreas de Salud desarrollen sus actividades en el ámbito de la atención primaria de salud y en el de la atención especializada."
+            },
+            {
+                        "id": 8,
+                        "articulo": "Artículos 57 a 60 Ley 14/1986",
+                        "pregunta": "8. Según los artículos 57 a 60 de la Ley 14/1986, General de Sanidad, ¿cuáles son los órganos mínimos de gobierno, dirección y participación con los que debe contar cada Área de Salud?",
+                        "opciones": [
+                                    "A. El Consejo de Salud de Área (como órgano colegiado de participación comunitaria), el Consejo de Dirección de Área (como órgano de gestión) y el Gerente de Área (como órgano de gestión ejecutiva).",
+                                    "B. El Pleno Municipal, la Junta de Gobierno Local y el Alcalde del municipio cabecera de comarca.",
+                                    "C. La Comisión de Garantías Éticas, el Tribunal Médico Provincial y el Director General de Presupuestos.",
+                                    "D. Únicamente un Director Médico hospitalario nombrado directamente por los colegios profesionales de la provincia."
+                        ],
+                        "correcta": 0,
+                        "explicacion": "El artículo 57 de la Ley 14/1986 establece que las Áreas de Salud contarán, como mínimo, con tres órganos diferenciados por su función: 1) De participación: el Consejo de Salud de Área (regulado en el art. 58, órgano colegiado de participación comunitaria para la consulta y el seguimiento de la gestión, en el que participan las Corporaciones Locales con al menos el 50 % de representación, las organizaciones sindicales más representativas en proporción no inferior al 25 % y la Administración Sanitaria del Área); 2) De dirección: el Consejo de Dirección de Área (regulado en el art. 59, al que corresponde formular las directrices en política de salud y controlar la gestión del Área dentro de las normas y programas generales establecidos por la Administración autonómica, con un 60 % de representantes de la Comunidad Autónoma y un 40 % de las Corporaciones Locales); y 3) De gestión: el Gerente de Área (regulado en el art. 60, nombrado y cesado por la Dirección del Servicio de Salud de la Comunidad Autónoma a propuesta del Consejo de Dirección del Área, encargado de la ejecución de las directrices establecidas por dicho Consejo, de las propias del Plan de Salud del Área y de las normas generales correspondientes)."
+            },
+            {
+                        "id": 9,
+                        "articulo": "Artículos 62 a 64 Ley 14/1986 (Zonas Básicas de Salud)",
+                        "pregunta": "9. De acuerdo con los artículos 62 a 64 de la Ley 14/1986, General de Sanidad, ¿en qué unidades territoriales se dividen las Áreas de Salud para conseguir la máxima operatividad y eficacia en el funcionamiento de los servicios a nivel primario, y cuál es su estructura física fundamental?",
+                        "opciones": [
+                                    "A. Se dividen en Zonas Básicas de Salud, siendo el Centro de Salud la estructura física y funcional que posibilita el desarrollo de una atención primaria de salud coordinada globalmente, integral, permanente y continuada.",
+                                    "B. Se dividen en Distritos Hospitalarios de Alta Complejidad, siendo el Hospital General Universitario su única estructura asistencial.",
+                                    "C. Se dividen en Partidos Judiciales Sanitarios, siendo los consultorios privados concertados su estructura administrativa básica.",
+                                    "D. Se dividen en Regiones Sanitarias Interprovinciales, careciendo de centros físicos propios para la atención primaria."
+                        ],
+                        "correcta": 0,
+                        "explicacion": "Para garantizar la proximidad y accesibilidad de la atención primaria, el artículo 62.1 de la Ley 14/1986 dispone que las Áreas de Salud se dividirán en Zonas Básicas de Salud. En su delimitación territorial (art. 62.2) deberán tenerse en cuenta las distancias máximas de las agrupaciones de población más alejadas de los servicios y el tiempo normal a invertir en su recorrido usando los medios ordinarios, el grado de concentración o dispersión de la población, las características epidemiológicas de la zona y las instalaciones y recursos sanitarios disponibles. Por su parte, el artículo 63 define la Zona Básica de Salud como el marco territorial de la atención primaria de salud donde desarrollan las actividades sanitarias los Centros de Salud, centros integrales de atención primaria; y el artículo 64 precisa que el Centro de Salud tiene por funciones albergar la estructura física de consultas y servicios asistenciales personales correspondientes a la población en que se ubica, albergar los recursos materiales precisos para la realización de las exploraciones complementarias de que se pueda disponer en la zona, servir como centro de reunión entre la comunidad y los profesionales sanitarios, facilitar el trabajo en equipo de los profesionales sanitarios de la zona y mejorar la organización administrativa de la atención de salud en su zona de influencia."
+            },
+            {
+                        "id": 10,
+                        "articulo": "Artículos 65 y 66 Ley 14/1986 (Atención Especializada)",
+                        "pregunta": "10. Conforme a los artículos 65 y 66 de la Ley 14/1986, General de Sanidad, ¿qué papel desempeña el Hospital dentro de cada Área de Salud y cómo se articula la vinculación de hospitales privados al Sistema Nacional de Salud?",
+                        "opciones": [
+                                    "A. Cada Área de Salud estará vinculada o dispondrá, al menos, de un Hospital General con los servicios que aconseje la población a asistir, la estructura de ésta y los problemas de salud; además, los hospitales generales del sector privado que lo soliciten pueden vincularse al Sistema Nacional de Salud mediante convenios singulares cuando las necesidades asistenciales lo justifiquen.",
+                                    "B. Sólo existirá un Hospital General por cada Comunidad Autónoma pluriprovincial, quedando prohibido cualquier convenio singular con hospitales privados.",
+                                    "C. Los hospitales generales tienen prohibido realizar actividades de promoción de la salud, prevención de enfermedades o investigación y docencia.",
+                                    "D. La vinculación de un hospital privado mediante convenio singular transmite automáticamente la propiedad del inmueble a la Comunidad Autónoma."
+                        ],
+                        "correcta": 0,
+                        "explicacion": "Los artículos 65 a 69 de la Ley 14/1986 ordenan el nivel de Atención Especializada dentro de las Áreas de Salud. El artículo 65.1 establece que cada Área de Salud estará vinculada o dispondrá, al menos, de un Hospital General, con los servicios que aconseje la población a asistir, la estructura de ésta y los problemas de salud. El artículo 65.2 define al Hospital como el establecimiento encargado tanto del internamiento clínico como de la asistencia especializada y complementaria que requiera su zona de influencia, y el artículo 68 aclara que los centros hospitalarios desarrollarán, además de las tareas estrictamente asistenciales, funciones de promoción de salud, prevención de las enfermedades e investigación y docencia, de acuerdo con los programas de cada Área de Salud, con objeto de complementar sus actividades con las desarrolladas por la red de atención primaria. Finalmente, el artículo 66 prevé que los hospitales generales del sector privado que lo soliciten serán vinculados al Sistema Nacional de Salud de acuerdo con un protocolo definido siempre que por sus características técnicas sean homologables, cuando las necesidades asistenciales lo justifiquen y si las disponibilidades económicas del sector público lo permiten, formalizándose dicha vinculación mediante convenios singulares (art. 67)."
+            }
+];
+
+        let idx = 0, hits = 0, misses = 0, selected = null, answered = false;
+
+        function render() {
+            const q = questions[idx];
+            document.getElementById("q-counter").textContent = "Pregunta " + (idx + 1) + " de " + questions.length;
+            document.getElementById("progress").style.width = (((idx + 1) / questions.length) * 100) + "%";
+            document.getElementById("article-badge").textContent = q.articulo;
+            document.getElementById("question-text").textContent = q.pregunta;
+
+            const container = document.getElementById("options-container");
+            container.innerHTML = "";
+
+            q.opciones.forEach(function (opt, i) {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "option-btn";
+                btn.textContent = opt;
+                btn.onclick = function () {
+                    if (!answered) {
+                        selected = i;
+                        document.getElementById("alert-box").style.display = "none";
+                        Array.from(container.children).forEach(function (el) { el.classList.remove("selected"); });
+                        btn.classList.add("selected");
+                    }
+                };
+                container.appendChild(btn);
+            });
+
+            document.getElementById("feedback").className = "feedback-box";
+            document.getElementById("alert-box").style.display = "none";
+            document.getElementById("action-btn").textContent = "Comprobar";
+            answered = false;
+            selected = null;
+        }
+
+        function handleBtn() {
+            const q = questions[idx];
+            const alertBox = document.getElementById("alert-box");
+
+            if (!answered) {
+                if (selected === null) { alertBox.style.display = "block"; return; }
+                alertBox.style.display = "none";
+                answered = true;
+
+                const buttons = Array.from(document.getElementById("options-container").children);
+                const isCorrect = selected === q.correcta;
+
+                buttons.forEach(function (b) { b.disabled = true; });
+                buttons[q.correcta].classList.add("correct");
+                if (!isCorrect) buttons[selected].classList.add("incorrect");
+
+                if (isCorrect) hits++; else misses++;
+                document.getElementById("hits").textContent = hits;
+                document.getElementById("misses").textContent = misses;
+
+                const fb = document.getElementById("feedback");
+                fb.className = "feedback-box visible " + (isCorrect ? "ok" : "fail");
+                document.getElementById("feedback-status").textContent = isCorrect ? "¡Respuesta correcta!" : "Respuesta incorrecta.";
+                document.getElementById("feedback-correct").textContent = "Respuesta correcta: " + q.opciones[q.correcta];
+                document.getElementById("feedback-text").textContent = q.explicacion;
+
+                document.getElementById("action-btn").textContent =
+                    idx === questions.length - 1 ? "Ver resultados finales" : "Siguiente pregunta";
+            } else if (idx < questions.length - 1) {
+                idx++;
+                render();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            const pct = Math.round((hits / questions.length) * 100);
+            const container = document.getElementById("quiz-container");
+            container.innerHTML = "";
+
+            const wrapper = document.createElement("div");
+            wrapper.className = "results-screen";
+            wrapper.innerHTML =
+                '<h2>¡Cuestionario finalizado!</h2>' +
+                '<div class="stats-grid">' +
+                    '<div class="stat-card"><div class="stat-label">Aciertos</div><div class="stat-value hits">' + hits + '</div></div>' +
+                    '<div class="stat-card"><div class="stat-label">Fallos</div><div class="stat-value misses">' + misses + '</div></div>' +
+                    '<div class="stat-card"><div class="stat-label">Porcentaje de acierto</div><div class="stat-value ' + (pct >= 50 ? 'pct-pass' : 'pct-fail') + '">' + pct + '%</div></div>' +
+                '</div>' +
+                '<button type="button" class="action-btn" onclick="location.reload()">Reiniciar cuestionario</button>';
+
+            container.appendChild(wrapper);
+        }
+
+        render();
+    </script>
+</body>
+</html>

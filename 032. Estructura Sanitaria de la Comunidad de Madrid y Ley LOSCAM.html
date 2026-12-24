@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Interactivo - Estructura Sanitaria de la Comunidad de Madrid y Ley 12/2001 (LOSCAM)</title>
+    <style>
+        :root {
+            --bg-body: #f1f5f9;
+            --bg-card: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --primary: #1d4ed8;
+            --primary-hover: #1e40af;
+            --primary-light: #eff6ff;
+            --border: #e2e8f0;
+            --correct-bg: #dcfce7;
+            --correct-border: #16a34a;
+            --correct-text: #14532d;
+            --incorrect-bg: #fee2e2;
+            --incorrect-border: #dc2626;
+            --incorrect-text: #7f1d1d;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            min-height: 100vh;
+            padding: 2rem 1rem;
+            line-height: 1.6;
+        }
+        .container { max-width: 820px; margin: 0 auto; }
+        .header-banner { text-align: center; margin-bottom: 1.5rem; }
+        .header-banner h1 { font-size: 1.5rem; font-weight: 700; color: #0f172a; }
+        .header-banner p { font-size: 0.92rem; color: var(--text-muted); margin-top: 0.25rem; }
+        .card {
+            background: var(--bg-card);
+            border-radius: 14px;
+            box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 10px -6px rgba(15, 23, 42, 0.05);
+            padding: 2rem;
+            border: 1px solid var(--border);
+        }
+        .status-bar {
+            display: flex; justify-content: space-between; align-items: center;
+            flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1rem; font-size: 0.92rem;
+        }
+        .q-counter { font-weight: 600; color: var(--text-muted); }
+        .scoreboard { display: flex; gap: 1.25rem; font-weight: 600; }
+        .score-hits { color: #15803d; }
+        .score-misses { color: #b91c1c; }
+        .progress-track {
+            width: 100%; height: 10px; background-color: #e2e8f0;
+            border-radius: 999px; overflow: hidden; margin-bottom: 1.75rem;
+        }
+        .progress-fill { height: 100%; width: 10%; background-color: var(--primary); transition: width 0.3s ease; }
+        .article-badge {
+            display: inline-block; background-color: #e0e7ff; color: #1e3a8a;
+            font-size: 0.78rem; font-weight: 700; padding: 0.25rem 0.65rem;
+            border-radius: 6px; margin-bottom: 0.75rem; letter-spacing: 0.02em; text-transform: uppercase;
+        }
+        .question-title { font-size: 1.2rem; font-weight: 700; color: #0f172a; margin-bottom: 1.5rem; line-height: 1.5; }
+        .options-list { display: flex; flex-direction: column; gap: 0.85rem; margin-bottom: 1.5rem; }
+        .option-btn {
+            width: 100%; text-align: left; padding: 1rem 1.15rem; background: #ffffff;
+            border: 2px solid var(--border); border-radius: 10px; font-size: 1rem;
+            color: var(--text-main); cursor: pointer; transition: all 0.18s ease; font-family: inherit; line-height: 1.45;
+        }
+        .option-btn:hover:not(:disabled) { border-color: #93c5fd; background-color: #f8fafc; }
+        .option-btn.selected { border-color: var(--primary); background-color: var(--primary-light); font-weight: 600; }
+        .option-btn.correct { background-color: var(--correct-bg) !important; border-color: var(--correct-border) !important; color: var(--correct-text) !important; font-weight: 600; }
+        .option-btn.incorrect { background-color: var(--incorrect-bg) !important; border-color: var(--incorrect-border) !important; color: var(--incorrect-text) !important; }
+        .option-btn:disabled { cursor: default; }
+        .feedback-box {
+            display: none; margin-top: 1.5rem; padding: 1.25rem 1.35rem;
+            border-radius: 10px; border-left: 5px solid; font-size: 0.97rem;
+        }
+        .feedback-box.visible { display: block; }
+        .feedback-box.ok { background-color: #f0fdf4; border-left-color: #16a34a; color: #14532d; }
+        .feedback-box.fail { background-color: #fef2f2; border-left-color: #dc2626; color: #7f1d1d; }
+        .feedback-header { font-size: 1.05rem; font-weight: 700; margin-bottom: 0.5rem; display: block; }
+        .feedback-correct-answer { font-weight: 600; margin-bottom: 0.65rem; display: block; color: #0f172a; }
+        .feedback-explanation { color: #1e293b; line-height: 1.65; text-align: justify; }
+        .action-btn {
+            width: 100%; margin-top: 1.5rem; padding: 0.95rem 1.5rem;
+            background-color: var(--primary); color: #ffffff; border: none;
+            border-radius: 10px; font-size: 1.05rem; font-weight: 700;
+            cursor: pointer; transition: background-color 0.2s ease; font-family: inherit;
+        }
+        .action-btn:hover { background-color: var(--primary-hover); }
+        .alert-msg {
+            display: none; margin-top: 1rem; padding: 0.75rem 1rem;
+            background-color: #fef3c7; border: 1px solid #f59e0b; color: #92400e;
+            border-radius: 8px; font-size: 0.92rem; font-weight: 600; text-align: center;
+        }
+        .results-screen { text-align: center; padding: 1rem 0.5rem; }
+        .results-screen h2 { font-size: 1.75rem; color: #0f172a; margin-bottom: 1.5rem; }
+        .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 2rem; }
+        .stat-card { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 1.25rem 0.75rem; }
+        .stat-label { font-size: 0.85rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; margin-bottom: 0.4rem; }
+        .stat-value { font-size: 2rem; font-weight: 800; }
+        .stat-value.hits { color: #16a34a; }
+        .stat-value.misses { color: #dc2626; }
+        .stat-value.pct-pass { color: #1d4ed8; }
+        .stat-value.pct-fail { color: #dc2626; }
+        @media (max-width: 600px) { .card { padding: 1.35rem; } .stats-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header-banner">
+            <h1>Estructura Sanitaria de la Comunidad de Madrid y Ley LOSCAM</h1>
+        </div>
+
+        <div id="quiz-container" class="card">
+            <div class="status-bar">
+                <span id="q-counter" class="q-counter">Pregunta 1 de 10</span>
+                <div class="scoreboard">
+                    <span class="score-hits">Aciertos: <span id="hits">0</span></span>
+                    <span class="score-misses">Fallos: <span id="misses">0</span></span>
+                </div>
+            </div>
+
+            <div class="progress-track">
+                <div id="progress" class="progress-fill"></div>
+            </div>
+
+            <span id="article-badge" class="article-badge">Artículos 1 y 2 Ley 12/2001 (LOSCAM)</span>
+            <h2 id="question-text" class="question-title"></h2>
+
+            <div id="options-container" class="options-list"></div>
+
+            <div id="alert-box" class="alert-msg">Por favor, selecciona una de las cuatro opciones antes de comprobar.</div>
+
+            <div id="feedback" class="feedback-box">
+                <span id="feedback-status" class="feedback-header"></span>
+                <span id="feedback-correct" class="feedback-correct-answer"></span>
+                <p id="feedback-text" class="feedback-explanation"></p>
+            </div>
+
+            <button id="action-btn" type="button" class="action-btn" onclick="handleBtn()">Comprobar</button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                        "id": 1,
+                        "articulo": "Artículos 1 y 2 Ley 12/2001 (LOSCAM)",
+                        "pregunta": "1. Según los artículos 1 y 2 de la Ley 12/2001, de 21 de diciembre, de Ordenación Sanitaria de la Comunidad de Madrid (LOSCAM), ¿cuál es el objeto principal de esta Ley?",
+                        "opciones": [
+                                    "A. La ordenación sanitaria de la Comunidad de Madrid mediante el establecimiento y ordenación del Sistema Sanitario de la Comunidad de Madrid, con el fin de hacer efectivo el derecho a la protección de la salud reconocido en el artículo 43 de la Constitución.",
+                                    "B. La regulación exclusiva de la carrera profesional y las retribuciones del personal estatutario fijo de los hospitales privados de Madrid.",
+                                    "C. La fijación de los precios públicos estatales de los medicamentos financiados por la Seguridad Social en todo el territorio nacional.",
+                                    "D. La regulación de las competencias municipales en materia de urbanismo y transporte sanitario aéreo internacional."
+                        ],
+                        "correcta": 0,
+                        "explicacion": "El artículo 1.1 de la Ley 12/2001, de 21 de diciembre, de Ordenación Sanitaria de la Comunidad de Madrid (LOSCAM), dispone literalmente que su objeto es la ordenación sanitaria de la Comunidad de Madrid mediante el establecimiento y ordenación del Sistema Sanitario de la Comunidad de Madrid, con la finalidad de hacer efectivo el derecho a la protección de la salud reconocido en el artículo 43 de la Constitución Española. Además, el artículo 1.2 aclara que la Ley regula las actuaciones dirigidas tanto a la promoción de la salud y prevención de la enfermedad como a la asistencia sanitaria y rehabilitación, así como la ordenación farmacéutica, la docencia e investigación sanitarias y la participación ciudadana en el sistema."
+            },
+            {
+                        "id": 2,
+                        "articulo": "Artículos 5 y 6 Ley 12/2001 (Sistema Sanitario)",
+                        "pregunta": "2. Conforme a los artículos 5 y 6 de la Ley 12/2001, de Ordenación Sanitaria de la Comunidad de Madrid, ¿qué centros, servicios y establecimientos integran el Sistema Sanitario de la Comunidad de Madrid?",
+                        "opciones": [
+                                    "A. Todos los centros, servicios y establecimientos de la Comunidad de Madrid, de las Corporaciones Locales de su ámbito territorial y cualesquiera otros que pudieran crearse o adscribirse en el futuro, así como los recursos sanitarios privados que se vinculen mediante concierto o convenio.",
+                                    "B. Únicamente los hospitales universitarios públicos gestionados directamente por el Ministerio de Sanidad.",
+                                    "C. Exclusivamente los centros de salud de Atención Primaria situados en el término municipal de Madrid capital.",
+                                    "D. Únicamente las mutuas colaboradoras con la Seguridad Social y los colegios profesionales sanitarios."
+                        ],
+                        "correcta": 0,
+                        "explicacion": "El artículo 5 de la Ley 12/2001 define el Sistema Sanitario de la Comunidad de Madrid como el conjunto de recursos, actividades y prestaciones que, conforme a la Ley General de Sanidad y al Estatuto de Autonomía, funcionan de forma coordinada e integrada para garantizar la protección de la salud. El artículo 6 concreta su composición: se integran en él todos los centros, servicios y establecimientos sanitarios de la propia Comunidad de Madrid, los de las Corporaciones Locales ubicadas en su territorio y cualesquiera otros que pudieran adscribirse funcionalmente, articulándose además la colaboración del sector privado mediante los correspondientes conciertos o convenios singulares cuando sea necesario para garantizar la equidad y accesibilidad asistencial."
+            },
+            {
+                        "id": 3,
+                        "articulo": "Artículos 11 y 12 Ley 12/2001 (Ordenación Territorial)",
+                        "pregunta": "3. De acuerdo con los artículos 11 y 12 de la Ley 12/2001, de Ordenación Sanitaria de la Comunidad de Madrid, ¿cómo se ordena territorialmente el Sistema Sanitario de la Comunidad de Madrid (teniendo en cuenta además la modificación introducida por la Ley 6/2009 de Libertad de Elección)?",
+                        "opciones": [
+                                    "A. En un Área Única de Salud integrada por la totalidad del territorio de la Comunidad de Madrid, dividida a efectos de gestión y proximidad de Atención Primaria en Zonas Básicas de Salud.",
+                                    "B. En once Áreas Sanitarias independientes con personalidad jurídica propia y presupuestos cerrados incomunicados entre sí.",
+                                    "C. En ciento setenta y nueve Distritos Municipales Sanitarios coincidentes exactamente con cada Ayuntamiento de la región.",
+                                    "D. En tres Regiones Sanitarias Norte, Centro y Sur sin división en Zonas Básicas de Salud."
+                        ],
+                        "correcta": 0,
+                        "explicacion": "Esta pregunta es imprescindible en exámenes del SERMAS porque conecta la redacción originaria de la Ley 12/2001 con su reforma clave por la Ley 6/2009, de 16 de noviembre, de Libertad de Elección en la Sanidad de la Comunidad de Madrid. Mientras que la redacción inicial de la LOSCAM preveía varias Áreas Sanitarias, la modificación del artículo 11 estableció que el Sistema Sanitario de la Comunidad de Madrid se ordena territorialmente en un Área Única de Salud integrada por la totalidad del territorio de la Comunidad de Madrid, garantizando así la libre elección de médico de familia, pediatra, enfermero y hospital en toda la región. A su vez, conforme al artículo 12, dentro del Área Única de Salud se mantienen las Zonas Básicas de Salud como marco territorial elemental de la Atención Primaria para asegurar la accesibilidad, continuidad y proximidad asistencial a la población."
+            },
+            {
+                        "id": 4,
+                        "articulo": "Artículos 26 y 27 Ley 12/2001 (Derechos y Deberes)",
+                        "pregunta": "4. Según los artículos 26 y 27 de la Ley 12/2001, de Ordenación Sanitaria de la Comunidad de Madrid, ¿cuál de los siguientes derechos corresponde expresamente a los ciudadanos en relación con el Sistema Sanitario de la Comunidad de Madrid?",
+                        "opciones": [
+                                    "A. El derecho a la libre elección de médico y centro sanitario en los términos establecidos reglamentariamente, a la confidencialidad de toda información relacionada con su proceso, a una segunda opinión médica en los supuestos previstos y a formular instrucciones previas.",
+                                    "B. El derecho a exigir el alta médica de otro paciente ingresado en la misma planta hospitalaria por razones de comodidad.",
+                                    "C. El derecho a retirar medicación sujeta a prescripción médica en farmacias hospitalarias sin receta ni informe clínico.",
+                                    "D. El derecho a eximirse del cumplimiento de las medidas obligatorias de salud pública decretadas ante una alerta epidemiológica."
+                        ],
+                        "correcta": 0,
+                        "explicacion": "El Título IV de la Ley 12/2001 (artículos 26 a 30) desarrolla de manera minuciosa los derechos y deberes de los ciudadanos en el ámbito sanitario madrileño. El artículo 26 reconoce, entre otros, el derecho al respeto de su personalidad, dignidad humana e intimidad; a la información completa y comprensible sobre su proceso asistencial; a la confidencialidad de toda la información clínica; a la libre elección de profesional sanitario y de centro; a obtener una segunda opinión médica en los procesos que se determinen reglamentariamente (como enfermedades graves o de especial complejidad); y a dejar constancia escrita de sus instrucciones previas (testamento vital) sobre los cuidados y el tratamiento de su salud. Por contrapartida, el artículo 27 impone a los usuarios los deberes de cumplir las prescripciones generales de salud pública, cuidar las instalaciones y recursos sanitarios, responsabilizarse del uso adecuado de las prestaciones y firmar el documento de alta voluntaria cuando rechacen las actuaciones sanitarias propuestas."
+            },
+            {
+                        "id": 5,
+                        "articulo": "Artículo 56 Ley 12/2001 (Autoridad Sanitaria)",
+                        "pregunta": "5. Conforme al artículo 56 de la Ley 12/2001, de Ordenación Sanitaria de la Comunidad de Madrid, ¿qué órganos tienen la consideración de Autoridad Sanitaria en el ámbito de la Comunidad de Madrid?",
+                        "opciones": [
+                                    "A. El Consejo de Gobierno, el Consejero competente en materia de sanidad y los órganos de la Consejería que se determinen reglamentariamente, así como los Alcaldes en el ámbito de sus respectivas competencias municipales.",
+                                    "B. Exclusivamente el Director Gerente de cada Hospital General Universitario y los Jefes de Servicio clínicos.",
+                                    "C. Únicamente el Presidente de la Asamblea de Madrid y el Defensor del Pueblo.",
+                                    "D. Los Colegios Oficiales de Médicos y de Enfermería de Madrid cuando actúen en funciones disciplinarias."
+                        ],
+                        "correcta": 0,
+                        "explicacion": "El artículo 56 de la Ley 12/2001 delimita con claridad quién ostenta la condición de Autoridad Sanitaria en la Comunidad de Madrid para adoptar medidas preventivas, de inspección, intervención y control en defensa de la salud pública: tienen dicha consideración el Consejo de Gobierno de la Comunidad de Madrid, el Consejero competente en materia de sanidad y aquellos órganos de la Consejería que reglamentariamente se establezcan, así como los Alcaldes de los municipios madrileños dentro del ámbito estricto de las competencias sanitarias que la legislación les atribuye. Asimismo, el personal que realiza funciones de inspección sanitaria tiene la consideración de agente de la autoridad en el ejercicio de sus funciones (art. 57 LOSCAM)."
+            },
+            {
+                        "id": 6,
+                        "articulo": "Artículos 60 y 61 Ley 12/2001 (El SERMAS)",
+                        "pregunta": "6. De acuerdo con los artículos 60 y 61 de la Ley 12/2001, de Ordenación Sanitaria de la Comunidad de Madrid, ¿cuál es la naturaleza jurídica y adscripción del Servicio Madrileño de Salud (SERMAS)?",
+                        "opciones": [
+                                    "A. Es un Ente de Derecho Público de los previstos en la Ley Reguladora de la Hacienda de la Comunidad de Madrid, dotado de personalidad jurídica propia y plena capacidad de obrar para el cumplimiento de sus fines, adscrito a la Consejería competente en materia de sanidad.",
+                                    "B. Es una sociedad anónima mercantil de capital mixto público-privado adscrita a la Consejería de Economía y Hacienda.",
+                                    "C. Es un órgano administrativo sin personalidad jurídica propia integrado directamente en la Presidencia de la Asamblea de Madrid.",
+                                    "D. Es una fundación privada sin ánimo de lucro tutelada por el Ministerio de Sanidad."
+                        ],
+                        "correcta": 0,
+                        "explicacion": "Esta pregunta cae con enorme frecuencia en todas las categorías de oposiciones del SERMAS. El artículo 60 de la Ley 12/2001 crea y configura el Servicio Madrileño de Salud (SERMAS) como un Ente de Derecho Público de los previstos en el artículo 6 de la Ley 9/1990, de 8 de noviembre, Reguladora de la Hacienda de la Comunidad de Madrid, dotado de personalidad jurídica propia y plena capacidad de obrar para el cumplimiento de sus fines, que queda adscrito a la Consejería competente en materia de sanidad. Su régimen jurídico combina el sometimiento al Derecho Público en el ejercicio de potestades administrativas y gestión de personal estatutario con la flexibilidad instrumental propia de los entes públicos para la gestión de los centros y servicios sanitarios de la red pública madrileña."
+            },
+            {
+                        "id": 7,
+                        "articulo": "Artículo 62 Ley 12/2001 (Funciones del SERMAS)",
+                        "pregunta": "7. Según el artículo 62 de la Ley 12/2001, de Ordenación Sanitaria de la Comunidad de Madrid, ¿cuál de las siguientes funciones corresponde al Servicio Madrileño de Salud (SERMAS)?",
+                        "opciones": [
+                                    "A. La atención integral de la salud en todos los niveles asistenciales, la gestión y administración de los centros, servicios y establecimientos sanitarios adscritos al mismo, y la ejecución de los programas de docencia e investigación sanitaria en sus centros.",
+                                    "B. La aprobación de las Leyes de Presupuestos Generales de la Comunidad de Madrid.",
+                                    "C. La resolución de los recursos de inconstitucionalidad interpuestos contra normas básicas estatales.",
+                                    "D. El nombramiento y cese de los Consejeros del Gobierno de la Comunidad de Madrid."
+                        ],
+                        "correcta": 0,
+                        "explicacion": "El artículo 62 de la Ley 12/2001 enumera las funciones esenciales del Servicio Madrileño de Salud (SERMAS) como proveedor público de asistencia sanitaria en la región: 1) La atención integral de la salud en todos los niveles asistenciales (Atención Primaria, Atención Especializada y Atención de Urgencias y Emergencias, incluyendo el SUMMA 112); 2) La gestión y administración de los centros, servicios y establecimientos sanitarios integrados o adscritos al propio Ente; 3) La ejecución y desarrollo de los programas de docencia e investigación sanitaria en sus centros y servicios; y 4) La coordinación y gestión de las prestaciones sanitarias y farmacéuticas que le encomiende la Consejería competente en materia de sanidad dentro de las directrices de planificación sanitaria."
+            },
+            {
+                        "id": 8,
+                        "articulo": "Artículos 63 a 66 Ley 12/2001 (Órganos del SERMAS)",
+                        "pregunta": "8. Conforme a los artículos 63 a 66 de la Ley 12/2001, de Ordenación Sanitaria de la Comunidad de Madrid, ¿cuáles son los órganos de gobierno y dirección del Servicio Madrileño de Salud (SERMAS)?",
+                        "opciones": [
+                                    "A. El Consejo de Administración y el Director General (actualmente Viceconsejero de Sanidad / Director General del SERMAS según la estructura orgánica vigente).",
+                                    "B. El Pleno del Ayuntamiento de Madrid y la Junta de Portavoces de la Asamblea.",
+                                    "C. El Tribunal Superior de Justicia de Madrid y la Cámara de Cuentas.",
+                                    "D. Exclusivamente una Junta Técnica integrada por los representantes sindicales de los hospitales."
+                        ],
+                        "correcta": 0,
+                        "explicacion": "El artículo 63 de la Ley 12/2001 establece que la estructura superior de gobierno y dirección del Servicio Madrileño de Salud se articula en dos órganos fundamentales: el Consejo de Administración (regulado en los artículos 64 y 65, órgano colegiado superior de gobierno y dirección del Ente, presidido por el titular de la Consejería competente en materia de sanidad, al que corresponde aprobar el anteproyecto de presupuesto del Ente, las propuestas de planificación y los criterios generales de actuación) y el Director General del Servicio Madrileño de Salud (regulado en el artículo 66, órgano ejecutivo encargado de la dirección ordinaria, gestión y administración del Ente, ostentando su representación legal y ejerciendo la jefatura superior de todo el personal adscrito al SERMAS)."
+            },
+            {
+                        "id": 9,
+                        "articulo": "Estructura Orgánica Consejería de Sanidad (Decreto 245/2023)",
+                        "pregunta": "9. Dentro de la estructura orgánica vigente de la Consejería de Sanidad de la Comunidad de Madrid y del Servicio Madrileño de Salud (Decreto 245/2023 y Decreto 246/2023), ¿cómo se organiza la gestión asistencial directa de los centros sanitarios del SERMAS?",
+                        "opciones": [
+                                    "A. A través de la Dirección General Asistencial, de la que dependen las Gerencias Asistenciales de Atención Primaria, Atención Hospitalaria y el SUMMA 112, junto con las Direcciones Generales de Recursos Humanos y Relaciones Laborales, Gestión Económico-Financiera, Infraestructuras Sanitarias y Sistemas de Información y Salud Digital.",
+                                    "B. A través de once Gerencias Provinciales independientes dependientes directamente del Ministerio de Hacienda.",
+                                    "C. Únicamente mediante la Dirección General de Salud Pública, que asume directamente la dirección médica de todos los hospitales.",
+                                    "D. Mediante juntas vecinales elegidas por sorteo cada dos años en cada municipio."
+                        ],
+                        "correcta": 0,
+                        "explicacion": "En los exámenes de oposiciones del SERMAS siempre se combina la Ley 12/2001 (LOSCAM) con la estructura orgánica vigente de la Consejería de Sanidad (Decreto 245/2023, de 4 de octubre) y del propio Servicio Madrileño de Salud (Decreto 246/2023, de 4 de octubre). Conforme a dicha estructura, la Consejería de Sanidad se organiza en la Viceconsejería de Sanidad (cuyo titular ostenta también la Dirección General del SERMAS), la Secretaría General Técnica y las Direcciones Generales de Salud Pública, Investigación y Docencia, Inspección y Ordenación Sanitaria, y Humanización, Atención y Seguridad del Paciente. Por su parte, la estructura directiva del SERMAS se articula en torno a la Dirección General Asistencial (que coordina la Gerencia Asistencial de Atención Primaria, la Gerencia Asistencial de Atención Hospitalaria y la Gerencia del SUMMA 112), la Dirección General de Recursos Humanos y Relaciones Laborales, la Dirección General de Gestión Económico-Financiera, la Dirección General de Infraestructuras Sanitarias y la Dirección General de Sistemas de Información y Salud Digital."
+            },
+            {
+                        "id": 10,
+                        "articulo": "Artículos 87 a 93 Ley 12/2001 (Formas de Gestión y Entes)",
+                        "pregunta": "10. De conformidad con los artículos 87 a 93 de la Ley 12/2001, de Ordenación Sanitaria de la Comunidad de Madrid, ¿cómo puede llevarse a cabo la gestión y administración de los centros, servicios y establecimientos sanitarios del Sistema Sanitario de la Comunidad de Madrid?",
+                        "opciones": [
+                                    "A. De forma directa por el propio Servicio Madrileño de Salud o mediante cualesquiera otras fórmulas de gestión directa o indirecta admitidas en Derecho, incluyendo empresas públicas, consorcios, fundaciones públicas sanitarias o conciertos con entidades privadas.",
+                                    "B. Únicamente mediante gestión privada concesionada, estando prohibida por la Ley la gestión directa por personal estatutario.",
+                                    "C. Exclusivamente mediante convenios internacionales bilaterales ratificados por el Senado.",
+                                    "D. Únicamente a través de sociedades cooperativas de médicos titulares de cada municipio."
+                        ],
+                        "correcta": 0,
+                        "explicacion": "El Título XI de la Ley 12/2001 (artículos 87 a 93) regula la organización y formas de gestión de los centros y servicios sanitarios de la Comunidad de Madrid, en consonancia con la Ley estatal 15/1997 sobre habilitación de nuevas formas de gestión del Sistema Nacional de Salud. La LOSCAM establece que la gestión de los centros y servicios sanitarios podrá realizarse directamente a través del Servicio Madrileño de Salud (red tradicional de gestión directa con personal estatutario, como la mayoría de hospitales y centros de salud del SERMAS) o mediante cualesquiera otras entidades o fórmulas admitidas en Derecho: empresas públicas con forma de entidad de derecho público o sociedad mercantil (como los hospitales creados bajo la figura de empresa pública con personal laboral), fundaciones públicas sanitarias (como la Fundación Hospital Alcorcón), consorcios sanitarios o fórmulas de gestión indirecta y conciertos con entidades privadas, manteniendo siempre la titularidad pública del servicio, la garantía de gratuidad en el acceso para el usuario y el control e inspección de la Consejería de Sanidad."
+            }
+];
+
+        let idx = 0, hits = 0, misses = 0, selected = null, answered = false;
+
+        function render() {
+            const q = questions[idx];
+            document.getElementById("q-counter").textContent = "Pregunta " + (idx + 1) + " de " + questions.length;
+            document.getElementById("progress").style.width = (((idx + 1) / questions.length) * 100) + "%";
+            document.getElementById("article-badge").textContent = q.articulo;
+            document.getElementById("question-text").textContent = q.pregunta;
+
+            const container = document.getElementById("options-container");
+            container.innerHTML = "";
+
+            q.opciones.forEach(function (opt, i) {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "option-btn";
+                btn.textContent = opt;
+                btn.onclick = function () {
+                    if (!answered) {
+                        selected = i;
+                        document.getElementById("alert-box").style.display = "none";
+                        Array.from(container.children).forEach(function (el) { el.classList.remove("selected"); });
+                        btn.classList.add("selected");
+                    }
+                };
+                container.appendChild(btn);
+            });
+
+            document.getElementById("feedback").className = "feedback-box";
+            document.getElementById("alert-box").style.display = "none";
+            document.getElementById("action-btn").textContent = "Comprobar";
+            answered = false;
+            selected = null;
+        }
+
+        function handleBtn() {
+            const q = questions[idx];
+            const alertBox = document.getElementById("alert-box");
+
+            if (!answered) {
+                if (selected === null) { alertBox.style.display = "block"; return; }
+                alertBox.style.display = "none";
+                answered = true;
+
+                const buttons = Array.from(document.getElementById("options-container").children);
+                const isCorrect = selected === q.correcta;
+
+                buttons.forEach(function (b) { b.disabled = true; });
+                buttons[q.correcta].classList.add("correct");
+                if (!isCorrect) buttons[selected].classList.add("incorrect");
+
+                if (isCorrect) hits++; else misses++;
+                document.getElementById("hits").textContent = hits;
+                document.getElementById("misses").textContent = misses;
+
+                const fb = document.getElementById("feedback");
+                fb.className = "feedback-box visible " + (isCorrect ? "ok" : "fail");
+                document.getElementById("feedback-status").textContent = isCorrect ? "¡Respuesta correcta!" : "Respuesta incorrecta.";
+                document.getElementById("feedback-correct").textContent = "Respuesta correcta: " + q.opciones[q.correcta];
+                document.getElementById("feedback-text").textContent = q.explicacion;
+
+                document.getElementById("action-btn").textContent =
+                    idx === questions.length - 1 ? "Ver resultados finales" : "Siguiente pregunta";
+            } else if (idx < questions.length - 1) {
+                idx++;
+                render();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            const pct = Math.round((hits / questions.length) * 100);
+            const container = document.getElementById("quiz-container");
+            container.innerHTML = "";
+
+            const wrapper = document.createElement("div");
+            wrapper.className = "results-screen";
+            wrapper.innerHTML =
+                '<h2>¡Cuestionario finalizado!</h2>' +
+                '<div class="stats-grid">' +
+                    '<div class="stat-card"><div class="stat-label">Aciertos</div><div class="stat-value hits">' + hits + '</div></div>' +
+                    '<div class="stat-card"><div class="stat-label">Fallos</div><div class="stat-value misses">' + misses + '</div></div>' +
+                    '<div class="stat-card"><div class="stat-label">Porcentaje de acierto</div><div class="stat-value ' + (pct >= 50 ? 'pct-pass' : 'pct-fail') + '">' + pct + '%</div></div>' +
+                '</div>' +
+                '<button type="button" class="action-btn" onclick="location.reload()">Reiniciar cuestionario</button>';
+
+            container.appendChild(wrapper);
+        }
+
+        render();
+    </script>
+</body>
+</html>
