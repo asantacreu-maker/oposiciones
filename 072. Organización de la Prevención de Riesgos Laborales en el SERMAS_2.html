@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Interactivo - Organización de la Prevención de Riesgos Laborales en el SERMAS</title>
+    <style>
+        :root {
+            --bg-body: #f1f5f9;
+            --bg-card: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --primary: #1d4ed8;
+            --primary-hover: #1e40af;
+            --primary-light: #eff6ff;
+            --border: #e2e8f0;
+            --correct-bg: #dcfce7;
+            --correct-border: #16a34a;
+            --correct-text: #14532d;
+            --incorrect-bg: #fee2e2;
+            --incorrect-border: #dc2626;
+            --incorrect-text: #7f1d1d;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            min-height: 100vh;
+            padding: 2rem 1rem;
+            line-height: 1.6;
+        }
+        .container { max-width: 820px; margin: 0 auto; }
+        .header-banner { text-align: center; margin-bottom: 1.5rem; }
+        .header-banner h1 { font-size: 1.5rem; font-weight: 700; color: #0f172a; }
+        .header-banner p { font-size: 0.92rem; color: var(--text-muted); margin-top: 0.25rem; }
+        .card {
+            background: var(--bg-card);
+            border-radius: 14px;
+            box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 10px -6px rgba(15, 23, 42, 0.05);
+            padding: 2rem;
+            border: 1px solid var(--border);
+        }
+        .status-bar {
+            display: flex; justify-content: space-between; align-items: center;
+            flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1rem; font-size: 0.92rem;
+        }
+        .q-counter { font-weight: 600; color: var(--text-muted); }
+        .scoreboard { display: flex; gap: 1.25rem; font-weight: 600; }
+        .score-hits { color: #15803d; }
+        .score-misses { color: #b91c1c; }
+        .progress-track {
+            width: 100%; height: 10px; background-color: #e2e8f0;
+            border-radius: 999px; overflow: hidden; margin-bottom: 1.75rem;
+        }
+        .progress-fill { height: 100%; width: 10%; background-color: var(--primary); transition: width 0.3s ease; }
+        .article-badge {
+            display: inline-block; background-color: #e0e7ff; color: #1e3a8a;
+            font-size: 0.78rem; font-weight: 700; padding: 0.25rem 0.65rem;
+            border-radius: 6px; margin-bottom: 0.75rem; letter-spacing: 0.02em; text-transform: uppercase;
+        }
+        .question-title { font-size: 1.2rem; font-weight: 700; color: #0f172a; margin-bottom: 1.5rem; line-height: 1.5; }
+        .options-list { display: flex; flex-direction: column; gap: 0.85rem; margin-bottom: 1.5rem; }
+        .option-btn {
+            width: 100%; text-align: left; padding: 1rem 1.15rem; background: #ffffff;
+            border: 2px solid var(--border); border-radius: 10px; font-size: 1rem;
+            color: var(--text-main); cursor: pointer; transition: all 0.18s ease; font-family: inherit; line-height: 1.45;
+        }
+        .option-btn:hover:not(:disabled) { border-color: #93c5fd; background-color: #f8fafc; }
+        .option-btn.selected { border-color: var(--primary); background-color: var(--primary-light); font-weight: 600; }
+        .option-btn.correct { background-color: var(--correct-bg) !important; border-color: var(--correct-border) !important; color: var(--correct-text) !important; font-weight: 600; }
+        .option-btn.incorrect { background-color: var(--incorrect-bg) !important; border-color: var(--incorrect-border) !important; color: var(--incorrect-text) !important; }
+        .option-btn:disabled { cursor: default; }
+        .feedback-box {
+            display: none; margin-top: 1.5rem; padding: 1.25rem 1.35rem;
+            border-radius: 10px; border-left: 5px solid; font-size: 0.97rem;
+        }
+        .feedback-box.visible { display: block; }
+        .feedback-box.ok { background-color: #f0fdf4; border-left-color: #16a34a; color: #14532d; }
+        .feedback-box.fail { background-color: #fef2f2; border-left-color: #dc2626; color: #7f1d1d; }
+        .feedback-header { font-size: 1.05rem; font-weight: 700; margin-bottom: 0.5rem; display: block; }
+        .feedback-correct-answer { font-weight: 600; margin-bottom: 0.65rem; display: block; color: #0f172a; }
+        .feedback-explanation { color: #1e293b; line-height: 1.65; text-align: justify; }
+        .action-btn {
+            width: 100%; margin-top: 1.5rem; padding: 0.95rem 1.5rem;
+            background-color: var(--primary); color: #ffffff; border: none;
+            border-radius: 10px; font-size: 1.05rem; font-weight: 700;
+            cursor: pointer; transition: background-color 0.2s ease; font-family: inherit;
+        }
+        .action-btn:hover { background-color: var(--primary-hover); }
+        .alert-msg {
+            display: none; margin-top: 1rem; padding: 0.75rem 1rem;
+            background-color: #fef3c7; border: 1px solid #f59e0b; color: #92400e;
+            border-radius: 8px; font-size: 0.92rem; font-weight: 600; text-align: center;
+        }
+        .results-screen { text-align: center; padding: 1rem 0.5rem; }
+        .results-screen h2 { font-size: 1.75rem; color: #0f172a; margin-bottom: 1.5rem; }
+        .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 2rem; }
+        .stat-card { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 1.25rem 0.75rem; }
+        .stat-label { font-size: 0.85rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; margin-bottom: 0.4rem; }
+        .stat-value { font-size: 2rem; font-weight: 800; }
+        .stat-value.hits { color: #16a34a; }
+        .stat-value.misses { color: #dc2626; }
+        .stat-value.pct-pass { color: #1d4ed8; }
+        .stat-value.pct-fail { color: #dc2626; }
+        @media (max-width: 600px) { .card { padding: 1.35rem; } .stats-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header-banner">
+            <h1>Organización de la Prevención de Riesgos Laborales en el SERMAS</h1>
+        </div>
+
+        <div id="quiz-container" class="card">
+            <div class="status-bar">
+                <span id="q-counter" class="q-counter">Pregunta 1 de 10</span>
+                <div class="scoreboard">
+                    <span class="score-hits">Aciertos: <span id="hits">0</span></span>
+                    <span class="score-misses">Fallos: <span id="misses">0</span></span>
+                </div>
+            </div>
+
+            <div class="progress-track">
+                <div id="progress" class="progress-fill"></div>
+            </div>
+
+            <span id="article-badge" class="article-badge">Organización de la PRL en la Administración Autonómica y el SERMAS (Marco General)</span>
+            <h2 id="question-text" class="question-title"></h2>
+
+            <div id="options-container" class="options-list"></div>
+
+            <div id="alert-box" class="alert-msg">Por favor, selecciona una de las cuatro opciones antes de comprobar.</div>
+
+            <div id="feedback" class="feedback-box">
+                <span id="feedback-status" class="feedback-header"></span>
+                <span id="feedback-correct" class="feedback-correct-answer"></span>
+                <p id="feedback-text" class="feedback-explanation"></p>
+            </div>
+
+            <button id="action-btn" type="button" class="action-btn" onclick="handleBtn()">Comprobar</button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                        "id": 1,
+                        "articulo": "Organización de la PRL en la Administración Autonómica y el SERMAS (Marco General)",
+                        "pregunta": "1. En el Servicio Madrileño de Salud (SERMAS), ¿cómo se articula la organización preventiva para garantizar la seguridad y salud del personal estatutario, funcionario y laboral?",
+                        "opciones": [
+                                    "A. A través de los Servicios de Prevención Propios constituidos en el ámbito sanitario (unidades/servicios de prevención de riesgos laborales de los centros y estructuras de coordinación corporativa), bajo la dirección y coordinación de los órganos competentes en materia de Recursos Humanos y Prevención de Riesgos Laborales.",
+                                    "B. Delegando exclusivamente en cada jefe de informática o mantenimiento la realización de reconocimientos médicos laborales.",
+                                    "C. Excluyendo al personal estatutario temporal y de gestión y servicios de la cobertura preventiva del SERMAS.",
+                                    "D. Mediante la externalización íntegra y obligatoria de toda vigilancia de la salud en mutuas privadas sin ningún servicio propio en los hospitales."
+                        ],
+                        "correcta": 0,
+                        "explicacion": "La adaptación de la Ley 31/1995 a las Administraciones Públicas (y en concreto al ámbito sanitario de la Comunidad de Madrid) se estructura sobre Servicios de Prevención Propios dotados de carácter interdisciplinar, articulados en las gerencias/centros sanitarios y coordinados a nivel central por la Dirección General competente en materia de Recursos Humanos y Relaciones Laborales del SERMAS. En exámenes tipo test es fundamental recordar que los Servicios de Prevención Propios cubren a todo el personal que presta servicios en el ámbito del SERMAS (sanitario y de gestión y servicios, fijo y temporal)."
+            },
+            {
+                        "id": 2,
+                        "articulo": "Artículo 31 Ley 31/1995 y RD 39/1997 (Carácter interdisciplinar y especialidades)",
+                        "pregunta": "2. De conformidad con la normativa de prevención de riesgos laborales aplicable a los Servicios de Prevención Propios del ámbito sanitario, ¿qué carácter deben tener y qué especialidades o disciplinas preventivas integran su actuación?",
+                        "opciones": [
+                                    "A. Tienen carácter interdisciplinar y deben estar en condiciones de proporcionar el asesoramiento y apoyo necesarios en las cuatro especialidades preventivas: Medicina del Trabajo, Seguridad en el Trabajo, Higiene Industrial y Ergonomía y Psicosociología Aplicada.",
+                                    "B. Se limitan únicamente a la Seguridad en el Trabajo, quedando fuera de su ámbito la Ergonomía, la Psicosociología y la Higiene Industrial.",
+                                    "C. Actúan solo a petición judicial tras producirse un accidente mortal.",
+                                    "D. Tienen carácter exclusivamente médico-asistencial, estando prohibido que cuenten con técnicos superiores en prevención de riesgos laborales."
+                        ],
+                        "correcta": 0,
+                        "explicacion": "El artículo 31.2 de la Ley 31/1995 y el Reglamento de los Servicios de Prevención (RD 39/1997) exigen que los Servicios de Prevención tengan carácter interdisciplinar, entendiendo por tal la conjunción coordinada de dos o más disciplinas técnicas o científicas en materia preventiva. En un entorno complejo como el SERMAS —donde coexisten riesgos biológicos, químicos, radiológicos, ergonómicos (movilización de pacientes y trabajo con pantallas de visualización), psicosociales y de seguridad en instalaciones— resultan esenciales las cuatro especialidades: Medicina del Trabajo, Seguridad en el Trabajo, Higiene Industrial y Ergonomía y Psicosociología Aplicada."
+            },
+            {
+                        "id": 3,
+                        "articulo": "Artículo 35 Ley 31/1995 (Delegados de Prevención)",
+                        "pregunta": "3. En relación con los Delegados de Prevención en los centros de trabajo y ámbitos del sector público sanitario, ¿cómo se definen y cuál es su naturaleza?",
+                        "opciones": [
+                                    "A. Son exclusivamente los jefes de servicio médico con más de veinte años de antigüedad.",
+                                    "B. Son altos cargos nombrados libremente por el Consejero de Sanidad sin participación alguna de las organizaciones sindicales ni de los órganos de representación del personal.",
+                                    "C. Son inspectores de trabajo pertenecientes al Ministerio de Trabajo destinados de forma permanente en cada hospital.",
+                                    "D. Son los representantes de los trabajadores con funciones específicas en materia de prevención de riesgos en el trabajo, designados por y entre los representantes del personal (o conforme a los acuerdos y normativa de función pública/estatutaria aplicable) con arreglo a la escala prevista legalmente."
+                        ],
+                        "correcta": 3,
+                        "explicacion": "El artículo 35 de la LPRL define a los Delegados de Prevención como los representantes de los trabajadores con funciones específicas en materia de prevención de riesgos en el trabajo. En el ámbito de las Administraciones Públicas y del SERMAS, su designación y ámbito de actuación se adaptan a las juntas de personal, comités de empresa y acuerdos sectoriales vigentes en la Comunidad de Madrid, manteniendo siempre su naturaleza representativa y sus garantías legales para el ejercicio efectivo de sus funciones."
+            },
+            {
+                        "id": 4,
+                        "articulo": "Artículo 36 Ley 31/1995 (Competencias y facultades de los Delegados de Prevención)",
+                        "pregunta": "4. Entre las competencias y facultades atribuidas por el artículo 36 de la Ley 31/1995 a los Delegados de Prevención, ¿cuál de las siguientes es correcta?",
+                        "opciones": [
+                                    "A. Acceder sin consentimiento ni limitación al historial médico confidencial completo de todos los trabajadores del centro.",
+                                    "B. Modificar unilateralmente las plantillas orgánicas y las retribuciones complementarias del personal estatutario.",
+                                    "C. Imponer directamente sanciones económicas de suspensión de empleo y sueldo a los gerentes de hospital.",
+                                    "D. Acompañar a los técnicos en las evaluaciones de carácter preventivo y a los Inspectores de Trabajo y Seguridad Social en las visitas y verificaciones que realicen en los centros de trabajo, pudiendo formular ante ellos las observaciones que estimen oportunas."
+                        ],
+                        "correcta": 3,
+                        "explicacion": "El artículo 36 distingue entre competencias (colaborar con la dirección en la mejora de la acción preventiva, promover la cooperación de los trabajadores, ser consultados con carácter previo sobre decisiones preventivas y ejercer una labor de vigilancia y control) y facultades (acompañar a técnicos e inspectores, tener acceso a la información y documentación preventiva con respeto a la confidencialidad médica, ser informados sobre daños producidos en la salud de los trabajadores, realizar visitas a los lugares de trabajo y recabar medidas preventivas). En oposiciones es un clásico contrastar su derecho de acceso a documentación preventiva frente al límite absoluto del secreto médico individual."
+            },
+            {
+                        "id": 5,
+                        "articulo": "Artículo 38 Ley 31/1995 (Comité de Seguridad y Salud)",
+                        "pregunta": "5. Conforme al artículo 38 de la Ley 31/1995, ¿qué naturaleza y composición tiene el Comité de Seguridad y Salud en los centros o ámbitos de trabajo que cuenten con 50 o más trabajadores?",
+                        "opciones": [
+                                    "A. Es un órgano unipersonal presidido exclusivamente por el jefe de mantenimiento sin presencia de representantes de los trabajadores.",
+                                    "B. Es un tribunal disciplinario integrado únicamente por tres magistrados del orden social.",
+                                    "C. Es el órgano paritario y colegiado de participación destinado a la consulta regular y periódica de las actuaciones en materia de prevención de riesgos, formado por los Delegados de Prevención, de una parte, y por el empresario/Administración y/o sus representantes en número igual al de los Delegados de Prevención, de la otra.",
+                                    "D. Es un órgano consultivo compuesto en un 80 % por representantes de la Administración y en un 20 % por representantes sindicales."
+                        ],
+                        "correcta": 2,
+                        "explicacion": "El artículo 38 establece dos notas definitorias que caen con enorme frecuencia en exámenes de oposiciones: 1) su umbral general de constitución (50 o más trabajadores) y 2) su composición estrictamente paritaria (igual número de representantes de la Administración/empresa que de Delegados de Prevención). Además, en sus reuniones participan con voz pero sin voto los Delegados Sindicales y los responsables técnicos de la prevención en la empresa/centro que no estén incluidos en la composición paritaria."
+            },
+            {
+                        "id": 6,
+                        "articulo": "Artículo 38 y 39 Ley 31/1995 (Funcionamiento del Comité de Seguridad y Salud)",
+                        "pregunta": "6. Respecto al régimen de reuniones y competencias del Comité de Seguridad y Salud (artículos 38 y 39 de la Ley 31/1995), ¿con qué periodicidad ordinaria debe reunirse?",
+                        "opciones": [
+                                    "A. Trimestralmente y siempre que lo solicite alguna de las representaciones en el mismo, adoptando sus propias normas de funcionamiento.",
+                                    "B. Solo cuando lo autorice previamente el Consejo de Gobierno de la Comunidad de Madrid mediante Decreto.",
+                                    "C. Semanalmente con carácter obligatorio aunque no exista orden del día ni solicitud de las partes.",
+                                    "D. Únicamente una vez cada cuatro años coincidiendo con las elecciones sindicales."
+                        ],
+                        "correcta": 0,
+                        "explicacion": "El artículo 38.3 fija una regla muy concreta y preguntable: el Comité de Seguridad y Salud se reunirá trimestralmente y siempre que lo solicite alguna de las representaciones en el mismo. Entre sus competencias (art. 39) destacan participar en la elaboración, puesta en práctica y evaluación de los planes y programas de prevención, promover iniciativas sobre métodos y procedimientos para la efectiva prevención de riesgos, y conocer directamente la situación preventiva del centro mediante visitas e informes."
+            },
+            {
+                        "id": 7,
+                        "articulo": "Artículo 20 Ley 31/1995 (Medidas de emergencia y autoprotección en centros sanitarios)",
+                        "pregunta": "7. En un hospital o centro de salud del SERMAS, ¿qué exige el artículo 20 de la Ley 31/1995 respecto a las situaciones de emergencia (incendios, evacuación, primeros auxilios)?",
+                        "opciones": [
+                                    "A. Esperar a que se declare un incendio real para improvisar las vías de evacuación y los equipos de primera intervención.",
+                                    "B. Analizar las posibles situaciones de emergencia y adoptar las medidas necesarias en materia de primeros auxilios, lucha contra incendios y evacuación de los trabajadores, designando para ello al personal encargado de poner en práctica estas medidas, comprobando periódicamente su correcto funcionamiento y organizando las relaciones necesarias con servicios externos.",
+                                    "C. Eximir al personal designado para emergencias de toda formación específica sobre manejo de extintores o planes de autoprotección.",
+                                    "D. Prohibir los simulacros de evacuación en centros sanitarios para no alterar la rutina administrativa."
+                        ],
+                        "correcta": 1,
+                        "explicacion": "El artículo 20 obliga a planificar la respuesta ante emergencias teniendo en cuenta el tamaño y la actividad del centro (en un hospital existen pacientes encamados, áreas críticas, gases medicinales, CPD y salas técnicas), así como la posible presencia de personas ajenas (pacientes, familiares, contratas). El personal encargado debe poseer la formación necesaria, ser suficiente en número y disponer del material adecuado, verificándose periódicamente la eficacia del plan mediante revisiones y simulacros."
+            },
+            {
+                        "id": 8,
+                        "articulo": "Artículo 23 Ley 31/1995 (Documentación preventiva a disposición de la autoridad)",
+                        "pregunta": "8. Según el artículo 23 de la Ley 31/1995, ¿qué documentación preventiva debe elaborar y conservar la dirección/Administración a disposición de la autoridad laboral y sanitaria?",
+                        "opciones": [
+                                    "A. Solo las denuncias penales interpuestas contra trabajadores por incumplimiento horario.",
+                                    "B. El Plan de prevención de riesgos laborales, la evaluación de los riesgos (incluido el resultado de los controles periódicos), la planificación de la actividad preventiva, la práctica de los controles del estado de salud de los trabajadores (con respeto a la confidencialidad) y la relación de accidentes de trabajo y enfermedades profesionales que hayan causado al trabajador una incapacidad laboral superior a un día de trabajo.",
+                                    "C. Ningún registro documental, ya que la prevención de riesgos laborales en el sector público se tramita exclusivamente de forma verbal.",
+                                    "D. Únicamente las facturas de compra de mobiliario ergonómico de los últimos dos meses."
+                        ],
+                        "correcta": 1,
+                        "explicacion": "El artículo 23 enumera los cinco documentos esenciales del sistema de gestión preventiva que deben estar permanentemente actualizados y a disposición de la autoridad laboral (y sanitaria en los términos legales). Presta especial atención al detalle del apartado e): relación de accidentes de trabajo y enfermedades profesionales que hayan causado al trabajador una incapacidad laboral superior a un día de trabajo, así como el deber de notificar por escrito a la autoridad laboral los daños para la salud producidos con motivo del desarrollo del trabajo."
+            },
+            {
+                        "id": 9,
+                        "articulo": "Coordinación y Nivel Central en el SERMAS (Estructura Corporativa)",
+                        "pregunta": "9. En la estructura organizativa de la Consejería de Sanidad y del Servicio Madrileño de Salud, ¿qué órgano o ámbito asume la coordinación superior de las políticas de prevención de riesgos laborales del personal del SERMAS?",
+                        "opciones": [
+                                    "A. La Consejería de Transportes e Infraestructuras mediante el Consorcio Regional de Transportes.",
+                                    "B. Exclusivamente cada ayuntamiento donde esté ubicado el centro de salud, sin intervención alguna del SERMAS.",
+                                    "C. La Dirección General competente en materia de Recursos Humanos y Relaciones Laborales del SERMAS (a través de sus unidades específicas de prevención y coordinación), articulando los criterios comunes para las gerencias de Atención Hospitalaria, Atención Primaria y SUMMA 112.",
+                                    "D. La Agencia Española de Medicamentos y Productos Sanitarios (AEMPS)."
+                        ],
+                        "correcta": 2,
+                        "explicacion": "Dentro del organigrama del Servicio Madrileño de Salud, la Dirección General de Recursos Humanos y Relaciones Laborales centraliza la dirección, planificación y coordinación de las políticas de personal y salud laboral, trabajando de manera coordinada con los Servicios de Prevención Propios de los hospitales, Atención Primaria y SUMMA 112, así como con la Comisión Central de Salud Laboral o mesas sectoriales correspondientes. Conectar el Tema 4 (estructura del SERMAS) con el Tema 7 (organización de la PRL en el SERMAS) permite resolver con seguridad preguntas transversales."
+            },
+            {
+                        "id": 10,
+                        "articulo": "Ergonomía, PVD y Prevención en el Ámbito TIC del SERMAS (RD 488/1997 y LPRL)",
+                        "pregunta": "10. En el desempeño de funciones propias de Técnico Especialista en Sistemas y Tecnologías de la Información en centros del SERMAS, ¿qué aspectos preventivos específicos debe integrar la organización preventiva?",
+                        "opciones": [
+                                    "A. Únicamente el control de radiaciones ionizantes en quirófanos de traumatología, sin evaluar puestos informáticos ni salas de servidores.",
+                                    "B. La exención de vigilancia de la salud visual y musculoesquelética para todo el personal de informática.",
+                                    "C. La prohibición de realizar pausas visuales o cambios de actividad durante jornadas continuadas frente a pantallas.",
+                                    "D. La evaluación ergonómica de puestos con Pantallas de Visualización de Datos (RD 488/1997), el riesgo eléctrico y de manipulación de cargas en salas técnicas/CPD, los factores psicosociales y organizativos (turnos, guardias localizadas, atención a usuarios) y la coordinación preventiva con empresas externas de soporte o mantenimiento."
+                        ],
+                        "correcta": 3,
+                        "explicacion": "La organización de la prevención en el SERMAS adapta la evaluación de riesgos a cada categoría profesional. Para los especialistas TIC sanitarios confluyen riesgos de oficina/PVD (fatiga visual, trastornos musculoesqueléticos, iluminación, ruido térmico de equipos), riesgos en salas de comunicaciones y CPD (riesgo eléctrico, manipulación manual de servidores/SAI, climatización, agentes extintores), riesgos biológicos/ambientales al intervenir en áreas asistenciales y coordinación con proveedores externos (art. 24 LPRL)."
+            }
+];
+
+        let idx = 0, hits = 0, misses = 0, selected = null, answered = false;
+
+        function render() {
+            const q = questions[idx];
+            document.getElementById("q-counter").textContent = "Pregunta " + (idx + 1) + " de " + questions.length;
+            document.getElementById("progress").style.width = (((idx + 1) / questions.length) * 100) + "%";
+            document.getElementById("article-badge").textContent = q.articulo;
+            document.getElementById("question-text").textContent = q.pregunta;
+
+            const container = document.getElementById("options-container");
+            container.innerHTML = "";
+
+            q.opciones.forEach(function (opt, i) {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "option-btn";
+                btn.textContent = opt;
+                btn.onclick = function () {
+                    if (!answered) {
+                        selected = i;
+                        document.getElementById("alert-box").style.display = "none";
+                        Array.from(container.children).forEach(function (el) { el.classList.remove("selected"); });
+                        btn.classList.add("selected");
+                    }
+                };
+                container.appendChild(btn);
+            });
+
+            document.getElementById("feedback").className = "feedback-box";
+            document.getElementById("alert-box").style.display = "none";
+            document.getElementById("action-btn").textContent = "Comprobar";
+            answered = false;
+            selected = null;
+        }
+
+        function handleBtn() {
+            const q = questions[idx];
+            const alertBox = document.getElementById("alert-box");
+
+            if (!answered) {
+                if (selected === null) { alertBox.style.display = "block"; return; }
+                alertBox.style.display = "none";
+                answered = true;
+
+                const buttons = Array.from(document.getElementById("options-container").children);
+                const isCorrect = selected === q.correcta;
+
+                buttons.forEach(function (b) { b.disabled = true; });
+                buttons[q.correcta].classList.add("correct");
+                if (!isCorrect) buttons[selected].classList.add("incorrect");
+
+                if (isCorrect) hits++; else misses++;
+                document.getElementById("hits").textContent = hits;
+                document.getElementById("misses").textContent = misses;
+
+                const fb = document.getElementById("feedback");
+                fb.className = "feedback-box visible " + (isCorrect ? "ok" : "fail");
+                document.getElementById("feedback-status").textContent = isCorrect ? "¡Respuesta correcta!" : "Respuesta incorrecta.";
+                document.getElementById("feedback-correct").textContent = "Respuesta correcta: " + q.opciones[q.correcta];
+                document.getElementById("feedback-text").textContent = q.explicacion;
+
+                document.getElementById("action-btn").textContent =
+                    idx === questions.length - 1 ? "Ver resultados finales" : "Siguiente pregunta";
+            } else if (idx < questions.length - 1) {
+                idx++;
+                render();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            const pct = Math.round((hits / questions.length) * 100);
+            const container = document.getElementById("quiz-container");
+            container.innerHTML = "";
+
+            const wrapper = document.createElement("div");
+            wrapper.className = "results-screen";
+            wrapper.innerHTML =
+                '<h2>¡Cuestionario finalizado!</h2>' +
+                '<div class="stats-grid">' +
+                    '<div class="stat-card"><div class="stat-label">Aciertos</div><div class="stat-value hits">' + hits + '</div></div>' +
+                    '<div class="stat-card"><div class="stat-label">Fallos</div><div class="stat-value misses">' + misses + '</div></div>' +
+                    '<div class="stat-card"><div class="stat-label">Porcentaje de acierto</div><div class="stat-value ' + (pct >= 50 ? 'pct-pass' : 'pct-fail') + '">' + pct + '%</div></div>' +
+                '</div>' +
+                '<button type="button" class="action-btn" onclick="location.reload()">Reiniciar cuestionario</button>';
+
+            container.appendChild(wrapper);
+        }
+
+        render();
+    </script>
+</body>
+</html>

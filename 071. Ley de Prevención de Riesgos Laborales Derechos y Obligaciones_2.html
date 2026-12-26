@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Interactivo - Ley 31/1995: Derechos y Obligaciones (Tema 7 SERMAS)</title>
+    <style>
+        :root {
+            --bg-body: #f1f5f9;
+            --bg-card: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --primary: #1d4ed8;
+            --primary-hover: #1e40af;
+            --primary-light: #eff6ff;
+            --border: #e2e8f0;
+            --correct-bg: #dcfce7;
+            --correct-border: #16a34a;
+            --correct-text: #14532d;
+            --incorrect-bg: #fee2e2;
+            --incorrect-border: #dc2626;
+            --incorrect-text: #7f1d1d;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            min-height: 100vh;
+            padding: 2rem 1rem;
+            line-height: 1.6;
+        }
+        .container { max-width: 820px; margin: 0 auto; }
+        .header-banner { text-align: center; margin-bottom: 1.5rem; }
+        .header-banner h1 { font-size: 1.5rem; font-weight: 700; color: #0f172a; }
+        .header-banner p { font-size: 0.92rem; color: var(--text-muted); margin-top: 0.25rem; }
+        .card {
+            background: var(--bg-card);
+            border-radius: 14px;
+            box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 10px -6px rgba(15, 23, 42, 0.05);
+            padding: 2rem;
+            border: 1px solid var(--border);
+        }
+        .status-bar {
+            display: flex; justify-content: space-between; align-items: center;
+            flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1rem; font-size: 0.92rem;
+        }
+        .q-counter { font-weight: 600; color: var(--text-muted); }
+        .scoreboard { display: flex; gap: 1.25rem; font-weight: 600; }
+        .score-hits { color: #15803d; }
+        .score-misses { color: #b91c1c; }
+        .progress-track {
+            width: 100%; height: 10px; background-color: #e2e8f0;
+            border-radius: 999px; overflow: hidden; margin-bottom: 1.75rem;
+        }
+        .progress-fill { height: 100%; width: 10%; background-color: var(--primary); transition: width 0.3s ease; }
+        .article-badge {
+            display: inline-block; background-color: #e0e7ff; color: #1e3a8a;
+            font-size: 0.78rem; font-weight: 700; padding: 0.25rem 0.65rem;
+            border-radius: 6px; margin-bottom: 0.75rem; letter-spacing: 0.02em; text-transform: uppercase;
+        }
+        .question-title { font-size: 1.2rem; font-weight: 700; color: #0f172a; margin-bottom: 1.5rem; line-height: 1.5; }
+        .options-list { display: flex; flex-direction: column; gap: 0.85rem; margin-bottom: 1.5rem; }
+        .option-btn {
+            width: 100%; text-align: left; padding: 1rem 1.15rem; background: #ffffff;
+            border: 2px solid var(--border); border-radius: 10px; font-size: 1rem;
+            color: var(--text-main); cursor: pointer; transition: all 0.18s ease; font-family: inherit; line-height: 1.45;
+        }
+        .option-btn:hover:not(:disabled) { border-color: #93c5fd; background-color: #f8fafc; }
+        .option-btn.selected { border-color: var(--primary); background-color: var(--primary-light); font-weight: 600; }
+        .option-btn.correct { background-color: var(--correct-bg) !important; border-color: var(--correct-border) !important; color: var(--correct-text) !important; font-weight: 600; }
+        .option-btn.incorrect { background-color: var(--incorrect-bg) !important; border-color: var(--incorrect-border) !important; color: var(--incorrect-text) !important; }
+        .option-btn:disabled { cursor: default; }
+        .feedback-box {
+            display: none; margin-top: 1.5rem; padding: 1.25rem 1.35rem;
+            border-radius: 10px; border-left: 5px solid; font-size: 0.97rem;
+        }
+        .feedback-box.visible { display: block; }
+        .feedback-box.ok { background-color: #f0fdf4; border-left-color: #16a34a; color: #14532d; }
+        .feedback-box.fail { background-color: #fef2f2; border-left-color: #dc2626; color: #7f1d1d; }
+        .feedback-header { font-size: 1.05rem; font-weight: 700; margin-bottom: 0.5rem; display: block; }
+        .feedback-correct-answer { font-weight: 600; margin-bottom: 0.65rem; display: block; color: #0f172a; }
+        .feedback-explanation { color: #1e293b; line-height: 1.65; text-align: justify; }
+        .action-btn {
+            width: 100%; margin-top: 1.5rem; padding: 0.95rem 1.5rem;
+            background-color: var(--primary); color: #ffffff; border: none;
+            border-radius: 10px; font-size: 1.05rem; font-weight: 700;
+            cursor: pointer; transition: background-color 0.2s ease; font-family: inherit;
+        }
+        .action-btn:hover { background-color: var(--primary-hover); }
+        .alert-msg {
+            display: none; margin-top: 1rem; padding: 0.75rem 1rem;
+            background-color: #fef3c7; border: 1px solid #f59e0b; color: #92400e;
+            border-radius: 8px; font-size: 0.92rem; font-weight: 600; text-align: center;
+        }
+        .results-screen { text-align: center; padding: 1rem 0.5rem; }
+        .results-screen h2 { font-size: 1.75rem; color: #0f172a; margin-bottom: 1.5rem; }
+        .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 2rem; }
+        .stat-card { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 1.25rem 0.75rem; }
+        .stat-label { font-size: 0.85rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; margin-bottom: 0.4rem; }
+        .stat-value { font-size: 2rem; font-weight: 800; }
+        .stat-value.hits { color: #16a34a; }
+        .stat-value.misses { color: #dc2626; }
+        .stat-value.pct-pass { color: #1d4ed8; }
+        .stat-value.pct-fail { color: #dc2626; }
+        @media (max-width: 600px) { .card { padding: 1.35rem; } .stats-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header-banner">
+            <h1>Ley de Prevención de Riesgos Laborales: Derechos y Obligaciones</h1>
+        </div>
+
+        <div id="quiz-container" class="card">
+            <div class="status-bar">
+                <span id="q-counter" class="q-counter">Pregunta 1 de 10</span>
+                <div class="scoreboard">
+                    <span class="score-hits">Aciertos: <span id="hits">0</span></span>
+                    <span class="score-misses">Fallos: <span id="misses">0</span></span>
+                </div>
+            </div>
+
+            <div class="progress-track">
+                <div id="progress" class="progress-fill"></div>
+            </div>
+
+            <span id="article-badge" class="article-badge">Artículo 14 Ley 31/1995 (Derecho a la protección frente a los riesgos laborales)</span>
+            <h2 id="question-text" class="question-title"></h2>
+
+            <div id="options-container" class="options-list"></div>
+
+            <div id="alert-box" class="alert-msg">Por favor, selecciona una de las cuatro opciones antes de comprobar.</div>
+
+            <div id="feedback" class="feedback-box">
+                <span id="feedback-status" class="feedback-header"></span>
+                <span id="feedback-correct" class="feedback-correct-answer"></span>
+                <p id="feedback-text" class="feedback-explanation"></p>
+            </div>
+
+            <button id="action-btn" type="button" class="action-btn" onclick="handleBtn()">Comprobar</button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                        "id": 1,
+                        "articulo": "Artículo 14 Ley 31/1995 (Derecho a la protección frente a los riesgos laborales)",
+                        "pregunta": "1. Según el artículo 14 de la Ley 31/1995, de 8 de noviembre, de Prevención de Riesgos Laborales, ¿qué carácter tiene el deber de protección del empresario (y de las Administraciones Públicas respecto a su personal) y quién asume el coste de las medidas preventivas?",
+                        "opciones": [
+                                    "A. Se limita a entregar un folleto informativo el primer día de contrato, trasladando íntegramente la responsabilidad legal al empleado.",
+                                    "B. Constituye un deber general de garantizar la seguridad y la salud de los trabajadores a su servicio en todos los aspectos relacionados con el trabajo, y el coste de las medidas relativas a la seguridad y la salud en el trabajo no deberá recaer en modo alguno sobre los trabajadores.",
+                                    "C. Es una obligación meramente orientativa condicionada a que el trabajador cofinancie el 50 % de los equipos de protección individual.",
+                                    "D. Solo alcanza a los accidentes ocurridos fuera del centro de trabajo durante los desplazamientos de vacaciones."
+                        ],
+                        "correcta": 1,
+                        "explicacion": "El artículo 14 de la LPRL establece la piedra angular del sistema preventivo español: el derecho de los trabajadores a una protección eficaz en materia de seguridad y salud en el trabajo, que conlleva el correlativo deber del empresario (y de las Administraciones Públicas respecto al personal estatutario, funcionario o laboral a su servicio). De forma tajante, el apartado 5 dispone que el coste de las medidas relativas a la seguridad y salud no deberá recaer en modo alguno sobre los trabajadores. En oposiciones del SERMAS es muy habitual encontrar preguntas que intentan introducir copagos, descuentos en nómina o excusas presupuestarias para eludir este deber."
+            },
+            {
+                        "id": 2,
+                        "articulo": "Artículo 15 Ley 31/1995 (Principios de la acción preventiva)",
+                        "pregunta": "2. De conformidad con el artículo 15 de la Ley 31/1995, ¿cuál de los siguientes enunciados recoge correctamente principios de la acción preventiva que debe aplicar el empleador?",
+                        "opciones": [
+                                    "A. Adaptar siempre la persona al puesto de trabajo sin modificar nunca los equipos ni los métodos de producción o servicio.",
+                                    "B. Anteponer siempre los equipos de protección individual (EPI) a cualquier medida técnica u organizativa de protección colectiva.",
+                                    "C. Evitar los riesgos, evaluar los riesgos que no se puedan evitar, combatir los riesgos en su origen, adaptar el trabajo a la persona y anteponer la protección colectiva a la individual.",
+                                    "D. Evaluar únicamente los riesgos que ya hayan provocado al menos dos bajas médicas previas en el servicio."
+                        ],
+                        "correcta": 2,
+                        "explicacion": "El artículo 15 enumera los nueve principios de la acción preventiva en un orden lógico que suele preguntarse literalmente en exámenes de oposiciones: 1) evitar los riesgos; 2) evaluar los que no se puedan evitar; 3) combatirlos en su origen; 4) adaptar el trabajo a la persona (ergonomía de puestos, elección de equipos y métodos); 5) tener en cuenta la evolución de la técnica; 6) sustituir lo peligroso por lo que entrañe poco o ningún peligro; 7) planificar la prevención; 8) adoptar medidas que antepongan la protección colectiva a la individual; y 9) dar las debidas instrucciones a los trabajadores. Invertir el orden entre protección colectiva e individual o entre trabajo y persona son los distractores más clásicos."
+            },
+            {
+                        "id": 3,
+                        "articulo": "Artículo 16 Ley 31/1995 (Plan de prevención, evaluación y planificación)",
+                        "pregunta": "3. Respecto a la integración de la actividad preventiva, la evaluación de riesgos y la planificación de la actividad preventiva (artículo 16 de la Ley 31/1995), ¿qué obligación tiene el empresario o Administración?",
+                        "opciones": [
+                                    "A. Limitar la evaluación de riesgos a las categorías directivas, excluyendo al personal técnico, sanitario y de gestión.",
+                                    "B. Integrar la prevención en su sistema general de gestión a través de un Plan de prevención de riesgos laborales, realizar una evaluación inicial de los riesgos (actualizándola cuando cambien las condiciones de trabajo) y planificar la actividad preventiva cuando la evaluación ponga de manifiesto situaciones de riesgo.",
+                                    "C. Sustituir la planificación preventiva por sanciones económicas a los trabajadores que sufran un incidente.",
+                                    "D. Realizar una única evaluación de riesgos en el momento de inaugurar el edificio, sin obligación de revisarla jamás aunque se instalen nuevos equipos o tecnologías."
+                        ],
+                        "correcta": 1,
+                        "explicacion": "El artículo 16 exige que la prevención no sea un apéndice aislado, sino que se integre en toda la estructura jerárquica y en todos los procesos de trabajo mediante el Plan de prevención. La evaluación de riesgos es dinámica: debe ser inicial y revisarse siempre que cambien las condiciones de trabajo (nuevos equipos, sustancias, acondicionamiento de lugares de trabajo, incorporación de trabajadores especialmente sensibles o daños a la salud detectados). Si de la evaluación se deducen riesgos, es obligatorio ejecutar una planificación preventiva con plazos, responsables y recursos."
+            },
+            {
+                        "id": 4,
+                        "articulo": "Artículo 17 Ley 31/1995 (Equipos de trabajo y medios de protección)",
+                        "pregunta": "4. Según el artículo 17 de la Ley 31/1995, ¿cuándo deberán utilizarse los Equipos de Protección Individual (EPI) y qué requisitos deben cumplir?",
+                        "opciones": [
+                                    "A. Cada trabajador deberá adquirir en el mercado libre sus propios EPI homologados y presentar factura para su deducción fiscal.",
+                                    "B. Deberán utilizarse como primera y única medida preventiva en todo puesto de trabajo, aunque el riesgo pueda eliminarse por completo mediante aislamiento técnico.",
+                                    "C. Deberán utilizarse cuando los riesgos no se puedan evitar o no puedan limitarse suficientemente por medios técnicos de protección colectiva o mediante medidas, métodos o procedimientos de organización del trabajo, debiendo ser adecuados a los riesgos y proporcionados gratuitamente por el empresario.",
+                                    "D. Su uso es puramente voluntario para el trabajador incluso en tareas con exposición acreditada a agentes peligrosos."
+                        ],
+                        "correcta": 2,
+                        "explicacion": "El artículo 17.2 consagra el carácter subsidiario de los EPI respecto a la protección colectiva y organizativa (en total coherencia con el art. 15.1.h). Además, el empleador debe proporcionar EPI adecuados, velar por su uso efectivo y mantenimiento, y asegurar que cuando un equipo esté reservado a un grupo determinado de trabajadores se adopten las medidas necesarias para que solo lo utilicen quienes hayan recibido información y formación específica."
+            },
+            {
+                        "id": 5,
+                        "articulo": "Artículo 18 y 19 Ley 31/1995 (Información, consulta, participación y formación)",
+                        "pregunta": "5. En relación con el derecho a la formación en materia preventiva reconocido en el artículo 19 de la Ley 31/1995, ¿cómo y cuándo debe impartirse?",
+                        "opciones": [
+                                    "A. Debe ser teórica y práctica, suficiente y adecuada, centrada específicamente en el puesto de trabajo o función, impartirse tanto en el momento de la contratación como cuando se produzcan cambios en las funciones o nuevas tecnologías, y realizarse siempre que sea posible dentro de la jornada de trabajo (o en otras horas con descuento en aquella del tiempo invertido), sin coste para el trabajador.",
+                                    "B. Solo se imparte una vez cada veinte años y únicamente si el trabajador lo solicita por vía judicial.",
+                                    "C. Debe ser exclusivamente teórica mediante lectura autodidacta fuera de la jornada laboral y abonando una tasa de matrícula.",
+                                    "D. Tiene carácter genérico e idéntico para todos los puestos, prohibiéndose adaptarla a los riesgos específicos de cada unidad o equipo."
+                        ],
+                        "correcta": 0,
+                        "explicacion": "El artículo 19 es uno de los preceptos más preguntados en oposiciones. Destacan cinco notas esenciales: 1) carácter teórico y práctico; 2) suficiencia y adecuación al puesto específico; 3) momentos clave en que debe repetirse (contratación/nombramiento, cambio de funciones, introducción de nuevas tecnologías o cambios en equipos de trabajo); 4) tiempo de impartición (dentro de la jornada o descontando el tiempo invertido si se realiza fuera); y 5) gratuidad absoluta para el trabajador."
+            },
+            {
+                        "id": 6,
+                        "articulo": "Artículo 21 Ley 31/1995 (Riesgo grave e inminente)",
+                        "pregunta": "6. Ante una situación de riesgo grave e inminente con ocasión del trabajo, ¿qué facultades reconoce el artículo 21 de la Ley 31/1995 a los trabajadores y a sus representantes?",
+                        "opciones": [
+                                    "A. El trabajador debe continuar trabajando obligatoriamente hasta que un juzgado de lo social dicte sentencia firme autorizando la evacuación.",
+                                    "B. Solo el Director General de la Función Pública puede autorizar la salida de un edificio en caso de incendio o derrumbe inminente.",
+                                    "C. La paralización de la actividad por riesgo grave e inminente conlleva automáticamente la suspensión de empleo y sueldo durante treinta días.",
+                                    "D. El trabajador tiene derecho a interrumpir su actividad y abandonar el lugar de trabajo, en caso necesario, cuando considere que dicha actividad entraña un riesgo grave e inminente para su vida o su salud, sin poder sufrir perjuicio alguno derivado de ello salvo que hubiera obrado de mala fe o cometido negligencia grave."
+                        ],
+                        "correcta": 3,
+                        "explicacion": "El artículo 21 regula tres niveles de actuación frente al riesgo grave e inminente: 1) el deber del empresario de informar lo antes posible, adoptar medidas y dar instrucciones para interrumpir la actividad y evacuar; 2) el derecho individual del trabajador a interrumpir su actividad y abandonar el lugar cuando considere que existe riesgo grave e inminente; y 3) la facultad de los representantes legales de los trabajadores (o, si no es posible reunirlos con urgencia, de los Delegados de Prevención) de acordar por mayoría la paralización de la actividad, comunicándolo de inmediato a la empresa y a la autoridad laboral (que la anulará o ratificará en 24 horas). En ningún caso los trabajadores o representantes sufrirán perjuicio alguno por estas medidas, salvo mala fe o negligencia grave."
+            },
+            {
+                        "id": 7,
+                        "articulo": "Artículo 22 Ley 31/1995 (Vigilancia de la salud)",
+                        "pregunta": "7. Respecto a la vigilancia periódica del estado de salud de los trabajadores regulada en el artículo 22 de la Ley 31/1995, ¿cuál es la regla general y cuáles son sus excepciones?",
+                        "opciones": [
+                                    "A. La vigilancia de la salud la realiza directamente el jefe de servicio informático o administrativo mediante cuestionarios abiertos.",
+                                    "B. Como regla general solo podrá llevarse a cabo cuando el trabajador preste su consentimiento, exceptuándose —previo informe de los representantes de los trabajadores— los supuestos en que los reconocimientos sean imprescindibles para evaluar los efectos de las condiciones de trabajo sobre la salud, para verificar si el estado de salud puede constituir un peligro para el propio trabajador, para los demás trabajadores o para otras personas relacionadas con la empresa, o cuando así esté establecido en una disposición legal.",
+                                    "C. Es siempre obligatoria sin excepción alguna y los resultados clínicos íntegros se publican en el tablón de anuncios del centro.",
+                                    "D. Es siempre voluntaria sin excepción posible, incluso cuando existan riesgos biológicos graves o normativa específica que imponga reconocimientos obligatorios."
+                        ],
+                        "correcta": 1,
+                        "explicacion": "El artículo 22 es un clásico de examen por su equilibrio entre salud laboral e intimidad personal. La regla base es la voluntariedad (consentimiento del trabajador), con tres excepciones tasadas que requieren informe previo de los representantes: imprescindibilidad para evaluar efectos de las condiciones de trabajo, peligro para el propio trabajador o terceros (muy relevante en el entorno sanitario), o disposición legal expresa. Además, las medidas de vigilancia deben respetar la dignidad y confidencialidad: el empresario y los órganos con responsabilidades preventivas solo reciben conclusiones sobre la aptitud o necesidad de mejorar medidas, nunca el diagnóstico clínico."
+            },
+            {
+                        "id": 8,
+                        "articulo": "Artículo 24 Ley 31/1995 (Coordinación de actividades empresariales)",
+                        "pregunta": "8. Cuando en un mismo centro de trabajo (como un hospital del SERMAS) desarrollen actividades trabajadores de dos o más empresas (por ejemplo, contratas de soporte TIC, limpieza o mantenimiento), ¿qué establece el artículo 24 de la Ley 31/1995?",
+                        "opciones": [
+                                    "A. El titular del centro queda exonerado de toda obligación de informar sobre los riesgos propios del edificio y las medidas de emergencia.",
+                                    "B. Cada empresa actúa de forma aislada y tiene prohibido informar a las demás sobre los riesgos existentes en las instalaciones compartidas.",
+                                    "C. Las empresas deberán cooperar en la aplicación de la normativa sobre prevención de riesgos laborales, estableciendo los medios de coordinación necesarios en cuanto a protección y prevención de riesgos e información sobre los mismos a sus respectivos trabajadores.",
+                                    "D. La coordinación de actividades empresariales solo se aplica en explotaciones agrícolas al aire libre."
+                        ],
+                        "correcta": 2,
+                        "explicacion": "En hospitales y centros sanitarios conviven habitualmente personal estatutario del SERMAS con personal de empresas externas (mantenimiento electromédico, limpieza, seguridad, telecomunicaciones, desarrollo o soporte TIC). El artículo 24 impone el deber general de cooperación, además de obligaciones específicas para el empresario titular del centro (informar e instruir sobre los riesgos del centro y medidas de emergencia) y para la empresa principal cuando contrate obras o servicios correspondientes a su propia actividad (vigilar el cumplimiento de la normativa preventiva por parte de contratistas y subcontratistas)."
+            },
+            {
+                        "id": 9,
+                        "articulo": "Artículos 25, 26 y 27 Ley 31/1995 (Trabajadores especialmente sensibles, maternidad y menores)",
+                        "pregunta": "9. En materia de protección de la maternidad (artículo 26 de la Ley 31/1995), ¿qué secuencia de medidas debe adoptar el empleador si los resultados de la evaluación revelasen un riesgo para la seguridad y la salud o una posible repercusión sobre el embarazo o la lactancia?",
+                        "opciones": [
+                                    "A. Mantenerla en el mismo puesto con exposición al riesgo exigiendo que firme una renuncia expresa a cualquier reclamación.",
+                                    "B. Proceder directamente al despido o cese inmediato de la trabajadora hasta que finalice el periodo de lactancia.",
+                                    "C. Reducirle el salario base en un 40 % durante todo el embarazo como compensación por la adaptación de horario.",
+                                    "D. En primer lugar, adaptar las condiciones o el tiempo de trabajo; si ello no resulta posible o no basta, cambiar a la trabajadora a un puesto o función diferente compatible con su estado; y, si dicho cambio tampoco es técnica u objetivamente posible, declarar el paso a la situación de suspensión del contrato por riesgo durante el embarazo o durante la lactancia natural."
+                        ],
+                        "correcta": 3,
+                        "explicacion": "El artículo 26 establece una escala progresiva muy preguntada en oposiciones: 1) adaptación de las condiciones o del tiempo de trabajo (incluida la no realización de trabajo nocturno o a turnos cuando sea necesario); 2) movilidad funcional a un puesto compatible (conservando el conjunto de retribuciones de su puesto de origen); y 3) solo como último recurso, cuando el cambio de puesto no resulte técnica u objetivamente posible o no pueda razonablemente exigirse por motivos justificados, la suspensión por riesgo durante el embarazo o la lactancia natural."
+            },
+            {
+                        "id": 10,
+                        "articulo": "Artículo 29 Ley 31/1995 (Obligaciones de los trabajadores en materia de prevención)",
+                        "pregunta": "10. De acuerdo con el artículo 29 de la Ley 31/1995, ¿cuál de las siguientes constituye una obligación expresa de cada trabajador en materia de prevención de riesgos?",
+                        "opciones": [
+                                    "A. Usar adecuadamente las máquinas, aparatos, herramientas, sustancias peligrosas y equipos de transporte, utilizar correctamente los medios y equipos de protección facilitados, no poner fuera de funcionamiento los dispositivos de seguridad, informar de inmediato acerca de cualquier situación que entrañe un riesgo y cooperar con el empresario para garantizar condiciones de trabajo seguras.",
+                                    "B. Redactar y aprobar unilateralmente el Plan de Prevención de Riesgos Laborales de toda la Consejería de Sanidad.",
+                                    "C. Sufragar de su propio bolsillo el mantenimiento y calibración anual de los equipos de medición ambiental del centro.",
+                                    "D. Desactivar las alarmas o protecciones de seguridad cuando considere que ralentizan la resolución de una incidencia informática."
+                        ],
+                        "correcta": 0,
+                        "explicacion": "El artículo 29 concreta el deber general de cada trabajador de velar, según sus posibilidades y mediante el cumplimiento de las medidas de prevención, por su propia seguridad y salud en el trabajo y por la de aquellas otras personas a las que pueda afectar su actividad profesional. Su incumplimiento tiene consideración de incumplimiento laboral (o falta disciplinaria conforme al régimen estatutario/funcionarial aplicable en el SERMAS). En exámenes tipo test es habitual preguntar tanto por las obligaciones concretas (no anular dispositivos de seguridad, usar EPI, informar de inmediato de riesgos) como por la consecuencia disciplinaria de su incumplimiento."
+            }
+];
+
+        let idx = 0, hits = 0, misses = 0, selected = null, answered = false;
+
+        function render() {
+            const q = questions[idx];
+            document.getElementById("q-counter").textContent = "Pregunta " + (idx + 1) + " de " + questions.length;
+            document.getElementById("progress").style.width = (((idx + 1) / questions.length) * 100) + "%";
+            document.getElementById("article-badge").textContent = q.articulo;
+            document.getElementById("question-text").textContent = q.pregunta;
+
+            const container = document.getElementById("options-container");
+            container.innerHTML = "";
+
+            q.opciones.forEach(function (opt, i) {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "option-btn";
+                btn.textContent = opt;
+                btn.onclick = function () {
+                    if (!answered) {
+                        selected = i;
+                        document.getElementById("alert-box").style.display = "none";
+                        Array.from(container.children).forEach(function (el) { el.classList.remove("selected"); });
+                        btn.classList.add("selected");
+                    }
+                };
+                container.appendChild(btn);
+            });
+
+            document.getElementById("feedback").className = "feedback-box";
+            document.getElementById("alert-box").style.display = "none";
+            document.getElementById("action-btn").textContent = "Comprobar";
+            answered = false;
+            selected = null;
+        }
+
+        function handleBtn() {
+            const q = questions[idx];
+            const alertBox = document.getElementById("alert-box");
+
+            if (!answered) {
+                if (selected === null) { alertBox.style.display = "block"; return; }
+                alertBox.style.display = "none";
+                answered = true;
+
+                const buttons = Array.from(document.getElementById("options-container").children);
+                const isCorrect = selected === q.correcta;
+
+                buttons.forEach(function (b) { b.disabled = true; });
+                buttons[q.correcta].classList.add("correct");
+                if (!isCorrect) buttons[selected].classList.add("incorrect");
+
+                if (isCorrect) hits++; else misses++;
+                document.getElementById("hits").textContent = hits;
+                document.getElementById("misses").textContent = misses;
+
+                const fb = document.getElementById("feedback");
+                fb.className = "feedback-box visible " + (isCorrect ? "ok" : "fail");
+                document.getElementById("feedback-status").textContent = isCorrect ? "¡Respuesta correcta!" : "Respuesta incorrecta.";
+                document.getElementById("feedback-correct").textContent = "Respuesta correcta: " + q.opciones[q.correcta];
+                document.getElementById("feedback-text").textContent = q.explicacion;
+
+                document.getElementById("action-btn").textContent =
+                    idx === questions.length - 1 ? "Ver resultados finales" : "Siguiente pregunta";
+            } else if (idx < questions.length - 1) {
+                idx++;
+                render();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            const pct = Math.round((hits / questions.length) * 100);
+            const container = document.getElementById("quiz-container");
+            container.innerHTML = "";
+
+            const wrapper = document.createElement("div");
+            wrapper.className = "results-screen";
+            wrapper.innerHTML =
+                '<h2>¡Cuestionario finalizado!</h2>' +
+                '<div class="stats-grid">' +
+                    '<div class="stat-card"><div class="stat-label">Aciertos</div><div class="stat-value hits">' + hits + '</div></div>' +
+                    '<div class="stat-card"><div class="stat-label">Fallos</div><div class="stat-value misses">' + misses + '</div></div>' +
+                    '<div class="stat-card"><div class="stat-label">Porcentaje de acierto</div><div class="stat-value ' + (pct >= 50 ? 'pct-pass' : 'pct-fail') + '">' + pct + '%</div></div>' +
+                '</div>' +
+                '<button type="button" class="action-btn" onclick="location.reload()">Reiniciar cuestionario</button>';
+
+            container.appendChild(wrapper);
+        }
+
+        render();
+    </script>
+</body>
+</html>
