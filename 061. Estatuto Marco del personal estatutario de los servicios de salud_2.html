@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Interactivo - Núcleo de la Ley 55/2003 (Estatuto Marco)</title>
+    <style>
+        :root {
+            --bg-body: #f1f5f9;
+            --bg-card: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --primary: #1d4ed8;
+            --primary-hover: #1e40af;
+            --primary-light: #eff6ff;
+            --border: #e2e8f0;
+            --correct-bg: #dcfce7;
+            --correct-border: #16a34a;
+            --correct-text: #14532d;
+            --incorrect-bg: #fee2e2;
+            --incorrect-border: #dc2626;
+            --incorrect-text: #7f1d1d;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            min-height: 100vh;
+            padding: 2rem 1rem;
+            line-height: 1.6;
+        }
+        .container { max-width: 820px; margin: 0 auto; }
+        .header-banner { text-align: center; margin-bottom: 1.5rem; }
+        .header-banner h1 { font-size: 1.5rem; font-weight: 700; color: #0f172a; }
+        .header-banner p { font-size: 0.92rem; color: var(--text-muted); margin-top: 0.25rem; }
+        .card {
+            background: var(--bg-card);
+            border-radius: 14px;
+            box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 10px -6px rgba(15, 23, 42, 0.05);
+            padding: 2rem;
+            border: 1px solid var(--border);
+        }
+        .status-bar {
+            display: flex; justify-content: space-between; align-items: center;
+            flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1rem; font-size: 0.92rem;
+        }
+        .q-counter { font-weight: 600; color: var(--text-muted); }
+        .scoreboard { display: flex; gap: 1.25rem; font-weight: 600; }
+        .score-hits { color: #15803d; }
+        .score-misses { color: #b91c1c; }
+        .progress-track {
+            width: 100%; height: 10px; background-color: #e2e8f0;
+            border-radius: 999px; overflow: hidden; margin-bottom: 1.75rem;
+        }
+        .progress-fill { height: 100%; width: 10%; background-color: var(--primary); transition: width 0.3s ease; }
+        .article-badge {
+            display: inline-block; background-color: #e0e7ff; color: #1e3a8a;
+            font-size: 0.78rem; font-weight: 700; padding: 0.25rem 0.65rem;
+            border-radius: 6px; margin-bottom: 0.75rem; letter-spacing: 0.02em; text-transform: uppercase;
+        }
+        .question-title { font-size: 1.2rem; font-weight: 700; color: #0f172a; margin-bottom: 1.5rem; line-height: 1.5; }
+        .options-list { display: flex; flex-direction: column; gap: 0.85rem; margin-bottom: 1.5rem; }
+        .option-btn {
+            width: 100%; text-align: left; padding: 1rem 1.15rem; background: #ffffff;
+            border: 2px solid var(--border); border-radius: 10px; font-size: 1rem;
+            color: var(--text-main); cursor: pointer; transition: all 0.18s ease; font-family: inherit; line-height: 1.45;
+        }
+        .option-btn:hover:not(:disabled) { border-color: #93c5fd; background-color: #f8fafc; }
+        .option-btn.selected { border-color: var(--primary); background-color: var(--primary-light); font-weight: 600; }
+        .option-btn.correct { background-color: var(--correct-bg) !important; border-color: var(--correct-border) !important; color: var(--correct-text) !important; font-weight: 600; }
+        .option-btn.incorrect { background-color: var(--incorrect-bg) !important; border-color: var(--incorrect-border) !important; color: var(--incorrect-text) !important; }
+        .option-btn:disabled { cursor: default; }
+        .feedback-box {
+            display: none; margin-top: 1.5rem; padding: 1.25rem 1.35rem;
+            border-radius: 10px; border-left: 5px solid; font-size: 0.97rem;
+        }
+        .feedback-box.visible { display: block; }
+        .feedback-box.ok { background-color: #f0fdf4; border-left-color: #16a34a; color: #14532d; }
+        .feedback-box.fail { background-color: #fef2f2; border-left-color: #dc2626; color: #7f1d1d; }
+        .feedback-header { font-size: 1.05rem; font-weight: 700; margin-bottom: 0.5rem; display: block; }
+        .feedback-correct-answer { font-weight: 600; margin-bottom: 0.65rem; display: block; color: #0f172a; }
+        .feedback-explanation { color: #1e293b; line-height: 1.65; text-align: justify; }
+        .action-btn {
+            width: 100%; margin-top: 1.5rem; padding: 0.95rem 1.5rem;
+            background-color: var(--primary); color: #ffffff; border: none;
+            border-radius: 10px; font-size: 1.05rem; font-weight: 700;
+            cursor: pointer; transition: background-color 0.2s ease; font-family: inherit;
+        }
+        .action-btn:hover { background-color: var(--primary-hover); }
+        .alert-msg {
+            display: none; margin-top: 1rem; padding: 0.75rem 1rem;
+            background-color: #fef3c7; border: 1px solid #f59e0b; color: #92400e;
+            border-radius: 8px; font-size: 0.92rem; font-weight: 600; text-align: center;
+        }
+        .results-screen { text-align: center; padding: 1rem 0.5rem; }
+        .results-screen h2 { font-size: 1.75rem; color: #0f172a; margin-bottom: 1.5rem; }
+        .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 2rem; }
+        .stat-card { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 1.25rem 0.75rem; }
+        .stat-label { font-size: 0.85rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; margin-bottom: 0.4rem; }
+        .stat-value { font-size: 2rem; font-weight: 800; }
+        .stat-value.hits { color: #16a34a; }
+        .stat-value.misses { color: #dc2626; }
+        .stat-value.pct-pass { color: #1d4ed8; }
+        .stat-value.pct-fail { color: #dc2626; }
+        @media (max-width: 600px) { .card { padding: 1.35rem; } .stats-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header-banner">
+            <h1>Núcleo de la Ley 55/2003 (Estatuto Marco)</h1>
+        </div>
+
+        <div id="quiz-container" class="card">
+            <div class="status-bar">
+                <span id="q-counter" class="q-counter">Pregunta 1 de 10</span>
+                <div class="scoreboard">
+                    <span class="score-hits">Aciertos: <span id="hits">0</span></span>
+                    <span class="score-misses">Fallos: <span id="misses">0</span></span>
+                </div>
+            </div>
+
+            <div class="progress-track">
+                <div id="progress" class="progress-fill"></div>
+            </div>
+
+            <span id="article-badge" class="article-badge">Artículos 1 a 5 Ley 55/2003 (Objeto, Ámbito y Clasificación)</span>
+            <h2 id="question-text" class="question-title"></h2>
+
+            <div id="options-container" class="options-list"></div>
+
+            <div id="alert-box" class="alert-msg">Por favor, selecciona una de las cuatro opciones antes de comprobar.</div>
+
+            <div id="feedback" class="feedback-box">
+                <span id="feedback-status" class="feedback-header"></span>
+                <span id="feedback-correct" class="feedback-correct-answer"></span>
+                <p id="feedback-text" class="feedback-explanation"></p>
+            </div>
+
+            <button id="action-btn" type="button" class="action-btn" onclick="handleBtn()">Comprobar</button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                        "id": 1,
+                        "articulo": "Artículos 1 a 5 Ley 55/2003 (Objeto, Ámbito y Clasificación)",
+                        "pregunta": "1. Según la Ley 55/2003, de 16 de diciembre, del Estatuto Marco del personal estatutario de los servicios de salud, ¿cómo se clasifica el personal estatutario en función del nivel del título exigido para su ingreso?",
+                        "opciones": [
+                                    "A. En personal directivo estatutario y personal eventual de libre designación sin plantilla orgánica.",
+                                    "B. En personal funcionario de carrera, personal laboral indefinido y autónomos sanitarios concertados.",
+                                    "C. En personal estatutario sanitario (licenciados/graduados y diplomados/universitarios, técnicos superiores y técnicos) y personal estatutario de gestión y servicios (licenciados/graduados, diplomados/universitarios, técnicos superiores, técnicos y otro personal).",
+                                    "D. Únicamente en personal facultativo y personal administrativo, sin distinción por titulaciones ni niveles de cualificación."
+                        ],
+                        "correcta": 2,
+                        "explicacion": "El Estatuto Marco (arts. 6 y 7 de la Ley 55/2003) articula la clasificación funcional del personal estatutario en dos grandes bloques: sanitario y de gestión y servicios, subdivididos según el nivel de titulación exigido. En el ámbito de las oposiciones del SERMAS, los perfiles TIC (como Técnico Especialista en Sistemas y Tecnologías de la Información) se encuadran en la lógica de clasificación del Estatuto Marco conforme a su titulación y convocatoria. No debe confundirse este régimen con el laboral común ni con los cuerpos generales funcionariales."
+            },
+            {
+                        "id": 2,
+                        "articulo": "Artículos 8 y 9 Ley 55/2003 (Personal Fijo y Temporal)",
+                        "pregunta": "2. En relación con el nombramiento del personal estatutario, ¿cuál es la diferencia esencial entre el personal estatutario fijo y el personal estatutario temporal?",
+                        "opciones": [
+                                    "A. El personal fijo es el nombrado para desempeñar con carácter permanente las funciones que de los servicios de salud se deriven de un nombramiento de esta naturaleza, mientras que el temporal se nombra por razones de necesidad, urgencia o para el desarrollo de programas o sustituciones, sin adquirir por sí solo la condición de fijeza.",
+                                    "B. El personal fijo se rige por el Código de Comercio y el temporal por el Estatuto Básico del Empleado Público sin aplicación de la Ley 55/2003.",
+                                    "C. No existe diferencia jurídica entre ambos nombramientos en materia de cese o cobertura reglamentaria de plazas.",
+                                    "D. El personal temporal tiene los mismos derechos a la estabilidad en la plaza y a la carrera profesional consolidada que el personal fijo tras seis meses de servicio."
+                        ],
+                        "correcta": 0,
+                        "explicacion": "La Ley 55/2003 distingue claramente la fijeza (vinculada a procesos selectivos de acceso y cobertura estable) de los nombramientos temporales (interinidad, sustitución, eventualidad o programas, sujetos a las reformas legales vigentes sobre contratación/nombramiento temporal y estabilización). En exámenes de oposiciones es frecuente encontrar distractores que igualan el vínculo temporal con la inamovilidad."
+            },
+            {
+                        "id": 3,
+                        "articulo": "Artículos 17 a 19 Ley 55/2003 (Derechos y Deberes)",
+                        "pregunta": "3. Entre los derechos y deberes del personal estatutario recogidos en la Ley 55/2003, ¿qué afirmación es correcta?",
+                        "opciones": [
+                                    "A. La prevención de riesgos laborales es facultativa para el empleador y depende de la disponibilidad presupuestaria de cada unidad.",
+                                    "B. El personal estatutario carece del derecho de sindicación y de negociación colectiva por razón del servicio público sanitario.",
+                                    "C. Se reconocen derechos individuales (como la estabilidad en el empleo, formación continuada, prevención de riesgos y encuadramiento en carrera) y colectivos (sindicación, negociación colectiva, huelga), junto con deberes como el respeto a la Constitución, confidencialidad, obediencia jerárquica y buena administración.",
+                                    "D. El deber de sigilo y confidencialidad decae automáticamente cuando el profesional finaliza su turno o cambia de centro."
+                        ],
+                        "correcta": 2,
+                        "explicacion": "El Estatuto Marco equilibra garantías estatutarias y exigencias del servicio público. En el entorno sanitario —y especialmente en puestos de sistemas y tecnologías de la información— la confidencialidad, la seguridad de los datos y el cumplimiento de normas internas y de prevención son deberes nucleares que conviven con los derechos de representación, formación y protección."
+            },
+            {
+                        "id": 4,
+                        "articulo": "Artículos 28 a 32 Ley 55/2003 (Adquisición y Pérdida de Fijeza)",
+                        "pregunta": "4. ¿Cuáles son causas de pérdida de la condición de personal estatutario fijo según el Estatuto Marco?",
+                        "opciones": [
+                                    "A. El cambio de titularidad de la Consejería de Sanidad tras unas elecciones autonómicas.",
+                                    "B. La renuncia, la pérdida de la nacionalidad, la sanción disciplinaria firme de separación del servicio, la pena principal o accesoria de inhabilitación absoluta o especial, la jubilación y la incapacidad permanente en los términos previstos.",
+                                    "C. La comisión de una falta leve que conlleve apercibimiento por escrito.",
+                                    "D. Únicamente el traslado voluntario a otro hospital del mismo Servicio de Salud o el disfrute de una excedencia por cuidado de familiares."
+                        ],
+                        "correcta": 1,
+                        "explicacion": "La pérdida de la condición de fijo es tasada y responde a supuestos de extinción del vínculo o privación de la habilitación jurídica para ejercerlo (renuncia expresa, pérdida de nacionalidad relevante, sanción firme de separación, pena de inhabilitación, jubilación o incapacidad). En cambio, la movilidad entre centros o las excedencias no extinguen la condición de fijo, sino que modifican el destino o la situación administrativa."
+            },
+            {
+                        "id": 5,
+                        "articulo": "Artículos 42 a 45 Ley 55/2003 (Retribuciones)",
+                        "pregunta": "5. En la estructura retributiva del personal estatutario regulada por la Ley 55/2003, ¿qué conceptos integran las retribuciones básicas?",
+                        "opciones": [
+                                    "A. Exclusivamente las dietas por desplazamiento y las indemnizaciones por residencia.",
+                                    "B. El complemento de destino, el complemento específico, el complemento de productividad y el complemento de atención continuada.",
+                                    "C. La participación directa en la facturación privada de los conciertos hospitalarios.",
+                                    "D. El sueldo (asignado al nivel/grupo de titulación), los trienios (antigüedad por cada tres años de servicios) y las pagas extraordinarias."
+                        ],
+                        "correcta": 3,
+                        "explicacion": "Clásico absoluto de examen: retribuciones básicas = sueldo, trienios y pagas extraordinarias (art. 42-43). Retribuciones complementarias = destino, específico, productividad y atención continuada (guardias/turnicidad, art. 43). Memorizar esta dicotomía evita fallos en preguntas que intercambian trienios por complementos o productividad por retribución básica."
+            },
+            {
+                        "id": 6,
+                        "articulo": "Artículos 46 a 55 Ley 55/2003 (Jornada, Descansos, Permisos y Licencias)",
+                        "pregunta": "6. Respecto a la jornada de trabajo y los descansos del personal estatutario en la Ley 55/2003, ¿qué principio general rige?",
+                        "opciones": [
+                                    "A. La inaplicación de vacaciones anuales retribuidas para el personal de gestión y servicios.",
+                                    "B. La distinción entre jornada ordinaria y jornada complementaria (cuando proceda), con sujeción a límites máximos y a garantías mínimas de descanso diario y semanal para proteger la salud del trabajador y la seguridad asistencial.",
+                                    "C. La posibilidad de encadenar guardias o turnos sin descanso diario alguno siempre que lo ordene la gerencia de forma verbal.",
+                                    "D. La compensación obligatoria de todo descanso semanal mediante dinero en metálico sin posibilidad de disfrute efectivo."
+                        ],
+                        "correcta": 1,
+                        "explicacion": "El Estatuto Marco regula la ordenación del tiempo de trabajo (jornada ordinaria, complementaria y especial) bajo el prisma de la directiva europea de tiempo de trabajo y la seguridad del paciente. Los permisos, licencias y vacaciones se articulan con la normativa estatal básica y los acuerdos/desarrollos autonómicos aplicables en el SERMAS."
+            },
+            {
+                        "id": 7,
+                        "articulo": "Artículos 62 a 68 Ley 55/2003 (Situaciones Administrativas)",
+                        "pregunta": "7. ¿Cuál de las siguientes NO es una situación administrativa que modifique el servicio activo ordinario, o qué rasgo caracteriza a la excedencia por cuidado de familiares?",
+                        "opciones": [
+                                    "A. Los servicios especiales se reservan exclusivamente al personal temporal con menos de un año de antigüedad.",
+                                    "B. El personal estatutario puede encontrarse en servicio activo, servicios especiales, excedencia (incluyendo cuidado de familiares, agrupación familiar, interés particular o violencia de género), suspensión de funciones o servicio en otra Administración; la excedencia por cuidado de familiares computa a efectos de trienios, carrera y derechos pasivos en los términos legales.",
+                                    "C. La excedencia por cuidado de familiares implica la pérdida definitiva de la condición de personal estatutario fijo y la baja en el régimen de Seguridad Social.",
+                                    "D. La suspensión firme de funciones permite percibir íntegras las retribuciones básicas y complementarias durante su ejecución."
+                        ],
+                        "correcta": 1,
+                        "explicacion": "El capítulo de situaciones administrativas es muy preguntado por sus efectos jurídicos: cómputo de antigüedad/trienios, reserva de plaza y reingreso. Mientras que la excedencia por interés particular o agrupación familiar tiene reglas más restrictivas en cómputo y reingreso, las excedencias vinculadas a cuidado de familiares o violencia de género cuentan con garantías reforzadas."
+            },
+            {
+                        "id": 8,
+                        "articulo": "Artículos 71 a 75 Ley 55/2003 (Régimen Disciplinario)",
+                        "pregunta": "8. En el régimen disciplinario de la Ley 55/2003, ¿cómo se clasifican las faltas y qué principio rige la imposición de sanciones?",
+                        "opciones": [
+                                    "A. Las faltas se clasifican en muy graves, graves y leves, y las sanciones deben respetar los principios de legalidad, tipicidad, proporcionalidad, audiencia/procedimiento previo y prescripción.",
+                                    "B. La cancelación de las anotaciones disciplinarias es imposible en cualquier circunstancia.",
+                                    "C. Las faltas muy graves prescriben a los quince días desde su comisión y no admiten separación del servicio.",
+                                    "D. Solo existen faltas leves y graves, y cualquier sanción puede imponerse de plano sin tramitación de expediente."
+                        ],
+                        "correcta": 0,
+                        "explicacion": "El régimen disciplinario estatutario sigue las garantías generales del Derecho sancionador administrativo: tipificación en tres grados (muy graves, graves, leves), proporcionalidad entre infracción y sanción, tramitación con garantías y plazos de prescripción y cancelación. En oposiciones conviene repasar los supuestos típicos de falta muy grave (discriminación, abandono del servicio, quebranto grave del deber de sigilo)."
+            },
+            {
+                        "id": 9,
+                        "articulo": "Artículo 76 Ley 55/2003 (Incompatibilidades)",
+                        "pregunta": "9. En materia de incompatibilidades del personal estatutario, ¿qué regla general establece el Estatuto Marco?",
+                        "opciones": [
+                                    "A. Queda prohibida en todo caso cualquier actividad docente, científica o cultural fuera del horario ordinario.",
+                                    "B. Las incompatibilidades solo afectan al personal directivo y nunca al personal fijo de gestión y servicios.",
+                                    "C. El personal estatutario tiene libertad absoluta para acumular dos puestos a jornada completa en el sector público sin declaración ni autorización.",
+                                    "D. Es de aplicación el régimen general de incompatibilidades del personal al servicio de las Administraciones Públicas, con las especialidades previstas para el sector sanitario, exigiendo autorización o reconocimiento previo cuando proceda para evitar conflictos de interés o merma del servicio."
+                        ],
+                        "correcta": 3,
+                        "explicacion": "La incompatibilidad busca preservar la dedicación adecuada, la imparcialidad y la prohibición de doble remuneración indebida en el sector público. El Estatuto Marco remite al régimen general de incompatibilidades (Ley 53/1984 y normativa concordante), exigiendo que la segunda actividad no impida ni menoscabe el cumplimiento de los deberes del puesto en el SERMAS."
+            },
+            {
+                        "id": 10,
+                        "articulo": "Artículos 13 y 80 Ley 55/2003 (Movilidad y Planificación)",
+                        "pregunta": "10. ¿Qué relación existe entre el Estatuto Marco y los instrumentos de planificación de recursos humanos (como el Plan de Ordenación de Recursos Humanos del SERMAS)?",
+                        "opciones": [
+                                    "A. El Estatuto Marco prohíbe cualquier medida de movilidad forzosa o reasignación de efectivos aun existiendo causa legal y negociación.",
+                                    "B. La planificación de recursos humanos es un trámite meramente decorativo sin efectos sobre la provisión de puestos ni la reorganización de unidades.",
+                                    "C. La Ley 55/2003 habilita la planificación de recursos humanos como herramienta para dimensionar plantillas, ordenar la movilidad (traslados, comisiones de servicio), impulsar la promoción interna y adecuar los efectivos a las necesidades asistenciales y organizativas.",
+                                    "D. Los planes de ordenación impiden convocar concursos de traslados o procesos de promoción interna durante diez años."
+                        ],
+                        "correcta": 2,
+                        "explicacion": "La Ley 55/2003 concibe la ordenación de recursos humanos como el puente entre el estatuto individual del empleado y la eficacia del servicio de salud. Permite articular plantillas, movilidad voluntaria y, en los supuestos y con las garantías legalmente previstas, reorganizaciones y medidas de eficiencia en el SERMAS."
+            }
+];
+
+        let idx = 0, hits = 0, misses = 0, selected = null, answered = false;
+
+        function render() {
+            const q = questions[idx];
+            document.getElementById("q-counter").textContent = "Pregunta " + (idx + 1) + " de " + questions.length;
+            document.getElementById("progress").style.width = (((idx + 1) / questions.length) * 100) + "%";
+            document.getElementById("article-badge").textContent = q.articulo;
+            document.getElementById("question-text").textContent = q.pregunta;
+
+            const container = document.getElementById("options-container");
+            container.innerHTML = "";
+
+            q.opciones.forEach(function (opt, i) {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "option-btn";
+                btn.textContent = opt;
+                btn.onclick = function () {
+                    if (!answered) {
+                        selected = i;
+                        document.getElementById("alert-box").style.display = "none";
+                        Array.from(container.children).forEach(function (el) { el.classList.remove("selected"); });
+                        btn.classList.add("selected");
+                    }
+                };
+                container.appendChild(btn);
+            });
+
+            document.getElementById("feedback").className = "feedback-box";
+            document.getElementById("alert-box").style.display = "none";
+            document.getElementById("action-btn").textContent = "Comprobar";
+            answered = false;
+            selected = null;
+        }
+
+        function handleBtn() {
+            const q = questions[idx];
+            const alertBox = document.getElementById("alert-box");
+
+            if (!answered) {
+                if (selected === null) { alertBox.style.display = "block"; return; }
+                alertBox.style.display = "none";
+                answered = true;
+
+                const buttons = Array.from(document.getElementById("options-container").children);
+                const isCorrect = selected === q.correcta;
+
+                buttons.forEach(function (b) { b.disabled = true; });
+                buttons[q.correcta].classList.add("correct");
+                if (!isCorrect) buttons[selected].classList.add("incorrect");
+
+                if (isCorrect) hits++; else misses++;
+                document.getElementById("hits").textContent = hits;
+                document.getElementById("misses").textContent = misses;
+
+                const fb = document.getElementById("feedback");
+                fb.className = "feedback-box visible " + (isCorrect ? "ok" : "fail");
+                document.getElementById("feedback-status").textContent = isCorrect ? "¡Respuesta correcta!" : "Respuesta incorrecta.";
+                document.getElementById("feedback-correct").textContent = "Respuesta correcta: " + q.opciones[q.correcta];
+                document.getElementById("feedback-text").textContent = q.explicacion;
+
+                document.getElementById("action-btn").textContent =
+                    idx === questions.length - 1 ? "Ver resultados finales" : "Siguiente pregunta";
+            } else if (idx < questions.length - 1) {
+                idx++;
+                render();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            const pct = Math.round((hits / questions.length) * 100);
+            const container = document.getElementById("quiz-container");
+            container.innerHTML = "";
+
+            const wrapper = document.createElement("div");
+            wrapper.className = "results-screen";
+            wrapper.innerHTML =
+                '<h2>¡Cuestionario finalizado!</h2>' +
+                '<div class="stats-grid">' +
+                    '<div class="stat-card"><div class="stat-label">Aciertos</div><div class="stat-value hits">' + hits + '</div></div>' +
+                    '<div class="stat-card"><div class="stat-label">Fallos</div><div class="stat-value misses">' + misses + '</div></div>' +
+                    '<div class="stat-card"><div class="stat-label">Porcentaje de acierto</div><div class="stat-value ' + (pct >= 50 ? 'pct-pass' : 'pct-fail') + '">' + pct + '%</div></div>' +
+                '</div>' +
+                '<button type="button" class="action-btn" onclick="location.reload()">Reiniciar cuestionario</button>';
+
+            container.appendChild(wrapper);
+        }
+
+        render();
+    </script>
+</body>
+</html>

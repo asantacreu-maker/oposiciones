@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Interactivo - Plan de Ordenación de Recursos Humanos del SERMAS</title>
+    <style>
+        :root {
+            --bg-body: #f1f5f9;
+            --bg-card: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --primary: #1d4ed8;
+            --primary-hover: #1e40af;
+            --primary-light: #eff6ff;
+            --border: #e2e8f0;
+            --correct-bg: #dcfce7;
+            --correct-border: #16a34a;
+            --correct-text: #14532d;
+            --incorrect-bg: #fee2e2;
+            --incorrect-border: #dc2626;
+            --incorrect-text: #7f1d1d;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            min-height: 100vh;
+            padding: 2rem 1rem;
+            line-height: 1.6;
+        }
+        .container { max-width: 820px; margin: 0 auto; }
+        .header-banner { text-align: center; margin-bottom: 1.5rem; }
+        .header-banner h1 { font-size: 1.5rem; font-weight: 700; color: #0f172a; }
+        .header-banner p { font-size: 0.92rem; color: var(--text-muted); margin-top: 0.25rem; }
+        .card {
+            background: var(--bg-card);
+            border-radius: 14px;
+            box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 10px -6px rgba(15, 23, 42, 0.05);
+            padding: 2rem;
+            border: 1px solid var(--border);
+        }
+        .status-bar {
+            display: flex; justify-content: space-between; align-items: center;
+            flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1rem; font-size: 0.92rem;
+        }
+        .q-counter { font-weight: 600; color: var(--text-muted); }
+        .scoreboard { display: flex; gap: 1.25rem; font-weight: 600; }
+        .score-hits { color: #15803d; }
+        .score-misses { color: #b91c1c; }
+        .progress-track {
+            width: 100%; height: 10px; background-color: #e2e8f0;
+            border-radius: 999px; overflow: hidden; margin-bottom: 1.75rem;
+        }
+        .progress-fill { height: 100%; width: 10%; background-color: var(--primary); transition: width 0.3s ease; }
+        .article-badge {
+            display: inline-block; background-color: #e0e7ff; color: #1e3a8a;
+            font-size: 0.78rem; font-weight: 700; padding: 0.25rem 0.65rem;
+            border-radius: 6px; margin-bottom: 0.75rem; letter-spacing: 0.02em; text-transform: uppercase;
+        }
+        .question-title { font-size: 1.2rem; font-weight: 700; color: #0f172a; margin-bottom: 1.5rem; line-height: 1.5; }
+        .options-list { display: flex; flex-direction: column; gap: 0.85rem; margin-bottom: 1.5rem; }
+        .option-btn {
+            width: 100%; text-align: left; padding: 1rem 1.15rem; background: #ffffff;
+            border: 2px solid var(--border); border-radius: 10px; font-size: 1rem;
+            color: var(--text-main); cursor: pointer; transition: all 0.18s ease; font-family: inherit; line-height: 1.45;
+        }
+        .option-btn:hover:not(:disabled) { border-color: #93c5fd; background-color: #f8fafc; }
+        .option-btn.selected { border-color: var(--primary); background-color: var(--primary-light); font-weight: 600; }
+        .option-btn.correct { background-color: var(--correct-bg) !important; border-color: var(--correct-border) !important; color: var(--correct-text) !important; font-weight: 600; }
+        .option-btn.incorrect { background-color: var(--incorrect-bg) !important; border-color: var(--incorrect-border) !important; color: var(--incorrect-text) !important; }
+        .option-btn:disabled { cursor: default; }
+        .feedback-box {
+            display: none; margin-top: 1.5rem; padding: 1.25rem 1.35rem;
+            border-radius: 10px; border-left: 5px solid; font-size: 0.97rem;
+        }
+        .feedback-box.visible { display: block; }
+        .feedback-box.ok { background-color: #f0fdf4; border-left-color: #16a34a; color: #14532d; }
+        .feedback-box.fail { background-color: #fef2f2; border-left-color: #dc2626; color: #7f1d1d; }
+        .feedback-header { font-size: 1.05rem; font-weight: 700; margin-bottom: 0.5rem; display: block; }
+        .feedback-correct-answer { font-weight: 600; margin-bottom: 0.65rem; display: block; color: #0f172a; }
+        .feedback-explanation { color: #1e293b; line-height: 1.65; text-align: justify; }
+        .action-btn {
+            width: 100%; margin-top: 1.5rem; padding: 0.95rem 1.5rem;
+            background-color: var(--primary); color: #ffffff; border: none;
+            border-radius: 10px; font-size: 1.05rem; font-weight: 700;
+            cursor: pointer; transition: background-color 0.2s ease; font-family: inherit;
+        }
+        .action-btn:hover { background-color: var(--primary-hover); }
+        .alert-msg {
+            display: none; margin-top: 1rem; padding: 0.75rem 1rem;
+            background-color: #fef3c7; border: 1px solid #f59e0b; color: #92400e;
+            border-radius: 8px; font-size: 0.92rem; font-weight: 600; text-align: center;
+        }
+        .results-screen { text-align: center; padding: 1rem 0.5rem; }
+        .results-screen h2 { font-size: 1.75rem; color: #0f172a; margin-bottom: 1.5rem; }
+        .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 2rem; }
+        .stat-card { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 1.25rem 0.75rem; }
+        .stat-label { font-size: 0.85rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; margin-bottom: 0.4rem; }
+        .stat-value { font-size: 2rem; font-weight: 800; }
+        .stat-value.hits { color: #16a34a; }
+        .stat-value.misses { color: #dc2626; }
+        .stat-value.pct-pass { color: #1d4ed8; }
+        .stat-value.pct-fail { color: #dc2626; }
+        @media (max-width: 600px) { .card { padding: 1.35rem; } .stats-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header-banner">
+            <h1>Plan de Ordenación de Recursos Humanos del SERMAS</h1>
+        </div>
+
+        <div id="quiz-container" class="card">
+            <div class="status-bar">
+                <span id="q-counter" class="q-counter">Pregunta 1 de 10</span>
+                <div class="scoreboard">
+                    <span class="score-hits">Aciertos: <span id="hits">0</span></span>
+                    <span class="score-misses">Fallos: <span id="misses">0</span></span>
+                </div>
+            </div>
+
+            <div class="progress-track">
+                <div id="progress" class="progress-fill"></div>
+            </div>
+
+            <span id="article-badge" class="article-badge">Art. 13 Ley 55/2003 y Plan SERMAS (Naturaleza)</span>
+            <h2 id="question-text" class="question-title"></h2>
+
+            <div id="options-container" class="options-list"></div>
+
+            <div id="alert-box" class="alert-msg">Por favor, selecciona una de las cuatro opciones antes de comprobar.</div>
+
+            <div id="feedback" class="feedback-box">
+                <span id="feedback-status" class="feedback-header"></span>
+                <span id="feedback-correct" class="feedback-correct-answer"></span>
+                <p id="feedback-text" class="feedback-explanation"></p>
+            </div>
+
+            <button id="action-btn" type="button" class="action-btn" onclick="handleBtn()">Comprobar</button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                        "id": 1,
+                        "articulo": "Art. 13 Ley 55/2003 y Plan SERMAS (Naturaleza)",
+                        "pregunta": "1. En el marco del Estatuto Marco (Ley 55/2003) y del Servicio Madrileño de Salud, ¿qué función cumple el Plan de Ordenación de Recursos Humanos del SERMAS?",
+                        "opciones": [
+                                    "A. Es un reglamento de régimen disciplinario que sustituye a la Ley 55/2003 en la tipificación de faltas muy graves.",
+                                    "B. Constituye el instrumento básico de planificación global de los recursos humanos del servicio de salud, orientado a lograr una gestión eficiente, adecuar las plantillas a las necesidades asistenciales, estabilizar el empleo y ordenar la movilidad y provisión.",
+                                    "C. Es un convenio colectivo de ámbito estatal que fija las tablas salariales de todos los servicios autonómicos de salud sin negociación autonómica.",
+                                    "D. Es un catálogo exclusivo de obras de infraestructura hospitalaria sin incidencia en plantillas, traslados ni selección."
+                        ],
+                        "correcta": 1,
+                        "explicacion": "El artículo 13 de la Ley 55/2003 configura los planes de ordenación de recursos humanos como el instrumento básico de planificación global dentro del servicio de salud. En el SERMAS, el Plan articula el diagnóstico de actividad y plantillas, la adecuación a las necesidades asistenciales, la estabilización del empleo y las reglas de movilidad, selección y carrera. En oposiciones conviene no confundirlo con una norma salarial estatal ni con un régimen sancionador."
+            },
+            {
+                        "id": 2,
+                        "articulo": "Plan SERMAS (Contenidos de Diagnóstico)",
+                        "pregunta": "2. Entre los contenidos de análisis y diagnóstico que integran el Plan de Ordenación de Recursos Humanos del SERMAS, ¿qué elementos se contemplan?",
+                        "opciones": [
+                                    "A. Exclusivamente las actas de las juntas facultativas de los últimos diez años.",
+                                    "B. Estudios de población y análisis de actividad, análisis de la plantilla orgánica y estudio de efectivos por edad y sexo, entre otros apartados de planificación.",
+                                    "C. Solo el listado nominal de pacientes de Atención Primaria ordenados por zona básica de salud.",
+                                    "D. Únicamente el inventario de licencias de software de escritorio de cada hospital sin datos demográficos ni de plantillas."
+                        ],
+                        "correcta": 1,
+                        "explicacion": "Una planificación realista de recursos humanos requiere cruzar la demanda asistencial (población y actividad) con la oferta real de efectivos (plantilla orgánica y pirámide de edad/sexo). Conocer estos bloques de diagnóstico permite anticipar jubilaciones, necesidades de reposición y dimensionamiento por ámbitos."
+            },
+            {
+                        "id": 3,
+                        "articulo": "Art. 12 y 13 Ley 55/2003 (Negociación Colectiva)",
+                        "pregunta": "3. En relación con la aprobación y desarrollo de las medidas de planificación y ordenación de recursos humanos en el SERMAS, ¿qué garantía procedimental resulta exigible?",
+                        "opciones": [
+                                    "A. La ratificación mediante referéndum vinculante de los usuarios de cada centro de salud.",
+                                    "B. La imposición unilateral sin trámite de negociación ni publicidad en ningún caso, incluso cuando afecte a condiciones generales de movilidad.",
+                                    "C. La autorización previa del Consejo de Europa antes de publicar cualquier convocatoria.",
+                                    "D. La negociación previa en las mesas correspondientes conforme a la normativa de función pública y estatutaria, respetando los cauces de participación sindical."
+                        ],
+                        "correcta": 3,
+                        "explicacion": "La planificación de recursos humanos y las medidas de reasignación o programación periódica de convocatorias se insertan en un marco de diálogo social y negociación en las mesas correspondientes (art. 12 y 13 de la Ley 55/2003). En exámenes tipo test se suele evaluar si el opositor distingue entre potestad organizativa y deber de negociación."
+            },
+            {
+                        "id": 4,
+                        "articulo": "Plan SERMAS (Selección y Estabilización)",
+                        "pregunta": "4. En el eje de acceso y estabilidad del empleo dentro del Plan de Ordenación de Recursos Humanos del SERMAS, ¿qué instrumentos se articulan?",
+                        "opciones": [
+                                    "A. La reserva del 100 % de las plazas de gestión y servicios a personal eventual de libre designación.",
+                                    "B. La supresión de los principios constitucionales de igualdad, mérito y capacidad en las convocatorias sanitarias.",
+                                    "C. La cobertura indefinida de plazas estructurales mediante nombramientos verbales sin convocatoria pública.",
+                                    "D. La programación periódica de procesos selectivos, los criterios de selección de empleo temporal y las medidas orientadas a la estabilización y adecuación de efectivos."
+                        ],
+                        "correcta": 3,
+                        "explicacion": "El Plan conecta la planificación de necesidades con la oferta de empleo y la gestión del empleo temporal. Su objetivo es reducir la precariedad estructural y ordenar los mecanismos de acceso y provisión dentro del marco legal aplicable."
+            },
+            {
+                        "id": 5,
+                        "articulo": "Plan SERMAS (Movilidad y Concursos de Traslados)",
+                        "pregunta": "5. Respecto a la movilidad del personal en el Plan de Ordenación de Recursos Humanos del SERMAS, ¿qué figuras se abordan habitualmente?",
+                        "opciones": [
+                                    "A. La prohibición absoluta de solicitar traslados voluntarios entre centros del SERMAS durante toda la vida laboral.",
+                                    "B. El intercambio automático de destinos entre categorías de distinto nivel de titulación sin requisitos.",
+                                    "C. Los concursos de traslados, el tratamiento del personal desplazado como consecuencia de procesos de selección o movilidad y las reglas de adscripción y promoción interna.",
+                                    "D. La expulsión del servicio de quienes participen en un concurso de traslados y no obtengan plaza."
+                        ],
+                        "correcta": 2,
+                        "explicacion": "La movilidad es uno de los capítulos más sensibles en la gestión de plantillas sanitarias. El Plan contempla tanto los procedimientos ordinarios de provisión/traslado como las garantías para el personal que pueda resultar desplazado por la resolución de procesos selectivos o de movilidad."
+            },
+            {
+                        "id": 6,
+                        "articulo": "Orden 776/2024 y Promoción Interna",
+                        "pregunta": "6. En materia de promoción interna y desarrollo profesional en el SERMAS, ¿qué papel ha tenido la modificación del Plan de Ordenación de Recursos Humanos (como la Orden 776/2024)?",
+                        "opciones": [
+                                    "A. Actualizar y regular aspectos de la ordenación de recursos humanos, incluida la promoción interna de los profesionales, para facilitar el desarrollo de carrera y la adecuación funcional.",
+                                    "B. Convertir la promoción interna en un trámite automático sin requisitos de titulación ni antigüedad.",
+                                    "C. Restringir la promoción interna exclusivamente al personal de entidades privadas concertadas.",
+                                    "D. Eliminar la promoción interna temporal y definitiva para todo el personal estatutario fijo."
+                        ],
+                        "correcta": 0,
+                        "explicacion": "Los planes de ordenación no son documentos pétreos: se modifican mediante órdenes de la Consejería de Sanidad (por ejemplo, la Orden 776/2024, de 13 de mayo, publicada en el BOCM) para adaptar criterios de promoción interna, movilidad o gestión de efectivos. En oposiciones es clave comprobar siempre la vigencia y las modificaciones normativas del bloque."
+            },
+            {
+                        "id": 7,
+                        "articulo": "Plan SERMAS (Jefaturas y Provisión Directiva)",
+                        "pregunta": "7. En relación con la provisión de puestos de jefatura en centros hospitalarios dentro del Plan de Ordenación del SERMAS, ¿qué criterio debe primar?",
+                        "opciones": [
+                                    "A. Procedimientos reglados y objetivos que valoren la idoneidad, capacidad, mérito y experiencia de gestión, en coherencia con los principios de buen gobierno y profesionalización.",
+                                    "B. La adjudicación mediante subasta económica entre aspirantes.",
+                                    "C. La exclusión de cualquier memoria de gestión o proyecto técnico en las convocatorias.",
+                                    "D. La designación hereditaria o por antigüedad estricta sin evaluación del perfil del puesto."
+                        ],
+                        "correcta": 0,
+                        "explicacion": "La provisión de jefaturas enlaza directamente el Plan de Ordenación del SERMAS con el Tema 4 (Ley 11/2017). La objetividad, la publicidad y la adecuación al perfil asistencial o técnico son garantías frente a la arbitrariedad."
+            },
+            {
+                        "id": 8,
+                        "articulo": "Plan SERMAS (Integración y Cambio de Modalidad)",
+                        "pregunta": "8. ¿Qué supuestos de homogeneización de regímenes jurídicos figuran entre los contenidos históricos y de ordenación del Plan del SERMAS?",
+                        "opciones": [
+                                    "A. La integración de los funcionarios de prisiones en las gerencias de Atención Primaria.",
+                                    "B. La supresión de los derechos adquiridos por servicios previos en el Sistema Nacional de Salud.",
+                                    "C. La integración del personal funcionario sanitario de carrera al servicio de instituciones sanitarias del SERMAS y el cambio de modalidad del personal estatutario de cupo y zona, cuando proceda.",
+                                    "D. La conversión forzosa de todo el personal estatutario fijo en personal laboral de alta dirección sin garantías."
+                        ],
+                        "correcta": 2,
+                        "explicacion": "A lo largo de la configuración del Sistema Nacional de Salud y del SERMAS han coexistido regímenes heredados (funcionarios sanitarios, cupo y zona, estatutarios). El Plan recoge mecanismos de integración y homogeneización para unificar la gestión de plantillas respetando la normativa aplicable."
+            },
+            {
+                        "id": 9,
+                        "articulo": "Plan SERMAS (Jubilación y Relevo Generacional)",
+                        "pregunta": "9. ¿Por qué el apartado de jubilación es estratégico dentro del Plan de Ordenación de Recursos Humanos del SERMAS?",
+                        "opciones": [
+                                    "A. Porque suprime el cómputo de cotizaciones en el régimen de Seguridad Social.",
+                                    "B. Porque elimina la necesidad de tramitar expedientes de jubilación anticipada o parcial.",
+                                    "C. Porque permite prolongar indefinidamente el servicio activo sin ningún requisito legal ni control médico.",
+                                    "D. Porque permite proyectar el relevo generacional, anticipar vacantes por categoría y centro, planificar ofertas de empleo y evitar desabastecimientos asistenciales o técnicos."
+                        ],
+                        "correcta": 3,
+                        "explicacion": "El estudio de efectivos por edad y el capítulo de jubilación son esenciales para la sostenibilidad de la plantilla. En áreas especializadas (como las TIC sanitarias), anticipar bajas por jubilación evita pérdidas de conocimiento operativo y de continuidad en la explotación de sistemas."
+            },
+            {
+                        "id": 10,
+                        "articulo": "Plan SERMAS (Carrera Profesional y Motivación)",
+                        "pregunta": "10. Desde la perspectiva de la gestión de personas, ¿cómo integra el Plan de Ordenación de Recursos Humanos del SERMAS la carrera profesional y la motivación?",
+                        "opciones": [
+                                    "A. Vinculando el reconocimiento del desarrollo profesional, la formación y la promoción a criterios objetivos y sostenibles, como parte de los objetivos globales de calidad y eficiencia del servicio.",
+                                    "B. Limitando la carrera profesional exclusivamente a los puestos de libre designación de la Consejería.",
+                                    "C. Sustituyendo la carrera profesional por reducciones obligatorias del salario base.",
+                                    "D. Desvinculando por completo la carrera profesional de cualquier evaluación o requisito normativo."
+                        ],
+                        "correcta": 0,
+                        "explicacion": "El Plan de Ordenación del SERMAS no se limita a contar plazas: busca retener talento, ordenar la promoción y alinear la carrera y la formación con la calidad asistencial y la eficiencia organizativa."
+            }
+];
+
+        let idx = 0, hits = 0, misses = 0, selected = null, answered = false;
+
+        function render() {
+            const q = questions[idx];
+            document.getElementById("q-counter").textContent = "Pregunta " + (idx + 1) + " de " + questions.length;
+            document.getElementById("progress").style.width = (((idx + 1) / questions.length) * 100) + "%";
+            document.getElementById("article-badge").textContent = q.articulo;
+            document.getElementById("question-text").textContent = q.pregunta;
+
+            const container = document.getElementById("options-container");
+            container.innerHTML = "";
+
+            q.opciones.forEach(function (opt, i) {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "option-btn";
+                btn.textContent = opt;
+                btn.onclick = function () {
+                    if (!answered) {
+                        selected = i;
+                        document.getElementById("alert-box").style.display = "none";
+                        Array.from(container.children).forEach(function (el) { el.classList.remove("selected"); });
+                        btn.classList.add("selected");
+                    }
+                };
+                container.appendChild(btn);
+            });
+
+            document.getElementById("feedback").className = "feedback-box";
+            document.getElementById("alert-box").style.display = "none";
+            document.getElementById("action-btn").textContent = "Comprobar";
+            answered = false;
+            selected = null;
+        }
+
+        function handleBtn() {
+            const q = questions[idx];
+            const alertBox = document.getElementById("alert-box");
+
+            if (!answered) {
+                if (selected === null) { alertBox.style.display = "block"; return; }
+                alertBox.style.display = "none";
+                answered = true;
+
+                const buttons = Array.from(document.getElementById("options-container").children);
+                const isCorrect = selected === q.correcta;
+
+                buttons.forEach(function (b) { b.disabled = true; });
+                buttons[q.correcta].classList.add("correct");
+                if (!isCorrect) buttons[selected].classList.add("incorrect");
+
+                if (isCorrect) hits++; else misses++;
+                document.getElementById("hits").textContent = hits;
+                document.getElementById("misses").textContent = misses;
+
+                const fb = document.getElementById("feedback");
+                fb.className = "feedback-box visible " + (isCorrect ? "ok" : "fail");
+                document.getElementById("feedback-status").textContent = isCorrect ? "¡Respuesta correcta!" : "Respuesta incorrecta.";
+                document.getElementById("feedback-correct").textContent = "Respuesta correcta: " + q.opciones[q.correcta];
+                document.getElementById("feedback-text").textContent = q.explicacion;
+
+                document.getElementById("action-btn").textContent =
+                    idx === questions.length - 1 ? "Ver resultados finales" : "Siguiente pregunta";
+            } else if (idx < questions.length - 1) {
+                idx++;
+                render();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            const pct = Math.round((hits / questions.length) * 100);
+            const container = document.getElementById("quiz-container");
+            container.innerHTML = "";
+
+            const wrapper = document.createElement("div");
+            wrapper.className = "results-screen";
+            wrapper.innerHTML =
+                '<h2>¡Cuestionario finalizado!</h2>' +
+                '<div class="stats-grid">' +
+                    '<div class="stat-card"><div class="stat-label">Aciertos</div><div class="stat-value hits">' + hits + '</div></div>' +
+                    '<div class="stat-card"><div class="stat-label">Fallos</div><div class="stat-value misses">' + misses + '</div></div>' +
+                    '<div class="stat-card"><div class="stat-label">Porcentaje de acierto</div><div class="stat-value ' + (pct >= 50 ? 'pct-pass' : 'pct-fail') + '">' + pct + '%</div></div>' +
+                '</div>' +
+                '<button type="button" class="action-btn" onclick="location.reload()">Reiniciar cuestionario</button>';
+
+            container.appendChild(wrapper);
+        }
+
+        render();
+    </script>
+</body>
+</html>
