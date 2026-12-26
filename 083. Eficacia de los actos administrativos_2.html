@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3. Eficacia de los actos administrativos (Ley 39/2015)</title>
+    <style>
+        :root {
+            --bg-body: #f1f5f9;
+            --bg-card: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --primary: #1d4ed8;
+            --primary-hover: #1e40af;
+            --primary-light: #eff6ff;
+            --border: #e2e8f0;
+            --correct-bg: #dcfce7;
+            --correct-border: #16a34a;
+            --correct-text: #14532d;
+            --incorrect-bg: #fee2e2;
+            --incorrect-border: #dc2626;
+            --incorrect-text: #7f1d1d;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            min-height: 100vh;
+            padding: 2rem 1rem;
+            line-height: 1.6;
+        }
+        .container { max-width: 820px; margin: 0 auto; }
+        .header-banner { text-align: center; margin-bottom: 1.5rem; }
+        .header-banner h1 { font-size: 1.5rem; font-weight: 700; color: #0f172a; }
+        .header-banner p { font-size: 0.92rem; color: var(--text-muted); margin-top: 0.25rem; }
+        .card {
+            background: var(--bg-card);
+            border-radius: 14px;
+            box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 10px -6px rgba(15, 23, 42, 0.05);
+            padding: 2rem;
+            border: 1px solid var(--border);
+        }
+        .status-bar {
+            display: flex; justify-content: space-between; align-items: center;
+            flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1rem; font-size: 0.92rem;
+        }
+        .q-counter { font-weight: 600; color: var(--text-muted); }
+        .scoreboard { display: flex; gap: 1.25rem; font-weight: 600; }
+        .score-hits { color: #15803d; }
+        .score-misses { color: #b91c1c; }
+        .progress-track {
+            width: 100%; height: 10px; background-color: #e2e8f0;
+            border-radius: 999px; overflow: hidden; margin-bottom: 1.75rem;
+        }
+        .progress-fill { height: 100%; width: 10%; background-color: var(--primary); transition: width 0.3s ease; }
+        .article-badge {
+            display: inline-block; background-color: #e0e7ff; color: #1e3a8a;
+            font-size: 0.78rem; font-weight: 700; padding: 0.25rem 0.65rem;
+            border-radius: 6px; margin-bottom: 0.75rem; letter-spacing: 0.02em; text-transform: uppercase;
+        }
+        .question-title { font-size: 1.2rem; font-weight: 700; color: #0f172a; margin-bottom: 1.5rem; line-height: 1.5; }
+        .options-list { display: flex; flex-direction: column; gap: 0.85rem; margin-bottom: 1.5rem; }
+        .option-btn {
+            width: 100%; text-align: left; padding: 1rem 1.15rem; background: #ffffff;
+            border: 2px solid var(--border); border-radius: 10px; font-size: 1rem;
+            color: var(--text-main); cursor: pointer; transition: all 0.18s ease; font-family: inherit; line-height: 1.45;
+        }
+        .option-btn:hover:not(:disabled) { border-color: #93c5fd; background-color: #f8fafc; }
+        .option-btn.selected { border-color: var(--primary); background-color: var(--primary-light); font-weight: 600; }
+        .option-btn.correct { background-color: var(--correct-bg) !important; border-color: var(--correct-border) !important; color: var(--correct-text) !important; font-weight: 600; }
+        .option-btn.incorrect { background-color: var(--incorrect-bg) !important; border-color: var(--incorrect-border) !important; color: var(--incorrect-text) !important; }
+        .option-btn:disabled { cursor: default; }
+        .feedback-box {
+            display: none; margin-top: 1.5rem; padding: 1.25rem 1.35rem;
+            border-radius: 10px; border-left: 5px solid; font-size: 0.97rem;
+        }
+        .feedback-box.visible { display: block; }
+        .feedback-box.ok { background-color: #f0fdf4; border-left-color: #16a34a; color: #14532d; }
+        .feedback-box.fail { background-color: #fef2f2; border-left-color: #dc2626; color: #7f1d1d; }
+        .feedback-header { font-size: 1.05rem; font-weight: 700; margin-bottom: 0.5rem; display: block; }
+        .feedback-correct-answer { font-weight: 600; margin-bottom: 0.65rem; display: block; color: #0f172a; }
+        .feedback-explanation { color: #1e293b; line-height: 1.65; text-align: justify; }
+        .action-btn {
+            width: 100%; margin-top: 1.5rem; padding: 0.95rem 1.5rem;
+            background-color: var(--primary); color: #ffffff; border: none;
+            border-radius: 10px; font-size: 1.05rem; font-weight: 700;
+            cursor: pointer; transition: background-color 0.2s ease; font-family: inherit;
+        }
+        .action-btn:hover { background-color: var(--primary-hover); }
+        .alert-msg {
+            display: none; margin-top: 1rem; padding: 0.75rem 1rem;
+            background-color: #fef3c7; border: 1px solid #f59e0b; color: #92400e;
+            border-radius: 8px; font-size: 0.92rem; font-weight: 600; text-align: center;
+        }
+        .results-screen { text-align: center; padding: 1rem 0.5rem; }
+        .results-screen h2 { font-size: 1.75rem; color: #0f172a; margin-bottom: 1.5rem; }
+        .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 2rem; }
+        .stat-card { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 1.25rem 0.75rem; }
+        .stat-label { font-size: 0.85rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; margin-bottom: 0.4rem; }
+        .stat-value { font-size: 2rem; font-weight: 800; }
+        .stat-value.hits { color: #16a34a; }
+        .stat-value.misses { color: #dc2626; }
+        .stat-value.pct-pass { color: #1d4ed8; }
+        .stat-value.pct-fail { color: #dc2626; }
+        @media (max-width: 600px) { .card { padding: 1.35rem; } .stats-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header-banner">
+            <h1>Eficacia de los actos administrativos (Ley 39/2015)</h1>
+        </div>
+
+        <div id="quiz-container" class="card">
+            <div class="status-bar">
+                <span id="q-counter" class="q-counter">Pregunta 1 de 10</span>
+                <div class="scoreboard">
+                    <span class="score-hits">Aciertos: <span id="hits">0</span></span>
+                    <span class="score-misses">Fallos: <span id="misses">0</span></span>
+                </div>
+            </div>
+
+            <div class="progress-track">
+                <div id="progress" class="progress-fill"></div>
+            </div>
+
+            <span id="article-badge" class="article-badge"></span>
+            <h2 id="question-text" class="question-title"></h2>
+
+            <div id="options-container" class="options-list"></div>
+
+            <div id="alert-box" class="alert-msg">Por favor, selecciona una de las cuatro opciones antes de comprobar.</div>
+
+            <div id="feedback" class="feedback-box">
+                <span id="feedback-status" class="feedback-header"></span>
+                <span id="feedback-correct" class="feedback-correct-answer"></span>
+                <p id="feedback-text" class="feedback-explanation"></p>
+            </div>
+
+            <button id="action-btn" type="button" class="action-btn" onclick="handleBtn()">Comprobar</button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                        "id": 1,
+                        "articulo": "Artículo 38 y 39.1 Ley 39/2015 (Ejecutividad y presunción de validez)",
+                        "pregunta": "1. Según los artículos 38 y 39.1 de la Ley 39/2015, ¿desde qué momento producen efectos los actos de las Administraciones Públicas sujetos al Derecho Administrativo como regla general?",
+                        "opciones": [
+                                    "A. No producen ningún efecto hasta que sean ratificados por el Parlamento autonómico.",
+                                    "B. Se presumirán válidos y producirán efectos desde la fecha en que se dicten, salvo que en ellos se disponga otra cosa.",
+                                    "C. Solo producen efectos una vez transcurridos cinco años desde su firmeza judicial.",
+                                    "D. Únicamente producen efectos desde el primer día hábil del ejercicio presupuestario siguiente."
+                        ],
+                        "correcta": 1,
+                        "explicacion": "La autotutela declarativa de la Administración se plasma en los artículos 38 (ejecutividad) y 39.1 (efectos): los actos administrativos se presumen válidos y despliegan eficacia inmediata desde la fecha en que se dicten, salvo que en ellos se disponga otra cosa o concurran los supuestos legales de eficacia demorada."
+            },
+            {
+                        "id": 2,
+                        "articulo": "Artículo 39.2 Ley 39/2015 (Eficacia demorada)",
+                        "pregunta": "2. De conformidad con el artículo 39.2 de la Ley 39/2015, ¿en qué supuestos quedará demorada la eficacia de un acto administrativo?",
+                        "opciones": [
+                                    "A. Cuando el expediente supere las cincuenta páginas de extensión.",
+                                    "B. Únicamente en los procedimientos iniciados a solicitud del interesado en el mes de agosto.",
+                                    "C. Cuando así lo exija el contenido del acto o esté supeditada a su notificación, publicación o aprobación superior.",
+                                    "D. Siempre que el interesado manifieste verbalmente su desacuerdo en el mostrador de registro."
+                        ],
+                        "correcta": 2,
+                        "explicacion": "El artículo 39.2 recoge las cuatro causas de eficacia demorada que se preguntan literalmente en los exámenes: 1) que así lo exija el propio contenido del acto (por ejemplo, un nombramiento con toma de posesión diferida a una fecha concreta); 2) que esté supeditada a su notificación; 3) que esté supeditada a su publicación; o 4) que requiera aprobación superior."
+            },
+            {
+                        "id": 3,
+                        "articulo": "Artículo 39.3 Ley 39/2015 (Eficacia retroactiva excepcional)",
+                        "pregunta": "3. Según el artículo 39.3 de la Ley 39/2015, ¿cuándo podrá otorgarse excepcionalmente eficacia retroactiva a los actos administrativos?",
+                        "opciones": [
+                                    "A. Siempre que se trate de actos sancionadores o de gravamen que impongan multas con carácter retroactivo.",
+                                    "B. Nunca está permitida la retroactividad de los actos administrativos bajo ninguna circunstancia.",
+                                    "C. En cualquier caso en que lo decida discrecionalmente el órgano instructor, aunque perjudique derechos adquiridos de terceros.",
+                                    "D. Cuando se dicten en sustitución de actos anulados, así como cuando produzcan efectos favorables al interesado, siempre que los supuestos de hecho necesarios existieran ya en la fecha a que se retrotraiga la eficacia del acto y ésta no lesione derechos o intereses legítimos de otras personas."
+                        ],
+                        "correcta": 3,
+                        "explicacion": "El artículo 39.3 admite la retroactividad de forma excepcional en dos supuestos: 1) actos dictados en sustitución de actos anulados; y 2) actos que produzcan efectos favorables al interesado, siempre que concurran cumulativamente dos condiciones: que los supuestos de hecho necesarios existieran ya en la fecha a la que se retrotrae la eficacia y que dicha retroactividad no lesione derechos o intereses legítimos de terceros."
+            },
+            {
+                        "id": 4,
+                        "articulo": "Artículo 40.1 y 40.2 Ley 39/2015 (Plazo y contenido de la notificación)",
+                        "pregunta": "4. De acuerdo con el artículo 40.2 de la Ley 39/2015, ¿en qué plazo deberá ser cursada toda notificación y qué elementos debe contener?",
+                        "opciones": [
+                                    "A. Deberá ser cursada en el plazo de cuarenta y ocho horas, omitiendo el órgano ante el que recurrir para evitar litigiosidad.",
+                                    "B. Deberá ser cursada en el plazo de tres meses, bastando un resumen extractado sin indicar los recursos procedentes.",
+                                    "C. Deberá ser cursada dentro del plazo de diez días a partir de la fecha en que el acto haya sido dictado, y deberá contener el texto íntegro de la resolución, con indicación de si pone fin o no a la vía administrativa, la expresión de los recursos que procedan, en su caso, en vía administrativa y judicial, el órgano ante el que hubieran de presentarse y el plazo para interponerlos.",
+                                    "D. No existe plazo legal alguno para cursar notificaciones ni obligación de indicar si el acto agota la vía administrativa."
+                        ],
+                        "correcta": 2,
+                        "explicacion": "El artículo 40.2 es uno de los preceptos más preguntados de toda la Ley 39/2015. Memoriza el plazo de 10 días desde que se dicta el acto y los cuatro elementos obligatorios de contenido: 1) texto íntegro de la resolución; 2) indicación de si pone fin o no a la vía administrativa; 3) expresión de los recursos que procedan (administrativos y judiciales); y 4) órgano ante el que deben presentarse y plazo para interponerlos (sin perjuicio de que los interesados puedan ejercitar cualquier otro que estimen procedente)."
+            },
+            {
+                        "id": 5,
+                        "articulo": "Artículo 40.3 Ley 39/2015 (Notificaciones defectuosas)",
+                        "pregunta": "5. ¿Qué efectos producen las notificaciones que, conteniendo el texto íntegro del acto, omitiesen alguno de los demás requisitos previstos en el artículo 40.2 de la Ley 39/2015?",
+                        "opciones": [
+                                    "A. Surten plenos efectos desde el mismo día en que se firmó la resolución en el despacho del órgano competente.",
+                                    "B. Producen la nulidad de pleno derecho de todo el procedimiento administrativo desde su incoación.",
+                                    "C. Surtirán efecto a partir de la fecha en que el interesado realice actuaciones que supongan el conocimiento del contenido y alcance de la resolución o acto objeto de la notificación, o interponga cualquier recurso que proceda.",
+                                    "D. Se convierten automáticamente en actos firmes e inimpugnables a los cinco días."
+                        ],
+                        "correcta": 2,
+                        "explicacion": "El artículo 40.3 regula la subsanación de las notificaciones defectuosas (aquellas que sí incluyen el texto íntegro del acto pero omiten o yerran en el pie de recursos): no despliegan eficacia perjudicial contra el interesado mientras este no realice actuaciones que demuestren el conocimiento del contenido y alcance del acto o interponga el recurso procedente. A efectos del cumplimiento de la obligación de notificar dentro del plazo máximo de duración del procedimiento, basta con la notificación que contenga al menos el texto íntegro de la resolución y el intento de notificación debidamente acreditado (art. 40.4)."
+            },
+            {
+                        "id": 6,
+                        "articulo": "Artículo 41 Ley 39/2015 (Condiciones generales para la práctica de las notificaciones)",
+                        "pregunta": "6. Según el artículo 41 de la Ley 39/2015, ¿cómo se practicarán preferentemente las notificaciones y en qué supuestos nunca se efectuarán por medios electrónicos?",
+                        "opciones": [
+                                    "A. Se practicarán preferentemente por medios electrónicos y, en todo caso, cuando el interesado resulte obligado a recibirlas por esta vía; en ningún caso se efectuarán por medios electrónicos las notificaciones en las que el acto a notificar vaya acompañado de elementos que no sean susceptibles de conversión en formato electrónico y las que contengan medios de pago a favor de los obligados (tales como cheques).",
+                                    "B. Las notificaciones electrónicas carecen de validez jurídica en la Comunidad de Madrid.",
+                                    "C. Se efectuarán por medios electrónicos incluso cuando el acto lleve adjunto un cheque bancario físico o una muestra material no digitalizable.",
+                                    "D. Se practicarán siempre en papel certificado salvo que el interesado pague una tasa telemática."
+                        ],
+                        "correcta": 0,
+                        "explicacion": "El artículo 41.1 establece la preferencia electrónica y las dos prohibiciones absolutas de notificación electrónica (preguntadas con frecuencia literal): 1) actos acompañados de elementos no susceptibles de conversión en formato electrónico; y 2) notificaciones que contengan medios de pago a favor de los obligados, tales como cheques. Además, recuerda que la falta de práctica del aviso electrónico al dispositivo o correo del interesado no impide que la notificación sea considerada plenamente válida."
+            },
+            {
+                        "id": 7,
+                        "articulo": "Artículo 42 Ley 39/2015 (Práctica de las notificaciones en papel)",
+                        "pregunta": "7. Cuando la notificación se practique en el domicilio del interesado y nadie se hiciera cargo de ella, ¿qué establece el artículo 42.2 de la Ley 39/2015 respecto al segundo intento de entrega?",
+                        "opciones": [
+                                    "A. El segundo intento deberá realizarse obligatoriamente seis meses después del primero.",
+                                    "B. Se hará constar esta circunstancia en el expediente junto con el día y la hora en que se intentó la notificación, intento que se repetirá por una sola vez y en una hora distinta dentro de los tres días siguientes; si el primer intento se hubiera realizado antes de las quince horas, el segundo deberá realizarse después de las quince horas y viceversa, dejando en todo caso al menos un margen de diferencia de tres horas entre ambos intentos.",
+                                    "C. Se dará por rechazada la notificación en el primer intento sin necesidad de volver al domicilio.",
+                                    "D. Se repetirán cinco intentos diarios durante dos semanas consecutivas exactamente a la misma hora."
+                        ],
+                        "correcta": 1,
+                        "explicacion": "El artículo 42.2 es un clásico de examen por sus cifras exactas: 1) repetición por una sola vez; 2) en hora distinta dentro de los 3 días siguientes; 3) regla de las 15:00 horas (si el primero fue antes de las 15:00, el segundo después de las 15:00 y viceversa); y 4) margen mínimo de diferencia de 3 horas entre ambos intentos. Si el segundo intento también resulta infructuoso, se procede a la notificación infructuosa mediante anuncio en el BOE (art. 44)."
+            },
+            {
+                        "id": 8,
+                        "articulo": "Artículo 43 Ley 39/2015 (Práctica de las notificaciones a través de medios electrónicos)",
+                        "pregunta": "8. En las notificaciones por medios electrónicos (artículo 43 de la Ley 39/2015), ¿cuándo se entiende rechazada una notificación de carácter obligatorio (o expresamente elegido) tras su puesta a disposición?",
+                        "opciones": [
+                                    "A. Cuando hayan transcurrido diez días naturales desde la puesta a disposición de la notificación sin que se acceda a su contenido.",
+                                    "B. Cuando hayan transcurrido veinticuatro horas desde el envío del correo de aviso.",
+                                    "C. Cuando hayan transcurrido diez días hábiles desde la puesta a disposición sin acceso.",
+                                    "D. Nunca se entiende rechazada, quedando abierta indefinidamente sin avanzar el procedimiento."
+                        ],
+                        "correcta": 0,
+                        "explicacion": "¡Ojo con esta pregunta trampa habitual en oposiciones! El artículo 43.2 establece que las notificaciones electrónicas se entenderán practicadas en el momento en que se produzca el acceso a su contenido y que se entenderán rechazadas cuando hayan transcurrido 10 días NATURALES (no hábiles) desde la puesta a disposición sin que se acceda a su contenido. El rechazo tiene por efectuado el trámite y permite continuar el procedimiento (art. 41.5)."
+            },
+            {
+                        "id": 9,
+                        "articulo": "Artículo 44 Ley 39/2015 (Notificación infructuosa)",
+                        "pregunta": "9. Cuando los interesados en un procedimiento sean desconocidos, se ignore el lugar de la notificación o bien, intentada ésta, no se hubiese podido practicar, ¿dónde se hará la notificación según el artículo 44 de la Ley 39/2015?",
+                        "opciones": [
+                                    "A. Únicamente en dos periódicos privados de tirada nacional.",
+                                    "B. Por medio de un anuncio publicado en el «Boletín Oficial del Estado» (sin perjuicio de que previamente y con carácter facultativo las Administraciones puedan publicar un anuncio en el boletín oficial de la Comunidad Autónoma o de la Provincia, en el tablón de edictos del Ayuntamiento o en otras formas de difusión).",
+                                    "C. En el Diario Oficial de la Unión Europea en todos los procedimientos municipales.",
+                                    "D. Exclusivamente mediante un cartel pegado en la puerta del domicilio del interesado sin publicación oficial alguna."
+                        ],
+                        "correcta": 1,
+                        "explicacion": "El artículo 44 centraliza la notificación edictal infructuosa en el Tablón Edictal Único del «Boletín Oficial del Estado» (BOE) como medio preceptivo y determinante de la eficacia de la notificación. Cualquier otra publicación en boletines autonómicos, provinciales o tablones municipales tiene carácter previo y facultativo."
+            },
+            {
+                        "id": 10,
+                        "articulo": "Artículo 45 Ley 39/2015 (Publicación)",
+                        "pregunta": "10. Conforme al artículo 45 de la Ley 39/2015, ¿en qué casos la publicación surtirá los efectos de la notificación?",
+                        "opciones": [
+                                    "A. Cuando la Administración quiera ahorrar costes postales en un procedimiento sancionador individualizado contra un ciudadano conocido.",
+                                    "B. Siempre que el expediente contenga datos médicos especialmente protegidos de un único paciente.",
+                                    "C. Nunca la publicación puede sustituir a la notificación en procesos selectivos.",
+                                    "D. Cuando el acto tenga por destinatario a una pluralidad indeterminada de personas o cuando la Administración estime que la notificación efectuada a un solo interesado es insuficiente para garantizar la notificación a todos (siendo, en este último caso, adicional a la individualmente realizada), y cuando se trate de actos integrantes de un procedimiento selectivo o de concurrencia competitiva de cualquier tipo."
+                        ],
+                        "correcta": 3,
+                        "explicacion": "El artículo 45.1 regula la publicación sustitutiva de la notificación, muy presente en las oposiciones del SERMAS (convocatorias, listas de admitidos y excluidos, calificaciones, adjudicaciones): surte efectos de notificación cuando hay pluralidad indeterminada de destinatarios, cuando la notificación individual se estima insuficiente (en cuyo caso la publicación es adicional) y en los procedimientos selectivos o de concurrencia competitiva (debiendo indicarse en la convocatoria el tablón de anuncios o medios de comunicación donde se efectuarán las sucesivas publicaciones, careciendo de validez las que se lleven a cabo en lugares distintos)."
+            }
+];
+
+        let idx = 0, hits = 0, misses = 0, selected = null, answered = false;
+
+        function render() {
+            const q = questions[idx];
+            document.getElementById("q-counter").textContent = "Pregunta " + (idx + 1) + " de " + questions.length;
+            document.getElementById("progress").style.width = (((idx + 1) / questions.length) * 100) + "%";
+            document.getElementById("article-badge").textContent = q.articulo;
+            document.getElementById("question-text").textContent = q.pregunta;
+
+            const container = document.getElementById("options-container");
+            container.innerHTML = "";
+
+            q.opciones.forEach(function (opt, i) {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "option-btn";
+                btn.textContent = opt;
+                btn.onclick = function () {
+                    if (!answered) {
+                        selected = i;
+                        document.getElementById("alert-box").style.display = "none";
+                        Array.from(container.children).forEach(function (el) { el.classList.remove("selected"); });
+                        btn.classList.add("selected");
+                    }
+                };
+                container.appendChild(btn);
+            });
+
+            document.getElementById("feedback").className = "feedback-box";
+            document.getElementById("alert-box").style.display = "none";
+            document.getElementById("action-btn").textContent = "Comprobar";
+            answered = false;
+            selected = null;
+        }
+
+        function handleBtn() {
+            const q = questions[idx];
+            const alertBox = document.getElementById("alert-box");
+
+            if (!answered) {
+                if (selected === null) { alertBox.style.display = "block"; return; }
+                alertBox.style.display = "none";
+                answered = true;
+
+                const buttons = Array.from(document.getElementById("options-container").children);
+                const isCorrect = selected === q.correcta;
+
+                buttons.forEach(function (b) { b.disabled = true; });
+                buttons[q.correcta].classList.add("correct");
+                if (!isCorrect) buttons[selected].classList.add("incorrect");
+
+                if (isCorrect) hits++; else misses++;
+                document.getElementById("hits").textContent = hits;
+                document.getElementById("misses").textContent = misses;
+
+                const fb = document.getElementById("feedback");
+                fb.className = "feedback-box visible " + (isCorrect ? "ok" : "fail");
+                document.getElementById("feedback-status").textContent = isCorrect ? "¡Respuesta correcta!" : "Respuesta incorrecta.";
+                document.getElementById("feedback-correct").textContent = "Respuesta correcta: " + q.opciones[q.correcta];
+                document.getElementById("feedback-text").textContent = q.explicacion;
+
+                document.getElementById("action-btn").textContent =
+                    idx === questions.length - 1 ? "Ver resultados finales" : "Siguiente pregunta";
+            } else if (idx < questions.length - 1) {
+                idx++;
+                render();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            const pct = Math.round((hits / questions.length) * 100);
+            const container = document.getElementById("quiz-container");
+            container.innerHTML = "";
+
+            const wrapper = document.createElement("div");
+            wrapper.className = "results-screen";
+            wrapper.innerHTML =
+                '<h2>¡Cuestionario finalizado!</h2>' +
+                '<div class="stats-grid">' +
+                    '<div class="stat-card"><div class="stat-label">Aciertos</div><div class="stat-value hits">' + hits + '</div></div>' +
+                    '<div class="stat-card"><div class="stat-label">Fallos</div><div class="stat-value misses">' + misses + '</div></div>' +
+                    '<div class="stat-card"><div class="stat-label">Porcentaje de acierto</div><div class="stat-value ' + (pct >= 50 ? 'pct-pass' : 'pct-fail') + '">' + pct + '%</div></div>' +
+                '</div>' +
+                '<button type="button" class="action-btn" onclick="location.reload()">Reiniciar cuestionario</button>';
+
+            container.appendChild(wrapper);
+        }
+
+        render();
+    </script>
+</body>
+</html>

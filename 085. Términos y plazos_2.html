@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>5. Términos y plazos (Ley 39/2015)</title>
+    <style>
+        :root {
+            --bg-body: #f1f5f9;
+            --bg-card: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --primary: #1d4ed8;
+            --primary-hover: #1e40af;
+            --primary-light: #eff6ff;
+            --border: #e2e8f0;
+            --correct-bg: #dcfce7;
+            --correct-border: #16a34a;
+            --correct-text: #14532d;
+            --incorrect-bg: #fee2e2;
+            --incorrect-border: #dc2626;
+            --incorrect-text: #7f1d1d;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            min-height: 100vh;
+            padding: 2rem 1rem;
+            line-height: 1.6;
+        }
+        .container { max-width: 820px; margin: 0 auto; }
+        .header-banner { text-align: center; margin-bottom: 1.5rem; }
+        .header-banner h1 { font-size: 1.5rem; font-weight: 700; color: #0f172a; }
+        .header-banner p { font-size: 0.92rem; color: var(--text-muted); margin-top: 0.25rem; }
+        .card {
+            background: var(--bg-card);
+            border-radius: 14px;
+            box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 10px -6px rgba(15, 23, 42, 0.05);
+            padding: 2rem;
+            border: 1px solid var(--border);
+        }
+        .status-bar {
+            display: flex; justify-content: space-between; align-items: center;
+            flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1rem; font-size: 0.92rem;
+        }
+        .q-counter { font-weight: 600; color: var(--text-muted); }
+        .scoreboard { display: flex; gap: 1.25rem; font-weight: 600; }
+        .score-hits { color: #15803d; }
+        .score-misses { color: #b91c1c; }
+        .progress-track {
+            width: 100%; height: 10px; background-color: #e2e8f0;
+            border-radius: 999px; overflow: hidden; margin-bottom: 1.75rem;
+        }
+        .progress-fill { height: 100%; width: 10%; background-color: var(--primary); transition: width 0.3s ease; }
+        .article-badge {
+            display: inline-block; background-color: #e0e7ff; color: #1e3a8a;
+            font-size: 0.78rem; font-weight: 700; padding: 0.25rem 0.65rem;
+            border-radius: 6px; margin-bottom: 0.75rem; letter-spacing: 0.02em; text-transform: uppercase;
+        }
+        .question-title { font-size: 1.2rem; font-weight: 700; color: #0f172a; margin-bottom: 1.5rem; line-height: 1.5; }
+        .options-list { display: flex; flex-direction: column; gap: 0.85rem; margin-bottom: 1.5rem; }
+        .option-btn {
+            width: 100%; text-align: left; padding: 1rem 1.15rem; background: #ffffff;
+            border: 2px solid var(--border); border-radius: 10px; font-size: 1rem;
+            color: var(--text-main); cursor: pointer; transition: all 0.18s ease; font-family: inherit; line-height: 1.45;
+        }
+        .option-btn:hover:not(:disabled) { border-color: #93c5fd; background-color: #f8fafc; }
+        .option-btn.selected { border-color: var(--primary); background-color: var(--primary-light); font-weight: 600; }
+        .option-btn.correct { background-color: var(--correct-bg) !important; border-color: var(--correct-border) !important; color: var(--correct-text) !important; font-weight: 600; }
+        .option-btn.incorrect { background-color: var(--incorrect-bg) !important; border-color: var(--incorrect-border) !important; color: var(--incorrect-text) !important; }
+        .option-btn:disabled { cursor: default; }
+        .feedback-box {
+            display: none; margin-top: 1.5rem; padding: 1.25rem 1.35rem;
+            border-radius: 10px; border-left: 5px solid; font-size: 0.97rem;
+        }
+        .feedback-box.visible { display: block; }
+        .feedback-box.ok { background-color: #f0fdf4; border-left-color: #16a34a; color: #14532d; }
+        .feedback-box.fail { background-color: #fef2f2; border-left-color: #dc2626; color: #7f1d1d; }
+        .feedback-header { font-size: 1.05rem; font-weight: 700; margin-bottom: 0.5rem; display: block; }
+        .feedback-correct-answer { font-weight: 600; margin-bottom: 0.65rem; display: block; color: #0f172a; }
+        .feedback-explanation { color: #1e293b; line-height: 1.65; text-align: justify; }
+        .action-btn {
+            width: 100%; margin-top: 1.5rem; padding: 0.95rem 1.5rem;
+            background-color: var(--primary); color: #ffffff; border: none;
+            border-radius: 10px; font-size: 1.05rem; font-weight: 700;
+            cursor: pointer; transition: background-color 0.2s ease; font-family: inherit;
+        }
+        .action-btn:hover { background-color: var(--primary-hover); }
+        .alert-msg {
+            display: none; margin-top: 1rem; padding: 0.75rem 1rem;
+            background-color: #fef3c7; border: 1px solid #f59e0b; color: #92400e;
+            border-radius: 8px; font-size: 0.92rem; font-weight: 600; text-align: center;
+        }
+        .results-screen { text-align: center; padding: 1rem 0.5rem; }
+        .results-screen h2 { font-size: 1.75rem; color: #0f172a; margin-bottom: 1.5rem; }
+        .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 2rem; }
+        .stat-card { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 1.25rem 0.75rem; }
+        .stat-label { font-size: 0.85rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; margin-bottom: 0.4rem; }
+        .stat-value { font-size: 2rem; font-weight: 800; }
+        .stat-value.hits { color: #16a34a; }
+        .stat-value.misses { color: #dc2626; }
+        .stat-value.pct-pass { color: #1d4ed8; }
+        .stat-value.pct-fail { color: #dc2626; }
+        @media (max-width: 600px) { .card { padding: 1.35rem; } .stats-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header-banner">
+            <h1>5. Términos y plazos (Ley 39/2015)</h1>
+        </div>
+
+        <div id="quiz-container" class="card">
+            <div class="status-bar">
+                <span id="q-counter" class="q-counter">Pregunta 1 de 10</span>
+                <div class="scoreboard">
+                    <span class="score-hits">Aciertos: <span id="hits">0</span></span>
+                    <span class="score-misses">Fallos: <span id="misses">0</span></span>
+                </div>
+            </div>
+
+            <div class="progress-track">
+                <div id="progress" class="progress-fill"></div>
+            </div>
+
+            <span id="article-badge" class="article-badge"></span>
+            <h2 id="question-text" class="question-title"></h2>
+
+            <div id="options-container" class="options-list"></div>
+
+            <div id="alert-box" class="alert-msg">Por favor, selecciona una de las cuatro opciones antes de comprobar.</div>
+
+            <div id="feedback" class="feedback-box">
+                <span id="feedback-status" class="feedback-header"></span>
+                <span id="feedback-correct" class="feedback-correct-answer"></span>
+                <p id="feedback-text" class="feedback-explanation"></p>
+            </div>
+
+            <button id="action-btn" type="button" class="action-btn" onclick="handleBtn()">Comprobar</button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                        "id": 1,
+                        "articulo": "Artículo 29 Ley 39/2015 (Obligatoriedad de términos y plazos)",
+                        "pregunta": "1. Según el artículo 29 de la Ley 39/2015, ¿a quiénes obligan los términos y plazos establecidos en ésta u otras leyes?",
+                        "opciones": [
+                                    "A. Solo a las personas jurídicas que superen los doscientos trabajadores.",
+                                    "B. A las autoridades y personal al servicio de las Administraciones Públicas competentes para la tramitación de los asuntos, así como a los interesados en los mismos.",
+                                    "C. Exclusivamente a los órganos judiciales del orden contencioso-administrativo.",
+                                    "D. Únicamente a los interesados en el procedimiento, teniendo carácter meramente orientativo y no vinculante para las autoridades y empleados públicos."
+                        ],
+                        "correcta": 1,
+                        "explicacion": "El artículo 29 establece la doble obligatoriedad de los términos y plazos: vinculan tanto a los ciudadanos/interesados (cuyo incumplimiento puede generar caducidad de trámites, pérdida del derecho al trámite o firmeza de actos) como a las autoridades y personal al servicio de las Administraciones Públicas (cuyo incumplimiento injustificado puede dar lugar a responsabilidad disciplinaria conforme al art. 20 de la Ley 39/2015 y el Estatuto Marco/TREBEP)."
+            },
+            {
+                        "id": 2,
+                        "articulo": "Artículo 30.1 Ley 39/2015 (Plazos señalados por horas)",
+                        "pregunta": "2. De conformidad con el artículo 30.1 de la Ley 39/2015, salvo que por Ley o en el Derecho de la Unión Europea se disponga otro cómputo, cuando los plazos se señalen por horas, ¿cómo se entiende que son éstas y cuál es su duración máxima?",
+                        "opciones": [
+                                    "A. La Ley 39/2015 prohíbe establecer plazos administrativos señalados por horas.",
+                                    "B. Se entiende que éstas son hábiles (siendo hábiles todas las horas del día que formen parte de un día hábil), se contarán de hora en hora y de minuto en minuto desde la hora y minuto en que tenga lugar la notificación o publicación del acto de que se trate y no podrán tener una duración superior a veinticuatro horas, en cuyo caso se expresarán en días.",
+                                    "C. Se entiende que son siempre horas naturales incluidas las de domingos y festivos nacionales, pudiendo alcanzar hasta setenta y dos horas.",
+                                    "D. Se computan exclusivamente entre las nueve y las catorce horas de lunes a viernes."
+                        ],
+                        "correcta": 1,
+                        "explicacion": "El artículo 30.1 introdujo el cómputo de plazos por horas en la Ley 39/2015 con tres reglas muy concretas que conviene memorizar: 1) son horas hábiles (todas las del día que formen parte de un día hábil); 2) se cuentan de hora en hora y de minuto en minuto desde la hora y minuto de la notificación o publicación; y 3) su tope máximo es de 24 horas (si superan 24 horas, deben expresarse en días)."
+            },
+            {
+                        "id": 3,
+                        "articulo": "Artículo 30.2 Ley 39/2015 (Plazos señalados por días: hábiles vs. naturales)",
+                        "pregunta": "3. Siempre que por Ley o en el Derecho de la Unión Europea no se exprese otro cómputo, cuando los plazos se señalen por días en la Ley 39/2015 (artículo 30.2), ¿qué días se excluyen del cómputo?",
+                        "opciones": [
+                                    "A. Se entiende que éstos son hábiles, excluyéndose del cómputo los sábados, los domingos y los declarados festivos.",
+                                    "B. Se entiende que son naturales, incluyéndose todos los días del calendario sin excepción.",
+                                    "C. Se excluyen únicamente los domingos y festivos, computándose los sábados como días hábiles ordinarios.",
+                                    "D. Se excluye todo el mes de agosto con carácter general en todos los procedimientos administrativos."
+                        ],
+                        "correcta": 0,
+                        "explicacion": "Una de las novedades más importantes de la Ley 39/2015 respecto a la antigua Ley 30/1992 fue declarar inhábiles los sábados en vía administrativa (equiparándolos a la vía judicial). Por tanto, la regla general cuando un plazo se expresa en días es que son días HÁBILES, excluyéndose sábados, domingos y festivos. Cuando los plazos se hayan señalado por días naturales por declararlo así una Ley o el Derecho de la UE, se hará constar esta circunstancia en las correspondientes notificaciones."
+            },
+            {
+                        "id": 4,
+                        "articulo": "Artículo 30.3 Ley 39/2015 (Inicio del cómputo de plazos expresados en días)",
+                        "pregunta": "4. Según el artículo 30.3 de la Ley 39/2015, ¿a partir de qué día se contarán los plazos expresados en días?",
+                        "opciones": [
+                                    "A. Desde el mismo día en que el órgano administrativo firma internamente la resolución, aunque aún no se haya notificado.",
+                                    "B. A partir del día siguiente a aquel en que tenga lugar la notificación o publicación del acto de que se trate, o desde el siguiente a aquel en que se produzca la estimación o la desestimación por silencio administrativo.",
+                                    "C. Desde el mismo día en que se practica la notificación al interesado.",
+                                    "D. A partir del lunes siguiente a la fecha de publicación."
+                        ],
+                        "correcta": 1,
+                        "explicacion": "El artículo 30.3 recoge la regla clásica del dies a quo para los plazos por días: comienzan a contarse a partir del DÍA SIGUIENTE a aquel en que tenga lugar la notificación o publicación del acto, o desde el siguiente a aquel en que se produzca la estimación o desestimación por silencio administrativo."
+            },
+            {
+                        "id": 5,
+                        "articulo": "Artículo 30.4 Ley 39/2015 (Plazos fijados en meses o años)",
+                        "pregunta": "5. Si el plazo se fija en meses o años (artículo 30.4 de la Ley 39/2015), ¿a partir de qué día se computará y cuándo concluirá si en el mes de vencimiento no hubiera día equivalente a aquel en que comienza el cómputo?",
+                        "opciones": [
+                                    "A. Se computará a partir del día siguiente a aquel en que tenga lugar la notificación o publicación del acto (o desde el siguiente a aquel en que se produzca la estimación o desestimación por silencio), concluyendo el mismo día en que se produjo la notificación, publicación o silencio en el mes o el año de vencimiento; si en el mes de vencimiento no hubiera día equivalente a aquel en que comienza el cómputo, se entenderá que el plazo expira el último día del mes.",
+                                    "B. El plazo vence siempre el día anterior al de la notificación en el mes de vencimiento.",
+                                    "C. Si en el mes de vencimiento no existe día equivalente (por ejemplo, un plazo de un mes notificado el 31 de enero), el plazo se prorroga automáticamente hasta el día 5 del mes siguiente.",
+                                    "D. Se computa por períodos fijos de treinta días naturales por cada mes."
+                        ],
+                        "correcta": 0,
+                        "explicacion": "El artículo 30.4 es una pregunta clásica de examen que suele poner ejemplos prácticos (como notificaciones realizadas el 30 o 31 de enero con plazo de 1 mes): el cómputo comienza al día siguiente, pero vence 'de fecha a fecha' (el mismo ordinal del día de la notificación/publicación en el mes o año de vencimiento). Si no existe día equivalente en el mes de vencimiento (por ejemplo, 28 o 29 de febrero), el plazo expira el último día de ese mes."
+            },
+            {
+                        "id": 6,
+                        "articulo": "Artículo 30.5 y 30.6 Ley 39/2015 (Último día inhábil y discrepancia de calendario)",
+                        "pregunta": "6. De conformidad con los apartados 5 y 6 del artículo 30 de la Ley 39/2015, ¿qué sucede cuando el último día del plazo sea inhábil y qué ocurre cuando un día fuese hábil en el municipio o Comunidad Autónoma en que residiese el interesado e inhábil en la sede del órgano administrativo, o a la inversa?",
+                        "opciones": [
+                                    "A. Prevalece siempre el calendario laboral del domicilio del interesado aunque sea festivo en la sede del órgano administrativo.",
+                                    "B. Cuando el último día sea inhábil, el plazo vence el día hábil anterior; y en caso de discrepancia de festivos locales entre interesado y órgano, se considerará hábil en todo caso.",
+                                    "C. Cuando el último día del plazo sea inhábil, se entenderá prorrogado al primer día hábil siguiente; y cuando un día fuese hábil en el municipio o Comunidad Autónoma en que residiese el interesado e inhábil en la sede del órgano administrativo, o a la inversa, se considerará inhábil en todo caso.",
+                                    "D. Prevalece siempre el calendario de la sede del órgano administrativo aunque sea festivo local en el municipio del interesado."
+                        ],
+                        "correcta": 2,
+                        "explicacion": "Dos reglas de oro que se preguntan juntas o por separado en todos los exámenes: 1) si el último día del plazo es inhábil, se prorroga automáticamente al primer día hábil siguiente (art. 30.5); y 2) regla pro-ciudadano en caso de discrepancia de festivos entre residencia del interesado y sede del órgano: si es inhábil en cualquiera de los dos lugares, se considera INHÁBIL en todo caso (art. 30.6)."
+            },
+            {
+                        "id": 7,
+                        "articulo": "Artículo 31.2 Ley 39/2015 (Cómputo de plazos en los registros electrónicos)",
+                        "pregunta": "7. En relación con el funcionamiento del registro electrónico (artículo 31.2 de la Ley 39/2015), ¿qué ocurre si un interesado presenta un documento en un día inhábil a través del registro electrónico?",
+                        "opciones": [
+                                    "A. Los documentos presentados en día inhábil son rechazados automáticamente y deben volver a enviarse el lunes.",
+                                    "B. El registro electrónico permanece cerrado técnicamente los sábados, domingos y festivos, bloqueando cualquier intento de envío.",
+                                    "C. El registro electrónico permitirá la presentación de documentos todos los días del año durante las veinticuatro horas; a los efectos del cómputo de plazo fijado en días hábiles, y en lo que se refiere al cumplimiento de plazos por los interesados, la presentación en un día inhábil se entenderá realizada en la primera hora del primer día hábil siguiente salvo que una norma permita expresamente la recepción en día inhábil.",
+                                    "D. La presentación en domingo computa como realizada el viernes anterior."
+                        ],
+                        "correcta": 2,
+                        "explicacion": "El artículo 31.2 distingue el funcionamiento técnico 24x7 del registro electrónico de los efectos jurídicos del cómputo de plazos: el ciudadano puede presentar escritos cualquier día a cualquier hora, pero si lo hace en día inhábil, la presentación se entiende realizada a las 00:00:01 (primera hora) del primer día hábil siguiente (considerándose presentados por orden temporal según la hora efectiva en que se presentaron el día inhábil)."
+            },
+            {
+                        "id": 8,
+                        "articulo": "Artículo 32.1 Ley 39/2015 (Ampliación de plazos)",
+                        "pregunta": "8. Según el artículo 32.1 de la Ley 39/2015, ¿en qué cuantía máxima puede la Administración conceder una ampliación de los plazos establecidos y qué límite temporal rige para solicitarla y decidirla?",
+                        "opciones": [
+                                    "A. Puede ampliar los plazos hasta el triple de su duración inicial, incluso cuando el plazo ya haya vencido hace un mes.",
+                                    "B. Solo puede ampliarse un plazo cuando lo autorice previamente el Tribunal de Cuentas.",
+                                    "C. La ampliación se concede automáticamente por silencio positivo durante un año sin límite alguno.",
+                                    "D. Puede conceder de oficio o a petición de los interesados una ampliación que no exceda de la mitad de los mismos, si las circunstancias lo aconsejan y con ello no se perjudican derechos de tercero; tanto la petición de los interesados como la decisión sobre la ampliación deberán producirse, en todo caso, antes del vencimiento del plazo de que se trate, sin que en ningún caso pueda ser objeto de ampliación un plazo ya vencido."
+                        ],
+                        "correcta": 3,
+                        "explicacion": "El artículo 32.1 establece cuatro requisitos estrictos para la ampliación ordinaria de plazos: 1) de oficio o a petición de interesado; 2) máximo hasta la MITAD del plazo original; 3) que las circunstancias lo aconsejen y no se perjudiquen derechos de tercero; y 4) que tanto la petición como la decisión se produzcan ANTES del vencimiento del plazo (nunca cabe ampliar un plazo ya vencido). Además, los acuerdos sobre ampliación o denegación de la misma no son susceptibles de recurso, sin perjuicio del procedente contra la resolución que ponga fin al procedimiento (art. 32.3)."
+            },
+            {
+                        "id": 9,
+                        "articulo": "Artículo 32.4 Ley 39/2015 (Ampliación por incidencia técnica en sede electrónica)",
+                        "pregunta": "9. Conforme al artículo 32.4 de la Ley 39/2015, ¿qué sucede cuando una incidencia técnica haya imposibilitado el funcionamiento ordinario del sistema o aplicación que corresponda, y hasta que se solucione el problema?",
+                        "opciones": [
+                                    "A. Los interesados pierden definitivamente su derecho a presentar solicitudes o recursos sin posibilidad de ampliación alguna.",
+                                    "B. Se anula por completo la convocatoria o procedimiento administrativo en curso.",
+                                    "C. La Administración podrá determinar una ampliación de los plazos no vencidos, debiendo publicar en la sede electrónica tanto la incidencia técnica acontecida como la ampliación concreta del plazo no vencido.",
+                                    "D. La Administración queda exenta de publicar la incidencia en la sede electrónica."
+                        ],
+                        "correcta": 2,
+                        "explicacion": "Este apartado tiene una conexión directa con el perfil de Técnico Especialista en Sistemas y Tecnologías de la Información (SERMAS): cuando una caída o incidencia técnica impide el funcionamiento normal de la sede o registro electrónico, el artículo 32.4 habilita a la Administración a ampliar los plazos no vencidos, exigiendo transparencia mediante la publicación en la sede electrónica tanto de la incidencia ocurrida como de la ampliación concreta acordada."
+            },
+            {
+                        "id": 10,
+                        "articulo": "Artículo 33 Ley 39/2015 (Tramitación de urgencia)",
+                        "pregunta": "10. De acuerdo con el artículo 33 de la Ley 39/2015, cuando razones de interés público lo aconsejen se podrá acordar, de oficio o a petición del interesado, la aplicación al procedimiento de la tramitación de urgencia, ¿qué efecto produce sobre los plazos y qué recurso cabe contra dicho acuerdo?",
+                        "opciones": [
+                                    "A. Se duplican todos los plazos del procedimiento ordinario y cabe recurso de alzada autónomo en el plazo de un mes.",
+                                    "B. Se suprimen todos los trámites de audiencia e informes preceptivos.",
+                                    "C. Se reducen a la cuarta parte todos los plazos sin excepción, incluidos los plazos para interponer recursos administrativos.",
+                                    "D. Se reducirán a la mitad los plazos establecidos para el procedimiento ordinario, salvo los relativos a la presentación de solicitudes y recursos; no cabrá recurso alguno contra el acuerdo que declare la aplicación de la tramitación de urgencia al procedimiento, sin perjuicio del procedente contra la resolución que ponga fin al procedimiento."
+                        ],
+                        "correcta": 3,
+                        "explicacion": "El artículo 33 es otro clásico indiscutible de los exámenes tipo test sobre la Ley 39/2015. Retén sus tres elementos clave: 1) reducción a la MITAD de los plazos del procedimiento ordinario; 2) SALVO los relativos a la presentación de solicitudes y recursos (que mantienen su duración íntegra para no recortar garantías de acceso ni de defensa); y 3) irrecurribilidad autónoma del acuerdo que declara la tramitación de urgencia."
+            }
+];
+
+        let idx = 0, hits = 0, misses = 0, selected = null, answered = false;
+
+        function render() {
+            const q = questions[idx];
+            document.getElementById("q-counter").textContent = "Pregunta " + (idx + 1) + " de " + questions.length;
+            document.getElementById("progress").style.width = (((idx + 1) / questions.length) * 100) + "%";
+            document.getElementById("article-badge").textContent = q.articulo;
+            document.getElementById("question-text").textContent = q.pregunta;
+
+            const container = document.getElementById("options-container");
+            container.innerHTML = "";
+
+            q.opciones.forEach(function (opt, i) {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "option-btn";
+                btn.textContent = opt;
+                btn.onclick = function () {
+                    if (!answered) {
+                        selected = i;
+                        document.getElementById("alert-box").style.display = "none";
+                        Array.from(container.children).forEach(function (el) { el.classList.remove("selected"); });
+                        btn.classList.add("selected");
+                    }
+                };
+                container.appendChild(btn);
+            });
+
+            document.getElementById("feedback").className = "feedback-box";
+            document.getElementById("alert-box").style.display = "none";
+            document.getElementById("action-btn").textContent = "Comprobar";
+            answered = false;
+            selected = null;
+        }
+
+        function handleBtn() {
+            const q = questions[idx];
+            const alertBox = document.getElementById("alert-box");
+
+            if (!answered) {
+                if (selected === null) { alertBox.style.display = "block"; return; }
+                alertBox.style.display = "none";
+                answered = true;
+
+                const buttons = Array.from(document.getElementById("options-container").children);
+                const isCorrect = selected === q.correcta;
+
+                buttons.forEach(function (b) { b.disabled = true; });
+                buttons[q.correcta].classList.add("correct");
+                if (!isCorrect) buttons[selected].classList.add("incorrect");
+
+                if (isCorrect) hits++; else misses++;
+                document.getElementById("hits").textContent = hits;
+                document.getElementById("misses").textContent = misses;
+
+                const fb = document.getElementById("feedback");
+                fb.className = "feedback-box visible " + (isCorrect ? "ok" : "fail");
+                document.getElementById("feedback-status").textContent = isCorrect ? "¡Respuesta correcta!" : "Respuesta incorrecta.";
+                document.getElementById("feedback-correct").textContent = "Respuesta correcta: " + q.opciones[q.correcta];
+                document.getElementById("feedback-text").textContent = q.explicacion;
+
+                document.getElementById("action-btn").textContent =
+                    idx === questions.length - 1 ? "Ver resultados finales" : "Siguiente pregunta";
+            } else if (idx < questions.length - 1) {
+                idx++;
+                render();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            const pct = Math.round((hits / questions.length) * 100);
+            const container = document.getElementById("quiz-container");
+            container.innerHTML = "";
+
+            const wrapper = document.createElement("div");
+            wrapper.className = "results-screen";
+            wrapper.innerHTML =
+                '<h2>¡Cuestionario finalizado!</h2>' +
+                '<div class="stats-grid">' +
+                    '<div class="stat-card"><div class="stat-label">Aciertos</div><div class="stat-value hits">' + hits + '</div></div>' +
+                    '<div class="stat-card"><div class="stat-label">Fallos</div><div class="stat-value misses">' + misses + '</div></div>' +
+                    '<div class="stat-card"><div class="stat-label">Porcentaje de acierto</div><div class="stat-value ' + (pct >= 50 ? 'pct-pass' : 'pct-fail') + '">' + pct + '%</div></div>' +
+                '</div>' +
+                '<button type="button" class="action-btn" onclick="location.reload()">Reiniciar cuestionario</button>';
+
+            container.appendChild(wrapper);
+        }
+
+        render();
+    </script>
+</body>
+</html>

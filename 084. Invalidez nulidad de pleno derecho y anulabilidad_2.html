@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>4. Invalidez: nulidad de pleno derecho y anulabilidad (Ley 39/2015)</title>
+    <style>
+        :root {
+            --bg-body: #f1f5f9;
+            --bg-card: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --primary: #1d4ed8;
+            --primary-hover: #1e40af;
+            --primary-light: #eff6ff;
+            --border: #e2e8f0;
+            --correct-bg: #dcfce7;
+            --correct-border: #16a34a;
+            --correct-text: #14532d;
+            --incorrect-bg: #fee2e2;
+            --incorrect-border: #dc2626;
+            --incorrect-text: #7f1d1d;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            min-height: 100vh;
+            padding: 2rem 1rem;
+            line-height: 1.6;
+        }
+        .container { max-width: 820px; margin: 0 auto; }
+        .header-banner { text-align: center; margin-bottom: 1.5rem; }
+        .header-banner h1 { font-size: 1.5rem; font-weight: 700; color: #0f172a; }
+        .header-banner p { font-size: 0.92rem; color: var(--text-muted); margin-top: 0.25rem; }
+        .card {
+            background: var(--bg-card);
+            border-radius: 14px;
+            box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 10px -6px rgba(15, 23, 42, 0.05);
+            padding: 2rem;
+            border: 1px solid var(--border);
+        }
+        .status-bar {
+            display: flex; justify-content: space-between; align-items: center;
+            flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1rem; font-size: 0.92rem;
+        }
+        .q-counter { font-weight: 600; color: var(--text-muted); }
+        .scoreboard { display: flex; gap: 1.25rem; font-weight: 600; }
+        .score-hits { color: #15803d; }
+        .score-misses { color: #b91c1c; }
+        .progress-track {
+            width: 100%; height: 10px; background-color: #e2e8f0;
+            border-radius: 999px; overflow: hidden; margin-bottom: 1.75rem;
+        }
+        .progress-fill { height: 100%; width: 10%; background-color: var(--primary); transition: width 0.3s ease; }
+        .article-badge {
+            display: inline-block; background-color: #e0e7ff; color: #1e3a8a;
+            font-size: 0.78rem; font-weight: 700; padding: 0.25rem 0.65rem;
+            border-radius: 6px; margin-bottom: 0.75rem; letter-spacing: 0.02em; text-transform: uppercase;
+        }
+        .question-title { font-size: 1.2rem; font-weight: 700; color: #0f172a; margin-bottom: 1.5rem; line-height: 1.5; }
+        .options-list { display: flex; flex-direction: column; gap: 0.85rem; margin-bottom: 1.5rem; }
+        .option-btn {
+            width: 100%; text-align: left; padding: 1rem 1.15rem; background: #ffffff;
+            border: 2px solid var(--border); border-radius: 10px; font-size: 1rem;
+            color: var(--text-main); cursor: pointer; transition: all 0.18s ease; font-family: inherit; line-height: 1.45;
+        }
+        .option-btn:hover:not(:disabled) { border-color: #93c5fd; background-color: #f8fafc; }
+        .option-btn.selected { border-color: var(--primary); background-color: var(--primary-light); font-weight: 600; }
+        .option-btn.correct { background-color: var(--correct-bg) !important; border-color: var(--correct-border) !important; color: var(--correct-text) !important; font-weight: 600; }
+        .option-btn.incorrect { background-color: var(--incorrect-bg) !important; border-color: var(--incorrect-border) !important; color: var(--incorrect-text) !important; }
+        .option-btn:disabled { cursor: default; }
+        .feedback-box {
+            display: none; margin-top: 1.5rem; padding: 1.25rem 1.35rem;
+            border-radius: 10px; border-left: 5px solid; font-size: 0.97rem;
+        }
+        .feedback-box.visible { display: block; }
+        .feedback-box.ok { background-color: #f0fdf4; border-left-color: #16a34a; color: #14532d; }
+        .feedback-box.fail { background-color: #fef2f2; border-left-color: #dc2626; color: #7f1d1d; }
+        .feedback-header { font-size: 1.05rem; font-weight: 700; margin-bottom: 0.5rem; display: block; }
+        .feedback-correct-answer { font-weight: 600; margin-bottom: 0.65rem; display: block; color: #0f172a; }
+        .feedback-explanation { color: #1e293b; line-height: 1.65; text-align: justify; }
+        .action-btn {
+            width: 100%; margin-top: 1.5rem; padding: 0.95rem 1.5rem;
+            background-color: var(--primary); color: #ffffff; border: none;
+            border-radius: 10px; font-size: 1.05rem; font-weight: 700;
+            cursor: pointer; transition: background-color 0.2s ease; font-family: inherit;
+        }
+        .action-btn:hover { background-color: var(--primary-hover); }
+        .alert-msg {
+            display: none; margin-top: 1rem; padding: 0.75rem 1rem;
+            background-color: #fef3c7; border: 1px solid #f59e0b; color: #92400e;
+            border-radius: 8px; font-size: 0.92rem; font-weight: 600; text-align: center;
+        }
+        .results-screen { text-align: center; padding: 1rem 0.5rem; }
+        .results-screen h2 { font-size: 1.75rem; color: #0f172a; margin-bottom: 1.5rem; }
+        .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 2rem; }
+        .stat-card { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 1.25rem 0.75rem; }
+        .stat-label { font-size: 0.85rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; margin-bottom: 0.4rem; }
+        .stat-value { font-size: 2rem; font-weight: 800; }
+        .stat-value.hits { color: #16a34a; }
+        .stat-value.misses { color: #dc2626; }
+        .stat-value.pct-pass { color: #1d4ed8; }
+        .stat-value.pct-fail { color: #dc2626; }
+        @media (max-width: 600px) { .card { padding: 1.35rem; } .stats-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header-banner">
+            <h1>Invalidez: nulidad de pleno derecho y anulabilidad (Ley 39/2015)</h1>
+        </div>
+
+        <div id="quiz-container" class="card">
+            <div class="status-bar">
+                <span id="q-counter" class="q-counter">Pregunta 1 de 10</span>
+                <div class="scoreboard">
+                    <span class="score-hits">Aciertos: <span id="hits">0</span></span>
+                    <span class="score-misses">Fallos: <span id="misses">0</span></span>
+                </div>
+            </div>
+
+            <div class="progress-track">
+                <div id="progress" class="progress-fill"></div>
+            </div>
+
+            <span id="article-badge" class="article-badge"></span>
+            <h2 id="question-text" class="question-title"></h2>
+
+            <div id="options-container" class="options-list"></div>
+
+            <div id="alert-box" class="alert-msg">Por favor, selecciona una de las cuatro opciones antes de comprobar.</div>
+
+            <div id="feedback" class="feedback-box">
+                <span id="feedback-status" class="feedback-header"></span>
+                <span id="feedback-correct" class="feedback-correct-answer"></span>
+                <p id="feedback-text" class="feedback-explanation"></p>
+            </div>
+
+            <button id="action-btn" type="button" class="action-btn" onclick="handleBtn()">Comprobar</button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                        "id": 1,
+                        "articulo": "Artículo 47.1 Ley 39/2015 (Nulidad de pleno derecho de los actos)",
+                        "pregunta": "1. De conformidad con el artículo 47.1 de la Ley 39/2015, ¿cuál de los siguientes supuestos determina la nulidad de pleno derecho de un acto administrativo?",
+                        "opciones": [
+                                    "A. Los dictados por órgano manifiestamente incompetente por razón de la materia o del territorio.",
+                                    "B. Un defecto de forma que no priva al acto de los requisitos indispensables para alcanzar su fin ni produce indefensión.",
+                                    "C. Los dictados por órgano incompetente por razón de la jerarquía.",
+                                    "D. Una actuación administrativa realizada fuera del tiempo establecido cuando no lo imponga la naturaleza del término o plazo."
+                        ],
+                        "correcta": 0,
+                        "explicacion": "El artículo 47.1.b) sanciona con nulidad absoluta los actos dictados por órgano manifiestamente incompetente por razón de la MATERIA o del TERRITORIO. Por el contrario, la incompetencia jerárquica constituye un vicio de anulabilidad (art. 48) susceptible de convalidación por el órgano competente cuando sea superior jerárquico del que dictó el acto viciado (art. 52.3). Esta distinción (materia/territorio = nulidad; jerarquía = anulabilidad convalidable) es una de las preguntas más repetidas en los exámenes de Derecho Administrativo."
+            },
+            {
+                        "id": 2,
+                        "articulo": "Artículo 47.1 Ley 39/2015 (Catálogo de causas de nulidad absoluta)",
+                        "pregunta": "2. Señale cuál de las siguientes opciones recoge causas tasadas de nulidad de pleno derecho de los actos administrativos según el artículo 47.1 de la Ley 39/2015:",
+                        "opciones": [
+                                    "A. Los actos favorables dictados por órgano competente siguiendo todos los trámites legales.",
+                                    "B. Los que lesionen los derechos y libertades susceptibles de amparo constitucional, los que tengan un contenido imposible, los que sean constitutivos de infracción penal o se dicten como consecuencia de ésta, y los dictados prescindiendo total y absolutamente del procedimiento legalmente establecido o de las normas que contienen las reglas esenciales para la formación de la voluntad de los órganos colegiados.",
+                                    "C. Cualquier infracción leve del ordenamiento jurídico que cause una mera molestia administrativa sin indefensión.",
+                                    "D. Las notificaciones cursadas el undécimo día hábil tras dictarse la resolución."
+                        ],
+                        "correcta": 1,
+                        "explicacion": "El artículo 47.1 establece una lista cerrada (numerus clausus) de actos nulos de pleno derecho: a) lesión de derechos y libertades susceptibles de amparo constitucional (arts. 14 a 29 y 30.2 CE); b) incompetencia manifiesta por materia o territorio; c) contenido imposible; d) constitutivos de infracción penal o dictados como consecuencia de ésta; e) prescindir total y absolutamente del procedimiento legalmente establecido o de las reglas esenciales para la formación de la voluntad de los órganos colegiados; f) actos expresos o presuntos contrarios al ordenamiento por los que se adquieren facultades o derechos careciendo de los requisitos esenciales para su adquisición; y g) cualquier otro que se establezca expresamente en una disposición con rango de Ley."
+            },
+            {
+                        "id": 3,
+                        "articulo": "Artículo 47.2 Ley 39/2015 (Nulidad de las disposiciones administrativas)",
+                        "pregunta": "3. Según el artículo 47.2 de la Ley 39/2015, ¿cuál es la única categoría de invalidez prevista para las disposiciones administrativas (reglamentos) que vulneren la Constitución, las leyes u otras disposiciones administrativas de rango superior?",
+                        "opciones": [
+                                    "A. Serán meramente anulables y convalidables mediante circular interna.",
+                                    "B. Producirán únicamente una irregularidad no invalidante.",
+                                    "C. Serán plenamente válidas mientras no sean derogadas por el órgano que las aprobó.",
+                                    "D. Serán nulas de pleno derecho (al igual que las que regulen materias reservadas a la Ley y las que establezcan la retroactividad de disposiciones sancionadoras no favorables o restrictivas de derechos individuales)."
+                        ],
+                        "correcta": 3,
+                        "explicacion": "A diferencia de los actos administrativos (donde la regla general es la anulabilidad y la nulidad es la excepción tasada), en los reglamentos o disposiciones administrativas de carácter general la ilegalidad conlleva siempre la nulidad de pleno derecho (art. 47.2): vulneración de Constitución, leyes o normas superiores, regulación de materias reservadas a la Ley o establecimiento de retroactividad de disposiciones sancionadoras no favorables o restrictivas de derechos individuales (art. 9.3 CE)."
+            },
+            {
+                        "id": 4,
+                        "articulo": "Artículo 48.1 y 48.2 Ley 39/2015 (Anulabilidad y defectos de forma)",
+                        "pregunta": "4. De acuerdo con el artículo 48 de la Ley 39/2015, ¿cuándo determinará la anulabilidad un defecto de forma en un acto administrativo?",
+                        "opciones": [
+                                    "A. En todos los casos sin excepción, pues todo defecto formal equivale a prescindir totalmente del procedimiento.",
+                                    "B. Únicamente cuando el acto carezca de los requisitos formales indispensables para alcanzar su fin o dé lugar a la indefensión de los interesados.",
+                                    "C. Siempre que exista cualquier error tipográfico o de numeración en la cabecera del documento.",
+                                    "D. Nunca un defecto de forma puede provocar la anulabilidad de un acto administrativo."
+                        ],
+                        "correcta": 1,
+                        "explicacion": "El artículo 48 diferencia tres grados en la teoría de los vicios: 1) la anulabilidad general por cualquier infracción del ordenamiento jurídico, incluso la desviación de poder (art. 48.1); 2) la anulabilidad por defecto de forma solo cuando el acto carezca de los requisitos formales indispensables para alcanzar su fin o produzca indefensión (art. 48.2 —de lo contrario es mera irregularidad no invalidante—); y 3) las actuaciones fuera de tiempo (art. 48.3), que solo implican anulabilidad cuando así lo imponga la naturaleza del término o plazo."
+            },
+            {
+                        "id": 5,
+                        "articulo": "Diferencias estructurales entre nulidad de pleno derecho y anulabilidad",
+                        "pregunta": "5. ¿Cuál de las siguientes afirmaciones refleja correctamente una diferencia jurídica esencial entre la nulidad de pleno derecho (artículo 47) y la anulabilidad (artículo 48) en la Ley 39/2015?",
+                        "opciones": [
+                                    "A. La anulabilidad es imprescriptible y nunca puede ser convalidada, mientras que la nulidad de pleno derecho prescribe a los diez días.",
+                                    "B. Tanto la nulidad absoluta como la anulabilidad requieren exactamente los mismos trámites de revisión de oficio sin dictamen consultivo.",
+                                    "C. La nulidad de pleno derecho solo afecta a actos favorables y la anulabilidad solo a actos de gravamen.",
+                                    "D. La nulidad de pleno derecho tiene carácter tasado, produce efectos ex tunc (desde el momento en que se dictó el acto), es insubsanable (no admite convalidación) y la acción de revisión de oficio no está sujeta a plazo de prescripción; mientras que la anulabilidad es la regla general, produce efectos ex nunc, admite convalidación y queda sanada si no se impugna en plazo."
+                        ],
+                        "correcta": 3,
+                        "explicacion": "Dominar el cuadro comparativo entre nulidad radical (art. 47) y anulabilidad (art. 48) permite resolver múltiples variantes de examen: la nulidad es excepcional (supuestos tasados), imprescriptible, insubsanable (no convalidable), apreciable de oficio y con efectos retroactivos (ex tunc); la anulabilidad es residual (cualquier otra infracción), convalidable (art. 52), sometida a plazos preclusivos de recurso y con efectos hacia el futuro (ex nunc)."
+            },
+            {
+                        "id": 6,
+                        "articulo": "Artículo 49 Ley 39/2015 (Límites a la extensión de la nulidad o anulabilidad)",
+                        "pregunta": "6. Conforme al principio de incomunicación de la invalidez recogido en el artículo 49 de la Ley 39/2015, ¿qué efectos produce la nulidad o anulabilidad de un acto respecto de los sucesivos en el procedimiento?",
+                        "opciones": [
+                                    "A. La nulidad o anulabilidad de un acto no implicará la de los sucesivos en el procedimiento que sean independientes del primero, y la nulidad o anulabilidad en parte del acto administrativo no implicará la de las partes del mismo independientes de aquélla, salvo que la parte viciada sea de tal importancia que sin ella el acto administrativo no hubiera sido dictado.",
+                                    "B. La invalidez parcial de una cláusula secundaria invalida siempre la totalidad del acto aunque el resto sea plenamente autónomo.",
+                                    "C. La invalidez de cualquier acto anula automáticamente todos los actos anteriores y posteriores del expediente aunque sean completamente independientes.",
+                                    "D. Los actos independientes del acto anulado deben repetirse obligatoriamente por duplicado."
+                        ],
+                        "correcta": 0,
+                        "explicacion": "El artículo 49 consagra el principio de conservación y economía procesal en dos vertientes: 1) incomunicación sucesiva (la invalidez de un acto no contagia a los posteriores independientes); y 2) invalidez parcial (la invalidez de una parte del acto no afecta a las partes independientes, salvo que la parte viciada sea tan esencial que sin ella el acto no se habría dictado)."
+            },
+            {
+                        "id": 7,
+                        "articulo": "Artículo 50 Ley 39/2015 (Conversión de actos viciados)",
+                        "pregunta": "7. Según el artículo 50 de la Ley 39/2015, ¿en qué consiste la conversión de actos viciados?",
+                        "opciones": [
+                                    "A. En transformar un acto nulo de pleno derecho en un acto plenamente válido del mismo tipo mediante una simple diligencia de archivo.",
+                                    "B. En sustituir una multa pecuniaria por una sanción disciplinaria de separación del servicio.",
+                                    "C. En que los actos nulos o anulables que, sin embargo, contengan los elementos constitutivos de otro distinto producirán los efectos de éste.",
+                                    "D. En convertir un recurso de alzada presentado fuera de plazo en una demanda ante el Tribunal Supremo."
+                        ],
+                        "correcta": 2,
+                        "explicacion": "El artículo 50 regula la conversión: un acto que es nulo o anulable como tal (por ejemplo, un nombramiento de funcionario de carrera viciado por falta de convocatoria pública, pero que reúne los requisitos de un nombramiento interino urgente) produce los efectos del otro acto distinto cuyos elementos constitutivos sí contiene. Fíjate en que el precepto abarca expresamente tanto actos nulos como anulables."
+            },
+            {
+                        "id": 8,
+                        "articulo": "Artículo 51 Ley 39/2015 (Conservación de actos y trámites)",
+                        "pregunta": "8. De acuerdo con el artículo 51 de la Ley 39/2015, cuando un órgano declare la nulidad o anule las actuaciones, ¿qué deberá disponer respecto a los actos y trámites previos?",
+                        "opciones": [
+                                    "A. Dispondrá siempre la conservación de aquellos actos y trámites cuyo contenido se hubiera mantenido igual de no haberse cometido la infracción.",
+                                    "B. Declarará la caducidad inmediata de todos los derechos reconocidos a los interesados en otros expedientes.",
+                                    "C. Suspenderá toda tramitación administrativa en el organismo durante un año.",
+                                    "D. Ordenará destruir todos los informes y pruebas practicadas antes de la infracción, aunque su contenido hubiera sido idéntico."
+                        ],
+                        "correcta": 0,
+                        "explicacion": "El artículo 51 impone un mandato imperativo ('dispondrá siempre') al órgano que declare la nulidad o anule actuaciones: conservar todos los actos y trámites cuyo contenido no habría variado de no haberse producido el vicio (por ejemplo, informes técnicos o baremaciones previas a un defecto posterior en la notificación o en la composición de un órgano)."
+            },
+            {
+                        "id": 9,
+                        "articulo": "Artículo 52.1 y 52.2 Ley 39/2015 (Convalidación de actos anulables)",
+                        "pregunta": "9. Respecto a la convalidación regulada en el artículo 52 de la Ley 39/2015, ¿qué actos puede convalidar la Administración y desde qué momento produce efectos la convalidación?",
+                        "opciones": [
+                                    "A. La Administración puede convalidar libremente tanto los actos nulos de pleno derecho como los anulables mediante resolución verbal.",
+                                    "B. El acto de convalidación produce efectos siempre desde diez años antes de que se dictara el acto original.",
+                                    "C. La convalidación solo puede ser acordada por el Juzgado de lo Contencioso-Administrativo.",
+                                    "D. La Administración podrá convalidar los actos anulables, subsanando los vicios de que adolezcan, y el acto de convalidación producirá efecto desde su fecha, salvo lo dispuesto en el artículo 39.3 para la retroactividad de los actos administrativos."
+                        ],
+                        "correcta": 3,
+                        "explicacion": "El artículo 52.1 limita tajantemente la convalidación a los actos ANULABLES (los actos nulos de pleno derecho del art. 47 nunca son convalidables). En cuanto a su eficacia temporal (art. 52.2), el acto de convalidación produce efectos desde su fecha (ex nunc), salvo que concurran los requisitos excepcionales del artículo 39.3 para otorgar retroactividad."
+            },
+            {
+                        "id": 10,
+                        "articulo": "Artículo 52.3 y 52.4 Ley 39/2015 (Convalidación por incompetencia jerárquica o falta de autorización)",
+                        "pregunta": "10. Según los apartados 3 y 4 del artículo 52 de la Ley 39/2015, ¿quién debe realizar la convalidación cuando el vicio consistiera en incompetencia no determinante de nulidad o en la falta de alguna autorización?",
+                        "opciones": [
+                                    "A. Si falta una autorización previa, el acto queda automáticamente convalidado por el transcurso de cinco días sin intervención de nadie.",
+                                    "B. Si el vicio consiste en incompetencia jerárquica, la convalidación debe realizarla el órgano inferior al que dictó el acto viciado.",
+                                    "C. Si el vicio consistiera en incompetencia no determinante de nulidad, la convalidación podrá realizarse por el órgano competente cuando sea superior jerárquico del que dictó el acto viciado; si el vicio consistiese en la falta de alguna autorización, podrá ser convalidado el acto mediante el otorgamiento de la misma por el órgano competente.",
+                                    "D. La incompetencia jerárquica nunca admite convalidación por el superior jerárquico."
+                        ],
+                        "correcta": 2,
+                        "explicacion": "El artículo 52.3 y 52.4 cierra la regulación de la convalidación detallando sus dos supuestos típicos: 1) incompetencia jerárquica (incompetencia no determinante de nulidad): convalida el órgano competente cuando sea superior jerárquico del que dictó el acto viciado; y 2) falta de autorización: se convalida mediante el otorgamiento posterior de dicha autorización por el órgano competente para concederla."
+            }
+];
+
+        let idx = 0, hits = 0, misses = 0, selected = null, answered = false;
+
+        function render() {
+            const q = questions[idx];
+            document.getElementById("q-counter").textContent = "Pregunta " + (idx + 1) + " de " + questions.length;
+            document.getElementById("progress").style.width = (((idx + 1) / questions.length) * 100) + "%";
+            document.getElementById("article-badge").textContent = q.articulo;
+            document.getElementById("question-text").textContent = q.pregunta;
+
+            const container = document.getElementById("options-container");
+            container.innerHTML = "";
+
+            q.opciones.forEach(function (opt, i) {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "option-btn";
+                btn.textContent = opt;
+                btn.onclick = function () {
+                    if (!answered) {
+                        selected = i;
+                        document.getElementById("alert-box").style.display = "none";
+                        Array.from(container.children).forEach(function (el) { el.classList.remove("selected"); });
+                        btn.classList.add("selected");
+                    }
+                };
+                container.appendChild(btn);
+            });
+
+            document.getElementById("feedback").className = "feedback-box";
+            document.getElementById("alert-box").style.display = "none";
+            document.getElementById("action-btn").textContent = "Comprobar";
+            answered = false;
+            selected = null;
+        }
+
+        function handleBtn() {
+            const q = questions[idx];
+            const alertBox = document.getElementById("alert-box");
+
+            if (!answered) {
+                if (selected === null) { alertBox.style.display = "block"; return; }
+                alertBox.style.display = "none";
+                answered = true;
+
+                const buttons = Array.from(document.getElementById("options-container").children);
+                const isCorrect = selected === q.correcta;
+
+                buttons.forEach(function (b) { b.disabled = true; });
+                buttons[q.correcta].classList.add("correct");
+                if (!isCorrect) buttons[selected].classList.add("incorrect");
+
+                if (isCorrect) hits++; else misses++;
+                document.getElementById("hits").textContent = hits;
+                document.getElementById("misses").textContent = misses;
+
+                const fb = document.getElementById("feedback");
+                fb.className = "feedback-box visible " + (isCorrect ? "ok" : "fail");
+                document.getElementById("feedback-status").textContent = isCorrect ? "¡Respuesta correcta!" : "Respuesta incorrecta.";
+                document.getElementById("feedback-correct").textContent = "Respuesta correcta: " + q.opciones[q.correcta];
+                document.getElementById("feedback-text").textContent = q.explicacion;
+
+                document.getElementById("action-btn").textContent =
+                    idx === questions.length - 1 ? "Ver resultados finales" : "Siguiente pregunta";
+            } else if (idx < questions.length - 1) {
+                idx++;
+                render();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            const pct = Math.round((hits / questions.length) * 100);
+            const container = document.getElementById("quiz-container");
+            container.innerHTML = "";
+
+            const wrapper = document.createElement("div");
+            wrapper.className = "results-screen";
+            wrapper.innerHTML =
+                '<h2>¡Cuestionario finalizado!</h2>' +
+                '<div class="stats-grid">' +
+                    '<div class="stat-card"><div class="stat-label">Aciertos</div><div class="stat-value hits">' + hits + '</div></div>' +
+                    '<div class="stat-card"><div class="stat-label">Fallos</div><div class="stat-value misses">' + misses + '</div></div>' +
+                    '<div class="stat-card"><div class="stat-label">Porcentaje de acierto</div><div class="stat-value ' + (pct >= 50 ? 'pct-pass' : 'pct-fail') + '">' + pct + '%</div></div>' +
+                '</div>' +
+                '<button type="button" class="action-btn" onclick="location.reload()">Reiniciar cuestionario</button>';
+
+            container.appendChild(wrapper);
+        }
+
+        render();
+    </script>
+</body>
+</html>
