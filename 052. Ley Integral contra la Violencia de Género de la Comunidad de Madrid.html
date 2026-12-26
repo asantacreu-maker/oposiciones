@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Interactivo - Ley 5/2005, Integral contra la Violencia de Género de la Comunidad de Madrid</title>
+    <style>
+        :root {
+            --bg-body: #f1f5f9;
+            --bg-card: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --primary: #1d4ed8;
+            --primary-hover: #1e40af;
+            --primary-light: #eff6ff;
+            --border: #e2e8f0;
+            --correct-bg: #dcfce7;
+            --correct-border: #16a34a;
+            --correct-text: #14532d;
+            --incorrect-bg: #fee2e2;
+            --incorrect-border: #dc2626;
+            --incorrect-text: #7f1d1d;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            min-height: 100vh;
+            padding: 2rem 1rem;
+            line-height: 1.6;
+        }
+        .container { max-width: 820px; margin: 0 auto; }
+        .header-banner { text-align: center; margin-bottom: 1.5rem; }
+        .header-banner h1 { font-size: 1.5rem; font-weight: 700; color: #0f172a; }
+        .header-banner p { font-size: 0.92rem; color: var(--text-muted); margin-top: 0.25rem; }
+        .card {
+            background: var(--bg-card);
+            border-radius: 14px;
+            box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 10px -6px rgba(15, 23, 42, 0.05);
+            padding: 2rem;
+            border: 1px solid var(--border);
+        }
+        .status-bar {
+            display: flex; justify-content: space-between; align-items: center;
+            flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1rem; font-size: 0.92rem;
+        }
+        .q-counter { font-weight: 600; color: var(--text-muted); }
+        .scoreboard { display: flex; gap: 1.25rem; font-weight: 600; }
+        .score-hits { color: #15803d; }
+        .score-misses { color: #b91c1c; }
+        .progress-track {
+            width: 100%; height: 10px; background-color: #e2e8f0;
+            border-radius: 999px; overflow: hidden; margin-bottom: 1.75rem;
+        }
+        .progress-fill { height: 100%; width: 10%; background-color: var(--primary); transition: width 0.3s ease; }
+        .article-badge {
+            display: inline-block; background-color: #e0e7ff; color: #1e3a8a;
+            font-size: 0.78rem; font-weight: 700; padding: 0.25rem 0.65rem;
+            border-radius: 6px; margin-bottom: 0.75rem; letter-spacing: 0.02em; text-transform: uppercase;
+        }
+        .question-title { font-size: 1.2rem; font-weight: 700; color: #0f172a; margin-bottom: 1.5rem; line-height: 1.5; }
+        .options-list { display: flex; flex-direction: column; gap: 0.85rem; margin-bottom: 1.5rem; }
+        .option-btn {
+            width: 100%; text-align: left; padding: 1rem 1.15rem; background: #ffffff;
+            border: 2px solid var(--border); border-radius: 10px; font-size: 1rem;
+            color: var(--text-main); cursor: pointer; transition: all 0.18s ease; font-family: inherit; line-height: 1.45;
+        }
+        .option-btn:hover:not(:disabled) { border-color: #93c5fd; background-color: #f8fafc; }
+        .option-btn.selected { border-color: var(--primary); background-color: var(--primary-light); font-weight: 600; }
+        .option-btn.correct { background-color: var(--correct-bg) !important; border-color: var(--correct-border) !important; color: var(--correct-text) !important; font-weight: 600; }
+        .option-btn.incorrect { background-color: var(--incorrect-bg) !important; border-color: var(--incorrect-border) !important; color: var(--incorrect-text) !important; }
+        .option-btn:disabled { cursor: default; }
+        .feedback-box {
+            display: none; margin-top: 1.5rem; padding: 1.25rem 1.35rem;
+            border-radius: 10px; border-left: 5px solid; font-size: 0.97rem;
+        }
+        .feedback-box.visible { display: block; }
+        .feedback-box.ok { background-color: #f0fdf4; border-left-color: #16a34a; color: #14532d; }
+        .feedback-box.fail { background-color: #fef2f2; border-left-color: #dc2626; color: #7f1d1d; }
+        .feedback-header { font-size: 1.05rem; font-weight: 700; margin-bottom: 0.5rem; display: block; }
+        .feedback-correct-answer { font-weight: 600; margin-bottom: 0.65rem; display: block; color: #0f172a; }
+        .feedback-explanation { color: #1e293b; line-height: 1.65; text-align: justify; }
+        .action-btn {
+            width: 100%; margin-top: 1.5rem; padding: 0.95rem 1.5rem;
+            background-color: var(--primary); color: #ffffff; border: none;
+            border-radius: 10px; font-size: 1.05rem; font-weight: 700;
+            cursor: pointer; transition: background-color 0.2s ease; font-family: inherit;
+        }
+        .action-btn:hover { background-color: var(--primary-hover); }
+        .alert-msg {
+            display: none; margin-top: 1rem; padding: 0.75rem 1rem;
+            background-color: #fef3c7; border: 1px solid #f59e0b; color: #92400e;
+            border-radius: 8px; font-size: 0.92rem; font-weight: 600; text-align: center;
+        }
+        .results-screen { text-align: center; padding: 1rem 0.5rem; }
+        .results-screen h2 { font-size: 1.75rem; color: #0f172a; margin-bottom: 1.5rem; }
+        .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 2rem; }
+        .stat-card { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 1.25rem 0.75rem; }
+        .stat-label { font-size: 0.85rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; margin-bottom: 0.4rem; }
+        .stat-value { font-size: 2rem; font-weight: 800; }
+        .stat-value.hits { color: #16a34a; }
+        .stat-value.misses { color: #dc2626; }
+        .stat-value.pct-pass { color: #1d4ed8; }
+        .stat-value.pct-fail { color: #dc2626; }
+        @media (max-width: 600px) { .card { padding: 1.35rem; } .stats-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header-banner">
+            <h1>Ley Integral contra la Violencia de Género de la Comunidad de Madrid</h1>
+        </div>
+
+        <div id="quiz-container" class="card">
+            <div class="status-bar">
+                <span id="q-counter" class="q-counter">Pregunta 1 de 10</span>
+                <div class="scoreboard">
+                    <span class="score-hits">Aciertos: <span id="hits">0</span></span>
+                    <span class="score-misses">Fallos: <span id="misses">0</span></span>
+                </div>
+            </div>
+
+            <div class="progress-track">
+                <div id="progress" class="progress-fill"></div>
+            </div>
+
+            <span id="article-badge" class="article-badge">Artículos 1 y 2 Ley 5/2005 (Objeto y Ámbito)</span>
+            <h2 id="question-text" class="question-title"></h2>
+
+            <div id="options-container" class="options-list"></div>
+
+            <div id="alert-box" class="alert-msg">Por favor, selecciona una de las cuatro opciones antes de comprobar.</div>
+
+            <div id="feedback" class="feedback-box">
+                <span id="feedback-status" class="feedback-header"></span>
+                <span id="feedback-correct" class="feedback-correct-answer"></span>
+                <p id="feedback-text" class="feedback-explanation"></p>
+            </div>
+
+            <button id="action-btn" type="button" class="action-btn" onclick="handleBtn()">Comprobar</button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                        "id": 1,
+                        "articulo": "Artículos 1 y 2 Ley 5/2005 (Objeto y Ámbito)",
+                        "pregunta": "1. Según la Ley 5/2005, de 20 de diciembre, Integral contra la Violencia de Género de la Comunidad de Madrid, ¿cuál es su objeto principal y a quiénes protege?",
+                        "opciones": [
+                                    "A. Regular exclusivamente los delitos de violencia doméstica cometidos entre compañeros de trabajo sin vínculo afectivo ni de pareja.",
+                                    "B. Limitar la protección a las mujeres empadronadas en Madrid capital durante al menos cinco años.",
+                                    "C. Sustituir el Código Penal en la tipificación de penas de prisión para los agresores en la Comunidad de Madrid.",
+                                    "D. Establecer medidas integrales de sensibilización, prevención, detección, protección, asistencia y recuperación frente a la violencia de género ejercida contra las mujeres en el ámbito de la Comunidad de Madrid, con independencia de su nacionalidad, origen o situación administrativa."
+                        ],
+                        "correcta": 3,
+                        "explicacion": "La Ley 5/2005 articula una respuesta integral y multidisciplinar en el ámbito competencial autonómico (sensibilización, prevención, atención social, sanitaria, jurídica, laboral y económica). No sustituye al Derecho penal estatal —competencia exclusiva del Estado—, sino que actúa en el plano preventivo, asistencial y de coordinación institucional. En oposiciones es habitual descartar opciones que restringen el amparo por empadronamiento o nacionalidad."
+            },
+            {
+                        "id": 2,
+                        "articulo": "Artículo 3 Ley 5/2005 (Concepto de Violencia de Género)",
+                        "pregunta": "2. En el marco de la Ley 5/2005, ¿cómo se caracteriza la violencia de género?",
+                        "opciones": [
+                                    "A. Como una manifestación de la discriminación, la situación de desigualdad y las relaciones de poder de los hombres sobre las mujeres, que incluye actos de violencia física, psicológica, sexual o económica, tanto en el ámbito de la pareja o expareja como en otros supuestos contemplados por la ley.",
+                                    "B. Únicamente como las agresiones físicas graves que requieren parte de lesiones con ingreso hospitalario.",
+                                    "C. Como un fenómeno limitado exclusivamente a la violencia económica dentro del matrimonio.",
+                                    "D. Como cualquier conflicto vecinal o laboral simétrico sin componente de desigualdad estructural."
+                        ],
+                        "correcta": 0,
+                        "explicacion": "La definición legal supera la visión estrictamente física o penal: abarca la violencia psicológica, ambiental, sexual y económica, entendida como expresión de asimetría y dominación. Para perfiles de oposiciones del SERMAS, este enfoque es clave porque la detección temprana en centros sanitarios y servicios sociales depende de identificar indicadores no solo físicos."
+            },
+            {
+                        "id": 3,
+                        "articulo": "Principios Rectores (Ley 5/2005)",
+                        "pregunta": "3. ¿Cuál de los siguientes principios rectores rige la actuación de las Administraciones Públicas de la Comunidad de Madrid conforme a la Ley 5/2005?",
+                        "opciones": [
+                                    "A. La subordinación de la protección de la mujer a la conciliación obligatoria con el agresor.",
+                                    "B. La fragmentación de expedientes entre sanidad, servicios sociales y empleo para evitar el intercambio de información.",
+                                    "C. La transversalidad de las políticas, la coordinación interinstitucional, la atención integral y personalizada, la confidencialidad y el empoderamiento y recuperación de las mujeres.",
+                                    "D. La publicidad de la identidad y domicilio de las víctimas para fomentar la transparencia ciudadana."
+                        ],
+                        "correcta": 2,
+                        "explicacion": "Una intervención integral exige que las distintas redes (sanitaria, social, policial, judicial y de empleo) actúen de forma coordinada bajo un criterio común. Al mismo tiempo, la seguridad y la intimidad de la mujer son límites absolutos: la confidencialidad y protección de datos sensibles prevalecen frente a cualquier difusión no autorizada."
+            },
+            {
+                        "id": 4,
+                        "articulo": "Atención Sanitaria y Detección Precoz",
+                        "pregunta": "4. En el ámbito sanitario (especialmente relevante para el SERMAS), ¿qué función resulta esencial en el abordaje de la violencia de género según la Ley 5/2005?",
+                        "opciones": [
+                                    "A. La exigencia de denuncia policial previa como requisito indispensable para prestar asistencia médica o psicológica.",
+                                    "B. La derivación automática de todo caso a consultas privadas sin registro ni coordinación con los servicios sociales.",
+                                    "C. La eliminación de la historia clínica específica para impedir cualquier seguimiento asistencial.",
+                                    "D. La prevención, detección precoz, atención multidisciplinar, protocolización de actuaciones, formación continuada de los profesionales y custodia confidencial de la información clínica."
+                        ],
+                        "correcta": 3,
+                        "explicacion": "Los centros de salud, hospitales y servicios de urgencias son often el primer punto de contacto de muchas mujeres. La ley refuerza los protocolos de actuación, la capacitación del personal y el respeto a la intimidad, recordando que la asistencia sanitaria no puede condicionarse a la interposición previa de denuncia. Desde la óptica TIC del SERMAS, ello exige controles estrictos de acceso, trazabilidad y seguridad en los sistemas clínicos."
+            },
+            {
+                        "id": 5,
+                        "articulo": "Derechos de las Mujeres Víctimas (Información y Asistencia)",
+                        "pregunta": "5. Respecto al derecho a la información y asistencia reconocido por la Ley 5/2005, ¿qué garantía debe ofrecerse a las mujeres víctimas de violencia de género?",
+                        "opciones": [
+                                    "A. Información clara, accesible, comprensible y adaptada (incluyendo idiomas, discapacidad o situaciones de vulnerabilidad) sobre sus derechos, recursos disponibles y procedimientos de protección.",
+                                    "B. Información restringida únicamente a trámites judiciales complejos, sin orientación sobre ayudas sociales o alojamiento.",
+                                    "C. Cobro de tasas administrativas por la expedición de certificados de atención inicial.",
+                                    "D. Comunicación obligatoria del inicio de la ayuda a la familia extensa del agresor."
+                        ],
+                        "correcta": 0,
+                        "explicacion": "El acceso efectivo a los derechos exige eliminar barreras cognitivas, idiomáticas o de accesibilidad. La Ley 5/2005 pone el acento en la proximidad y comprensibilidad de la información, así como en la gratuidad y agilidad de los apoyos iniciales."
+            },
+            {
+                        "id": 6,
+                        "articulo": "Protección de los Hijos e Hijas y Entorno Familiar",
+                        "pregunta": "6. ¿Cómo contempla la Ley 5/2005 la situación de los hijos, hijas y personas dependientes a cargo de la mujer víctima de violencia de género?",
+                        "opciones": [
+                                    "A. Como víctimas directas o indirectas que requieren medidas específicas de protección, atención psicológica, educativa y sociofamiliar integradas en el plan de intervención.",
+                                    "B. Como destinatarios de ayudas condicionadas a la renuncia de la madre a cualquier recurso de acogida.",
+                                    "C. Como meros testigos sin derecho a acompañamiento ni valoración de su interés superior.",
+                                    "D. Como sujetos excluidos de las medidas de apoyo autonómicas, salvo que alcancen la mayoría de edad."
+                        ],
+                        "correcta": 0,
+                        "explicacion": "La violencia de género impacta gravemente en el entorno familiar, en especial en menores y personas dependientes. Las políticas integrales incorporan su protección y atención especializada, atendiendo al interés superior del menor y a la continuidad educativa y sanitaria."
+            },
+            {
+                        "id": 7,
+                        "articulo": "Medidas Laborales y de Empleo Público",
+                        "pregunta": "7. En materia laboral y de acceso al empleo, ¿qué tipo de medidas promueve la Ley 5/2005 para favorecer la autonomía de las mujeres víctimas de violencia de género?",
+                        "opciones": [
+                                    "A. La extinción automática del contrato de trabajo o la pérdida de destino sin reserva de puesto.",
+                                    "B. La exclusión de las convocatorias de formación pública para no alterar los cupos ordinarios.",
+                                    "C. La prohibición de acogerse a reducciones de jornada o cambios de turno por motivos de seguridad.",
+                                    "D. Programas de inserción sociolaboral, itinerarios personalizados, incentivos y garantías de estabilidad, movilidad o adaptación de jornada en los términos previstos por la normativa aplicable."
+                        ],
+                        "correcta": 3,
+                        "explicacion": "La independencia económica es un factor decisivo para salir de una situación de violencia. La Ley 5/2005 articula herramientas de empleabilidad y coordinación con las normas laborales y de función pública para proteger el puesto, facilitar la movilidad geográfica o funcional cuando sea precisa y evitar perjuicios profesionales."
+            },
+            {
+                        "id": 8,
+                        "articulo": "Recursos de Acogida y Atención Integral",
+                        "pregunta": "8. ¿Qué característica define el sistema de recursos de atención y acogida previsto en la Ley 5/2005?",
+                        "opciones": [
+                                    "A. La existencia de un único centro residencial centralizado sin diferenciación de perfiles ni urgencia.",
+                                    "B. Su carácter escalonado, especializado y coordinado —desde puntos de información y centros de emergencia hasta casas de acogida y pisos tutelados—, garantizando la seguridad y el acompañamiento hacia la vida independiente.",
+                                    "C. La gestión exclusivamente privada sin supervisión ni concertación administrativa.",
+                                    "D. La obligatoriedad de permanecer en centros cerrados de carácter punitivo."
+                        ],
+                        "correcta": 1,
+                        "explicacion": "La respuesta residencial y asistencial debe adaptarse al nivel de riesgo y al momento del proceso de recuperación. Por ello se combinan dispositivos de urgencia/emergencia, acogida temporal y apoyos para la autonomía, manteniendo siempre la titularidad o supervisión pública."
+            },
+            {
+                        "id": 9,
+                        "articulo": "Sensibilización, Educación y Medios de Comunicación",
+                        "pregunta": "9. En el eje de prevención y sensibilización, ¿qué responsabilidad se proyecta sobre el sistema educativo y los medios de comunicación en la Ley 5/2005?",
+                        "opciones": [
+                                    "A. Autorizar la difusión de imágenes o datos que permitan identificar a las víctimas siempre que aumente la audiencia.",
+                                    "B. Promover la coeducación, la resolución pacífica de conflictos y un tratamiento comunicativo respetuoso que evite estereotipos sexistas, el sensacionalismo o la revictimización.",
+                                    "C. Limitar la prevención a campañas puntuales de un día al año sin presencia en currículos ni guías de estilo.",
+                                    "D. Excluir a los jóvenes y adolescentes de las acciones preventivas por considerarlas competencia exclusiva de servicios sociales."
+                        ],
+                        "correcta": 1,
+                        "explicacion": "La erradicación estructural requiere actuar sobre las causas culturales. Tanto la educación en igualdad como la deontología informativa son piezas clave para prevenir conductas machistas y evitar la revictimización secundaria."
+            },
+            {
+                        "id": 10,
+                        "articulo": "Coordinación Institucional, Observatorio y Evaluación",
+                        "pregunta": "10. ¿Qué instrumentos institucionales refuerzan la eficacia y el seguimiento de la Ley 5/2005 en la Comunidad de Madrid?",
+                        "opciones": [
+                                    "A. La suspensión de la coordinación con las corporaciones locales en materia de servicios sociales de proximidad.",
+                                    "B. La delegación plena del seguimiento en entidades mercantiles sin deber de rendir cuentas ante la Asamblea.",
+                                    "C. Órganos de coordinación interadministrativa, planes y estrategias integrales, sistemas de recogida de datos y mecanismos de seguimiento y evaluación de políticas públicas.",
+                                    "D. La ausencia de memorias anuales para evitar comparaciones entre municipios o consejerías."
+                        ],
+                        "correcta": 2,
+                        "explicacion": "Una ley integral necesita gobernanza y métricas: coordinación entre Comunidad de Madrid, ayuntamientos, judicatura, fuerzas de seguridad y entidades sociales, junto con registros fiables y evaluación periódica que permitan corregir disfunciones."
+            }
+];
+
+        let idx = 0, hits = 0, misses = 0, selected = null, answered = false;
+
+        function render() {
+            const q = questions[idx];
+            document.getElementById("q-counter").textContent = "Pregunta " + (idx + 1) + " de " + questions.length;
+            document.getElementById("progress").style.width = (((idx + 1) / questions.length) * 100) + "%";
+            document.getElementById("article-badge").textContent = q.articulo;
+            document.getElementById("question-text").textContent = q.pregunta;
+
+            const container = document.getElementById("options-container");
+            container.innerHTML = "";
+
+            q.opciones.forEach(function (opt, i) {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "option-btn";
+                btn.textContent = opt;
+                btn.onclick = function () {
+                    if (!answered) {
+                        selected = i;
+                        document.getElementById("alert-box").style.display = "none";
+                        Array.from(container.children).forEach(function (el) { el.classList.remove("selected"); });
+                        btn.classList.add("selected");
+                    }
+                };
+                container.appendChild(btn);
+            });
+
+            document.getElementById("feedback").className = "feedback-box";
+            document.getElementById("alert-box").style.display = "none";
+            document.getElementById("action-btn").textContent = "Comprobar";
+            answered = false;
+            selected = null;
+        }
+
+        function handleBtn() {
+            const q = questions[idx];
+            const alertBox = document.getElementById("alert-box");
+
+            if (!answered) {
+                if (selected === null) { alertBox.style.display = "block"; return; }
+                alertBox.style.display = "none";
+                answered = true;
+
+                const buttons = Array.from(document.getElementById("options-container").children);
+                const isCorrect = selected === q.correcta;
+
+                buttons.forEach(function (b) { b.disabled = true; });
+                buttons[q.correcta].classList.add("correct");
+                if (!isCorrect) buttons[selected].classList.add("incorrect");
+
+                if (isCorrect) hits++; else misses++;
+                document.getElementById("hits").textContent = hits;
+                document.getElementById("misses").textContent = misses;
+
+                const fb = document.getElementById("feedback");
+                fb.className = "feedback-box visible " + (isCorrect ? "ok" : "fail");
+                document.getElementById("feedback-status").textContent = isCorrect ? "¡Respuesta correcta!" : "Respuesta incorrecta.";
+                document.getElementById("feedback-correct").textContent = "Respuesta correcta: " + q.opciones[q.correcta];
+                document.getElementById("feedback-text").textContent = q.explicacion;
+
+                document.getElementById("action-btn").textContent =
+                    idx === questions.length - 1 ? "Ver resultados finales" : "Siguiente pregunta";
+            } else if (idx < questions.length - 1) {
+                idx++;
+                render();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            const pct = Math.round((hits / questions.length) * 100);
+            const container = document.getElementById("quiz-container");
+            container.innerHTML = "";
+
+            const wrapper = document.createElement("div");
+            wrapper.className = "results-screen";
+            wrapper.innerHTML =
+                '<h2>¡Cuestionario finalizado!</h2>' +
+                '<div class="stats-grid">' +
+                    '<div class="stat-card"><div class="stat-label">Aciertos</div><div class="stat-value hits">' + hits + '</div></div>' +
+                    '<div class="stat-card"><div class="stat-label">Fallos</div><div class="stat-value misses">' + misses + '</div></div>' +
+                    '<div class="stat-card"><div class="stat-label">Porcentaje de acierto</div><div class="stat-value ' + (pct >= 50 ? 'pct-pass' : 'pct-fail') + '">' + pct + '%</div></div>' +
+                '</div>' +
+                '<button type="button" class="action-btn" onclick="location.reload()">Reiniciar cuestionario</button>';
+
+            container.appendChild(wrapper);
+        }
+
+        render();
+    </script>
+</body>
+</html>
