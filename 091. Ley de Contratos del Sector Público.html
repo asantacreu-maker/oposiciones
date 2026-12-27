@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Test Interactivo LCSP (Ley 9/2017) - SERMAS Tema 9</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --primary: #0f4c81;
+      --primary-dark: #093256;
+      --accent: #1d70b8;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #d1d5db;
+      --ok-bg: #ecfdf5;
+      --ok-border: #10b981;
+      --ok-text: #065f46;
+      --err-bg: #fef2f2;
+      --err-border: #ef4444;
+      --err-text: #991b1b;
+      --info-bg: #f0f9ff;
+      --info-border: #0284c7;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, Cantarell, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #fff;
+      padding: 1.75rem 1.25rem;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 0 1rem;
+    }
+
+    header h1 {
+      margin: 0 0 0.35rem 0;
+      font-size: 1.55rem;
+      font-weight: 700;
+    }
+
+    header p {
+      margin: 0;
+      color: #dbeafe;
+      font-size: 0.98rem;
+    }
+
+    main {
+      padding: 1.5rem 0 3rem 0;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+    }
+
+    .meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.25rem;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    .progress-wrap {
+      width: 100%;
+      height: 10px;
+      background: #e5e7eb;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 1.5rem;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.3s ease;
+    }
+
+    .q-tag {
+      display: inline-block;
+      background: #e0f2fe;
+      color: var(--primary-dark);
+      font-weight: 600;
+      font-size: 0.82rem;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      margin-bottom: 0.6rem;
+    }
+
+    .q-text {
+      font-size: 1.15rem;
+      font-weight: 650;
+      margin: 0 0 1.15rem 0;
+      color: #111827;
+    }
+
+    .options {
+      display: grid;
+      gap: 0.7rem;
+    }
+
+    .option-btn {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      width: 100%;
+      text-align: left;
+      background: #fff;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 0.9rem 1rem;
+      font-size: 0.98rem;
+      color: var(--text);
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease, transform 0.08s ease;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: #f8fafc;
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    .opt-letter {
+      flex: 0 0 auto;
+      width: 1.8rem;
+      height: 1.8rem;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 0.88rem;
+      background: #eef2f7;
+      color: var(--primary-dark);
+    }
+
+    .option-btn.correct {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok-text);
+    }
+
+    .option-btn.correct .opt-letter {
+      background: var(--ok-border);
+      color: #fff;
+    }
+
+    .option-btn.incorrect {
+      background: var(--err-bg);
+      border-color: var(--err-border);
+      color: var(--err-text);
+    }
+
+    .option-btn.incorrect .opt-letter {
+      background: var(--err-border);
+      color: #fff;
+    }
+
+    .explanation-box {
+      margin-top: 1.35rem;
+      border-radius: 10px;
+      padding: 1.15rem 1.25rem;
+      border-left: 5px solid var(--info-border);
+      background: var(--info-bg);
+    }
+
+    .explanation-box.is-correct {
+      border-left-color: var(--ok-border);
+      background: var(--ok-bg);
+    }
+
+    .explanation-box.is-incorrect {
+      border-left-color: var(--err-border);
+      background: var(--err-bg);
+    }
+
+    .explanation-title {
+      font-weight: 700;
+      font-size: 1.03rem;
+      margin: 0 0 0.55rem 0;
+    }
+
+    .explanation-box p {
+      margin: 0 0 0.65rem 0;
+      font-size: 0.96rem;
+    }
+
+    .explanation-box p:last-child {
+      margin-bottom: 0;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 1.5rem;
+      padding-top: 1rem;
+      border-top: 1px solid #e5e7eb;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 0.72rem 1.25rem;
+      font-size: 0.96rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-dark);
+    }
+
+    .btn-secondary {
+      background: #e5e7eb;
+      color: #111827;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: #d1d5db;
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 1rem;
+      margin: 1.25rem 0 1.5rem 0;
+    }
+
+    .stat-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.1rem;
+      text-align: center;
+      background: #f9fafb;
+    }
+
+    .stat-value {
+      font-size: 2rem;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+
+    .stat-label {
+      margin-top: 0.35rem;
+      font-size: 0.9rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .stat-ok .stat-value { color: var(--ok-text); }
+    .stat-err .stat-value { color: var(--err-text); }
+    .stat-pct .stat-value { color: var(--primary); }
+
+    .review-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem 1.15rem;
+      margin-bottom: 0.85rem;
+      background: #fff;
+    }
+
+    .review-item.ok { border-left: 5px solid var(--ok-border); }
+    .review-item.err { border-left: 5px solid var(--err-border); }
+
+    .review-q { font-weight: 650; margin-bottom: 0.35rem; }
+    .review-ans { font-size: 0.92rem; color: var(--muted); }
+
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <h1>Ley 9/2017, de Contratos del Sector Público</h1>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="quiz-panel" class="panel">
+      <div class="meta-bar">
+        <span id="q-counter">Pregunta 1 de 10</span>
+        <span id="live-score">Aciertos: 0 | Fallos: 0</span>
+      </div>
+      <div class="progress-wrap" aria-hidden="true">
+        <div id="progress-bar" class="progress-bar"></div>
+      </div>
+
+      <span id="q-topic" class="q-tag">Disposiciones generales</span>
+      <h2 id="q-text" class="q-text"></h2>
+
+      <div id="options" class="options" role="group" aria-label="Opciones de respuesta"></div>
+
+      <div id="explanation" class="explanation-box hidden" aria-live="polite"></div>
+
+      <div class="actions">
+        <button id="prev-btn" class="btn btn-secondary" type="button">Anterior</button>
+        <div style="display:flex; gap:0.6rem; flex-wrap:wrap;">
+          <button id="next-btn" class="btn btn-primary" type="button" disabled>Siguiente</button>
+          <button id="finish-btn" class="btn btn-primary hidden" type="button" disabled>Ver resultado final</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="results-panel" class="panel hidden">
+      <h2 style="margin-top:0;">Resultado final del cuestionario</h2>
+      <p id="result-message" style="color:var(--muted);"></p>
+
+      <div class="stats-grid">
+        <div class="stat-card stat-ok">
+          <div id="final-correct" class="stat-value">0</div>
+          <div class="stat-label">Respuestas acertadas</div>
+        </div>
+        <div class="stat-card stat-err">
+          <div id="final-incorrect" class="stat-value">0</div>
+          <div class="stat-label">Respuestas falladas</div>
+        </div>
+        <div class="stat-card stat-pct">
+          <div id="final-percent" class="stat-value">0%</div>
+          <div class="stat-label">Porcentaje de acierto</div>
+        </div>
+      </div>
+
+      <h3>Resumen por pregunta</h3>
+      <div id="review-list"></div>
+
+      <div class="actions">
+        <button id="restart-btn" class="btn btn-primary" type="button">Repetir cuestionario</button>
+        <button id="back-to-quiz-btn" class="btn btn-secondary" type="button">Volver a las preguntas</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const QUESTIONS = [
+      {
+        topic: "Art. 1 · Objeto y finalidad",
+        question: "De acuerdo con el artículo 1 de la Ley 9/2017, de 8 de noviembre, de Contratos del Sector Público (LCSP), ¿cuál de los siguientes aspectos NO forma parte de su objeto o finalidad explícita?",
+        options: [
+          "Regular la contratación del sector público para garantizar que se ajusta a los principios de libertad de acceso, publicidad, transparencia, no discriminación e igualdad de trato.",
+          "Sustituir el régimen de responsabilidad patrimonial de la Administración Pública regulado en la Ley 40/2015 por un sistema arbitral obligatorio en todos los contratos.",
+          "Asegurar una eficiente utilización de los fondos destinados a la realización de obras, adquisición de bienes y contratación de servicios.",
+          "Promover la contratación pública estratégica mediante la incorporación de consideraciones sociales, medioambientales, de innovación y de apoyo a las PYMES."
+        ],
+        answer: 1,
+        explanation: "La respuesta correcta es la B porque la LCSP no sustituye el régimen de responsabilidad patrimonial de la Administración ni impone un sistema arbitral obligatorio en todos los contratos. El artículo 1 de la LCSP delimita como objeto de la ley regular la contratación del sector público conforme a los principios de libertad de acceso a las licitaciones, publicidad y transparencia, no discriminación e igualdad de trato, así como asegurar una conexión eficiente con los objetivos de estabilidad presupuestaria y control del gasto. Además, incorpora expresamente la dimensión estratégica de la contratación (criterios sociales, medioambientales, de innovación y de desarrollo de las PYMES) y la exigencia de que, en toda contratación pública, se haga constar en el pliego la necesidad de cumplir los convenios sectoriales y territoriales aplicables. En los exámenes del SERMAS es habitual colar distractores que mezclan contratación con otras instituciones jurídico-administrativas para comprobar si se domina el perímetro material de la norma."
+      },
+      {
+        topic: "Art. 3 · Ámbito subjetivo",
+        question: "¿Cuál de las siguientes entidades forma parte del sector público a efectos de la LCSP, pero NO tiene la consideración de Administración Pública?",
+        options: [
+          "Las Diputaciones Forales y los Cabildos y Consejos Insulares.",
+          "La Administración General del Estado y las Administraciones de las Comunidades Autónomas.",
+          "Las Entidades que integran la Administración Local.",
+          "Las entidades públicas empresariales (EPE) y las fundaciones del sector público, sin perjuicio de su posible condición de poder adjudicador."
+        ],
+        answer: 3,
+        explanation: "La respuesta correcta es la D. El artículo 3 de la LCSP construye una arquitectura escalonada de ámbitos subjetivos que es uno de los mayores clásicos de oposición. En la base está el 'sector público' (art. 3.1); dentro de él, un subconjunto son los 'poderes adjudicadores' (art. 3.3); y dentro de estos últimos, solo determinados entes tienen la consideración de 'Administraciones Públicas' (art. 3.2). Las Administraciones territoriales (Estado, CC.AA., Entidades Locales, Diputaciones Forales, Cabildos/Consejos) sí son Administración Pública. En cambio, las entidades públicas empresariales, sociedades mercantiles públicas o fundaciones del sector público forman parte del sector público, pueden ser poderes adjudicadores si cumplen los requisitos funcionales del art. 3.3, pero NO son Administración Pública a efectos de la LCSP. Esta distinción condiciona el régimen jurídico del contrato (administrativo vs. privado) y las prerrogativas aplicables."
+      },
+      {
+        topic: "Art. 3.3 · Poderes adjudicadores",
+        question: "Para que una persona jurídica creada específicamente para satisfacer necesidades de interés general que no tengan carácter industrial o mercantil sea considerada 'poder adjudicador' según el artículo 3.3.d) de la LCSP, ¿qué requisito adicional debe concurrir?",
+        options: [
+          "Que esté adscrita orgánicamente a una Consejería de Sanidad y preste asistencia sanitaria directa.",
+          "Que uno o varios sujetos pertenecientes al sector público financien mayoritariamente su actividad, controlen su gestión o nombren a más de la mitad de los miembros de su órgano de administración, dirección o vigilancia.",
+          "Que el valor estimado de sus contratos supere en todo caso los umbrales de contratación armonizada.",
+          "Que su capital social sea íntegramente público y cotice en mercados regulados europeos."
+        ],
+        answer: 1,
+        explanation: "La respuesta correcta es la B. La LCSP recoge el concepto funcional europeo de 'organismo de Derecho público' (equivalente a poder adjudicador no Administración Pública). Para apreciarlo se exige un doble requisito acumulativo: (1) haber sido creado específicamente para satisfacer necesidades de interés general que no tengan carácter industrial o mercantil, y (2) que uno o varios sujetos del sector público financien mayoritariamente su actividad, controlen su gestión o nombren a más de la mitad de los miembros de su órgano de administración, dirección o vigilancia. No es necesario que tenga un umbral SARA mínimo ni que esté adscrito a Sanidad (de hecho, la Ley se aplica a todo el sector público, no solo al SERMAS). En preguntas de test suelen cambiar 'mayoritariamente' por 'íntegramente' o 'más de la mitad' por 'unanimidad' para inducir a error."
+      },
+      {
+        topic: "Art. 15 y 17 · Tipos de contratos",
+        question: "En un hospital del SERMAS se licita la adquisición de un sistema de almacenamiento SAN junto con el suministro de servidores y las licencias de software base necesarias para su funcionamiento, sin que exista ejecución de obra. ¿Cómo se califica este contrato en la LCSP?",
+        options: [
+          "Contrato de suministro.",
+          "Contrato de concesión de servicios.",
+          "Contrato de obras con prestación accesoria.",
+          "Contrato privado de colaboración tecnológica excluido de la LCSP."
+        ],
+        answer: 0,
+        explanation: "La respuesta correcta es la A. El artículo 16 de la LCSP define los contratos de suministro como aquellos que tienen por objeto la adquisición, el arrendamiento financiero o el arrendamiento, con o sin opción de compra, de productos o bienes muebles. Además, el propio artículo 16.3 equipara expresamente a los contratos de suministro la adquisición y el arrendamiento de equipos y sistemas de telecomunicaciones o para el tratamiento de la información, sus dispositivos y programas, y la cesión del derecho de uso de estos últimos (salvo cuando se trate de contratos de adquisición de programas de ordenador desarrollados a medida, que se consideran contratos de servicios). En el ámbito TIC sanitario, esta regla es vital para no confundir compra/arrendamiento de equipamiento y software estándar (suministro) con desarrollo a medida o soporte/mantenimiento complejo (servicios)."
+      },
+      {
+        topic: "Art. 18 · Contratos mixtos",
+        question: "Cuando un contrato mixto contenga prestaciones correspondientes a otro u otros de distinta clase, ¿qué regla general aplica la LCSP para determinar las normas que deben observarse en su adjudicación?",
+        options: [
+          "Se atenderá al carácter de la prestación principal, salvo las reglas específicas del artículo 18 y del artículo 34.2 para contratos mixtos que combinen obras/suministros/servicios con concesiones.",
+          "Prevalece siempre el régimen del contrato de menor valor económico.",
+          "Se adjudica por separado cada prestación mediante contratos menores sucesivos.",
+          "Siempre se aplican las normas del contrato de servicios por ser el más flexible."
+        ],
+        answer: 0,
+        explanation: "La respuesta correcta es la A. El artículo 18 de la LCSP regula los contratos mixtos y establece criterios precisos para determinar qué normas rigen su adjudicación. Con carácter general, cuando el contrato mixto contenga prestaciones de distinta clase (por ejemplo, suministros y servicios), se atiende al carácter de la prestación principal (definida según el valor estimado más alto de las respectivas prestaciones, sin perjuicio de las matizaciones legales). Sin embargo, la LCSP introduce cautelas muy relevantes en los supuestos en que se combinan contratos de obras, suministros o servicios con concesiones de obras o de servicios (remitiendo a reglas de umbral y compatibilidad), por lo que en oposición no conviene responder 'siempre' a un criterio simplista sin matizar el artículo 18."
+      },
+      {
+        topic: "Arts. 4 a 11 · Negocios excluidos",
+        question: "¿Cuál de los siguientes supuestos está EXCLUIDO del ámbito de aplicación de la LCSP (sin perjuicio de la aplicación de sus principios en los casos previstos)?",
+        options: [
+          "El suministro de reactivos de laboratorio mediante acuerdo marco.",
+          "La prestación de servicios de mantenimiento de redes hospitalarias.",
+          "Las relaciones jurídicas consistentes en la prestación de un servicio público cuya utilización por los usuarios requiera el abono de una tarifa, tasa o precio público de aplicación general.",
+          "La adquisición de ordenadores portátiles para el personal administrativo."
+        ],
+        answer: 2,
+        explanation: "La respuesta correcta es la C. Los artículos 4 a 11 de la LCSP recogen los negocios y contratos excluidos del ámbito de la Ley. Entre ellos figuran las autorizaciones y concesiones sobre bienes de dominio público (salvo excepciones), determinados convenios interadministrativos, las relaciones de servicio de los funcionarios públicos y los contratos regulados en la legislación laboral, así como las prestaciones de servicios públicos cuya utilización por los usuarios requiera el abono de una tarifa, tasa o precio público de aplicación general (art. 11.5/exclusiones de servicio público tarifado). Por el contrario, los suministros de equipamiento o reactivos y el mantenimiento de redes son contratos típicos sujetos a la LCSP."
+      },
+      {
+        topic: "Art. 24-26 · Contratos administrativos y privados",
+        question: "¿Qué contratos celebrados por una Administración Pública tienen la consideración de CONTRATOS ADMINISTRATIVOS según el artículo 25 de la LCSP?",
+        options: [
+          "Exclusivamente los contratos sujetos a regulación armonizada (SARA).",
+          "Todos los contratos celebrados por cualquier entidad del sector público, incluidas las sociedades mercantiles públicas.",
+          "Los contratos de obra, concesión de obra, concesión de servicios, suministro y servicios, siempre que no tengan la consideración de privados conforme al apartado 2 del artículo 25 (p. ej., ciertos servicios financieros o artísticos/culturales).",
+          "Únicamente los contratos de obra y concesión de obras."
+        ],
+        answer: 2,
+        explanation: "La respuesta correcta es la C. El artículo 25.1 de la LCSP califica como administrativos, siempre que se celebren por una Administración Pública, los contratos de obra, concesión de obra, concesión de servicios, suministro y servicios, así como aquellos otros contratos declarados así expresamente por una ley o que satisfagan de forma directa una finalidaddel giro o tráfico específico de la Administración. Sin embargo, el artículo 25.2 exceptúa determinados supuestos que son privados (como ciertos servicios financieros o determinados contratos que tengan por objeto la creación e interpretación artística y literaria o espectáculos). Recuerda que la calificación como contrato administrativo es propia de las Administraciones Públicas (art. 3.2), no de todo el sector público, y determina la jurisdicción contencioso-administrativa para las cuestiones vinculadas a su preparación, adjudicación, efectos, modificación y extinción."
+      },
+      {
+        topic: "Art. 32 · Encargos a medios propios personificados",
+        question: "Respecto a los encargos a medios propios personificados (artículo 32 de la LCSP), ¿qué afirmación es correcta?",
+        options: [
+          "No tienen la consideración de contrato, son instrumentales y obligatorios para el ente destinatario en los términos fijados, y el medio propio debe tener al menos el 80% de su actividad encomendada en ejecución de encargos del poder adjudicador o poderes adjudicadores que lo controlen.",
+          "Pueden realizarse libremente a cualquier empresa privada siempre que el presupuesto sea inferior a 100.000 euros.",
+          "Tienen naturaleza contractual a todos los efectos y se adjudican mediante procedimiento abierto simplificado.",
+          "Eliminan por completo la necesidad de verificar la solvencia o capacidad técnica del medio propio."
+        ],
+        answer: 0,
+        explanation: "La respuesta correcta es la A. El artículo 32 de la LCSP regula los encargos a medios propios personificados, una figura clave en la Administración (y muy relevante en el sector público tecnológico/sanitario). No tienen naturaleza contractual, sino carácter instrumental y organizativo, y requieren cumplir requisitos estrictos: control análogo al de los propios servicios, publicación/autorización correspondiente, prohibición de participación de capital privado (con las excepciones legales) y el umbral de actividad (que la entidad realice más del 80% de sus actividades en el ejercicio de los cometidos que le han sido confiados por el poder adjudicador que lo controla o por otras personas jurídicas controladas por el mismo, salvo excepciones). No son un cheque en blanco para contratar con privados ni eluden los controles de capacidad y medios exigidos por la ley."
+      },
+      {
+        topic: "Art. 28 · Necesidad e idoneidad del contrato",
+        question: "Según el artículo 28 de la LCSP, ¿qué deben acreditar las entidades del sector público antes de celebrar un contrato?",
+        options: [
+          "Que el adjudicatario propuesto tenga domicilio social en la Comunidad Autónoma donde se ejecuta el contrato.",
+          "Únicamente la disponibilidad de crédito en el ejercicio siguiente, sin necesidad de justificar el objeto.",
+          "La naturaleza y extensión de las necesidades que pretenden cubrirse mediante el contrato proyectado, así como la idoneidad de su objeto y contenido para satisfacerlas, documentándolo en el expediente de contratación.",
+          "La conformidad previa del Tribunal de Cuentas en todos los contratos de valor estimado superior a 15.000 euros."
+        ],
+        answer: 2,
+        explanation: "La respuesta correcta es la C. El artículo 28 de la LCSP consagra el principio de necesidad e idoneidad del contrato y eficiencia en la contratación. Las entidades del sector público no pueden celebrar contratos que no sean necesarios para el cumplimiento y realización de sus fines institucionales. Por ello, deben determinar con precisión la naturaleza y extensión de las necesidades a cubrir y justificar la idoneidad del objeto y contenido del contrato para satisfacerlas, dejando constancia de ello en la documentación preparatoria antes de iniciar el procedimiento. Además, el requisito de arraigo territorial o domicilio local vulneraría los principios de libre concurrencia e igualdad de trato del artículo 1 y del Derecho de la UE."
+      },
+      {
+        topic: "Art. 44 y régimen de recursos / validez",
+        question: "Dentro de las disposiciones generales y el marco de garantías de la LCSP, ¿qué principio rige la prohibición de fraccionar un contrato con la finalidad de disminuir la cuantía y eludir los requisitos de publicidad o los relativos al procedimiento de adjudicación?",
+        options: [
+          "Principio de tácita reconducción indefinida de los contratos menores.",
+          "Principio de preferencia por la adjudicación directa.",
+          "Principio de división por lotes obligatoria sin excepción.",
+          "Prohibición de fraccionamiento fraudulento del objeto del contrato (art. 99.2, conectado con la delimitación del valor estimado del art. 101)."
+        ],
+        answer: 3,
+        explanation: "La respuesta correcta es la D. Aunque la división en lotes se fomenta como regla general para favorecer a las PYMES (art. 99.3), la LCSP prohíbe expresamente el fraccionamiento de un contrato con la finalidad de disminuir su cuantía y eludir así los requisitos de publicidad o los relativos al procedimiento de adjudicación que correspondan (art. 99.2, estrechamente vinculado al cálculo del valor estimado del art. 101). En oposiciones del SERMAS es muy frecuente preguntar por esta frontera: fraccionar artificialmente para encajar un expediente en un contrato menor o evitar un umbral SARA es ilegal, mientras que dividir en lotes un contrato único (por ejemplo, hardware, cableado y soporte) con motivación adecuada sí es conforme a la Ley."
+      }
+    ];
+
+    const state = {
+      currentIndex: 0,
+      selections: Array(QUESTIONS.length).fill(null)
+    };
+
+    const quizPanel = document.getElementById("quiz-panel");
+    const resultsPanel = document.getElementById("results-panel");
+    const qCounter = document.getElementById("q-counter");
+    const liveScore = document.getElementById("live-score");
+    const progressBar = document.getElementById("progress-bar");
+    const qTopic = document.getElementById("q-topic");
+    const qText = document.getElementById("q-text");
+    const optionsEl = document.getElementById("options");
+    const explanationEl = document.getElementById("explanation");
+    const prevBtn = document.getElementById("prev-btn");
+    const nextBtn = document.getElementById("next-btn");
+    const finishBtn = document.getElementById("finish-btn");
+
+    const letters = ["A", "B", "C", "D"];
+
+    function computeStats() {
+      let correct = 0;
+      let answered = 0;
+      state.selections.forEach((sel, idx) => {
+        if (sel !== null) {
+          answered++;
+          if (sel === QUESTIONS[idx].answer) correct++;
+        }
+      });
+      const incorrect = answered - correct;
+      const percent = Math.round((correct / QUESTIONS.length) * 100);
+      return { correct, incorrect, answered, percent };
+    }
+
+    function renderQuestion() {
+      const q = QUESTIONS[state.currentIndex];
+      const selected = state.selections[state.currentIndex];
+      const stats = computeStats();
+
+      qCounter.textContent = `Pregunta ${state.currentIndex + 1} de ${QUESTIONS.length}`;
+      liveScore.textContent = `Aciertos: ${stats.correct} | Fallos: ${stats.incorrect}`;
+      progressBar.style.width = `${((state.currentIndex + 1) / QUESTIONS.length) * 100}%`;
+
+      qTopic.textContent = q.topic;
+      qText.textContent = q.question;
+
+      optionsEl.innerHTML = "";
+      q.options.forEach((optText, i) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "option-btn";
+
+        if (selected !== null) {
+          btn.disabled = true;
+          if (i === q.answer) {
+            btn.classList.add("correct");
+          } else if (i === selected && selected !== q.answer) {
+            btn.classList.add("incorrect");
+          }
+        }
+
+        const letterSpan = document.createElement("span");
+        letterSpan.className = "opt-letter";
+        letterSpan.textContent = letters[i];
+
+        const textSpan = document.createElement("span");
+        textSpan.textContent = optText;
+
+        btn.appendChild(letterSpan);
+        btn.appendChild(textSpan);
+        btn.addEventListener("click", () => handleSelect(i));
+        optionsEl.appendChild(btn);
+      });
+
+      if (selected !== null) {
+        const isOk = selected === q.answer;
+        explanationEl.className = `explanation-box ${isOk ? "is-correct" : "is-incorrect"}`;
+        explanationEl.innerHTML = `
+          <div class="explanation-title">
+            ${isOk ? "¡Correcto!" : "Respuesta incorrecta"} · Opción correcta: ${letters[q.answer]}
+          </div>
+          <p>${q.explanation}</p>
+        `;
+      } else {
+        explanationEl.className = "explanation-box hidden";
+        explanationEl.innerHTML = "";
+      }
+
+      prevBtn.disabled = state.currentIndex === 0;
+
+      const isLast = state.currentIndex === QUESTIONS.length - 1;
+      nextBtn.classList.toggle("hidden", isLast);
+      finishBtn.classList.toggle("hidden", !isLast);
+
+      nextBtn.disabled = selected === null;
+      finishBtn.disabled = stats.answered < QUESTIONS.length;
+    }
+
+    function handleSelect(optionIndex) {
+      if (state.selections[state.currentIndex] !== null) return;
+      state.selections[state.currentIndex] = optionIndex;
+      renderQuestion();
+    }
+
+    function renderResults() {
+      const stats = computeStats();
+      quizPanel.classList.add("hidden");
+      resultsPanel.classList.remove("hidden");
+
+      document.getElementById("final-correct").textContent = stats.correct;
+      document.getElementById("final-incorrect").textContent = stats.incorrect;
+      document.getElementById("final-percent").textContent = `${stats.percent}%`;
+
+      const msg = document.getElementById("result-message");
+      if (stats.percent >= 80) {
+        msg.textContent = "Excelente dominio del marco general de la Ley 9/2017 para el Tema 9 del SERMAS.";
+      } else if (stats.percent >= 50) {
+        msg.textContent = "Buena base; conviene repasar las excepciones, poderes adjudicadores y tipos contractuales fallados.";
+      } else {
+        msg.textContent = "Conviene reforzar el Título Preliminar y los artículos troncales de la LCSP antes de repetir el test.";
+      }
+
+      const reviewList = document.getElementById("review-list");
+      reviewList.innerHTML = "";
+
+      QUESTIONS.forEach((q, idx) => {
+        const sel = state.selections[idx];
+        const isOk = sel === q.answer;
+        const item = document.createElement("div");
+        item.className = `review-item ${isOk ? "ok" : "err"}`;
+        item.innerHTML = `
+          <div class="review-q">${idx + 1}. ${q.question}</div>
+          <div class="review-ans">
+            Tu respuesta: <strong>${sel !== null ? letters[sel] : "Sin responder"}</strong> ·
+            Correcta: <strong>${letters[q.answer]}</strong> ·
+            Estado: <strong>${isOk ? "Acierto" : "Fallo"}</strong>
+          </div>
+        `;
+        reviewList.appendChild(item);
+      });
+    }
+
+    prevBtn.addEventListener("click", () => {
+      if (state.currentIndex > 0) {
+        state.currentIndex--;
+        renderQuestion();
+      }
+    });
+
+    nextBtn.addEventListener("click", () => {
+      if (state.currentIndex < QUESTIONS.length - 1) {
+        state.currentIndex++;
+        renderQuestion();
+      }
+    });
+
+    finishBtn.addEventListener("click", renderResults);
+
+    document.getElementById("restart-btn").addEventListener("click", () => {
+      state.currentIndex = 0;
+      state.selections = Array(QUESTIONS.length).fill(null);
+      resultsPanel.classList.add("hidden");
+      quizPanel.classList.remove("hidden");
+      renderQuestion();
+    });
+
+    document.getElementById("back-to-quiz-btn").addEventListener("click", () => {
+      resultsPanel.classList.add("hidden");
+      quizPanel.classList.remove("hidden");
+      renderQuestion();
+    });
+
+    renderQuestion();
+  </script>
+</body>
+</html>
