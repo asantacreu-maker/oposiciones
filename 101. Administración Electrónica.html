@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Test Interactivo Administración Electrónica - SERMAS Tema 10</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --primary: #0f4c81;
+      --primary-dark: #093256;
+      --accent: #1d70b8;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #d1d5db;
+      --ok-bg: #ecfdf5;
+      --ok-border: #10b981;
+      --ok-text: #065f46;
+      --err-bg: #fef2f2;
+      --err-border: #ef4444;
+      --err-text: #991b1b;
+      --info-bg: #f0f9ff;
+      --info-border: #0284c7;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, Cantarell, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #fff;
+      padding: 1.75rem 1.25rem;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+    }
+
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 0 1rem;
+    }
+
+    header h1 {
+      margin: 0 0 0.35rem 0;
+      font-size: 1.55rem;
+      font-weight: 700;
+    }
+
+    header p {
+      margin: 0;
+      color: #dbeafe;
+      font-size: 0.98rem;
+    }
+
+    main {
+      padding: 1.5rem 0 3rem 0;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+    }
+
+    .meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.25rem;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    .progress-wrap {
+      width: 100%;
+      height: 10px;
+      background: #e5e7eb;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 1.5rem;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.3s ease;
+    }
+
+    .q-tag {
+      display: inline-block;
+      background: #e0f2fe;
+      color: var(--primary-dark);
+      font-weight: 600;
+      font-size: 0.82rem;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      margin-bottom: 0.6rem;
+    }
+
+    .q-text {
+      font-size: 1.15rem;
+      font-weight: 650;
+      margin: 0 0 1.15rem 0;
+      color: #111827;
+    }
+
+    .options {
+      display: grid;
+      gap: 0.7rem;
+    }
+
+    .option-btn {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      width: 100%;
+      text-align: left;
+      background: #fff;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 0.9rem 1rem;
+      font-size: 0.98rem;
+      color: var(--text);
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease, transform 0.08s ease;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: #f8fafc;
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    .opt-letter {
+      flex: 0 0 auto;
+      width: 1.8rem;
+      height: 1.8rem;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 0.88rem;
+      background: #eef2f7;
+      color: var(--primary-dark);
+    }
+
+    .option-btn.correct {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok-text);
+    }
+
+    .option-btn.correct .opt-letter {
+      background: var(--ok-border);
+      color: #fff;
+    }
+
+    .option-btn.incorrect {
+      background: var(--err-bg);
+      border-color: var(--err-border);
+      color: var(--err-text);
+    }
+
+    .option-btn.incorrect .opt-letter {
+      background: var(--err-border);
+      color: #fff;
+    }
+
+    .explanation-box {
+      margin-top: 1.35rem;
+      border-radius: 10px;
+      padding: 1.15rem 1.25rem;
+      border-left: 5px solid var(--info-border);
+      background: var(--info-bg);
+    }
+
+    .explanation-box.is-correct {
+      border-left-color: var(--ok-border);
+      background: var(--ok-bg);
+    }
+
+    .explanation-box.is-incorrect {
+      border-left-color: var(--err-border);
+      background: var(--err-bg);
+    }
+
+    .explanation-title {
+      font-weight: 700;
+      font-size: 1.03rem;
+      margin: 0 0 0.55rem 0;
+    }
+
+    .explanation-box p {
+      margin: 0 0 0.65rem 0;
+      font-size: 0.96rem;
+    }
+
+    .explanation-box p:last-child {
+      margin-bottom: 0;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 1.5rem;
+      padding-top: 1rem;
+      border-top: 1px solid #e5e7eb;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 0.72rem 1.25rem;
+      font-size: 0.96rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-dark);
+    }
+
+    .btn-secondary {
+      background: #e5e7eb;
+      color: #111827;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: #d1d5db;
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 1rem;
+      margin: 1.25rem 0 1.5rem 0;
+    }
+
+    .stat-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.1rem;
+      text-align: center;
+      background: #f9fafb;
+    }
+
+    .stat-value {
+      font-size: 2rem;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+
+    .stat-label {
+      margin-top: 0.35rem;
+      font-size: 0.9rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .stat-ok .stat-value { color: var(--ok-text); }
+    .stat-err .stat-value { color: var(--err-text); }
+    .stat-pct .stat-value { color: var(--primary); }
+
+    .review-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem 1.15rem;
+      margin-bottom: 0.85rem;
+      background: #fff;
+    }
+
+    .review-item.ok { border-left: 5px solid var(--ok-border); }
+    .review-item.err { border-left: 5px solid var(--err-border); }
+
+    .review-q { font-weight: 650; margin-bottom: 0.35rem; }
+    .review-ans { font-size: 0.92rem; color: var(--muted); }
+
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <h1>Administración Electrónica</h1>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="quiz-panel" class="panel">
+      <div class="meta-bar">
+        <span id="q-counter">Pregunta 1 de 20</span>
+        <span id="live-score">Aciertos: 0 | Fallos: 0</span>
+      </div>
+      <div class="progress-wrap" aria-hidden="true">
+        <div id="progress-bar" class="progress-bar"></div>
+      </div>
+
+      <span id="q-topic" class="q-tag">Administración electrónica</span>
+      <h2 id="q-text" class="q-text"></h2>
+
+      <div id="options" class="options" role="group" aria-label="Opciones de respuesta"></div>
+
+      <div id="explanation" class="explanation-box hidden" aria-live="polite"></div>
+
+      <div class="actions">
+        <button id="prev-btn" class="btn btn-secondary" type="button">Anterior</button>
+        <div style="display:flex; gap:0.6rem; flex-wrap:wrap;">
+          <button id="next-btn" class="btn btn-primary" type="button" disabled>Siguiente</button>
+          <button id="finish-btn" class="btn btn-primary hidden" type="button" disabled>Ver resultado final</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="results-panel" class="panel hidden">
+      <h2 style="margin-top:0;">Resultado final del cuestionario</h2>
+      <p id="result-message" style="color:var(--muted);"></p>
+
+      <div class="stats-grid">
+        <div class="stat-card stat-ok">
+          <div id="final-correct" class="stat-value">0</div>
+          <div class="stat-label">Respuestas acertadas</div>
+        </div>
+        <div class="stat-card stat-err">
+          <div id="final-incorrect" class="stat-value">0</div>
+          <div class="stat-label">Respuestas falladas</div>
+        </div>
+        <div class="stat-card stat-pct">
+          <div id="final-percent" class="stat-value">0%</div>
+          <div class="stat-label">Porcentaje de acierto</div>
+        </div>
+      </div>
+
+      <h3>Resumen por pregunta</h3>
+      <div id="review-list"></div>
+
+      <div class="actions">
+        <button id="restart-btn" class="btn btn-primary" type="button">Repetir cuestionario</button>
+        <button id="back-to-quiz-btn" class="btn btn-secondary" type="button">Volver a las preguntas</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const QUESTIONS = [
+      {
+        topic: "Ley 39/2015 · Derecho y obligación",
+        question: "¿Cuál de los siguientes sujetos NO está obligado en todo caso a relacionarse a través de medios electrónicos con las Administraciones Públicas para realizar cualquier trámite de un procedimiento administrativo según el artículo 14.2 de la Ley 39/2015?",
+        options: [
+          "Las entidades sin personalidad jurídica.",
+          "Quienes representen a un interesado que esté obligado a relacionarse electrónicamente con la Administración.",
+          "Las personas físicas que no ejerzan actividad profesional colegiada ni estén comprendidas en un colectivo legalmente obligado.",
+          "Las personas jurídicas."
+        ],
+        answer: 2,
+        explanation: "La respuesta correcta es la C. El artículo 14.1 de la Ley 39/2015 reconoce a las personas físicas el derecho a elegir en todo momento si se comunican con las Administraciones Públicas para el ejercicio de sus derechos y obligaciones a través de medios electrónicos o no, salvo que estén obligadas a ello. En cambio, el artículo 14.2 enumera los sujetos obligados (personas jurídicas, entidades sin personalidad jurídica, profesionales colegiados en trámites vinculados a su colegiación, quienes representen a un obligado y empleados públicos en trámites con su Administración por razón de su condición). En los exámenes del SERMAS es muy habitual confundir la regla general de las personas físicas con las excepciones reglamentarias o sectoriales."
+      },
+      {
+        topic: "Ley 39/2015 · Asistencia en el uso de medios",
+        question: "Cuando un interesado no obligado a relacionarse electrónicamente carezca de los medios electrónicos necesarios para realizar un trámite, ¿qué debe hacer la Administración según el artículo 12 de la Ley 39/2015?",
+        options: [
+          "Suspender el cómputo de plazos de forma indefinida hasta que adquiera un equipo propio.",
+          "Inadmitir de plano la solicitud por defecto de forma.",
+          "Exigirle que contrate un certificado cualificado en una entidad privada antes de registrar.",
+          "Garantizar la asistencia en el uso de medios electrónicos, especialmente mediante la identificación o firma electrónica por funcionario público habilitado, previo consentimiento del interesado."
+        ],
+        answer: 3,
+        explanation: "La respuesta correcta es la D. El artículo 12 de la Ley 39/2015 impone a las Administraciones Públicas el deber de asistir a los interesados en el uso de medios electrónicos, poniendo a su disposición los canales y el personal habilitado cuando sea necesario. En particular, si el interesado no dispone de los medios electrónicos necesarios, su identificación o firma electrónica en el procedimiento administrativo podrá ser válidamente realizada por un funcionario público mediante el uso del sistema de firma del que esté dotado para ello, siempre que el interesado preste su consentimiento expreso y quede constancia de ello. Esta figura es muy preguntada por su encaje práctico en oficinas de asistencia en materia de registros y centros sanitarios."
+      },
+      {
+        topic: "Ley 40/2015 · Principios generales",
+        question: "¿Cuál de los siguientes principios NO es un principio de actuación y funcionamiento del sector público por medios electrónicos vinculado a la interoperabilidad y neutralidad?",
+        options: [
+          "Exclusividad de un único fabricante o formato propietario cerrado para garantizar la seguridad jurídica.",
+          "Proporcionalidad y exigencia del mínimo requisito técnico necesario para cada trámite.",
+          "Neutralidad tecnológica y adaptabilidad al progreso de las técnicas y sistemas de comunicaciones electrónicas.",
+          "Interoperabilidad de los sistemas y aplicaciones empleados por las Administraciones Públicas."
+        ],
+        answer: 0,
+        explanation: "La respuesta correcta es la A. La actuación electrónica de las Administraciones Públicas se rige por la neutralidad tecnológica, la interoperabilidad, la proporcionalidad, la accesibilidad, la trazabilidad y la seguridad. Imponer un formato propietario cerrado o un único fabricante contradice frontalmente tanto la Ley 40/2015 como el Esquema Nacional de Interoperabilidad (ENI) y el Esquema Nacional de Seguridad (ENS). En test de oposición, las opciones que absolutizan un proveedor o bloquean estándares abiertos suelen ser distractores claros."
+      },
+      {
+        topic: "Ley 39/2015 · Identificación vs. firma",
+        question: "Con carácter general, ¿qué exige la Ley 39/2015 (artículos 9 y 10) para que los interesados puedan realizar actuaciones en los procedimientos administrativos?",
+        options: [
+          "Únicamente DNI físico escaneado enviado por correo ordinario.",
+          "Autorización previa del Consejo de Transparencia en cada expediente.",
+          "Que las Administraciones Públicas verifiquen su identidad mediante sistemas de identificación y, solo cuando sea necesario, exijan sistemas de firma para acreditar la autenticidad de la voluntad y consentimiento.",
+          "Firma electrónica cualificada con sello de tiempo en absolutamente todos los actos, incluidas simples consultas."
+        ],
+        answer: 2,
+        explanation: "La respuesta correcta es la C. La Ley 39/2015 separa funcionalmente la identificación (art. 9) de la firma (art. 10). Las Administraciones solo están obligadas a verificar la identidad de los interesados en el procedimiento cuando deba emitirse una declaración de voluntad o un acto que requiera acreditar la autoría y el consentimiento (por ejemplo, presentar solicitudes, desistir, interponer recursos o formular declaraciones responsables). Exigir firma reforzada en actuaciones meramente informativas o de consulta vulneraría el principio de proporcionalidad y dificultaría el acceso electrónico."
+      },
+      {
+        topic: "Sistemas de identificación · Art. 9 LPACAP",
+        question: "¿Qué sistemas de identificación son admitidos con carácter general por las Administraciones Públicas según el artículo 9.2 de la Ley 39/2015?",
+        options: [
+          "Contraseñas de un solo uso enviadas por SMS sin registro previo.",
+          "Exclusivamente biometría facial almacenada en el dispositivo del ciudadano.",
+          "Sistemas basados en certificados electrónicos cualificados de firma o sello, sistemas de clave concertada y cualquier otro sistema que las Administraciones consideren válido en los términos y condiciones que se establezcan.",
+          "Únicamente certificados electrónicos cualificados expedidos por la FNMT."
+        ],
+        answer: 2,
+        explanation: "La respuesta correcta es la C. El artículo 9.2 de la Ley 39/2015 amplía el abanico de sistemas de identificación válidos más allá del certificado clásico: admite sistemas basados en certificados electrónicos cualificados de firma o de sello electrónico expedidos por prestadores incluidos en la lista de confianza, sistemas de clave concertada (como Cl@ve PIN en sus modalidades habilitadas) y cualquier otro sistema que las Administraciones consideren válido (como sistemas de identificación en el marco de eIDAS o registros previos). En el ámbito sanitario y administrativo, conocer esta flexibilidad es clave para entender el acceso a portales ciudadanos."
+      },
+      {
+        topic: "Sistemas de firma · Art. 10 LPACAP",
+        question: "¿Cuál de los siguientes NO constituye un sistema de firma admitido por los interesados en el artículo 10.2 de la Ley 39/2015?",
+        options: [
+          "Sistemas de firma electrónica cualificada y avanzada basados en certificados electrónicos cualificados.",
+          "Una firma manuscrita escaneada en PDF sin ningún mecanismo criptográfico ni trazabilidad asociada, cuando la norma exige firma electrónica.",
+          "Sistemas de clave concertada y cualquier otro sistema que las Administraciones consideren válido, siempre que permitan dejar constancia de la satisfacción de los requisitos de autenticidad e integridad.",
+          "Sistemas de sello electrónico cualificado y avanzado basados en certificados electrónicos cualificados."
+        ],
+        answer: 1,
+        explanation: "La respuesta correcta es la B. Una simple imagen escaneada de una firma manuscrita no garantiza por sí misma ni la integridad del documento ni el no repudio o autenticidad del firmante en sede electrónica. El artículo 10 de la Ley 39/2015 exige sistemas que permitan acreditar la autenticidad de la expresión de la voluntad y consentimiento, la integridad y la no alteración del documento. Los sistemas de firma admitidos incluyen firmas y sellos electrónicos cualificados/avanzados (conforme a la regulación aplicable) y sistemas de clave concertada válidos en los términos previstos."
+      },
+      {
+        topic: "eIDAS · Niveles de seguridad",
+        question: "En el marco del Reglamento (UE) n.º 910/2014 (eIDAS), ¿cuáles son los tres niveles de seguridad de los esquemas de identificación electrónica?",
+        options: [
+          "Bajo, sustancial y alto.",
+          "Público, restringido y confidencial.",
+          "Básico, intermedio y crítico.",
+          "Limitado, moderado y cualificado."
+        ],
+        answer: 0,
+        explanation: "La respuesta correcta es la A. El Reglamento eIDAS define exactamente tres niveles de seguridad para los esquemas de identificación electrónica: bajo, sustancial y alto. Cada nivel refleja el grado de confianza en la identidad atribuida a una persona (teniendo en cuenta procesos de prueba y verificación de identidad, resistencia frente a manipulaciones y controles técnicos). En preguntas tipo test se suele mezclar esta nomenclatura con la de los niveles del ENS (bajo, medio, alto) o con la de los tipos de firma (simple, avanzada, cualificada)."
+      },
+      {
+        topic: "eIDAS · Tipos de firma electrónica",
+        question: "¿Qué característica define específicamente a una 'firma electrónica avanzada' frente a una 'firma electrónica simple'?",
+        options: [
+          "Que ha sido creada mediante un dispositivo cualificado de creación de firmas y respaldada por un certificado cualificado.",
+          "Que solo puede utilizarse en procedimientos judiciales.",
+          "Que está vinculada al firmante de manera única, permite su identificación, se ha creado utilizando datos de creación que el firmante puede utilizar bajo su exclusivo control y está vinculada con los datos firmados de modo que cualquier modificación posterior es detectable.",
+          "Que incorpora obligatoriamente un sellado de tiempo emitido por el Ministerio de Hacienda."
+        ],
+        answer: 2,
+        explanation: "La respuesta correcta es la C. La definición de firma electrónica avanzada recoge los cuatro elementos técnicos clásicos: vinculación única al firmante, capacidad de identificarlo, control exclusivo de los datos de creación por el firmante y detección de alteraciones posteriores de los datos firmados. Cuando además se crea mediante un dispositivo cualificado de creación de firmas electrónicas y se basa en un certificado cualificado, pasa a ser una 'firma electrónica cualificada', que es la que tiene efecto jurídico equivalente al de una firma manuscrita."
+      },
+      {
+        topic: "eIDAS · Equivalencia jurídica",
+        question: "¿Qué efecto jurídico tiene una firma electrónica cualificada en el ordenamiento jurídico?",
+        options: [
+          "Requiere ratificación notarial para producir efectos en el sector público.",
+          "Tiene un efecto jurídico equivalente al de una firma manuscrita.",
+          "Solo es válida dentro del Estado miembro que emitió el certificado.",
+          "Únicamente sirve para identificar, pero no para acreditar la integridad del contenido."
+        ],
+        answer: 1,
+        explanation: "La respuesta correcta es la B. El principio de no discriminación y equivalencia de la firma electrónica cualificada establece que una firma electrónica cualificada tendrá un efecto jurídico equivalente al de una firma manuscrita. Además, una firma electrónica cualificada basada en un certificado cualificado expedido en un Estado miembro será reconocida como firma electrónica cualificada en todos los demás Estados miembros. Este es uno de los enunciados literales más repetidos en oposiciones."
+      },
+      {
+        topic: "Actuación administrativa automatizada",
+        question: "En relación con la actuación administrativa automatizada (artículo 41 de la Ley 40/2015), ¿qué afirmación es correcta?",
+        options: [
+          "Debe establecerse previamente el órgano competente, según los casos, para la definición de las especificaciones, programación, mantenimiento, supervisión y control de calidad y, en su caso, auditoría del sistema y de su código fuente, así como el órgano a efectos de impugnación.",
+          "Solo puede utilizarse para actos que impongan sanciones disciplinarias firmes.",
+          "Impide el uso de sello electrónico de Administración Pública o código seguro de verificación (CSV).",
+          "No precisa determinar previamente el órgano competente para la definición de especificaciones, programación y mantenimiento."
+        ],
+        answer: 0,
+        explanation: "La respuesta correcta es la A. La actuación administrativa automatizada —cualquier acto o actuación realizada íntegramente a través de medios electrónicos por una Administración Pública en el marco de un procedimiento administrativo y en la que no haya intervenido de forma directa un empleado público— exige gobernanza y trazabilidad explícitas. El artículo 41 de la Ley 40/2015 obliga a fijar el órgano competente para especificaciones, programación, mantenimiento, supervisión, control de calidad y auditoría, y el órgano competente a efectos de impugnación. Para su firma se emplean mecanismos como el sello electrónico de Administración Pública o el CSV en los términos previstos."
+      },
+      {
+        topic: "Sello electrónico · Ley 40/2015",
+        question: "¿Cuál es la finalidad principal de un sello electrónico de Administración Pública (artículo 42 de la Ley 40/2015)?",
+        options: [
+          "Sustituir el DNI electrónico de los ciudadanos en trámites presenciales.",
+          "Identificar de forma automatizada a la Administración Pública y garantizar la autenticidad y la integridad de los documentos producidos en actuación administrativa automatizada.",
+          "Cifrar exclusivamente las comunicaciones internas entre bases de datos sin validez probatoria.",
+          "Permitir que un funcionario firme resoluciones discrecionales sin dejar rastro de autoría."
+        ],
+        answer: 1,
+        explanation: "La respuesta correcta es la B. A diferencia de la firma electrónica de persona física o de empleado público (vinculada a una persona), el sello electrónico es un instrumento de actuación institucional y automatizada. Permite identificar a la Administración, órgano o entidad actuante y asegurar la integridad y el origen del documento electrónico generado de forma automatizada. En el ámbito de la Administración electrónica, su comprensión es esencial para distinguir entre firma de persona, firma de empleado público (actuación de personal) y sello electrónico (actuación automatizada)."
+      },
+      {
+        topic: "Firma de personal al servicio de las AAPP",
+        question: "Según el artículo 43 de la Ley 40/2015, ¿cómo puede firmar electrónicamente el personal al servicio de las Administraciones Públicas en el ejercicio de sus competencias?",
+        options: [
+          "Exclusivamente mediante sello de tiempo sin identificación del órgano.",
+          "No puede utilizar firma electrónica; debe imprimir y firmar a mano todos los expedientes.",
+          "Únicamente mediante su firma electrónica personal como ciudadano, sin vínculo institucional.",
+          "Mediante los sistemas previstos en el artículo 43 (firma electrónica vinculada a su identificación como empleado/cargo, previa autorización/determinación del órgano competente), sin perjuicio de la actuación automatizada."
+        ],
+        answer: 3,
+        explanation: "La respuesta correcta es la D. El artículo 43 de la Ley 40/2015 regula la firma electrónica del personal al servicio de las Administraciones Públicas, estableciendo que cada Administración determinará los sistemas de firma que utilice su personal (por ejemplo, sistemas basados en certificados de empleado público o sistemas de firma vinculados a la identificación profesional en el marco de la normativa aplicable). Esta distinción evita confundir la esfera personal del empleado con el ejercicio de potestades o funciones administrativas."
+      },
+      {
+        topic: "RD 203/2021 · Principios y arquitectura",
+        question: "En el desarrollo reglamentario de la actuación electrónica del sector público (RD 203/2021), ¿qué papel cumple el principio de 'acceso universal y diseño para todos'?",
+        options: [
+          "Eximir a las sedes electrónicas de cumplir requisitos de usabilidad si disponen de un teléfono de información.",
+          "Limitar el acceso a los servicios electrónicos a quienes dispongan de sistemas operativos de escritorio de última generación.",
+          "Sustituir la protección de datos personales por la publicación abierta de expedientes.",
+          "Asegurar que los servicios, portales y trámites electrónicos sean accesibles para todas las personas, incluidas aquellas con discapacidad o mayores, conforme a la normativa de accesibilidad."
+        ],
+        answer: 3,
+        explanation: "La respuesta correcta es la D. El acceso electrónico de los ciudadanos a los servicios públicos no es solo una cuestión de disponibilidad técnica, sino de garantía de derechos. El diseño para todos y la accesibilidad (web y de aplicaciones móviles del sector público) buscan que no se creen brechas digitales por discapacidad, edad o situación socioeconómica. En la práctica administrativa, se complementa con canales presenciales, oficinas de asistencia en materia de registros y atención multicanal."
+      },
+      {
+        topic: "Interoperabilidad · Esquemas y reutilización",
+        question: "¿Qué implica el principio de interoperabilidad en la Administración electrónica respecto a los datos y documentos ya obrantes en poder de las Administraciones?",
+        options: [
+          "Prohibir el uso de formatos abiertos o estándares comunes.",
+          "Facilitar el intercambio y reutilización de información y servicios entre sistemas, reduciendo cargas administrativas y respetando el derecho del interesado a no aportar documentos que ya obren en poder de las Administraciones (salvo oposición expresa o habilitación legal).",
+          "Obligar al ciudadano a aportar de nuevo en cada trámite certificados en papel ya expedidos por otra Administración.",
+          "Permitir el acceso indiscriminado de cualquier tercero a los datos clínicos sin base jurídica."
+        ],
+        answer: 1,
+        explanation: "La respuesta correcta es la B. La interoperabilidad técnica, semántica y organizativa permite que las Administraciones se comuniquen y compartan datos de forma segura y legítima. En la Ley 39/2015 esto se conecta directamente con el derecho a no aportar documentos elaborados por las Administraciones o que ya obren en su poder, siempre dentro de los límites de protección de datos y de las reglas de consulta/oposición previstas en la normativa."
+      },
+      {
+        topic: "Validez y copias electrónicas · Art. 27 LPACAP",
+        question: "¿Qué regla rige la expedición de copias auténticas de documentos públicos administrativos o privados según el artículo 27 de la Ley 39/2015?",
+        options: [
+          "Requieren en todo caso compulsa manual con tinta indeleble.",
+          "Pierden toda eficacia si se digitalizan desde un original en papel.",
+          "Tienen la misma validez y eficacia que el documento original siempre que se expidan por órgano competente, mediante los procedimientos automatizados o con la firma/sello exigidos y permitan comprobar su autenticidad (p. ej., mediante CSV).",
+          "Solo pueden expedirse por fedatarios públicos externos a la Administración."
+        ],
+        answer: 2,
+        explanation: "La respuesta correcta es la C. El artículo 27 de la Ley 39/2015 regula la validez y eficacia de las copias realizadas por las Administraciones Públicas. Las copias auténticas tienen la misma validez y eficacia que los documentos originales, sin que sea necesaria su cotejación manual previa, siempre que cumplan los requisitos legales (órgano competente, garantías de integridad y autenticidad, metadatos y mecanismos de verificación como el Código Seguro de Verificación)."
+      },
+      {
+        topic: "Representación electrónica · Art. 5 y 6 LPACAP",
+        question: "Respecto a la acreditación de la representación en actuaciones electrónicas ante las Administraciones Públicas, ¿qué afirmación es correcta?",
+        options: [
+          "La representación electrónica solo puede otorgarse mediante escritura pública notarial en todos los casos.",
+          "Para formular solicitudes, entablar recursos, desistir de acciones y renunciar a derechos deberá acreditarse la representación, presumiendo para actos y gestiones de mero trámite; además, existen registros electrónicos de apoderamientos.",
+          "Nunca se presume la representación en ningún trámite, ni siquiera en actos de mero trámite.",
+          "El apoderamiento electrónico no admite revocación antes de que finalice el procedimiento."
+        ],
+        answer: 1,
+        explanation: "La respuesta correcta es la B. El artículo 5 de la Ley 39/2015 distingue entre actos de mero trámite (donde se presume la representación) y actuaciones de mayor trascendencia jurídica (solicitudes, recursos, desistimiento, renuncia), que requieren acreditación. A su vez, el artículo 6 regula los registros electrónicos de apoderamientos para facilitar la inscripción, consulta y revocación de poderes en el entorno digital."
+      },
+      {
+        topic: "Protección de datos y seguridad",
+        question: "¿Cómo se articulan la Administración electrónica y la normativa de protección de datos (RGPD / LOPDGDD) en el acceso electrónico a los servicios públicos?",
+        options: [
+          "El consentimiento del ciudadano sustituye a la necesidad de medidas técnicas de seguridad.",
+          "La eficiencia electrónica prevalece sobre el principio de minimización de datos.",
+          "Los registros de acceso y auditoría quedan prohibidos por razones de privacidad.",
+          "Los sistemas de identificación, firma, registro y tramitación deben respetar los principios de licitud, minimización, limitación de finalidad, seguridad y protección de datos desde el diseño y por defecto."
+        ],
+        answer: 3,
+        explanation: "La respuesta correcta es la D. La digitalización administrativa no exime del cumplimiento del RGPD ni de la LOPDGDD; al contrario, exige integrar la protección de datos desde el diseño y por defecto, aplicar control de accesos, cifrado y minimización, y mantener registros de auditoría y trazabilidad proporcionados. En el SERMAS, donde se tratan categorías especiales de datos (salud), este binomio entre legalidad, seguridad y acceso electrónico es nuclear."
+      },
+      {
+        topic: "Sello de tiempo y trazabilidad",
+        question: "¿Qué función cumple un sello de tiempo electrónico (time-stamping) en el ámbito de la firma y el documento electrónico?",
+        options: [
+          "Vincular unos datos en formato electrónico a un instante concreto, demostrando que esos datos existían en ese momento y no han sido alterados desde entonces.",
+          "Convertir automáticamente un documento privado en un acto administrativo firme.",
+          "Sustituir la clave privada del firmante para cifrar el contenido del documento.",
+          "Eliminar la necesidad de conservar el expediente en el archivo electrónico."
+        ],
+        answer: 0,
+        explanation: "La respuesta correcta es la A. El sello de tiempo electrónico (regulado en el marco eIDAS) acredita de forma fehaciente la fecha y hora de existencia de un conjunto de datos electrónicos. Es fundamental para verificar la vigencia de certificados en el momento de la firma (evitando problemas cuando el certificado caduca o es revocado con posterioridad), acreditar el cumplimiento de plazos administrativos y reforzar la integridad probatoria."
+      },
+      {
+        topic: "Cómputo de plazos y registros electrónicos",
+        question: "En relación con la presentación de documentos en el registro electrónico y el cómputo de plazos en la Ley 39/2015, ¿qué regla general es correcta?",
+        options: [
+          "El registro electrónico solo admite presentaciones en días y horas hábiles de oficina.",
+          "Los plazos en días hábiles incluyen los sábados en el cómputo administrativo general.",
+          "El recibo electrónico carece de valor probatorio si no se imprime.",
+          "La presentación en un día inhábil se entiende realizada en la primera hora del primer día hábil siguiente, salvo que una norma permita expresamente la recepción en día inhábil con efectos distintos, y se rige por la hora oficial de la sede de acceso."
+        ],
+        answer: 3,
+        explanation: "La respuesta correcta es la D. El artículo 31 de la Ley 39/2015 establece que los registros electrónicos de las Administraciones son plenamente operativos las 24 horas todos los días del año. A efectos del cómputo de plazos, la presentación en un día inhábil se entiende realizada a la primera hora del primer día hábil siguiente (salvo previsión expresa en contrario), y en la Ley 39/2015 los sábados son días inhábiles en el cómputo de plazos administrativos. Es una pregunta clásica de examen."
+      },
+      {
+        topic: "Seguridad y proporcionalidad · Enfoque global",
+        question: "¿Qué criterio debe guiar a un responsable TIC del SERMAS al elegir el nivel de identificación o firma para un nuevo servicio electrónico dirigido a la ciudadanía?",
+        options: [
+          "Aplicar el principio de proporcionalidad: adecuar el nivel de aseguramiento (identificación/firma) al riesgo, naturaleza y efectos jurídicos del trámite, equilibrando seguridad, usabilidad e interoperabilidad.",
+          "Utilizar credenciales compartidas genéricas para todos los pacientes y profesionales.",
+          "Elegir siempre el mecanismo más complejo disponible, aunque bloquee el acceso de la mayoría de usuarios.",
+          "Prescindir de cualquier verificación de identidad si el trámite se realiza desde una red Wi-Fi pública."
+        ],
+        answer: 0,
+        explanation: "La respuesta correcta es la A. En el Tema 10 confluyen el derecho administrativo y la ingeniería de sistemas. La selección de mecanismos de identificación y firma debe responder a un análisis de riesgos y proporcionalidad: no todos los trámites requieren el mismo nivel de fricción. Un trámite con efectos jurídicos relevantes (solicitudes, recursos, consentimientos formales) exige garantías robustas de identidad, integridad y no repudio, mientras que la consulta informativa puede articularse con controles proporcionados, siempre respetando la normativa vigente y la seguridad de la información."
+      }
+    ];
+
+    const state = {
+      currentIndex: 0,
+      selections: Array(QUESTIONS.length).fill(null)
+    };
+
+    const quizPanel = document.getElementById("quiz-panel");
+    const resultsPanel = document.getElementById("results-panel");
+    const qCounter = document.getElementById("q-counter");
+    const liveScore = document.getElementById("live-score");
+    const progressBar = document.getElementById("progress-bar");
+    const qTopic = document.getElementById("q-topic");
+    const qText = document.getElementById("q-text");
+    const optionsEl = document.getElementById("options");
+    const explanationEl = document.getElementById("explanation");
+    const prevBtn = document.getElementById("prev-btn");
+    const nextBtn = document.getElementById("next-btn");
+    const finishBtn = document.getElementById("finish-btn");
+
+    const letters = ["A", "B", "C", "D"];
+
+    function computeStats() {
+      let correct = 0;
+      let answered = 0;
+      state.selections.forEach((sel, idx) => {
+        if (sel !== null) {
+          answered++;
+          if (sel === QUESTIONS[idx].answer) correct++;
+        }
+      });
+      const incorrect = answered - correct;
+      const percent = Math.round((correct / QUESTIONS.length) * 100);
+      return { correct, incorrect, answered, percent };
+    }
+
+    function renderQuestion() {
+      const q = QUESTIONS[state.currentIndex];
+      const selected = state.selections[state.currentIndex];
+      const stats = computeStats();
+
+      qCounter.textContent = `Pregunta ${state.currentIndex + 1} de ${QUESTIONS.length}`;
+      liveScore.textContent = `Aciertos: ${stats.correct} | Fallos: ${stats.incorrect}`;
+      progressBar.style.width = `${((state.currentIndex + 1) / QUESTIONS.length) * 100}%`;
+
+      qTopic.textContent = q.topic;
+      qText.textContent = q.question;
+
+      optionsEl.innerHTML = "";
+      q.options.forEach((optText, i) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "option-btn";
+
+        if (selected !== null) {
+          btn.disabled = true;
+          if (i === q.answer) {
+            btn.classList.add("correct");
+          } else if (i === selected && selected !== q.answer) {
+            btn.classList.add("incorrect");
+          }
+        }
+
+        const letterSpan = document.createElement("span");
+        letterSpan.className = "opt-letter";
+        letterSpan.textContent = letters[i];
+
+        const textSpan = document.createElement("span");
+        textSpan.textContent = optText;
+
+        btn.appendChild(letterSpan);
+        btn.appendChild(textSpan);
+        btn.addEventListener("click", () => handleSelect(i));
+        optionsEl.appendChild(btn);
+      });
+
+      if (selected !== null) {
+        const isOk = selected === q.answer;
+        explanationEl.className = `explanation-box ${isOk ? "is-correct" : "is-incorrect"}`;
+        explanationEl.innerHTML = `
+          <div class="explanation-title">
+            ${isOk ? "¡Correcto!" : "Respuesta incorrecta"} · Opción correcta: ${letters[q.answer]}
+          </div>
+          <p>${q.explanation}</p>
+        `;
+      } else {
+        explanationEl.className = "explanation-box hidden";
+        explanationEl.innerHTML = "";
+      }
+
+      prevBtn.disabled = state.currentIndex === 0;
+
+      const isLast = state.currentIndex === QUESTIONS.length - 1;
+      nextBtn.classList.toggle("hidden", isLast);
+      finishBtn.classList.toggle("hidden", !isLast);
+
+      nextBtn.disabled = selected === null;
+      finishBtn.disabled = stats.answered < QUESTIONS.length;
+    }
+
+    function handleSelect(optionIndex) {
+      if (state.selections[state.currentIndex] !== null) return;
+      state.selections[state.currentIndex] = optionIndex;
+      renderQuestion();
+    }
+
+    function renderResults() {
+      const stats = computeStats();
+      quizPanel.classList.add("hidden");
+      resultsPanel.classList.remove("hidden");
+
+      document.getElementById("final-correct").textContent = stats.correct;
+      document.getElementById("final-incorrect").textContent = stats.incorrect;
+      document.getElementById("final-percent").textContent = `${stats.percent}%`;
+
+      const msg = document.getElementById("result-message");
+      if (stats.percent >= 80) {
+        msg.textContent = "Excelente dominio del marco de Administración electrónica para el Tema 10 del SERMAS.";
+      } else if (stats.percent >= 50) {
+        msg.textContent = "Buena base; conviene repasar los matices de eIDAS, identificación/firma y actuación automatizada.";
+      } else {
+        msg.textContent = "Conviene reforzar los artículos clave de la Ley 39/2015, la Ley 40/2015 y el marco eIDAS antes de repetir el test.";
+      }
+
+      const reviewList = document.getElementById("review-list");
+      reviewList.innerHTML = "";
+
+      QUESTIONS.forEach((q, idx) => {
+        const sel = state.selections[idx];
+        const isOk = sel === q.answer;
+        const item = document.createElement("div");
+        item.className = `review-item ${isOk ? "ok" : "err"}`;
+        item.innerHTML = `
+          <div class="review-q">${idx + 1}. ${q.question}</div>
+          <div class="review-ans">
+            Tu respuesta: <strong>${sel !== null ? letters[sel] : "Sin responder"}</strong> ·
+            Correcta: <strong>${letters[q.answer]}</strong> ·
+            Estado: <strong>${isOk ? "Acierto" : "Fallo"}</strong>
+          </div>
+        `;
+        reviewList.appendChild(item);
+      });
+    }
+
+    prevBtn.addEventListener("click", () => {
+      if (state.currentIndex > 0) {
+        state.currentIndex--;
+        renderQuestion();
+      }
+    });
+
+    nextBtn.addEventListener("click", () => {
+      if (state.currentIndex < QUESTIONS.length - 1) {
+        state.currentIndex++;
+        renderQuestion();
+      }
+    });
+
+    finishBtn.addEventListener("click", renderResults);
+
+    document.getElementById("restart-btn").addEventListener("click", () => {
+      state.currentIndex = 0;
+      state.selections = Array(QUESTIONS.length).fill(null);
+      resultsPanel.classList.add("hidden");
+      quizPanel.classList.remove("hidden");
+      renderQuestion();
+    });
+
+    document.getElementById("back-to-quiz-btn").addEventListener("click", () => {
+      resultsPanel.classList.add("hidden");
+      quizPanel.classList.remove("hidden");
+      renderQuestion();
+    });
+
+    renderQuestion();
+  </script>
+</body>
+</html>
