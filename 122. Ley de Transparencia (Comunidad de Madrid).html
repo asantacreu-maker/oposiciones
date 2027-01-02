@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Test Ley 10/2019 de Transparencia de Madrid - SERMAS Tema 12</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --primary: #0f4c81;
+      --primary-dark: #093256;
+      --accent: #1d70b8;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #d1d5db;
+      --ok-bg: #ecfdf5;
+      --ok-border: #10b981;
+      --ok-text: #065f46;
+      --err-bg: #fef2f2;
+      --err-border: #ef4444;
+      --err-text: #991b1b;
+      --info-bg: #f0f9ff;
+      --info-border: #0284c7;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, Cantarell, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #fff;
+      padding: 1.75rem 1.25rem;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+    }
+
+    .container {
+      max-width: 940px;
+      margin: 0 auto;
+      padding: 0 1rem;
+    }
+
+    header h1 {
+      margin: 0 0 0.35rem 0;
+      font-size: 1.55rem;
+      font-weight: 700;
+    }
+
+    header p {
+      margin: 0;
+      color: #dbeafe;
+      font-size: 0.98rem;
+    }
+
+    main {
+      padding: 1.5rem 0 3rem 0;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+    }
+
+    .meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.25rem;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    .progress-wrap {
+      width: 100%;
+      height: 10px;
+      background: #e5e7eb;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 1.5rem;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.3s ease;
+    }
+
+    .q-tag {
+      display: inline-block;
+      background: #e0f2fe;
+      color: var(--primary-dark);
+      font-weight: 600;
+      font-size: 0.82rem;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      margin-bottom: 0.6rem;
+    }
+
+    .q-text {
+      font-size: 1.15rem;
+      font-weight: 650;
+      margin: 0 0 1.15rem 0;
+      color: #111827;
+    }
+
+    .options {
+      display: grid;
+      gap: 0.7rem;
+    }
+
+    .option-btn {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      width: 100%;
+      text-align: left;
+      background: #fff;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 0.9rem 1rem;
+      font-size: 0.98rem;
+      color: var(--text);
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease, transform 0.08s ease;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: #f8fafc;
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    .opt-letter {
+      flex: 0 0 auto;
+      width: 1.8rem;
+      height: 1.8rem;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 0.88rem;
+      background: #eef2f7;
+      color: var(--primary-dark);
+    }
+
+    .option-btn.correct {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok-text);
+    }
+
+    .option-btn.correct .opt-letter {
+      background: var(--ok-border);
+      color: #fff;
+    }
+
+    .option-btn.incorrect {
+      background: var(--err-bg);
+      border-color: var(--err-border);
+      color: var(--err-text);
+    }
+
+    .option-btn.incorrect .opt-letter {
+      background: var(--err-border);
+      color: #fff;
+    }
+
+    .explanation-box {
+      margin-top: 1.35rem;
+      border-radius: 10px;
+      padding: 1.15rem 1.25rem;
+      border-left: 5px solid var(--info-border);
+      background: var(--info-bg);
+    }
+
+    .explanation-box.is-correct {
+      border-left-color: var(--ok-border);
+      background: var(--ok-bg);
+    }
+
+    .explanation-box.is-incorrect {
+      border-left-color: var(--err-border);
+      background: var(--err-bg);
+    }
+
+    .explanation-title {
+      font-weight: 700;
+      font-size: 1.03rem;
+      margin: 0 0 0.55rem 0;
+    }
+
+    .explanation-box p {
+      margin: 0 0 0.65rem 0;
+      font-size: 0.96rem;
+    }
+
+    .explanation-box p:last-child {
+      margin-bottom: 0;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 1.5rem;
+      padding-top: 1rem;
+      border-top: 1px solid #e5e7eb;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 0.72rem 1.25rem;
+      font-size: 0.96rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-dark);
+    }
+
+    .btn-secondary {
+      background: #e5e7eb;
+      color: #111827;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: #d1d5db;
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 1rem;
+      margin: 1.25rem 0 1.5rem 0;
+    }
+
+    .stat-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.1rem;
+      text-align: center;
+      background: #f9fafb;
+    }
+
+    .stat-value {
+      font-size: 2rem;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+
+    .stat-label {
+      margin-top: 0.35rem;
+      font-size: 0.9rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .stat-ok .stat-value { color: var(--ok-text); }
+    .stat-err .stat-value { color: var(--err-text); }
+    .stat-pct .stat-value { color: var(--primary); }
+
+    .review-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem 1.15rem;
+      margin-bottom: 0.85rem;
+      background: #fff;
+    }
+
+    .review-item.ok { border-left: 5px solid var(--ok-border); }
+    .review-item.err { border-left: 5px solid var(--err-border); }
+
+    .review-q { font-weight: 650; margin-bottom: 0.35rem; }
+    .review-ans { font-size: 0.92rem; color: var(--muted); }
+
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <h1>Ley 10/2019 de Transparencia (Comunidad de Madrid)</h1>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="quiz-panel" class="panel">
+      <div class="meta-bar">
+        <span id="q-counter">Pregunta 1 de 10</span>
+        <span id="live-score">Aciertos: 0 | Fallos: 0</span>
+      </div>
+      <div class="progress-wrap" aria-hidden="true">
+        <div id="progress-bar" class="progress-bar"></div>
+      </div>
+
+      <span id="q-topic" class="q-tag">Transparencia</span>
+      <h2 id="q-text" class="q-text"></h2>
+
+      <div id="options" class="options" role="group" aria-label="Opciones de respuesta"></div>
+
+      <div id="explanation" class="explanation-box hidden" aria-live="polite"></div>
+
+      <div class="actions">
+        <button id="prev-btn" class="btn btn-secondary" type="button">Anterior</button>
+        <div style="display:flex; gap:0.6rem; flex-wrap:wrap;">
+          <button id="next-btn" class="btn btn-primary" type="button" disabled>Siguiente</button>
+          <button id="finish-btn" class="btn btn-primary hidden" type="button" disabled>Ver resultado final</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="results-panel" class="panel hidden">
+      <h2 style="margin-top:0;">Resultado final del cuestionario</h2>
+      <p id="result-message" style="color:var(--muted);"></p>
+
+      <div class="stats-grid">
+        <div class="stat-card stat-ok">
+          <div id="final-correct" class="stat-value">0</div>
+          <div class="stat-label">Respuestas acertadas</div>
+        </div>
+        <div class="stat-card stat-err">
+          <div id="final-incorrect" class="stat-value">0</div>
+          <div class="stat-label">Respuestas falladas</div>
+        </div>
+        <div class="stat-card stat-pct">
+          <div id="final-percent" class="stat-value">0%</div>
+          <div class="stat-label">Porcentaje de acierto</div>
+        </div>
+      </div>
+
+      <h3>Resumen por pregunta</h3>
+      <div id="review-list"></div>
+
+      <div class="actions">
+        <button id="restart-btn" class="btn btn-primary" type="button">Repetir cuestionario</button>
+        <button id="back-to-quiz-btn" class="btn btn-secondary" type="button">Volver a las preguntas</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const QUESTIONS = [
+      {
+        topic: "Ley 10/2019 (Madrid) · Objeto y principios (arts. 1 y 3)",
+        question: "¿Cuál es el doble objeto principal de la Ley 10/2019, de 10 de abril, de Transparencia y de Participación de la Comunidad de Madrid?",
+        options: [
+          "Sustituir la Ley de Contratos del Sector Público en los hospitales madrileños.",
+          "Regular únicamente las elecciones a la Asamblea de Madrid.",
+          "Regular exclusivamente el régimen retributivo del personal estatutario del SERMAS.",
+          "Regular e impulsar la transparencia de la actividad pública en la Comunidad de Madrid y el derecho de acceso de las personas a la información pública, así como promover y regular la participación y colaboración ciudadana en los asuntos públicos."
+        ],
+        answer: 3,
+        explanation: "La respuesta correcta es la D. A diferencia de la norma estatal (centrada en transparencia, acceso y buen gobierno), la Ley 10/2019 de la Comunidad de Madrid une en un mismo texto la transparencia de la actividad pública, el derecho de acceso a la información pública y la participación y colaboración ciudadana (incluyendo instrumentos de gobierno abierto, datos abiertos y consulta ciudadana). Esta diferencia estructural entre ambas leyes es una pregunta recurrente."
+      },
+      {
+        topic: "Ley 10/2019 (Madrid) · Ámbito subjetivo (art. 2)",
+        question: "¿Cuál de los siguientes sujetos está incluido en el ámbito de aplicación de la Ley 10/2019 de la Comunidad de Madrid?",
+        options: [
+          "Únicamente los órganos judiciales con sede en Madrid.",
+          "La Administración de la Comunidad de Madrid, su sector público institucional (incluido el Servicio Madrileño de Salud), las entidades locales del ámbito territorial de la Comunidad de Madrid y sus entes dependientes, las universidades públicas madrileñas y otros sujetos previstos en los artículos 2 y 3 (como partidos, sindicatos, corporaciones de derecho público y perceptores de ayudas).",
+          "Solo las empresas privadas con más de 50 trabajadores en la región.",
+          "Exclusivamente las Consejerías de la Administración de la Comunidad de Madrid, excluyendo al SERMAS y a las entidades locales madrileñas."
+        ],
+        answer: 1,
+        explanation: "La respuesta correcta es la B. El artículo 2 de la Ley 10/2019 abarca a toda la Administración autonómica y su sector público instrumental (entre ellos el SERMAS como ente de derecho público), a las entidades locales de la Comunidad de Madrid y su sector público, a las universidades públicas de la Comunidad de Madrid, así como (con el alcance específico previsto) a la Asamblea de Madrid, Cámara de Cuentas y demás sujetos del artículo 3 (partidos políticos, organizaciones sindicales y empresariales, corporaciones de derecho público y entidades privadas perceptoras de subvenciones)."
+      },
+      {
+        topic: "Ley 10/2019 (Madrid) · Definiciones clave (art. 5)",
+        question: "En las definiciones de la Ley 10/2019 de la Comunidad de Madrid, ¿qué se entiende por «datos abiertos»?",
+        options: [
+          "Aquellos datos digitales puestos a disposición de la sociedad con las características técnicas y jurídicas necesarias para que puedan ser usados, reutilizados y redistribuidos libremente por cualquier persona, en cualquier momento y en cualquier lugar.",
+          "Los datos clínicos identificativos de los pacientes publicados sin consentimiento.",
+          "Los borradores internos de proyectos normativos antes de su tramitación.",
+          "Cualquier documento escaneado protegido con contraseña en la intranet hospitalaria."
+        ],
+        answer: 0,
+        explanation: "La respuesta correcta es la A. La Ley 10/2019 incorpora definiciones expresas sobre gobierno abierto, transparencia, reutilización y datos abiertos (open data). Los datos abiertos requieren apertura técnica (formatos abiertos, estructurados y legibles por máquina) y apertura jurídica (licencias abiertas que permitan su reutilización y redistribución libre), siempre respetando la protección de datos personales y los límites legales."
+      },
+      {
+        topic: "Ley 10/2019 (Madrid) · Portal de Transparencia y principios",
+        question: "¿Qué principio rige la publicación y el acceso a la información en la Ley 10/2019 respecto a la gratuidad, accesibilidad y reutilización?",
+        options: [
+          "Principios de transparencia, máxima publicidad, accesibilidad universal, gratuidad (sin perjuicio de las tasas/precios públicos legalmente previstos por expedición de copias o transposición a formatos distintos), reutilización y veracidad/objetividad.",
+          "La información solo es accesible mediante certificado cualificado de empresa.",
+          "La información se facilita previo pago de una tasa general por consulta web.",
+          "Las obligaciones de publicidad activa solo rigen en años electorales."
+        ],
+        answer: 0,
+        explanation: "La respuesta correcta es la A. La Ley 10/2019 refuerza los principios de máxima publicidad (interpretación favorable al acceso y restrictiva de los límites), accesibilidad universal (diseño inclusivo y lenguaje claro), gratuidad del acceso y reutilización en formatos abiertos. Conocer estos principios permite descartar opciones restrictivas o arancelarias."
+      },
+      {
+        topic: "Ley 10/2019 (Madrid) · Derecho de acceso y titularidad (art. 30)",
+        question: "¿Quiénes son titulares del derecho de acceso a la información pública según la Ley 10/2019 de la Comunidad de Madrid?",
+        options: [
+          "Solo las asociaciones inscritas en el registro autonómico de participación.",
+          "Únicamente los ciudadanos mayores de edad empadronados en la Comunidad de Madrid.",
+          "Exclusivamente los empleados públicos de la Comunidad de Madrid.",
+          "Todas las personas, tanto físicas como jurídicas, sin necesidad de acreditar interés legítimo ni de motivar la solicitud."
+        ],
+        answer: 3,
+        explanation: "La respuesta correcta es la D. Al igual que la ley estatal, la Ley 10/2019 reconoce el derecho de acceso a todas las personas (físicas y jurídicas, con independencia de su empadronamiento o nacionalidad) y establece que no es necesario motivar la solicitud ni acreditar un interés determinado."
+      },
+      {
+        topic: "Ley 10/2019 (Madrid) · Información en elaboración y auxiliar",
+        question: "En la Ley 10/2019 de la Comunidad de Madrid, ¿qué cautela se establece respecto a las causas de inadmisión como la información en curso de elaboración o de carácter auxiliar?",
+        options: [
+          "Deben interpretarse de forma restrictiva y motivada; en particular, cuando se inadmita por estar en curso de elaboración o publicación general, debe indicarse el órgano que la está elaborando y el tiempo previsto para su conclusión o publicación.",
+          "No requieren motivación escrita cuando el solicitante sea un particular.",
+          "Permiten inadmitir cualquier expediente administrativo que tenga más de diez folios.",
+          "Incluyen automáticamente todos los informes preceptivos y contratos adjudicados."
+        ],
+        answer: 0,
+        explanation: "La respuesta correcta es la A. La Ley 10/2019 (en línea con la doctrina de los Consejos de Transparencia y la legislación autonómica avanzada) exige interpretación restrictiva de las causas de inadmisión y motivación reforzada: si se alega información en curso de elaboración o publicación general, la resolución debe especificar qué órgano la elabora y el plazo previsto en que estará disponible, evitando el uso abusivo de esta causa."
+      },
+      {
+        topic: "Ley 10/2019 (Madrid) · Plazo de resolución y ampliación",
+        question: "Según la Ley 10/2019 de la Comunidad de Madrid, ¿cuál es el plazo máximo general para resolver y notificar una solicitud de acceso a la información pública y en cuánto puede ampliarse?",
+        options: [
+          "Seis meses improrrogables desde la presentación en cualquier registro.",
+          "Veinte días hábiles desde la recepción por el órgano competente para resolver, ampliable por otros veinte días hábiles cuando el volumen o la complejidad de la información lo hagan necesario, previa notificación al solicitante.",
+          "Diez días naturales, ampliables a un año.",
+          "Dos meses generales, ampliables otros dos meses."
+        ],
+        answer: 1,
+        explanation: "La respuesta correcta es la B. ¡Ojo con esta diferencia clave entre la ley estatal y la madrileña! Mientras que la Ley 19/2013 fija 1 mes (ampliable 1 mes más), la Ley 10/2019 de la Comunidad de Madrid establece un plazo más ágil de veinte días hábiles desde la recepción de la solicitud por el órgano competente para resolver, ampliable por otros veinte días hábiles por volumen o complejidad (art. 42 Ley 10/2019). Esta diferencia de plazos (1 mes en la 19/2013 vs. 20 días hábiles en la 10/2019) es una de las preguntas estrella en oposiciones de la Comunidad de Madrid y del SERMAS."
+      },
+      {
+        topic: "Ley 10/2019 (Madrid) · Sentido del silencio administrativo",
+        question: "En la Ley 10/2019 de la Comunidad de Madrid, si transcurre el plazo máximo para resolver y notificar una solicitud de acceso sin que se haya dictado y notificado resolución expresa, ¿qué efecto produce el silencio?",
+        options: [
+          "Silencio positivo (estimatorio) en absolutamente todos los casos, incluso si vulnera datos de salud.",
+          "Archivo automático sin posibilidad de recurso.",
+          "Silencio negativo (desestimatorio), quedando expedita la vía para interponer reclamación ante el Consejo de Transparencia y Participación o recurso contencioso-administrativo.",
+          "Suspensión indefinida del procedimiento."
+        ],
+        answer: 2,
+        explanation: "La respuesta correcta es la C. En materia de sentido del silencio, la Ley 10/2019 mantiene la coherencia con la legislación básica estatal (art. 20.4 LTBG): transcurrido el plazo máximo sin notificación expresa, la solicitud se entiende desestimada (silencio negativo), permitiendo al solicitante acudir al Consejo de Transparencia y Participación de la Comunidad de Madrid o a la jurisdicción contencioso-administrativa."
+      },
+      {
+        topic: "Ley 10/2019 (Madrid) · Órgano de garantía (art. 71 y ss.)",
+        question: "¿Qué órgano independiente crea y regula la Ley 10/2019 como garante de la transparencia, el derecho de acceso y la participación en la Comunidad de Madrid?",
+        options: [
+          "La Dirección General de Salud Pública de la Consejería de Sanidad.",
+          "El Tribunal Superior de Justicia de Madrid.",
+          "El Consejo de Transparencia y Participación de la Comunidad de Madrid, adscrito a la Asamblea de Madrid con plena autonomía e independencia funcional.",
+          "El Consejo de Transparencia y Buen Gobierno estatal sin intervención autonómica."
+        ],
+        answer: 2,
+        explanation: "La respuesta correcta es la C. La Ley 10/2019 crea el Consejo de Transparencia y Participación de la Comunidad de Madrid, órgano independiente de garantía y control en el ámbito autonómico y local madrileño, adscrito orgánicamente a la Asamblea de Madrid (parlamento autonómico) y dotado de autonomía e independencia funcional para resolver reclamaciones y velar por el cumplimiento de la ley."
+      },
+      {
+        topic: "Ley 10/2019 (Madrid) · Reclamación ante el Consejo autonómico",
+        question: "Frente a las resoluciones expresas o presuntas dictadas en materia de derecho de acceso por órganos de la Comunidad de Madrid (como el SERMAS) o entidades locales madrileñas, ¿qué característica tiene la reclamación ante el Consejo de Transparencia y Participación de la Comunidad de Madrid?",
+        options: [
+          "Es obligatoria y excluye el control posterior de los juzgados de lo contencioso-administrativo.",
+          "Solo pueden interponerla los grupos parlamentarios de la Asamblea.",
+          "Tiene carácter potestativo y previo a la impugnación en vía contencioso-administrativa (sustituyendo a los recursos administrativos ordinarios), debe interponerse en el plazo de un mes y resolverse en el plazo máximo de tres meses.",
+          "Debe presentarse en el plazo de cinco días hábiles."
+        ],
+        answer: 2,
+        explanation: "La respuesta correcta es la C. El régimen de la reclamación ante el Consejo de Transparencia y Participación de la Comunidad de Madrid (art. 47 y ss. de la Ley 10/2019) reproduce la naturaleza potestativa y sustitutiva de los recursos administrativos ordinarios, con plazo de interposición de un mes desde el día siguiente a la notificación (o desde que se produzcan los efectos del silencio) y plazo máximo de resolución y notificación de tres meses (con sentido desestimatorio si vence sin respuesta)."
+      }
+    ];
+
+    const state = {
+      currentIndex: 0,
+      selections: Array(QUESTIONS.length).fill(null)
+    };
+
+    const quizPanel = document.getElementById("quiz-panel");
+    const resultsPanel = document.getElementById("results-panel");
+    const qCounter = document.getElementById("q-counter");
+    const liveScore = document.getElementById("live-score");
+    const progressBar = document.getElementById("progress-bar");
+    const qTopic = document.getElementById("q-topic");
+    const qText = document.getElementById("q-text");
+    const optionsEl = document.getElementById("options");
+    const explanationEl = document.getElementById("explanation");
+    const prevBtn = document.getElementById("prev-btn");
+    const nextBtn = document.getElementById("next-btn");
+    const finishBtn = document.getElementById("finish-btn");
+
+    const letters = ["A", "B", "C", "D"];
+
+    function computeStats() {
+      let correct = 0;
+      let answered = 0;
+      state.selections.forEach((sel, idx) => {
+        if (sel !== null) {
+          answered++;
+          if (sel === QUESTIONS[idx].answer) correct++;
+        }
+      });
+      const incorrect = answered - correct;
+      const percent = Math.round((correct / QUESTIONS.length) * 100);
+      return { correct, incorrect, answered, percent };
+    }
+
+    function renderQuestion() {
+      const q = QUESTIONS[state.currentIndex];
+      const selected = state.selections[state.currentIndex];
+      const stats = computeStats();
+
+      qCounter.textContent = `Pregunta ${state.currentIndex + 1} de ${QUESTIONS.length}`;
+      liveScore.textContent = `Aciertos: ${stats.correct} | Fallos: ${stats.incorrect}`;
+      progressBar.style.width = `${((state.currentIndex + 1) / QUESTIONS.length) * 100}%`;
+
+      qTopic.textContent = q.topic;
+      qText.textContent = q.question;
+
+      optionsEl.innerHTML = "";
+      q.options.forEach((optText, i) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "option-btn";
+
+        if (selected !== null) {
+          btn.disabled = true;
+          if (i === q.answer) {
+            btn.classList.add("correct");
+          } else if (i === selected && selected !== q.answer) {
+            btn.classList.add("incorrect");
+          }
+        }
+
+        const letterSpan = document.createElement("span");
+        letterSpan.className = "opt-letter";
+        letterSpan.textContent = letters[i];
+
+        const textSpan = document.createElement("span");
+        textSpan.textContent = optText;
+
+        btn.appendChild(letterSpan);
+        btn.appendChild(textSpan);
+        btn.addEventListener("click", () => handleSelect(i));
+        optionsEl.appendChild(btn);
+      });
+
+      if (selected !== null) {
+        const isOk = selected === q.answer;
+        explanationEl.className = `explanation-box ${isOk ? "is-correct" : "is-incorrect"}`;
+        explanationEl.innerHTML = `
+          <div class="explanation-title">
+            ${isOk ? "¡Correcto!" : "Respuesta incorrecta"} · Opción correcta: ${letters[q.answer]}
+          </div>
+          <p>${q.explanation}</p>
+        `;
+      } else {
+        explanationEl.className = "explanation-box hidden";
+        explanationEl.innerHTML = "";
+      }
+
+      prevBtn.disabled = state.currentIndex === 0;
+
+      const isLast = state.currentIndex === QUESTIONS.length - 1;
+      nextBtn.classList.toggle("hidden", isLast);
+      finishBtn.classList.toggle("hidden", !isLast);
+
+      nextBtn.disabled = selected === null;
+      finishBtn.disabled = stats.answered < QUESTIONS.length;
+    }
+
+    function handleSelect(optionIndex) {
+      if (state.selections[state.currentIndex] !== null) return;
+      state.selections[state.currentIndex] = optionIndex;
+      renderQuestion();
+    }
+
+    function renderResults() {
+      const stats = computeStats();
+      quizPanel.classList.add("hidden");
+      resultsPanel.classList.remove("hidden");
+
+      document.getElementById("final-correct").textContent = stats.correct;
+      document.getElementById("final-incorrect").textContent = stats.incorrect;
+      document.getElementById("final-percent").textContent = `${stats.percent}%`;
+
+      const msg = document.getElementById("result-message");
+      if (stats.percent >= 80) {
+        msg.textContent = "Excelente dominio de la Ley 10/2019 de la Comunidad de Madrid (ámbito, datos abiertos, plazo de 20 días hábiles y Consejo autonómico).";
+      } else if (stats.percent >= 50) {
+        msg.textContent = "Buena base en la Ley 10/2019; fíjate bien en la diferencia de plazos frente a la ley estatal (20 días hábiles vs. 1 mes) y en el órgano de garantía.";
+      } else {
+        msg.textContent = "Conviene repasar el ámbito subjetivo, definiciones, plazo de resolución (20 días hábiles) y Consejo de Transparencia y Participación de la Ley 10/2019.";
+      }
+
+      const reviewList = document.getElementById("review-list");
+      reviewList.innerHTML = "";
+
+      QUESTIONS.forEach((q, idx) => {
+        const sel = state.selections[idx];
+        const isOk = sel === q.answer;
+        const item = document.createElement("div");
+        item.className = `review-item ${isOk ? "ok" : "err"}`;
+        item.innerHTML = `
+          <div class="review-q">${idx + 1}. ${q.question}</div>
+          <div class="review-ans">
+            Tu respuesta: <strong>${sel !== null ? letters[sel] : "Sin responder"}</strong> ·
+            Correcta: <strong>${letters[q.answer]}</strong> ·
+            Estado: <strong>${isOk ? "Acierto" : "Fallo"}</strong>
+          </div>
+        `;
+        reviewList.appendChild(item);
+      });
+    }
+
+    prevBtn.addEventListener("click", () => {
+      if (state.currentIndex > 0) {
+        state.currentIndex--;
+        renderQuestion();
+      }
+    });
+
+    nextBtn.addEventListener("click", () => {
+      if (state.currentIndex < QUESTIONS.length - 1) {
+        state.currentIndex++;
+        renderQuestion();
+      }
+    });
+
+    finishBtn.addEventListener("click", renderResults);
+
+    document.getElementById("restart-btn").addEventListener("click", () => {
+      state.currentIndex = 0;
+      state.selections = Array(QUESTIONS.length).fill(null);
+      resultsPanel.classList.add("hidden");
+      quizPanel.classList.remove("hidden");
+      renderQuestion();
+    });
+
+    document.getElementById("back-to-quiz-btn").addEventListener("click", () => {
+      resultsPanel.classList.add("hidden");
+      quizPanel.classList.remove("hidden");
+      renderQuestion();
+    });
+
+    renderQuestion();
+  </script>
+</body>
+</html>

@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Test Ley 19/2013 de Transparencia (Estatal) - SERMAS Tema 12</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --primary: #0f4c81;
+      --primary-dark: #093256;
+      --accent: #1d70b8;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #d1d5db;
+      --ok-bg: #ecfdf5;
+      --ok-border: #10b981;
+      --ok-text: #065f46;
+      --err-bg: #fef2f2;
+      --err-border: #ef4444;
+      --err-text: #991b1b;
+      --info-bg: #f0f9ff;
+      --info-border: #0284c7;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, Cantarell, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #fff;
+      padding: 1.75rem 1.25rem;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+    }
+
+    .container {
+      max-width: 940px;
+      margin: 0 auto;
+      padding: 0 1rem;
+    }
+
+    header h1 {
+      margin: 0 0 0.35rem 0;
+      font-size: 1.55rem;
+      font-weight: 700;
+    }
+
+    header p {
+      margin: 0;
+      color: #dbeafe;
+      font-size: 0.98rem;
+    }
+
+    main {
+      padding: 1.5rem 0 3rem 0;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+    }
+
+    .meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.25rem;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    .progress-wrap {
+      width: 100%;
+      height: 10px;
+      background: #e5e7eb;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 1.5rem;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.3s ease;
+    }
+
+    .q-tag {
+      display: inline-block;
+      background: #e0f2fe;
+      color: var(--primary-dark);
+      font-weight: 600;
+      font-size: 0.82rem;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      margin-bottom: 0.6rem;
+    }
+
+    .q-text {
+      font-size: 1.15rem;
+      font-weight: 650;
+      margin: 0 0 1.15rem 0;
+      color: #111827;
+    }
+
+    .options {
+      display: grid;
+      gap: 0.7rem;
+    }
+
+    .option-btn {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      width: 100%;
+      text-align: left;
+      background: #fff;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 0.9rem 1rem;
+      font-size: 0.98rem;
+      color: var(--text);
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease, transform 0.08s ease;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: #f8fafc;
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    .opt-letter {
+      flex: 0 0 auto;
+      width: 1.8rem;
+      height: 1.8rem;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 0.88rem;
+      background: #eef2f7;
+      color: var(--primary-dark);
+    }
+
+    .option-btn.correct {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok-text);
+    }
+
+    .option-btn.correct .opt-letter {
+      background: var(--ok-border);
+      color: #fff;
+    }
+
+    .option-btn.incorrect {
+      background: var(--err-bg);
+      border-color: var(--err-border);
+      color: var(--err-text);
+    }
+
+    .option-btn.incorrect .opt-letter {
+      background: var(--err-border);
+      color: #fff;
+    }
+
+    .explanation-box {
+      margin-top: 1.35rem;
+      border-radius: 10px;
+      padding: 1.15rem 1.25rem;
+      border-left: 5px solid var(--info-border);
+      background: var(--info-bg);
+    }
+
+    .explanation-box.is-correct {
+      border-left-color: var(--ok-border);
+      background: var(--ok-bg);
+    }
+
+    .explanation-box.is-incorrect {
+      border-left-color: var(--err-border);
+      background: var(--err-bg);
+    }
+
+    .explanation-title {
+      font-weight: 700;
+      font-size: 1.03rem;
+      margin: 0 0 0.55rem 0;
+    }
+
+    .explanation-box p {
+      margin: 0 0 0.65rem 0;
+      font-size: 0.96rem;
+    }
+
+    .explanation-box p:last-child {
+      margin-bottom: 0;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 1.5rem;
+      padding-top: 1rem;
+      border-top: 1px solid #e5e7eb;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 0.72rem 1.25rem;
+      font-size: 0.96rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-dark);
+    }
+
+    .btn-secondary {
+      background: #e5e7eb;
+      color: #111827;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: #d1d5db;
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 1rem;
+      margin: 1.25rem 0 1.5rem 0;
+    }
+
+    .stat-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.1rem;
+      text-align: center;
+      background: #f9fafb;
+    }
+
+    .stat-value {
+      font-size: 2rem;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+
+    .stat-label {
+      margin-top: 0.35rem;
+      font-size: 0.9rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .stat-ok .stat-value { color: var(--ok-text); }
+    .stat-err .stat-value { color: var(--err-text); }
+    .stat-pct .stat-value { color: var(--primary); }
+
+    .review-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem 1.15rem;
+      margin-bottom: 0.85rem;
+      background: #fff;
+    }
+
+    .review-item.ok { border-left: 5px solid var(--ok-border); }
+    .review-item.err { border-left: 5px solid var(--err-border); }
+
+    .review-q { font-weight: 650; margin-bottom: 0.35rem; }
+    .review-ans { font-size: 0.92rem; color: var(--muted); }
+
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <h1>Ley 19/2013 de Transparencia (Estatal)</h1>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="quiz-panel" class="panel">
+      <div class="meta-bar">
+        <span id="q-counter">Pregunta 1 de 10</span>
+        <span id="live-score">Aciertos: 0 | Fallos: 0</span>
+      </div>
+      <div class="progress-wrap" aria-hidden="true">
+        <div id="progress-bar" class="progress-bar"></div>
+      </div>
+
+      <span id="q-topic" class="q-tag">Transparencia</span>
+      <h2 id="q-text" class="q-text"></h2>
+
+      <div id="options" class="options" role="group" aria-label="Opciones de respuesta"></div>
+
+      <div id="explanation" class="explanation-box hidden" aria-live="polite"></div>
+
+      <div class="actions">
+        <button id="prev-btn" class="btn btn-secondary" type="button">Anterior</button>
+        <div style="display:flex; gap:0.6rem; flex-wrap:wrap;">
+          <button id="next-btn" class="btn btn-primary" type="button" disabled>Siguiente</button>
+          <button id="finish-btn" class="btn btn-primary hidden" type="button" disabled>Ver resultado final</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="results-panel" class="panel hidden">
+      <h2 style="margin-top:0;">Resultado final del cuestionario</h2>
+      <p id="result-message" style="color:var(--muted);"></p>
+
+      <div class="stats-grid">
+        <div class="stat-card stat-ok">
+          <div id="final-correct" class="stat-value">0</div>
+          <div class="stat-label">Respuestas acertadas</div>
+        </div>
+        <div class="stat-card stat-err">
+          <div id="final-incorrect" class="stat-value">0</div>
+          <div class="stat-label">Respuestas falladas</div>
+        </div>
+        <div class="stat-card stat-pct">
+          <div id="final-percent" class="stat-value">0%</div>
+          <div class="stat-label">Porcentaje de acierto</div>
+        </div>
+      </div>
+
+      <h3>Resumen por pregunta</h3>
+      <div id="review-list"></div>
+
+      <div class="actions">
+        <button id="restart-btn" class="btn btn-primary" type="button">Repetir cuestionario</button>
+        <button id="back-to-quiz-btn" class="btn btn-secondary" type="button">Volver a las preguntas</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const QUESTIONS = [
+      {
+        topic: "Ley 19/2013 · Ámbito subjetivo (arts. 2 y 3)",
+        question: "¿Cuál de los siguientes sujetos queda incluido en el ámbito subjetivo de la Ley 19/2013 respecto a las obligaciones de publicidad activa por percepción de ayudas o subvenciones públicas (art. 3.b)?",
+        options: [
+          "Exclusivamente las fundaciones del sector público estatal, quedando fuera las entidades privadas.",
+          "Únicamente los partidos políticos y organizaciones sindicales cuando superen el millón de euros.",
+          "Las entidades privadas que perciban durante el período de un año ayudas o subvenciones públicas en una cuantía superior a 100.000 euros o cuando al menos el 40 % del total de sus ingresos anuales tengan carácter de ayuda o subvención pública, siempre que alcancen como mínimo la cantidad de 5.000 euros.",
+          "Cualquier empresa privada que reciba al menos 1.000 euros de subvención pública."
+        ],
+        answer: 2,
+        explanation: "La respuesta correcta es la C. El artículo 3.b) de la Ley 19/2013 (LTBG) sujeta a las obligaciones de publicidad activa del capítulo II a las entidades privadas que perciban durante un año ayudas o subvenciones públicas superiores a 100.000 euros, o bien cuando al menos el 40 % del total de sus ingresos anuales sean ayudas o subvenciones públicas, siempre que alcancen un mínimo de 5.000 euros. Es uno de los datos numéricos literales más preguntados en oposiciones, junto con la distinción entre el artículo 2 (sujetos públicos y corporaciones de derecho público en lo sujeto a derecho administrativo) y el artículo 3 (otros sujetos obligados)."
+      },
+      {
+        topic: "Ley 19/2013 · Obligación de suministro de información (art. 4)",
+        question: "Según el artículo 4 de la Ley 19/2013, ¿qué obligación tienen las personas físicas y jurídicas distintas de las incluidas en los artículos 2 y 3 que presten servicios públicos o ejerzan potestades administrativas?",
+        options: [
+          "Ninguna, porque el contrato administrativo o concesión las exime de cualquier deber de información.",
+          "Deben crear su propio Portal de Transparencia estatal independiente.",
+          "Están obligadas a suministrar a la Administración, organismo o entidad de las previstas en el artículo 2.1 a la que se encuentren vinculadas, previo requerimiento, toda la información necesaria para el cumplimiento por aquéllos de las obligaciones previstas en el título I.",
+          "Solo deben facilitar información contable si lo ordena el Tribunal de Cuentas."
+        ],
+        answer: 2,
+        explanation: "La respuesta correcta es la C. El artículo 4 de la Ley 19/2013 establece el deber de suministro de información para contratistas, concesionarios y prestadores de servicios públicos (incluidos adjudicatarios de contratos del sector público en los términos previstos en sus pliegos). No se les convierte en órganos resolutores de solicitudes de acceso directamente frente al ciudadano, sino que deben entregar la información a la Administración vinculada (por ejemplo, el SERMAS) previo requerimiento para que esta cumpla con la publicidad activa y el derecho de acceso."
+      },
+      {
+        topic: "Ley 19/2013 · Publicidad activa y formatos (art. 5)",
+        question: "De acuerdo con el artículo 5 de la Ley 19/2013, ¿cómo debe publicarse la información sujeta a las obligaciones de transparencia en las correspondientes sedes electrónicas o páginas web?",
+        options: [
+          "De una manera clara, estructurada y entendible para los interesados y, preferiblemente, en formatos reutilizables.",
+          "Exclusivamente en formato PDF firmado sin posibilidad de extracción de texto ni reutilización.",
+          "Únicamente mediante consulta presencial en el registro general del ministerio.",
+          "Bajo suscripción de pago para financiar el mantenimiento del Portal de Transparencia."
+        ],
+        answer: 0,
+        explanation: "La respuesta correcta es la A. El artículo 5.4 de la Ley 19/2013 exige que la información sujeta a publicidad activa se publique de forma clara, estructurada y entendible y, preferiblemente, en formatos reutilizables (como CSV, JSON, XML u hojas de cálculo abiertas). Además, debe ser periódica y actualizada, accesible (especialmente para personas con discapacidad) y gratuita, en consonancia con el principio de reutilización de la información del sector público."
+      },
+      {
+        topic: "Ley 19/2013 · Información económica y contractual (art. 8)",
+        question: "¿Qué información relativa a los contratos debe hacerse pública conforme al artículo 8.1.a) de la Ley 19/2013?",
+        options: [
+          "Todos los contratos, con indicación del objeto, duración, el importe de licitación y de adjudicación, el procedimiento utilizado para su celebración, los instrumentos a través de los que, en su caso, se ha publicitado, el número de licitadores participantes y la identidad del adjudicatario, así como las modificaciones del contrato.",
+          "Exclusivamente el nombre del adjudicatario sin cuantías ni modificaciones.",
+          "Solo los contratos de obras superiores a 5 millones de euros.",
+          "Únicamente los contratos declarados secretos o reservados."
+        ],
+        answer: 0,
+        explanation: "La respuesta correcta es la A. El artículo 8.1.a) LTBG detalla con precisión el contenido mínimo de publicidad activa contractual: objeto, duración, importe de licitación y adjudicación, procedimiento, publicidad previa, número de licitadores, identidad del adjudicatario, modificaciones, prórrogas, desistimiento/renuncia y los datos estadísticos sobre el porcentaje en volumen presupuestario de contratos adjudicados por cada procedimiento (siendo la publicación de contratos menores al menos trimestral)."
+      },
+      {
+        topic: "Ley 19/2013 · Concepto de información pública (art. 13)",
+        question: "Según el artículo 13 de la Ley 19/2013, ¿qué se entiende por «información pública» a efectos del derecho de acceso?",
+        options: [
+          "Únicamente las normas publicadas en el Boletín Oficial del Estado.",
+          "Los contenidos o documentos, cualquiera que sea su formato o soporte, que obren en poder de alguno de los sujetos incluidos en el ámbito de aplicación de este título y que hayan sido elaborados o adquiridos en el ejercicio de sus funciones.",
+          "Exclusivamente los informes emitidos por órganos consultivos externos.",
+          "Solo los expedientes administrativos ya finalizados con resolución firme de más de cinco años."
+        ],
+        answer: 1,
+        explanation: "La respuesta correcta es la B. El artículo 13 LTBG define la información pública con un criterio material y objetivo muy amplio: cualquier contenido o documento, con independencia de su soporte o formato (papel, base de datos, correo institucional, código, registro electrónico), que obre en poder de un sujeto obligado y haya sido elaborado o adquirido en el ejercicio de sus funciones. No importa quién lo creó originariamente si la Administración lo adquirió o posee en el ejercicio de sus competencias."
+      },
+      {
+        topic: "Ley 19/2013 · Límites al derecho de acceso (art. 14)",
+        question: "¿Cuál de los siguientes supuestos NO aparece recogido en el listado cerrado de límites al derecho de acceso del artículo 14.1 de la Ley 19/2013?",
+        options: [
+          "El elevado coste económico que pueda suponer para el órgano copiar la documentación solicitada.",
+          "La seguridad nacional y la defensa.",
+          "La garantía de la confidencialidad o el secreto requerido en procesos de toma de decisión.",
+          "La protección del medio ambiente."
+        ],
+        answer: 0,
+        explanation: "La respuesta correcta es la A. El artículo 14.1 LTBG contiene doce límites tasados (letras a a l): seguridad nacional, defensa, relaciones exteriores, seguridad pública, prevención/investigación/sanción de ilícitos, igualdad de las partes y tutela judicial efectiva, funciones de vigilancia/inspección/control, intereses económicos y comerciales, política económica y monetaria, secreto profesional y propiedad intelectual/industrial, garantía de confidencialidad en procesos de toma de decisión y protección del medio ambiente. El coste de reproducción no es un límite material del artículo 14 (en su caso, la expedición de copias o transposición a formato distinto puede dar lugar a exacción conforme al art. 22.4 LTBG)."
+      },
+      {
+        topic: "Ley 19/2013 · Protección de datos personales (art. 15)",
+        question: "Conforme al artículo 15.1 de la Ley 19/2013, si la información solicitada contiene datos personales que revelen la ideología, afiliación sindical, religión o creencias, o datos relativos a la salud o vida sexual, ¿qué regla aplica?",
+        options: [
+          "Se entregará tras transcurrir 15 días sin oposición del afectado.",
+          "El acceso únicamente se podrá autorizar en caso de que se contase con el consentimiento expreso y por escrito del afectado, a menos que dicho afectado hubiese hecho manifiestamente públicos los datos con anterioridad a que se solicitase el acceso (o concurran las habilitaciones legales específicas del art. 15.1).",
+          "Solo se deniega si los datos afectan a menores de edad.",
+          "Se concederá el acceso siempre que el solicitante firme una declaración responsable de confidencialidad."
+        ],
+        answer: 1,
+        explanation: "La respuesta correcta es la B. El artículo 15.1 LTBG distingue el núcleo más sensible de datos personales (categorías especiales): para datos de ideología, afiliación sindical, religión o creencias exige consentimiento expreso y por escrito del afectado (salvo que los hubiera hecho manifiestamente públicos antes), y para origen racial, salud, vida sexual, datos genéticos/biométricos o infracciones exige consentimiento expreso o amparo en norma con rango de ley. En el ámbito del SERMAS, esta distinción entre apartados 1, 2 y 3 del artículo 15 es fundamental."
+      },
+      {
+        topic: "Ley 19/2013 · Causas de inadmisión (art. 18)",
+        question: "Según el artículo 18.1 de la Ley 19/2013, ¿cuándo se inadmitirán a trámite, mediante resolución motivada, las solicitudes de acceso a la información?",
+        options: [
+          "Cuando se presenten por vía electrónica sin exponer los motivos por los que se solicita la información.",
+          "Cuando la información esté almacenada en formato electrónico estructurado.",
+          "Cuando afecten a contratos administrativos celebrados en los últimos cuatro años.",
+          "Cuando se refieran a información que esté en curso de elaboración o de publicación general, tengan carácter auxiliar o de apoyo, requieran una acción previa de reelaboración, se dirijan a un órgano en cuyo poder no obre la información cuando se desconozca el competente, o sean manifiestamente repetitivas o tengan un carácter abusivo no justificado."
+        ],
+        answer: 3,
+        explanation: "La respuesta correcta es la D. El artículo 18.1 LTBG enumera exactamente las cinco causas de inadmisión (letras a a e): a) información en curso de elaboración o publicación general; b) información auxiliar o de apoyo (notas, borradores, opiniones, resúmenes, comunicaciones e informes internos o entre órganos); c) información para cuya divulgación sea necesaria una acción previa de reelaboración; d) dirigidas a un órgano que no la posee y desconoce el competente (si lo conoce, debe remitirla e informar al solicitante, art. 19.1); e) manifiestamente repetitivas o abusivas no justificadas con la finalidad de transparencia de la Ley."
+      },
+      {
+        topic: "Ley 19/2013 · Resolución, plazo y silencio (art. 20)",
+        question: "¿Cuál es el plazo máximo para resolver y notificar una solicitud de acceso según el artículo 20.1 de la Ley 19/2013, y qué ocurre si vence sin respuesta expresa?",
+        options: [
+          "Veinte días naturales improrrogables; caducidad del procedimiento.",
+          "Quince días hábiles, ampliables otros quince; silencio administrativo positivo.",
+          "Tres meses desde su entrada en cualquier registro; silencio estimatorio.",
+          "Un mes desde la recepción de la solicitud por el órgano competente para resolver (ampliable por otro mes si el volumen o la complejidad lo hacen necesario, previa notificación al solicitante); transcurrido el plazo máximo sin notificación expresa, la solicitud se entenderá desestimada."
+        ],
+        answer: 3,
+        explanation: "La respuesta correcta es la D. El artículo 20.1 LTBG fija un plazo general de un mes desde que la solicitud llega al órgano competente para resolver, ampliable por otro mes en caso de volumen o complejidad (notificándolo al solicitante). El artículo 20.4 establece expresamente el sentido desestimatorio (silencio negativo) si transcurre el plazo sin resolución expresa notificada, abriendo la vía de la reclamación ante el Consejo de Transparencia o el recurso contencioso-administrativo."
+      },
+      {
+        topic: "Ley 19/2013 · Reclamación ante el CTBG (art. 24)",
+        question: "De acuerdo con el artículo 24 de la Ley 19/2013, ¿qué plazo existe para interponer la reclamación potestativa ante el Consejo de Transparencia y Buen Gobierno frente a una resolución expresa, y cuál es el plazo máximo para resolver y notificar dicha reclamación?",
+        options: [
+          "Dos meses para reclamar; un mes para resolver.",
+          "Quince días hábiles para reclamar; dos meses para resolver, con silencio positivo.",
+          "Un mes a contar desde el día siguiente al de la notificación del acto impugnado (o desde el día siguiente a aquel en que se produzcan los efectos del silencio); el plazo máximo para resolver y notificar será de tres meses, transcurrido el cual la reclamación se entenderá desestimada.",
+          "Diez días naturales para reclamar; seis meses para resolver."
+        ],
+        answer: 2,
+        explanation: "La respuesta correcta es la C. El artículo 24 LTBG establece que la reclamación es potestativa y previa a la impugnación en vía contencioso-administrativa (sustituyendo a los recursos administrativos conforme al art. 112.2 LPACAP). El plazo de interposición es de un mes (art. 24.2) y el plazo máximo del Consejo para resolver y notificar es de tres meses, operando el silencio negativo (desestimatorio) a su vencimiento (art. 24.4)."
+      }
+    ];
+
+    const state = {
+      currentIndex: 0,
+      selections: Array(QUESTIONS.length).fill(null)
+    };
+
+    const quizPanel = document.getElementById("quiz-panel");
+    const resultsPanel = document.getElementById("results-panel");
+    const qCounter = document.getElementById("q-counter");
+    const liveScore = document.getElementById("live-score");
+    const progressBar = document.getElementById("progress-bar");
+    const qTopic = document.getElementById("q-topic");
+    const qText = document.getElementById("q-text");
+    const optionsEl = document.getElementById("options");
+    const explanationEl = document.getElementById("explanation");
+    const prevBtn = document.getElementById("prev-btn");
+    const nextBtn = document.getElementById("next-btn");
+    const finishBtn = document.getElementById("finish-btn");
+
+    const letters = ["A", "B", "C", "D"];
+
+    function computeStats() {
+      let correct = 0;
+      let answered = 0;
+      state.selections.forEach((sel, idx) => {
+        if (sel !== null) {
+          answered++;
+          if (sel === QUESTIONS[idx].answer) correct++;
+        }
+      });
+      const incorrect = answered - correct;
+      const percent = Math.round((correct / QUESTIONS.length) * 100);
+      return { correct, incorrect, answered, percent };
+    }
+
+    function renderQuestion() {
+      const q = QUESTIONS[state.currentIndex];
+      const selected = state.selections[state.currentIndex];
+      const stats = computeStats();
+
+      qCounter.textContent = `Pregunta ${state.currentIndex + 1} de ${QUESTIONS.length}`;
+      liveScore.textContent = `Aciertos: ${stats.correct} | Fallos: ${stats.incorrect}`;
+      progressBar.style.width = `${((state.currentIndex + 1) / QUESTIONS.length) * 100}%`;
+
+      qTopic.textContent = q.topic;
+      qText.textContent = q.question;
+
+      optionsEl.innerHTML = "";
+      q.options.forEach((optText, i) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "option-btn";
+
+        if (selected !== null) {
+          btn.disabled = true;
+          if (i === q.answer) {
+            btn.classList.add("correct");
+          } else if (i === selected && selected !== q.answer) {
+            btn.classList.add("incorrect");
+          }
+        }
+
+        const letterSpan = document.createElement("span");
+        letterSpan.className = "opt-letter";
+        letterSpan.textContent = letters[i];
+
+        const textSpan = document.createElement("span");
+        textSpan.textContent = optText;
+
+        btn.appendChild(letterSpan);
+        btn.appendChild(textSpan);
+        btn.addEventListener("click", () => handleSelect(i));
+        optionsEl.appendChild(btn);
+      });
+
+      if (selected !== null) {
+        const isOk = selected === q.answer;
+        explanationEl.className = `explanation-box ${isOk ? "is-correct" : "is-incorrect"}`;
+        explanationEl.innerHTML = `
+          <div class="explanation-title">
+            ${isOk ? "¡Correcto!" : "Respuesta incorrecta"} · Opción correcta: ${letters[q.answer]}
+          </div>
+          <p>${q.explanation}</p>
+        `;
+      } else {
+        explanationEl.className = "explanation-box hidden";
+        explanationEl.innerHTML = "";
+      }
+
+      prevBtn.disabled = state.currentIndex === 0;
+
+      const isLast = state.currentIndex === QUESTIONS.length - 1;
+      nextBtn.classList.toggle("hidden", isLast);
+      finishBtn.classList.toggle("hidden", !isLast);
+
+      nextBtn.disabled = selected === null;
+      finishBtn.disabled = stats.answered < QUESTIONS.length;
+    }
+
+    function handleSelect(optionIndex) {
+      if (state.selections[state.currentIndex] !== null) return;
+      state.selections[state.currentIndex] = optionIndex;
+      renderQuestion();
+    }
+
+    function renderResults() {
+      const stats = computeStats();
+      quizPanel.classList.add("hidden");
+      resultsPanel.classList.remove("hidden");
+
+      document.getElementById("final-correct").textContent = stats.correct;
+      document.getElementById("final-incorrect").textContent = stats.incorrect;
+      document.getElementById("final-percent").textContent = `${stats.percent}%`;
+
+      const msg = document.getElementById("result-message");
+      if (stats.percent >= 80) {
+        msg.textContent = "Excelente dominio de la Ley 19/2013 (ámbito subjetivo, publicidad activa, límites, inadmisión, plazos y CTBG).";
+      } else if (stats.percent >= 50) {
+        msg.textContent = "Buena base en la Ley 19/2013; repasa los umbrales del art. 3, los límites de los arts. 14–15 y los plazos de resolución/reclamación.";
+      } else {
+        msg.textContent = "Conviene repasar los artículos 2–8, 13–20 y 24 de la Ley 19/2013 antes de repetir el cuestionario.";
+      }
+
+      const reviewList = document.getElementById("review-list");
+      reviewList.innerHTML = "";
+
+      QUESTIONS.forEach((q, idx) => {
+        const sel = state.selections[idx];
+        const isOk = sel === q.answer;
+        const item = document.createElement("div");
+        item.className = `review-item ${isOk ? "ok" : "err"}`;
+        item.innerHTML = `
+          <div class="review-q">${idx + 1}. ${q.question}</div>
+          <div class="review-ans">
+            Tu respuesta: <strong>${sel !== null ? letters[sel] : "Sin responder"}</strong> ·
+            Correcta: <strong>${letters[q.answer]}</strong> ·
+            Estado: <strong>${isOk ? "Acierto" : "Fallo"}</strong>
+          </div>
+        `;
+        reviewList.appendChild(item);
+      });
+    }
+
+    prevBtn.addEventListener("click", () => {
+      if (state.currentIndex > 0) {
+        state.currentIndex--;
+        renderQuestion();
+      }
+    });
+
+    nextBtn.addEventListener("click", () => {
+      if (state.currentIndex < QUESTIONS.length - 1) {
+        state.currentIndex++;
+        renderQuestion();
+      }
+    });
+
+    finishBtn.addEventListener("click", renderResults);
+
+    document.getElementById("restart-btn").addEventListener("click", () => {
+      state.currentIndex = 0;
+      state.selections = Array(QUESTIONS.length).fill(null);
+      resultsPanel.classList.add("hidden");
+      quizPanel.classList.remove("hidden");
+      renderQuestion();
+    });
+
+    document.getElementById("back-to-quiz-btn").addEventListener("click", () => {
+      resultsPanel.classList.add("hidden");
+      quizPanel.classList.remove("hidden");
+      renderQuestion();
+    });
+
+    renderQuestion();
+  </script>
+</body>
+</html>
