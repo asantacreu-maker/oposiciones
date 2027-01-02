@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Test Tema 11 · Ley 39/2015 (SERMAS)</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --primary: #0f4c81;
+      --primary-dark: #093256;
+      --accent: #1d70b8;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #d1d5db;
+      --ok-bg: #ecfdf5;
+      --ok-border: #10b981;
+      --ok-text: #065f46;
+      --err-bg: #fef2f2;
+      --err-border: #ef4444;
+      --err-text: #991b1b;
+      --info-bg: #f0f9ff;
+      --info-border: #0284c7;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, Cantarell, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #fff;
+      padding: 1.75rem 1.25rem;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+    }
+
+    .container {
+      max-width: 940px;
+      margin: 0 auto;
+      padding: 0 1rem;
+    }
+
+    header h1 {
+      margin: 0 0 0.35rem 0;
+      font-size: 1.55rem;
+      font-weight: 700;
+    }
+
+    header p {
+      margin: 0;
+      color: #dbeafe;
+      font-size: 0.98rem;
+    }
+
+    main {
+      padding: 1.5rem 0 3rem 0;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+    }
+
+    .meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.25rem;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    .progress-wrap {
+      width: 100%;
+      height: 10px;
+      background: #e5e7eb;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 1.5rem;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.3s ease;
+    }
+
+    .q-tag {
+      display: inline-block;
+      background: #e0f2fe;
+      color: var(--primary-dark);
+      font-weight: 600;
+      font-size: 0.82rem;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      margin-bottom: 0.6rem;
+    }
+
+    .q-text {
+      font-size: 1.15rem;
+      font-weight: 650;
+      margin: 0 0 1.15rem 0;
+      color: #111827;
+    }
+
+    .options {
+      display: grid;
+      gap: 0.7rem;
+    }
+
+    .option-btn {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      width: 100%;
+      text-align: left;
+      background: #fff;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 0.9rem 1rem;
+      font-size: 0.98rem;
+      color: var(--text);
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: #f8fafc;
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    .opt-letter {
+      flex: 0 0 auto;
+      width: 1.8rem;
+      height: 1.8rem;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 0.88rem;
+      background: #eef2f7;
+      color: var(--primary-dark);
+    }
+
+    .option-btn.correct {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok-text);
+    }
+
+    .option-btn.correct .opt-letter {
+      background: var(--ok-border);
+      color: #fff;
+    }
+
+    .option-btn.incorrect {
+      background: var(--err-bg);
+      border-color: var(--err-border);
+      color: var(--err-text);
+    }
+
+    .option-btn.incorrect .opt-letter {
+      background: var(--err-border);
+      color: #fff;
+    }
+
+    .explanation-box {
+      margin-top: 1.35rem;
+      border-radius: 10px;
+      padding: 1.15rem 1.25rem;
+      border-left: 5px solid var(--info-border);
+      background: var(--info-bg);
+    }
+
+    .explanation-box.is-correct {
+      border-left-color: var(--ok-border);
+      background: var(--ok-bg);
+    }
+
+    .explanation-box.is-incorrect {
+      border-left-color: var(--err-border);
+      background: var(--err-bg);
+    }
+
+    .explanation-title {
+      font-weight: 700;
+      font-size: 1.03rem;
+      margin: 0 0 0.55rem 0;
+    }
+
+    .explanation-box p {
+      margin: 0 0 0.65rem 0;
+      font-size: 0.96rem;
+    }
+
+    .explanation-box p:last-child {
+      margin-bottom: 0;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 1.5rem;
+      padding-top: 1rem;
+      border-top: 1px solid #e5e7eb;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 0.72rem 1.25rem;
+      font-size: 0.96rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-dark);
+    }
+
+    .btn-secondary {
+      background: #e5e7eb;
+      color: #111827;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: #d1d5db;
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 1rem;
+      margin: 1.25rem 0 1.5rem 0;
+    }
+
+    .stat-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.1rem;
+      text-align: center;
+      background: #f9fafb;
+    }
+
+    .stat-value {
+      font-size: 2rem;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+
+    .stat-label {
+      margin-top: 0.35rem;
+      font-size: 0.9rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .stat-ok .stat-value { color: var(--ok-text); }
+    .stat-err .stat-value { color: var(--err-text); }
+    .stat-pct .stat-value { color: var(--primary); }
+
+    .review-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem 1.15rem;
+      margin-bottom: 0.85rem;
+      background: #fff;
+    }
+
+    .review-item.ok { border-left: 5px solid var(--ok-border); }
+    .review-item.err { border-left: 5px solid var(--err-border); }
+
+    .review-q { font-weight: 650; margin-bottom: 0.35rem; }
+    .review-ans { font-size: 0.92rem; color: var(--muted); }
+
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <h1>Ley 39/2015 (Procedimiento y Administración Electrónica)</h1>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="quiz-panel" class="panel">
+      <div class="meta-bar">
+        <span id="q-counter">Pregunta 1 de 10</span>
+        <span id="live-score">Aciertos: 0 | Fallos: 0</span>
+      </div>
+      <div class="progress-wrap" aria-hidden="true">
+        <div id="progress-bar" class="progress-bar"></div>
+      </div>
+
+      <span id="q-topic" class="q-tag">Tema 11</span>
+      <h2 id="q-text" class="q-text"></h2>
+
+      <div id="options" class="options" role="group" aria-label="Opciones de respuesta"></div>
+
+      <div id="explanation" class="explanation-box hidden" aria-live="polite"></div>
+
+      <div class="actions">
+        <button id="prev-btn" class="btn btn-secondary" type="button">Anterior</button>
+        <div style="display:flex; gap:0.6rem; flex-wrap:wrap;">
+          <button id="next-btn" class="btn btn-primary" type="button" disabled>Siguiente</button>
+          <button id="finish-btn" class="btn btn-primary hidden" type="button" disabled>Ver resultado final</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="results-panel" class="panel hidden">
+      <h2 style="margin-top:0;">Resultado final del cuestionario</h2>
+      <p id="result-message" style="color:var(--muted);"></p>
+
+      <div class="stats-grid">
+        <div class="stat-card stat-ok">
+          <div id="final-correct" class="stat-value">0</div>
+          <div class="stat-label">Respuestas acertadas</div>
+        </div>
+        <div class="stat-card stat-err">
+          <div id="final-incorrect" class="stat-value">0</div>
+          <div class="stat-label">Respuestas falladas</div>
+        </div>
+        <div class="stat-card stat-pct">
+          <div id="final-percent" class="stat-value">0%</div>
+          <div class="stat-label">Porcentaje de acierto</div>
+        </div>
+      </div>
+
+      <h3>Resumen por pregunta</h3>
+      <div id="review-list"></div>
+
+      <div class="actions">
+        <button id="restart-btn" class="btn btn-primary" type="button">Repetir cuestionario</button>
+        <button id="back-to-quiz-btn" class="btn btn-secondary" type="button">Volver a las preguntas</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const QUESTIONS = [
+      {
+        topic: "Ley 39/2015 · Sujetos obligados a relacionarse electrónicamente (art. 14)",
+        question: "Según el artículo 14.2 de la Ley 39/2015, ¿quiénes están obligados en todo caso a relacionarse a través de medios electrónicos con las Administraciones Públicas para realizar cualquier trámite de un procedimiento administrativo?",
+        options: [
+          "Las personas jurídicas, las entidades sin personalidad jurídica, quienes ejerzan una actividad profesional con colegiación obligatoria (para los trámites de dicha actividad), quienes representen a un interesado obligado y los empleados públicos para los trámites que realicen por razón de su condición.",
+          "Únicamente las personas jurídicas con más de 250 trabajadores.",
+          "Todas las personas físicas mayores de 18 años sin excepción.",
+          "Exclusivamente los contratistas del sector público y las asociaciones declaradas de utilidad pública."
+        ],
+        answer: 0,
+        explanation: "La respuesta correcta es la A. El artículo 14.2 de la Ley 39/2015 establece cinco colectivos obligados a relacionarse electrónicamente: a) personas jurídicas; b) entidades sin personalidad jurídica; c) profesionales con colegiación obligatoria (incluidos notarios y registradores) en el ejercicio de su actividad profesional; d) representantes de un interesado que esté obligado; y e) empleados de las Administraciones Públicas para los trámites que efectúen con ellas por razón de su condición de empleado público. Además, reglamentariamente (art. 14.3) puede extenderse a determinados colectivos de personas físicas con capacidad técnica o dedicación profesional acreditada."
+      },
+      {
+        topic: "Ley 39/2015 · Identificación y firma mediante certificado digital (arts. 9 y 10)",
+        question: "En el marco de la Ley 39/2015, ¿qué diferencia existe entre los sistemas de identificación (art. 9) y los sistemas de firma electrónica (art. 10) basados en certificados digitales?",
+        options: [
+          "Para identificarse basta verificar la identidad del interesado mediante sistemas admitidos (como certificados electrónicos cualificados de identificación o sistemas de clave concertada), mientras que la firma exige acreditar además la voluntad y consentimiento del interesado así como la integridad e inalterabilidad del documento.",
+          "Los sistemas de firma requieren autorización previa del Consejo de Ministros en cada trámite.",
+          "La identificación solo sirve para notificaciones presenciales y la firma solo para consultas informativas.",
+          "Ninguna, porque siempre que se usa un certificado digital se produce automáticamente una firma electrónica con manifestación de voluntad."
+        ],
+        answer: 0,
+        explanation: "La respuesta correcta es la A. Es una distinción clásica en exámenes de oposición: el artículo 9 regula la identificación (comprobar quién es el interesado, p. ej. al acceder a la Carpeta Ciudadana o sede electrónica), mientras que el artículo 10 exige firma cuando deba acreditarse la voluntad y consentimiento (formular solicitudes, presentar declaraciones responsables, interponer recursos, desistir o renunciar), bastando en el resto de actos la identificación."
+      },
+      {
+        topic: "Ley 39/2015 · Registro Electrónico de Apoderamientos (art. 6)",
+        question: "De acuerdo con el artículo 6.6 de la Ley 39/2015, ¿cuál es la vigencia máxima de los poderes inscritos en el Registro Electrónico de Apoderamientos (REA), sin perjuicio de su prórroga o revocación?",
+        options: [
+          "Un año desde la fecha de inscripción, prorrogable por períodos anuales.",
+          "Cinco años a contar desde la fecha de inscripción, pudiendo el poderdante revocarlo o prorrogarlo antes de su finalización (con prórrogas de hasta cinco años cada una).",
+          "Indefinida mientras no fallezca el representante.",
+          "Diez años improrrogables."
+        ],
+        answer: 1,
+        explanation: "La respuesta correcta es la B. El artículo 6.6 de la Ley 39/2015 fija una validez máxima de cinco años desde la fecha de inscripción en el Registro Electrónico de Apoderamientos. Antes de que expire dicho plazo, el poderdante puede prorrogarlo por un nuevo período máximo de cinco años desde la fecha de inscripción de la prórroga, o revocarlo en cualquier momento."
+      },
+      {
+        topic: "Ley 39/2015 · Registro Electrónico General y asientos (art. 16)",
+        question: "Respecto al Registro Electrónico General regulado en el artículo 16 de la Ley 39/2015, ¿qué garantía ofrece el recibo acreditativo que se emite automáticamente tras la presentación de un documento?",
+        options: [
+          "Acredita únicamente que el ciudadano intentó conectarse, pero carece de validez hasta que un funcionario lo selle manualmente.",
+          "Sustituye a la resolución definitiva del procedimiento.",
+          "Consiste en una copia autenticada del escrito presentado que incluye la fecha y hora de presentación y el número de entrada de registro, así como, en su caso, un recibo acreditativo de otros documentos acompañados que garantice su integridad y el no repudio.",
+          "Solo tiene efectos si el documento se presenta entre las 9:00 y las 14:00 horas de días laborables."
+        ],
+        answer: 2,
+        explanation: "La respuesta correcta es la C. El artículo 16.3 de la Ley 39/2015 dispone que el registro electrónico emitirá automáticamente un recibo consistente en una copia autenticada del escrito, solicitud o comunicación, incluyendo fecha y hora de presentación y número de entrada, junto con recibo de los documentos adjuntos que garantice su integridad y no repudio. Además, los registros electrónicos funcionan las 24 horas todos los días del año (art. 31)."
+      },
+      {
+        topic: "Ley 39/2015 · Cómputo de plazos en registros electrónicos (art. 31)",
+        question: "Conforme al artículo 31.2 de la Ley 39/2015, si un interesado presenta una solicitud a través del registro electrónico en un día inhábil, ¿cuándo se entiende presentada a efectos del cómputo de plazos?",
+        options: [
+          "El último día hábil anterior.",
+          "La presentación se rechaza automáticamente y debe repetirse en día hábil.",
+          "En la primera hora del primer día hábil siguiente, salvo que una norma permita expresamente la recepción en día inhábil (considerándose presentados por el orden de su hora efectiva en el día inhábil).",
+          "El mismo día inhábil a las 00:00 horas."
+        ],
+        answer: 2,
+        explanation: "La respuesta correcta es la C. El artículo 31.2.b) y c) establece que los registros electrónicos permiten la presentación todos los días del año durante las veinticuatro horas; a efectos del cómputo de plazo fijado en días hábiles, la presentación en un día inhábil se entenderá realizada en la primera hora del primer día hábil siguiente (salvo norma expresa en contrario), respetándose el orden cronológico en que se presentaron durante el día inhábil. Para el órgano administrativo, el inicio del cómputo de plazos vendrá determinado por la fecha y hora de presentación en el registro electrónico de cada Administración u Organismo."
+      },
+      {
+        topic: "Ley 39/2015 · Asistencia en el uso de medios electrónicos (art. 12)",
+        question: "Según el artículo 12.2 de la Ley 39/2015, si un interesado no obligado a relacionarse electrónicamente carece de los medios electrónicos necesarios para identificarse o firmar electrónicamente en un procedimiento, ¿cómo puede realizarse válidamente la actuación?",
+        options: [
+          "Puede firmar en su nombre cualquier familiar sin acreditar representación.",
+          "Basta con que envíe una fotografía de su DNI por correo electrónico ordinario sin consentimiento expreso.",
+          "No puede tramitar el procedimiento hasta que adquiera un ordenador y un lector de DNIe.",
+          "Podrá ser válidamente realizada por un funcionario público habilitado mediante el uso del sistema de firma electrónica del que esté dotado para ello, siendo necesario que el interesado se identifique ante el funcionario y preste su consentimiento expreso para esta actuación, de lo que deberá quedar constancia."
+        ],
+        answer: 3,
+        explanation: "La respuesta correcta es la D. El artículo 12.2 de la Ley 39/2015 regula la asistencia a través de funcionarios habilitados (inscritos en el Registro de Funcionarios Habilitados): el interesado se identifica ante el funcionario y presta su consentimiento expreso (quedando constancia para casos de discrepancia o litigio), y el funcionario utiliza su propia firma electrónica para realizar la presentación o trámite."
+      },
+      {
+        topic: "Ley 39/2015 · Práctica de las notificaciones electrónicas (art. 43)",
+        question: "De acuerdo con el artículo 43.2 de la Ley 39/2015, ¿cuándo se entienden practicadas las notificaciones por medios electrónicos y cuándo se entienden rechazadas?",
+        options: [
+          "Se entienden practicadas en el momento en que se envía el aviso al correo electrónico y rechazadas a los 5 días hábiles.",
+          "Se entienden practicadas en el momento en que se produzca el acceso a su contenido; cuando la notificación por medios electrónicos sea de carácter obligatorio o haya sido expresamente elegida por el interesado, se entenderá rechazada cuando hayan transcurrido diez días naturales desde la puesta a disposición de la notificación sin que se acceda a su contenido.",
+          "Se entienden practicadas a los 15 días naturales desde su firma, acceda o no el interesado.",
+          "Nunca pueden entenderse rechazadas si no se intenta antes la entrega presencial en domicilio."
+        ],
+        answer: 1,
+        explanation: "La respuesta correcta es la B. Este es uno de los artículos más preguntados en todo el temario jurídico del SERMAS: conforme al artículo 43.2, la notificación electrónica se entiende practicada en el momento del acceso a su contenido, y si es obligatoria o elegida expresamente y transcurren 10 días naturales desde su puesta a disposición sin acceso, se entiende rechazada (con los efectos del art. 41.5: se tiene por efectuado el trámite y sigue el procedimiento)."
+      },
+      {
+        topic: "Ley 39/2015 · Avisos de puesta a disposición de notificaciones (art. 41.6)",
+        question: "Según el artículo 41.6 de la Ley 39/2015, ¿qué consecuencia jurídica tiene la falta de práctica del aviso electrónico (SMS o correo electrónico) informando al interesado de la puesta a disposición de una notificación en la sede electrónica o en la DEHú?",
+        options: [
+          "Anula de pleno derecho la notificación y suspende indefinidamente el procedimiento.",
+          "Amplía automáticamente el plazo para recurrir de un mes a seis meses.",
+          "La falta de práctica de este aviso no impedirá que la notificación sea considerada plenamente válida.",
+          "Obliga a repetir la notificación mediante publicación en el Boletín Oficial del Estado."
+        ],
+        answer: 2,
+        explanation: "La respuesta correcta es la C. El artículo 41.6 establece expresamente que, con independencia de que la notificación se realice en papel o por medios electrónicos, las Administraciones Públicas enviarán un aviso al dispositivo electrónico y/o a la dirección de correo electrónico del interesado que éste haya comunicado, informándole de la puesta a disposición de una notificación en la sede electrónica o en la dirección electrónica habilitada única; sin embargo, la falta de práctica de este aviso no impedirá que la notificación sea considerada plenamente válida."
+      },
+      {
+        topic: "Ley 39/2015 · Subsanación de presentación no electrónica (art. 68.4)",
+        question: "Si un sujeto obligado a relacionarse electrónicamente con la Administración presenta una solicitud presencialmente en papel, ¿qué actuación debe realizar la Administración conforme al artículo 68.4 de la Ley 39/2015?",
+        options: [
+          "Requerirá al interesado para que la subsane a través de su presentación electrónica, considerándose como fecha de presentación de la solicitud aquella en que haya sido realizada la subsanación.",
+          "Archivarla directamente sin conceder plazo de subsanación.",
+          "Tramitarla con normalidad en papel sin requerimiento alguno.",
+          "Considerar como fecha de presentación la del día en que entregó el papel, aunque no subsane nunca."
+        ],
+        answer: 0,
+        explanation: "La respuesta correcta es la A. Es una pregunta clásica de examen: el artículo 68.4 de la Ley 39/2015 dispone que si alguno de los sujetos a los que hace referencia el artículo 14.2 y 14.3 presenta su solicitud presencialmente, las Administraciones Públicas le requerirán para que la subsane a través de su presentación electrónica; a estos efectos, se considerará como fecha de presentación de la solicitud aquella en que haya sido realizada la subsanación (lo que puede ser determinante si el plazo vencía antes de subsanar)."
+      },
+      {
+        topic: "Ley 39/2015 · Archivo electrónico único (art. 17)",
+        question: "De acuerdo con el artículo 17 de la Ley 39/2015, ¿cómo deben conservarse los documentos electrónicos correspondientes a procedimientos finalizados?",
+        options: [
+          "Deben imprimirse en papel y destruirse sus copias digitales.",
+          "Se almacenan exclusivamente en soportes ópticos sin posibilidad de migración de formato.",
+          "Solo se conservan durante seis meses en el ordenador personal del tramitador.",
+          "Cada Administración deberá mantener un archivo electrónico único de los documentos electrónicos que correspondan a procedimientos finalizados, conservados en un formato que permita garantizar la autenticidad, integridad y conservación del documento, así como su consulta con independencia del tiempo transcurrido desde su emisión."
+        ],
+        answer: 3,
+        explanation: "La respuesta correcta es la D. El artículo 17 de la Ley 39/2015 impone a cada Administración la obligación de mantener un archivo electrónico único para los procedimientos finalizados, asegurando autenticidad, integridad, conservación y consulta a largo plazo (mediante migración de formatos si fuese necesario conforme al Esquema Nacional de Interoperabilidad y Seguridad)."
+      }
+    ];
+
+    const state = {
+      currentIndex: 0,
+      selections: Array(QUESTIONS.length).fill(null)
+    };
+
+    const quizPanel = document.getElementById("quiz-panel");
+    const resultsPanel = document.getElementById("results-panel");
+    const qCounter = document.getElementById("q-counter");
+    const liveScore = document.getElementById("live-score");
+    const progressBar = document.getElementById("progress-bar");
+    const qTopic = document.getElementById("q-topic");
+    const qText = document.getElementById("q-text");
+    const optionsEl = document.getElementById("options");
+    const explanationEl = document.getElementById("explanation");
+    const prevBtn = document.getElementById("prev-btn");
+    const nextBtn = document.getElementById("next-btn");
+    const finishBtn = document.getElementById("finish-btn");
+
+    const letters = ["A", "B", "C", "D"];
+
+    function computeStats() {
+      let correct = 0;
+      let answered = 0;
+      state.selections.forEach((sel, idx) => {
+        if (sel !== null) {
+          answered++;
+          if (sel === QUESTIONS[idx].answer) correct++;
+        }
+      });
+      const incorrect = answered - correct;
+      const percent = Math.round((correct / QUESTIONS.length) * 100);
+      return { correct, incorrect, answered, percent };
+    }
+
+    function renderQuestion() {
+      const q = QUESTIONS[state.currentIndex];
+      const selected = state.selections[state.currentIndex];
+      const stats = computeStats();
+
+      qCounter.textContent = `Pregunta ${state.currentIndex + 1} de ${QUESTIONS.length}`;
+      liveScore.textContent = `Aciertos: ${stats.correct} | Fallos: ${stats.incorrect}`;
+      progressBar.style.width = `${((state.currentIndex + 1) / QUESTIONS.length) * 100}%`;
+
+      qTopic.textContent = q.topic;
+      qText.textContent = q.question;
+
+      optionsEl.innerHTML = "";
+      q.options.forEach((optText, i) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "option-btn";
+
+        if (selected !== null) {
+          btn.disabled = true;
+          if (i === q.answer) {
+            btn.classList.add("correct");
+          } else if (i === selected && selected !== q.answer) {
+            btn.classList.add("incorrect");
+          }
+        }
+
+        const letterSpan = document.createElement("span");
+        letterSpan.className = "opt-letter";
+        letterSpan.textContent = letters[i];
+
+        const textSpan = document.createElement("span");
+        textSpan.textContent = optText;
+
+        btn.appendChild(letterSpan);
+        btn.appendChild(textSpan);
+        btn.addEventListener("click", () => handleSelect(i));
+        optionsEl.appendChild(btn);
+      });
+
+      if (selected !== null) {
+        const isOk = selected === q.answer;
+        explanationEl.className = `explanation-box ${isOk ? "is-correct" : "is-incorrect"}`;
+        explanationEl.innerHTML = `
+          <div class="explanation-title">
+            ${isOk ? "¡Correcto!" : "Respuesta incorrecta"} · Opción correcta: ${letters[q.answer]}
+          </div>
+          <p>${q.explanation}</p>
+        `;
+      } else {
+        explanationEl.className = "explanation-box hidden";
+        explanationEl.innerHTML = "";
+      }
+
+      prevBtn.disabled = state.currentIndex === 0;
+
+      const isLast = state.currentIndex === QUESTIONS.length - 1;
+      nextBtn.classList.toggle("hidden", isLast);
+      finishBtn.classList.toggle("hidden", !isLast);
+
+      nextBtn.disabled = selected === null;
+      finishBtn.disabled = stats.answered < QUESTIONS.length;
+    }
+
+    function handleSelect(optionIndex) {
+      if (state.selections[state.currentIndex] !== null) return;
+      state.selections[state.currentIndex] = optionIndex;
+      renderQuestion();
+    }
+
+    function renderResults() {
+      const stats = computeStats();
+      quizPanel.classList.add("hidden");
+      resultsPanel.classList.remove("hidden");
+
+      document.getElementById("final-correct").textContent = stats.correct;
+      document.getElementById("final-incorrect").textContent = stats.incorrect;
+      document.getElementById("final-percent").textContent = `${stats.percent}%`;
+
+      const msg = document.getElementById("result-message");
+      if (stats.percent >= 80) {
+        msg.textContent = "Excelente dominio de la Ley 39/2015 aplicada al Tema 11 (sujetos obligados, certificado/firma, REA, registro electrónico y notificaciones).";
+      } else if (stats.percent >= 50) {
+        msg.textContent = "Buena base en la Ley 39/2015; repasa especialmente los plazos de notificación (10 días naturales), subsanación del art. 68.4 y cómputo en días inhábiles.";
+      } else {
+        msg.textContent = "Conviene repasar los artículos 6, 9, 10, 12, 14, 16, 17, 31, 41, 43 y 68.4 de la Ley 39/2015 antes de repetir el test.";
+      }
+
+      const reviewList = document.getElementById("review-list");
+      reviewList.innerHTML = "";
+
+      QUESTIONS.forEach((q, idx) => {
+        const sel = state.selections[idx];
+        const isOk = sel === q.answer;
+        const item = document.createElement("div");
+        item.className = `review-item ${isOk ? "ok" : "err"}`;
+        item.innerHTML = `
+          <div class="review-q">${idx + 1}. ${q.question}</div>
+          <div class="review-ans">
+            Tu respuesta: <strong>${sel !== null ? letters[sel] : "Sin responder"}</strong> ·
+            Correcta: <strong>${letters[q.answer]}</strong> ·
+            Estado: <strong>${isOk ? "Acierto" : "Fallo"}</strong>
+          </div>
+        `;
+        reviewList.appendChild(item);
+      });
+    }
+
+    prevBtn.addEventListener("click", () => {
+      if (state.currentIndex > 0) {
+        state.currentIndex--;
+        renderQuestion();
+      }
+    });
+
+    nextBtn.addEventListener("click", () => {
+      if (state.currentIndex < QUESTIONS.length - 1) {
+        state.currentIndex++;
+        renderQuestion();
+      }
+    });
+
+    finishBtn.addEventListener("click", renderResults);
+
+    document.getElementById("restart-btn").addEventListener("click", () => {
+      state.currentIndex = 0;
+      state.selections = Array(QUESTIONS.length).fill(null);
+      resultsPanel.classList.add("hidden");
+      quizPanel.classList.remove("hidden");
+      renderQuestion();
+    });
+
+    document.getElementById("back-to-quiz-btn").addEventListener("click", () => {
+      resultsPanel.classList.add("hidden");
+      quizPanel.classList.remove("hidden");
+      renderQuestion();
+    });
+
+    renderQuestion();
+  </script>
+</body>
+</html>

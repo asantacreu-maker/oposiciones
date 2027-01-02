@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Test Tema 11 · Ley 40/2015 (SERMAS)</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --primary: #0f4c81;
+      --primary-dark: #093256;
+      --accent: #1d70b8;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #d1d5db;
+      --ok-bg: #ecfdf5;
+      --ok-border: #10b981;
+      --ok-text: #065f46;
+      --err-bg: #fef2f2;
+      --err-border: #ef4444;
+      --err-text: #991b1b;
+      --info-bg: #f0f9ff;
+      --info-border: #0284c7;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, Cantarell, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #fff;
+      padding: 1.75rem 1.25rem;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+    }
+
+    .container {
+      max-width: 940px;
+      margin: 0 auto;
+      padding: 0 1rem;
+    }
+
+    header h1 {
+      margin: 0 0 0.35rem 0;
+      font-size: 1.55rem;
+      font-weight: 700;
+    }
+
+    header p {
+      margin: 0;
+      color: #dbeafe;
+      font-size: 0.98rem;
+    }
+
+    main {
+      padding: 1.5rem 0 3rem 0;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+    }
+
+    .meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.25rem;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    .progress-wrap {
+      width: 100%;
+      height: 10px;
+      background: #e5e7eb;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 1.5rem;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.3s ease;
+    }
+
+    .q-tag {
+      display: inline-block;
+      background: #e0f2fe;
+      color: var(--primary-dark);
+      font-weight: 600;
+      font-size: 0.82rem;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      margin-bottom: 0.6rem;
+    }
+
+    .q-text {
+      font-size: 1.15rem;
+      font-weight: 650;
+      margin: 0 0 1.15rem 0;
+      color: #111827;
+    }
+
+    .options {
+      display: grid;
+      gap: 0.7rem;
+    }
+
+    .option-btn {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      width: 100%;
+      text-align: left;
+      background: #fff;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 0.9rem 1rem;
+      font-size: 0.98rem;
+      color: var(--text);
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: #f8fafc;
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    .opt-letter {
+      flex: 0 0 auto;
+      width: 1.8rem;
+      height: 1.8rem;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 0.88rem;
+      background: #eef2f7;
+      color: var(--primary-dark);
+    }
+
+    .option-btn.correct {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok-text);
+    }
+
+    .option-btn.correct .opt-letter {
+      background: var(--ok-border);
+      color: #fff;
+    }
+
+    .option-btn.incorrect {
+      background: var(--err-bg);
+      border-color: var(--err-border);
+      color: var(--err-text);
+    }
+
+    .option-btn.incorrect .opt-letter {
+      background: var(--err-border);
+      color: #fff;
+    }
+
+    .explanation-box {
+      margin-top: 1.35rem;
+      border-radius: 10px;
+      padding: 1.15rem 1.25rem;
+      border-left: 5px solid var(--info-border);
+      background: var(--info-bg);
+    }
+
+    .explanation-box.is-correct {
+      border-left-color: var(--ok-border);
+      background: var(--ok-bg);
+    }
+
+    .explanation-box.is-incorrect {
+      border-left-color: var(--err-border);
+      background: var(--err-bg);
+    }
+
+    .explanation-title {
+      font-weight: 700;
+      font-size: 1.03rem;
+      margin: 0 0 0.55rem 0;
+    }
+
+    .explanation-box p {
+      margin: 0 0 0.65rem 0;
+      font-size: 0.96rem;
+    }
+
+    .explanation-box p:last-child {
+      margin-bottom: 0;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 1.5rem;
+      padding-top: 1rem;
+      border-top: 1px solid #e5e7eb;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 0.72rem 1.25rem;
+      font-size: 0.96rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-dark);
+    }
+
+    .btn-secondary {
+      background: #e5e7eb;
+      color: #111827;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: #d1d5db;
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 1rem;
+      margin: 1.25rem 0 1.5rem 0;
+    }
+
+    .stat-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.1rem;
+      text-align: center;
+      background: #f9fafb;
+    }
+
+    .stat-value {
+      font-size: 2rem;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+
+    .stat-label {
+      margin-top: 0.35rem;
+      font-size: 0.9rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .stat-ok .stat-value { color: var(--ok-text); }
+    .stat-err .stat-value { color: var(--err-text); }
+    .stat-pct .stat-value { color: var(--primary); }
+
+    .review-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem 1.15rem;
+      margin-bottom: 0.85rem;
+      background: #fff;
+    }
+
+    .review-item.ok { border-left: 5px solid var(--ok-border); }
+    .review-item.err { border-left: 5px solid var(--err-border); }
+
+    .review-q { font-weight: 650; margin-bottom: 0.35rem; }
+    .review-ans { font-size: 0.92rem; color: var(--muted); }
+
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <h1>Ley 40/2015 (Sede, Sellos, Actuación Automatizada y Archivo)</h1>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="quiz-panel" class="panel">
+      <div class="meta-bar">
+        <span id="q-counter">Pregunta 1 de 10</span>
+        <span id="live-score">Aciertos: 0 | Fallos: 0</span>
+      </div>
+      <div class="progress-wrap" aria-hidden="true">
+        <div id="progress-bar" class="progress-bar"></div>
+      </div>
+
+      <span id="q-topic" class="q-tag">Tema 11</span>
+      <h2 id="q-text" class="q-text"></h2>
+
+      <div id="options" class="options" role="group" aria-label="Opciones de respuesta"></div>
+
+      <div id="explanation" class="explanation-box hidden" aria-live="polite"></div>
+
+      <div class="actions">
+        <button id="prev-btn" class="btn btn-secondary" type="button">Anterior</button>
+        <div style="display:flex; gap:0.6rem; flex-wrap:wrap;">
+          <button id="next-btn" class="btn btn-primary" type="button" disabled>Siguiente</button>
+          <button id="finish-btn" class="btn btn-primary hidden" type="button" disabled>Ver resultado final</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="results-panel" class="panel hidden">
+      <h2 style="margin-top:0;">Resultado final del cuestionario</h2>
+      <p id="result-message" style="color:var(--muted);"></p>
+
+      <div class="stats-grid">
+        <div class="stat-card stat-ok">
+          <div id="final-correct" class="stat-value">0</div>
+          <div class="stat-label">Respuestas acertadas</div>
+        </div>
+        <div class="stat-card stat-err">
+          <div id="final-incorrect" class="stat-value">0</div>
+          <div class="stat-label">Respuestas falladas</div>
+        </div>
+        <div class="stat-card stat-pct">
+          <div id="final-percent" class="stat-value">0%</div>
+          <div class="stat-label">Porcentaje de acierto</div>
+        </div>
+      </div>
+
+      <h3>Resumen por pregunta</h3>
+      <div id="review-list"></div>
+
+      <div class="actions">
+        <button id="restart-btn" class="btn btn-primary" type="button">Repetir cuestionario</button>
+        <button id="back-to-quiz-btn" class="btn btn-secondary" type="button">Volver a las preguntas</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const QUESTIONS = [
+      {
+        topic: "Ley 40/2015 · Sede electrónica: concepto y responsabilidad (art. 38)",
+        question: "Según el artículo 38 de la Ley 40/2015, ¿cómo se define la sede electrónica y quién responde de la integridad, veracidad y actualización de la información y los servicios a los que pueda accederse a través de ella?",
+        options: [
+          "Es cualquier página informativa en redes sociales de un organismo; responde únicamente el proveedor de alojamiento web.",
+          "Es aquella dirección electrónica, disponible para los ciudadanos a través de redes de telecomunicaciones, cuya titularidad corresponde a una Administración Pública, o bien a una o varias entidades de Derecho Público en el ejercicio de sus competencias; su establecimiento conlleva la responsabilidad del titular respecto de la integridad, veracidad y actualización de la información y los servicios.",
+          "Es el buzón de correo electrónico personal del director de cada centro sanitario.",
+          "Es una plataforma gestionada exclusivamente por entidades bancarias privadas."
+        ],
+        answer: 1,
+        explanation: "La respuesta correcta es la B. El artículo 38.1 y 38.2 de la Ley 40/2015 distingue la sede electrónica de un mero portal web informativo: la sede tiene titularidad pública y lleva aparejada la responsabilidad jurídica de su titular sobre la integridad, veracidad y actualización de los contenidos y servicios disponibles en ella, rigiéndose por los principios de transparencia, publicidad, responsabilidad, calidad, seguridad, disponibilidad, accesibilidad, neutralidad e interoperabilidad."
+      },
+      {
+        topic: "Ley 40/2015 · Portal de internet (art. 39)",
+        question: "De acuerdo con el artículo 39 de la Ley 40/2015, ¿qué se entiende por «portal de internet» en el ámbito de las Administraciones Públicas?",
+        options: [
+          "El certificado raíz de la Fábrica Nacional de Moneda y Timbre.",
+          "Una red privada virtual de uso interno sin acceso ciudadano.",
+          "Exclusivamente el registro contable interno de facturas de un hospital.",
+          "El punto de acceso electrónico cuya titularidad corresponda a una Administración Pública, organismo público o entidad de Derecho Público que permite el acceso a través de internet a la información publicada y, en su caso, a la sede electrónica correspondiente."
+        ],
+        answer: 3,
+        explanation: "La respuesta correcta es la D. El artículo 39 de la Ley 40/2015 define el portal de internet como el punto de acceso electrónico de titularidad pública que permite acceder a través de internet a la información publicada y, en su caso, enlazar con la sede electrónica correspondiente (donde se realizan los trámites con garantías jurídicas y registro)."
+      },
+      {
+        topic: "Ley 40/2015 · Sistemas de identificación de las AAPP: Sello electrónico (art. 40)",
+        question: "Conforme al artículo 40 de la Ley 40/2015, ¿cómo pueden identificarse electrónicamente las Administraciones Públicas y qué requisitos debe reunir la creación de un sello electrónico?",
+        options: [
+          "Mediante firma manuscrita escaneada en formato imagen.",
+          "Mediante el DNI personal del jefe de servicio sin autorización alguna.",
+          "Podrán identificarse mediante el uso de un sello electrónico basado en un certificado electrónico reconocido o cualificado que reúna los requisitos exigidos por la legislación de firma electrónica, incluyendo al menos el NIF y la denominación correspondiente, así como, en su caso, la identidad de la persona titular en el caso de los sellos electrónicos de órganos administrativos.",
+          "Exclusivamente mediante contraseña compartida por correo electrónico."
+        ],
+        answer: 2,
+        explanation: "La respuesta correcta es la C. El artículo 40.1 de la Ley 40/2015 regula el sello electrónico de Administración Pública, órgano, organismo público o entidad de derecho público, basado en certificado cualificado, con indicación al menos del NIF y denominación (y la identidad del titular si es sello de órgano), cuya relación pública debe ser accesible por medios electrónicos."
+      },
+      {
+        topic: "Ley 40/2015 · Actuación administrativa automatizada (art. 41)",
+        question: "Según el artículo 41 de la Ley 40/2015, ¿qué es una «actuación administrativa automatizada» y qué debe establecerse previamente en caso de utilizarse?",
+        options: [
+          "Cualquier acto o actuación realizada íntegramente a través de medios electrónicos por una Administración Pública en el marco de un procedimiento administrativo y en la que no haya intervenido de forma directa un empleado público; deberá establecerse previamente el órgano u órganos competentes para la definición de las especificaciones, programación, mantenimiento, supervisión y control de calidad y, en su caso, auditoría del sistema y de su código fuente, así como el órgano responsable a efectos de impugnación.",
+          "Una resolución dictada verbalmente por teléfono.",
+          "Cualquier correo electrónico enviado por un empleado público; no requiere determinación de órganos responsables.",
+          "Un contrato menor adjudicado sin expediente administrativo."
+        ],
+        answer: 0,
+        explanation: "La respuesta correcta es la A. Este artículo es clave en oposiciones de informática (TAI / Técnico Especialista de Sistemas): el artículo 41.1 define la actuación administrativa automatizada (sin intervención directa de empleado público) y el 41.2 exige determinar previamente tanto los órganos competentes en el plano técnico (especificaciones, programación, mantenimiento, supervisión, control de calidad y auditoría del sistema y código fuente) como el órgano responsable a efectos de impugnación."
+      },
+      {
+        topic: "Ley 40/2015 · Sistemas de firma para la actuación automatizada (art. 42)",
+        question: "De acuerdo con el artículo 42 de la Ley 40/2015, ¿qué sistemas de firma electrónica puede utilizar una Administración Pública en el ejercicio de la competencia en la actuación administrativa automatizada?",
+        options: [
+          "Exclusivamente firma biométrica manuscrita en tableta.",
+          "Únicamente el certificado personal del Ministro de Hacienda.",
+          "Ninguno, porque las actuaciones automatizadas no llevan firma.",
+          "Sello electrónico de Administración Pública, órgano, organismo público o entidad de derecho público (basado en certificado electrónico reconocido o cualificado) o Código Seguro de Verificación (CSV) vinculado a la Administración Pública, órgano, organismo público o entidad de Derecho Público, permitiéndose en todo caso la comprobación de la integridad del documento mediante el acceso a la sede electrónica correspondiente."
+        ],
+        answer: 3,
+        explanation: "La respuesta correcta es la D. El artículo 42 de la Ley 40/2015 recoge dos sistemas específicos para la actuación administrativa automatizada: a) Sello electrónico de Administración Pública/órgano/organismo/entidad; y b) Código Seguro de Verificación (CSV) vinculado a la Administración u organismo, que permite siempre verificar la integridad del documento cotejándolo en la sede electrónica."
+      },
+      {
+        topic: "Ley 40/2015 · Firma electrónica del personal al servicio de las AAPP (art. 43)",
+        question: "Respecto a la firma electrónica del personal al servicio de las Administraciones Públicas (art. 43 de la Ley 40/2015), ¿qué característica tiene la actuación realizada mediante estos sistemas?",
+        options: [
+          "Sin perjuicio de lo previsto en los artículos 38, 41 y 42, la actuación de una Administración Pública, órgano, organismo público o entidad de derecho público, cuando utilice medios electrónicos, se realizará mediante firma electrónica del titular del órgano o empleado público, determinando cada Administración los sistemas que les sean de aplicación y pudiendo identificar de forma conjunta al titular del puesto o cargo y a la Administración u órgano en el que presta sus servicios.",
+          "Prohíbe incluir la referencia al órgano o puesto de trabajo en el certificado.",
+          "Solo puede usarse fuera del horario laboral.",
+          "Se imputa exclusivamente a título privado al trabajador, sin vincular al órgano administrativo."
+        ],
+        answer: 0,
+        explanation: "La respuesta correcta es la A. El artículo 43 de la Ley 40/2015 regula el certificado electrónico de empleado público (con seudónimo en los casos legalmente previstos para protección personal), permitiendo identificar conjuntamente al titular del puesto o cargo y a la Administración u órgano en que presta servicios."
+      },
+      {
+        topic: "Ley 40/2015 · Intercambio electrónico de datos en entornos cerrados (art. 44)",
+        question: "Según el artículo 44 de la Ley 40/2015, ¿qué validez tienen los documentos electrónicos transmitidos en entornos cerrados de comunicaciones establecidos entre Administraciones Públicas, órganos, organismos públicos y entidades de derecho público?",
+        options: [
+          "Requieren elevación a escritura pública ante notario.",
+          "Serán considerados válidos a efectos de autenticación e identificación de los emisores y receptores en las condiciones establecidas en dicho artículo, debiendo garantizarse la seguridad del entorno cerrado y la protección de los datos transmitidos.",
+          "Carecen de validez jurídica si no se imprimen y compulsan en papel.",
+          "Solo son válidos entre órganos del mismo Ministerio, nunca entre Estado y Comunidades Autónomas."
+        ],
+        answer: 1,
+        explanation: "La respuesta correcta es la B. El artículo 44 de la Ley 40/2015 regula las comunicaciones en entornos cerrados (como la Red SARA / SIR), estableciendo que los documentos transmitidos en ellos son válidos a efectos de autenticación e identificación de emisores y receptores, fijando cada Administración (o por convenio entre distintas Administraciones) las condiciones y garantías de seguridad y protección de datos."
+      },
+      {
+        topic: "Ley 40/2015 · Aseguramiento e interoperabilidad de la firma electrónica (art. 45)",
+        question: "Conforme al artículo 45 de la Ley 40/2015, ¿cómo pueden las Administraciones Públicas determinar los trámites e informes que incluyan firma electrónica reconocida o cualificada y avanzada basada en certificados electrónicos reconocidos o cualificados de firma electrónica?",
+        options: [
+          "Con el fin de favorecer la interoperabilidad y posibilitar la verificación automática de la firma electrónica de los documentos electrónicos, cuando una Administración utilice sistemas de firma electrónica distintos de aquellos basados en certificado electrónico reconocido o cualificado, para remitir o poner a disposición de otros órganos, organismos públicos, entidades de Derecho Público o Administraciones la documentación firmada electrónicamente, podrá superponer un sello electrónico basado en un certificado electrónico reconocido o cualificado.",
+          "Está prohibido superponer un sello electrónico a documentos firmados con otros sistemas.",
+          "Pueden exigir certificados de un único proveedor comercial concreto, rechazando los demás certificados cualificados.",
+          "La interoperabilidad de firma solo afecta a las entidades financieras privadas."
+        ],
+        answer: 0,
+        explanation: "La respuesta correcta es la A. El artículo 45.2 de la Ley 40/2015 prevé expresamente la técnica de superposición de un sello electrónico basado en certificado cualificado para garantizar la interoperabilidad y la verificación automática interadministrativa cuando en origen se hubiese empleado un sistema de firma electrónica distinto."
+      },
+      {
+        topic: "Ley 40/2015 · Archivo electrónico de documentos (art. 46)",
+        question: "De acuerdo con el artículo 46 de la Ley 40/2015, ¿qué condiciones deben cumplir los medios o soportes en que se almacenen documentos utilizados en las actuaciones administrativas?",
+        options: [
+          "No necesitan medidas de seguridad ni control de acceso si están en servidores locales.",
+          "Deben almacenarse obligatoriamente en servidores públicos sin cifrado.",
+          "Deberán contar con medidas de seguridad, de acuerdo con lo previsto en el Esquema Nacional de Seguridad, que garanticen la integridad, autenticidad, confidencialidad, calidad, protección y conservación de los documentos almacenados, asegurando en particular la identificación de los usuarios y el control de accesos, el cumplimiento de las garantías previstas en la legislación de protección de datos, así como la recuperación y conservación a largo plazo de los documentos electrónicos producidos por las Administraciones Públicas que así lo requieran, de acuerdo con las especificaciones sobre el ciclo de vida de los servicios y sistemas de cada Administración.",
+          "Solo deben garantizar la confidencialidad durante 30 días."
+        ],
+        answer: 2,
+        explanation: "La respuesta correcta es la C. El artículo 46 de la Ley 40/2015 enlaza directamente el archivo electrónico con el Esquema Nacional de Seguridad (ENS) y la normativa de protección de datos, exigiendo integridad, autenticidad, confidencialidad, calidad, protección, conservación a largo plazo, control de accesos e identificación de usuarios."
+      },
+      {
+        topic: "Ley 40/2015 · Esquema Nacional de Interoperabilidad y Seguridad (art. 156)",
+        question: "Según el artículo 156 de la Ley 40/2015, ¿cuál es el objeto principal del Esquema Nacional de Interoperabilidad (ENI) y del Esquema Nacional de Seguridad (ENS) en el funcionamiento electrónico del sector público?",
+        options: [
+          "Establecer tarifas comerciales por el uso de la Red SARA.",
+          "Sustituir la Ley Orgánica de Protección de Datos en el ámbito sanitario.",
+          "El ENI comprende el conjunto de criterios y recomendaciones en materia de seguridad, conservación y normalización de la información, de los formatos y de las aplicaciones que deberán ser tenidos en cuenta por las Administraciones Públicas para la toma de decisiones tecnológicas que garanticen la interoperabilidad; por su parte, el ENS tiene por objeto establecer la política de seguridad en la utilización de medios electrónicos en el ámbito de la Ley y está constituido por los principios básicos y requisitos mínimos que garanticen adecuadamente la seguridad de la información tratada.",
+          "Regular las retribuciones complementarias del personal informático."
+        ],
+        answer: 2,
+        explanation: "La respuesta correcta es la C. El artículo 156 de la Ley 40/2015 define ambos esquemas (desarrollados respectivamente por el RD 4/2010 y el RD 311/2022), esenciales en cualquier oposición TIC del SERMAS tanto para el bloque de Administración Electrónica (Temas 10-11) como para el de Seguridad (Tema 35)."
+      }
+    ];
+
+    const state = {
+      currentIndex: 0,
+      selections: Array(QUESTIONS.length).fill(null)
+    };
+
+    const quizPanel = document.getElementById("quiz-panel");
+    const resultsPanel = document.getElementById("results-panel");
+    const qCounter = document.getElementById("q-counter");
+    const liveScore = document.getElementById("live-score");
+    const progressBar = document.getElementById("progress-bar");
+    const qTopic = document.getElementById("q-topic");
+    const qText = document.getElementById("q-text");
+    const optionsEl = document.getElementById("options");
+    const explanationEl = document.getElementById("explanation");
+    const prevBtn = document.getElementById("prev-btn");
+    const nextBtn = document.getElementById("next-btn");
+    const finishBtn = document.getElementById("finish-btn");
+
+    const letters = ["A", "B", "C", "D"];
+
+    function computeStats() {
+      let correct = 0;
+      let answered = 0;
+      state.selections.forEach((sel, idx) => {
+        if (sel !== null) {
+          answered++;
+          if (sel === QUESTIONS[idx].answer) correct++;
+        }
+      });
+      const incorrect = answered - correct;
+      const percent = Math.round((correct / QUESTIONS.length) * 100);
+      return { correct, incorrect, answered, percent };
+    }
+
+    function renderQuestion() {
+      const q = QUESTIONS[state.currentIndex];
+      const selected = state.selections[state.currentIndex];
+      const stats = computeStats();
+
+      qCounter.textContent = `Pregunta ${state.currentIndex + 1} de ${QUESTIONS.length}`;
+      liveScore.textContent = `Aciertos: ${stats.correct} | Fallos: ${stats.incorrect}`;
+      progressBar.style.width = `${((state.currentIndex + 1) / QUESTIONS.length) * 100}%`;
+
+      qTopic.textContent = q.topic;
+      qText.textContent = q.question;
+
+      optionsEl.innerHTML = "";
+      q.options.forEach((optText, i) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "option-btn";
+
+        if (selected !== null) {
+          btn.disabled = true;
+          if (i === q.answer) {
+            btn.classList.add("correct");
+          } else if (i === selected && selected !== q.answer) {
+            btn.classList.add("incorrect");
+          }
+        }
+
+        const letterSpan = document.createElement("span");
+        letterSpan.className = "opt-letter";
+        letterSpan.textContent = letters[i];
+
+        const textSpan = document.createElement("span");
+        textSpan.textContent = optText;
+
+        btn.appendChild(letterSpan);
+        btn.appendChild(textSpan);
+        btn.addEventListener("click", () => handleSelect(i));
+        optionsEl.appendChild(btn);
+      });
+
+      if (selected !== null) {
+        const isOk = selected === q.answer;
+        explanationEl.className = `explanation-box ${isOk ? "is-correct" : "is-incorrect"}`;
+        explanationEl.innerHTML = `
+          <div class="explanation-title">
+            ${isOk ? "¡Correcto!" : "Respuesta incorrecta"} · Opción correcta: ${letters[q.answer]}
+          </div>
+          <p>${q.explanation}</p>
+        `;
+      } else {
+        explanationEl.className = "explanation-box hidden";
+        explanationEl.innerHTML = "";
+      }
+
+      prevBtn.disabled = state.currentIndex === 0;
+
+      const isLast = state.currentIndex === QUESTIONS.length - 1;
+      nextBtn.classList.toggle("hidden", isLast);
+      finishBtn.classList.toggle("hidden", !isLast);
+
+      nextBtn.disabled = selected === null;
+      finishBtn.disabled = stats.answered < QUESTIONS.length;
+    }
+
+    function handleSelect(optionIndex) {
+      if (state.selections[state.currentIndex] !== null) return;
+      state.selections[state.currentIndex] = optionIndex;
+      renderQuestion();
+    }
+
+    function renderResults() {
+      const stats = computeStats();
+      quizPanel.classList.add("hidden");
+      resultsPanel.classList.remove("hidden");
+
+      document.getElementById("final-correct").textContent = stats.correct;
+      document.getElementById("final-incorrect").textContent = stats.incorrect;
+      document.getElementById("final-percent").textContent = `${stats.percent}%`;
+
+      const msg = document.getElementById("result-message");
+      if (stats.percent >= 80) {
+        msg.textContent = "Excelente dominio de la Ley 40/2015 aplicada al Tema 11 (sede electrónica, portal, sellos, CSV, actuación automatizada y ENS/ENI).";
+      } else if (stats.percent >= 50) {
+        msg.textContent = "Buena base en la Ley 40/2015; repasa la diferencia entre sede y portal (arts. 38-39), actuación automatizada (arts. 41-42) y entornos cerrados (art. 44).";
+      } else {
+        msg.textContent = "Conviene repasar los artículos 38 a 46 y el artículo 156 de la Ley 40/2015 antes de repetir el test.";
+      }
+
+      const reviewList = document.getElementById("review-list");
+      reviewList.innerHTML = "";
+
+      QUESTIONS.forEach((q, idx) => {
+        const sel = state.selections[idx];
+        const isOk = sel === q.answer;
+        const item = document.createElement("div");
+        item.className = `review-item ${isOk ? "ok" : "err"}`;
+        item.innerHTML = `
+          <div class="review-q">${idx + 1}. ${q.question}</div>
+          <div class="review-ans">
+            Tu respuesta: <strong>${sel !== null ? letters[sel] : "Sin responder"}</strong> ·
+            Correcta: <strong>${letters[q.answer]}</strong> ·
+            Estado: <strong>${isOk ? "Acierto" : "Fallo"}</strong>
+          </div>
+        `;
+        reviewList.appendChild(item);
+      });
+    }
+
+    prevBtn.addEventListener("click", () => {
+      if (state.currentIndex > 0) {
+        state.currentIndex--;
+        renderQuestion();
+      }
+    });
+
+    nextBtn.addEventListener("click", () => {
+      if (state.currentIndex < QUESTIONS.length - 1) {
+        state.currentIndex++;
+        renderQuestion();
+      }
+    });
+
+    finishBtn.addEventListener("click", renderResults);
+
+    document.getElementById("restart-btn").addEventListener("click", () => {
+      state.currentIndex = 0;
+      state.selections = Array(QUESTIONS.length).fill(null);
+      resultsPanel.classList.add("hidden");
+      quizPanel.classList.remove("hidden");
+      renderQuestion();
+    });
+
+    document.getElementById("back-to-quiz-btn").addEventListener("click", () => {
+      resultsPanel.classList.add("hidden");
+      quizPanel.classList.remove("hidden");
+      renderQuestion();
+    });
+
+    renderQuestion();
+  </script>
+</body>
+</html>
