@@ -1,0 +1,1747 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Test Interactivo Depurado - A2 TIC (Temario SERMAS)</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --primary: #0f4c81;
+      --primary-dark: #093256;
+      --accent: #1d70b8;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #d1d5db;
+      --ok-bg: #ecfdf5;
+      --ok-border: #10b981;
+      --ok-text: #065f46;
+      --err-bg: #fef2f2;
+      --err-border: #ef4444;
+      --err-text: #991b1b;
+      --info-bg: #f0f9ff;
+      --info-border: #0284c7;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, Cantarell, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #fff;
+      padding: 1.6rem 1.25rem;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 1rem;
+    }
+
+    header h1 {
+      margin: 0 0 0.3rem 0;
+      font-size: 1.45rem;
+      font-weight: 700;
+    }
+
+    header p {
+      margin: 0;
+      color: #dbeafe;
+      font-size: 0.94rem;
+    }
+
+    main {
+      padding: 1.5rem 0 3rem 0;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+    }
+
+    .meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.25rem;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.85rem;
+      font-size: 0.93rem;
+      color: var(--muted);
+    }
+
+    .score-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+    }
+
+    .badge {
+      padding: 0.2rem 0.65rem;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.85rem;
+    }
+
+    .badge-answered { background: #e0f2fe; color: var(--primary-dark); }
+    .badge-ok { background: var(--ok-bg); color: var(--ok-text); border: 1px solid #a7f3d0; }
+    .badge-err { background: var(--err-bg); color: var(--err-text); border: 1px solid #fecaca; }
+
+    .progress-wrap {
+      width: 100%;
+      height: 10px;
+      background: #e5e7eb;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 1.4rem;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.25s ease;
+    }
+
+    .q-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
+      margin-bottom: 0.65rem;
+    }
+
+    .q-tag {
+      display: inline-block;
+      background: #e0f2fe;
+      color: var(--primary-dark);
+      font-weight: 600;
+      font-size: 0.82rem;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+    }
+
+    .q-orig {
+      display: inline-block;
+      background: #f3f4f6;
+      color: #4b5563;
+      font-weight: 600;
+      font-size: 0.8rem;
+      padding: 0.25rem 0.6rem;
+      border-radius: 999px;
+    }
+
+    .q-text {
+      font-size: 1.12rem;
+      font-weight: 650;
+      margin: 0 0 1.15rem 0;
+      color: #111827;
+    }
+
+    .options {
+      display: grid;
+      gap: 0.7rem;
+    }
+
+    .option-btn {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      width: 100%;
+      text-align: left;
+      background: #fff;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 0.9rem 1rem;
+      font-size: 0.97rem;
+      color: var(--text);
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: #f8fafc;
+    }
+
+    .option-btn:disabled { cursor: default; }
+
+    .opt-letter {
+      flex: 0 0 auto;
+      width: 1.85rem;
+      height: 1.85rem;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 0.88rem;
+      background: #eef2f7;
+      color: var(--primary-dark);
+    }
+
+    .option-btn.correct {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok-text);
+    }
+
+    .option-btn.correct .opt-letter {
+      background: var(--ok-border);
+      color: #fff;
+    }
+
+    .option-btn.incorrect {
+      background: var(--err-bg);
+      border-color: var(--err-border);
+      color: var(--err-text);
+    }
+
+    .option-btn.incorrect .opt-letter {
+      background: var(--err-border);
+      color: #fff;
+    }
+
+    .explanation-box {
+      margin-top: 1.35rem;
+      border-radius: 10px;
+      padding: 1.15rem 1.25rem;
+      border-left: 5px solid var(--info-border);
+      background: var(--info-bg);
+    }
+
+    .explanation-box.is-correct {
+      border-left-color: var(--ok-border);
+      background: var(--ok-bg);
+    }
+
+    .explanation-box.is-incorrect {
+      border-left-color: var(--err-border);
+      background: var(--err-bg);
+    }
+
+    .explanation-title {
+      font-weight: 700;
+      font-size: 1.03rem;
+      margin: 0 0 0.5rem 0;
+    }
+
+    .explanation-correct-text {
+      font-weight: 600;
+      margin: 0 0 0.65rem 0;
+      font-size: 0.96rem;
+    }
+
+    .explanation-box p {
+      margin: 0 0 0.6rem 0;
+      font-size: 0.96rem;
+    }
+
+    .explanation-box p:last-child { margin-bottom: 0; }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 1.5rem;
+      padding-top: 1rem;
+      border-top: 1px solid #e5e7eb;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 0.72rem 1.25rem;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-dark); }
+    .btn-secondary { background: #e5e7eb; color: #111827; }
+    .btn-secondary:hover:not(:disabled) { background: #d1d5db; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .jump-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
+      margin-top: 1rem;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .jump-bar select {
+      padding: 0.35rem 0.6rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      font-size: 0.88rem;
+      max-width: 100%;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 1rem;
+      margin: 1.25rem 0 1.5rem 0;
+    }
+
+    .stat-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.1rem;
+      text-align: center;
+      background: #f9fafb;
+    }
+
+    .stat-value {
+      font-size: 2rem;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+
+    .stat-label {
+      margin-top: 0.35rem;
+      font-size: 0.9rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .stat-ok .stat-value { color: var(--ok-text); }
+    .stat-err .stat-value { color: var(--err-text); }
+    .stat-pct .stat-value { color: var(--primary); }
+
+    .review-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.95rem 1.1rem;
+      margin-bottom: 0.8rem;
+      background: #fff;
+    }
+
+    .review-item.ok { border-left: 5px solid var(--ok-border); }
+    .review-item.err { border-left: 5px solid var(--err-border); }
+
+    .review-q { font-weight: 650; margin-bottom: 0.3rem; }
+    .review-ans { font-size: 0.91rem; color: var(--muted); }
+
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <h1>Cuestionario A2 Técnico/a Medio T.I.C. Ayuntamiento de Madrid</h1>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="quiz-panel" class="panel">
+      <div class="meta-bar">
+        <span id="q-counter">Pregunta 1 de 86</span>
+        <div class="score-badges">
+          <span id="answered-counter" class="badge badge-answered">Contestadas: 0 de 86</span>
+          <span id="hits-counter" class="badge badge-ok">Aciertos: 0</span>
+          <span id="misses-counter" class="badge badge-err">Fallos: 0</span>
+        </div>
+      </div>
+
+      <div class="progress-wrap" aria-hidden="true">
+        <div id="progress-bar" class="progress-bar"></div>
+      </div>
+
+      <div class="q-meta-row">
+        <span id="q-topic" class="q-tag">Tema</span>
+        <span id="q-orig" class="q-orig">Original #1</span>
+      </div>
+
+      <h2 id="q-text" class="q-text"></h2>
+
+      <div id="options" class="options" role="group" aria-label="Opciones de respuesta"></div>
+
+      <div id="explanation" class="explanation-box hidden" aria-live="polite"></div>
+
+      <div class="actions">
+        <button id="prev-btn" class="btn btn-secondary" type="button">Anterior</button>
+        <div style="display:flex; gap:0.6rem; flex-wrap:wrap;">
+          <button id="next-btn" class="btn btn-primary" type="button" disabled>Siguiente</button>
+          <button id="finish-btn" class="btn btn-primary hidden" type="button" disabled>Ver resultado final</button>
+        </div>
+      </div>
+
+      <div class="jump-bar">
+        <label for="jump-select">Ir a la pregunta:</label>
+        <select id="jump-select"></select>
+      </div>
+    </section>
+
+    <section id="results-panel" class="panel hidden">
+      <h2 style="margin-top:0;">Resultado final del cuestionario</h2>
+      <p id="result-message" style="color:var(--muted);"></p>
+
+      <div class="stats-grid">
+        <div class="stat-card stat-ok">
+          <div id="final-correct" class="stat-value">0</div>
+          <div class="stat-label">Preguntas acertadas</div>
+        </div>
+        <div class="stat-card stat-err">
+          <div id="final-incorrect" class="stat-value">0</div>
+          <div class="stat-label">Preguntas falladas</div>
+        </div>
+        <div class="stat-card stat-pct">
+          <div id="final-percent" class="stat-value">0%</div>
+          <div class="stat-label">Porcentaje de acierto</div>
+        </div>
+      </div>
+
+      <h3>Resumen completo de respuestas</h3>
+      <div id="review-list"></div>
+
+      <div class="actions">
+        <button id="restart-btn" class="btn btn-primary" type="button">Repetir cuestionario</button>
+        <button id="back-to-quiz-btn" class="btn btn-secondary" type="button">Volver a las preguntas</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const QUESTIONS = [
+  {
+    "orig": 1,
+    "topic": "Tema 1 · Constitución Española (art. 55.2)",
+    "question": "De conformidad con el artículo 55.2 de la Constitución Española de 1978, los derechos reconocidos en los artículos 17, apartado 2, y 18, apartados 2 y 3, pueden ser suspendidos para personas determinadas, en relación con las investigaciones correspondientes a la actuación de bandas armadas o elementos terroristas mediante:",
+    "options": [
+      "Decreto-ley.",
+      "Decreto legislativo previa autorización de las Cortes Generales.",
+      "Ley orgánica.",
+      "Ley ordinaria."
+    ],
+    "answer": 2,
+    "explanation": "La respuesta correcta es la C (Ley orgánica.). El artículo 55.2 de la Constitución Española establece expresamente que «una ley orgánica podrá determinar la forma y los casos en los que, de forma individual y con la necesaria intervención judicial y el adecuado control parlamentario, los derechos reconocidos en los artículos 17, apartado 2 [plazo máximo de 72 horas de detención preventiva], y 18, apartados 2 [inviolabilidad del domicilio] y 3 [secreto de las comunicaciones], pueden ser suspendidos para personas determinadas, en relación con las investigaciones correspondientes a la actuación de bandas armadas o elementos terroristas». Se exige reserva de Ley Orgánica (art. 81 CE) porque afecta al desarrollo y restricción individualizada de derechos fundamentales; ni una ley ordinaria, ni un Decreto-ley (vedado por el art. 86.1 CE para afectar a derechos y libertades del Título I) ni un Decreto legislativo pueden regular esta suspensión."
+  },
+  {
+    "orig": 9,
+    "topic": "Tema 8 · Procedimiento Administrativo (Ley 39/2015, art. 77)",
+    "question": "Según el artículo 77 de la Ley 39/2015, de 1 de octubre, cuando la Administración no tenga por ciertos los hechos alegados por los interesados o la naturaleza del procedimiento lo exija, el instructor acordará un periodo de prueba de:",
+    "options": [
+      "Un plazo no superior a treinta días ni inferior a diez.",
+      "Un plazo no superior a veinte días ni inferior a diez.",
+      "Un plazo no superior a treinta días ni inferior a cinco.",
+      "Un plazo no superior a quince días."
+    ],
+    "answer": 0,
+    "explanation": "La respuesta correcta es la A (Un plazo no superior a treinta días ni inferior a diez.). El artículo 77.2 de la Ley 39/2015, de 1 de octubre, del Procedimiento Administrativo Común de las Administraciones Públicas (LPACAP), dispone literalmente que cuando la Administración no tenga por ciertos los hechos alegados por los interesados o la naturaleza del procedimiento lo exija, el instructor del mismo acordará la apertura de un período de prueba por un plazo no superior a treinta días ni inferior a diez, a fin de que puedan practicarse cuantas juzgue pertinentes. Asimismo, cuando lo considere necesario, el instructor, a petición de los interesados, podrá decidir la apertura de un período extraordinario de prueba por un plazo no superior a diez días."
+  },
+  {
+    "orig": 11,
+    "topic": "Tema 9 · Contratación Pública (Ley 9/2017 LCSP, art. 118)",
+    "question": "Conforme dispone el artículo 118 de la Ley 9/2017, de 8 de noviembre, de Contratos del Sector Público:",
+    "options": [
+      "Se consideran contratos menores los contratos de valor estimado inferior a 44.000 euros, cuando se trate de contratos de obras, o a 5.000 euros, cuando se trate de contratos de suministro o de servicios.",
+      "Se consideran contratos menores los contratos de valor estimado inferior a 40.000 euros, cuando se trate de contratos de obras, o a 15.000 euros, cuando se trate de contratos de suministro o de servicios.",
+      "Se consideran contratos menores los contratos de valor estimado inferior a 50.000 euros, cuando se trate de contratos de obras, o a 18.000 euros, cuando se trate de contratos de suministro o de servicios.",
+      "Se consideran contratos menores los contratos de valor estimado inferior a 34.000 euros, cuando se trate de contratos de obras, o a 15.000 euros, cuando se trate de contratos de suministro o de servicios."
+    ],
+    "answer": 1,
+    "explanation": "La respuesta correcta es la B (Se consideran contratos menores los contratos de valor estimado inferior a 40.000 euros, cuando se trate de contratos de obras, o a 15.000 euros, cuando se trate de contratos de suministro o de servicios.). El artículo 118.1 de la Ley 9/2017, de 8 de noviembre, de Contratos del Sector Público (LCSP), fija los umbrales cuantitativos del contrato menor atendiendo a su valor estimado (IVA excluido): inferior a 40.000 euros en los contratos de obras e inferior a 15.000 euros cuando se trate de contratos de suministro o de servicios (sin perjuicio de lo dispuesto en el artículo 229 en relación con las obras, servicios y suministros centralizados en el ámbito estatal). Conviene no confundirlos con los antiguos importes del TRLCSP de 2011 (50.000 € y 18.000 €), que fueron rebajados por la vigente LCSP."
+  },
+  {
+    "orig": 13,
+    "topic": "Tema 7 · Prevención de Riesgos Laborales (Ley 31/1995, art. 35)",
+    "question": "De acuerdo con el artículo 35 de la Ley 31/1995, de 8 de noviembre, de Prevención de Riesgos Laborales, en una empresa de 1.500 trabajadores habrá:",
+    "options": [
+      "4 Delegados de Prevención.",
+      "6 Delegados de Prevención.",
+      "3 Delegados de Prevención.",
+      "5 Delegados de Prevención."
+    ],
+    "answer": 3,
+    "explanation": "La respuesta correcta es la D (5 Delegados de Prevención.). El artículo 35.2 de la Ley 31/1995, de Prevención de Riesgos Laborales (LPRL), establece la escala de Delegados de Prevención según la plantilla de la empresa o centro de trabajo: de 50 a 100 trabajadores: 2; de 101 a 500: 3; de 501 a 1.000: 4; de 1.001 a 2.000: 5; de 2.001 a 3.000: 6; de 3.001 a 4.000: 7; y de 4.001 en adelante: 8 Delegados de Prevención. Al contar la empresa con 1.500 trabajadores, se encuadra en el tramo de 1.001 a 2.000 trabajadores, por lo que le corresponden exactamente 5 Delegados de Prevención."
+  },
+  {
+    "orig": 14,
+    "topic": "Tema 5 · Igualdad Efectiva (LO 3/2007, art. 6)",
+    "question": "Señale la respuesta correcta en relación con el artículo 6 de la Ley Orgánica 3/2007, de 22 de marzo, para la igualdad efectiva de mujeres y hombres:",
+    "options": [
+      "Se considera discriminación indirecta por razón de sexo todo trato desfavorable a las mujeres relacionado con el embarazo o la maternidad.",
+      "La discriminación indirecta por razón de sexo se admite siempre en el ámbito laboral cuando responde a usos tradicionales de la empresa.",
+      "Se considera discriminación indirecta por razón de sexo la situación en que una disposición, criterio o práctica aparentemente neutros pone a personas de un sexo en desventaja particular con respecto a personas del otro.",
+      "Se considera discriminación directa por razón de sexo la situación en que se encuentra una persona que sea, haya sido o pudiera ser tratada, en atención a su sexo, de manera más favorable que otra en situación comparable."
+    ],
+    "answer": 2,
+    "explanation": "La respuesta correcta es la C (Se considera discriminación indirecta por razón de sexo la situación en que una disposición, criterio o práctica aparentemente neutros pone a personas de un sexo en desventaja particular con respecto a personas del otro.). El artículo 6.2 de la Ley Orgánica 3/2007 define la discriminación indirecta por razón de sexo como la situación en que una disposición, criterio o práctica aparentemente neutros pone a personas de un sexo en desventaja particular con respecto a personas del otro, salvo que dicha disposición, criterio o práctica puedan justificarse objetivamente en atención a una finalidad legítima y que los medios para alcanzar dicha finalidad sean necesarios y adecuados. Las otras opciones son falsas porque: la discriminación directa (art. 6.1) exige un trato «menos favorable», no más favorable; y todo trato desfavorable a las mujeres relacionado con el embarazo o la maternidad constituye discriminación directa por razón de sexo (art. 8 LO 3/2007), no indirecta."
+  },
+  {
+    "orig": 15,
+    "topic": "Tema 36 · Protección de Datos (LOPDGDD, art. 3)",
+    "question": "Una persona fallecida prohibió expresamente el acceso a sus datos. Sus herederos:",
+    "options": [
+      "Podrán acceder a los datos de carácter patrimonial del causante.",
+      "Podrán acceder a todos los datos si lo autoriza el albacea.",
+      "Podrán acceder únicamente a los datos de salud con autorización del Registro Civil.",
+      "No podrán acceder a ningún dato del causante."
+    ],
+    "answer": 0,
+    "explanation": "La respuesta correcta es la A (Podrán acceder a los datos de carácter patrimonial del causante.). El artículo 3.1 de la Ley Orgánica 3/2018, de 5 de diciembre, de Protección de Datos Personales y garantía de los derechos digitales (LOPDGDD), regula el acceso a los datos de las personas fallecidas por personas vinculadas al fallecido por razones familiares o de hecho y por sus herederos. Aunque el fallecido hubiese prohibido expresamente el acceso, el propio artículo 3.1 aclara que dicha prohibición «no afectará al derecho de los herederos a acceder a los datos de carácter patrimonial del causante», precisamente para permitir la liquidación y gestión de la herencia."
+  },
+  {
+    "orig": 16,
+    "topic": "Tema 35 · Esquema Nacional de Seguridad (RD 311/2022)",
+    "question": "Dentro del Esquema Nacional de Seguridad, ¿cuál de los siguientes no es uno de los principios básicos del ENS?:",
+    "options": [
+      "Existencia de líneas de defensa.",
+      "Gestión de personal.",
+      "Vigilancia continua.",
+      "Seguridad como proceso integral."
+    ],
+    "answer": 1,
+    "explanation": "La respuesta correcta es la B (Gestión de personal.). El Capítulo II del Real Decreto 311/2022, de 3 de mayo, por el que se regula el Esquema Nacional de Seguridad (ENS), enumera los principios básicos en sus artículos 5 a 12: seguridad como proceso integral (art. 5), gestión de la seguridad basada en los riesgos (art. 6), prevención, detección, respuesta y conservación (art. 7), existencia de líneas de defensa (art. 8), vigilancia continua (art. 9), reevaluación periódica (art. 10) y función diferenciada (art. 11). «Gestión de personal» no es un principio básico del ENS, sino un requisito mínimo de seguridad (art. 15) y una medida del marco operacional del Anexo II."
+  },
+  {
+    "orig": 17,
+    "topic": "Tema 10 y 11 · Administración Electrónica (RD 203/2021, art. 7)",
+    "question": "Según el artículo 7 del Real Decreto 203/2021, de 30 de marzo, por el que se aprueba el Reglamento de actuación y funcionamiento del sector público por medios electrónicos, el Punto de Acceso General electrónico (PAGe):",
+    "options": [
+      "Sustituye a las sedes electrónicas de los órganos y organismos vinculados o dependientes, que quedan integradas en él como secciones de una sede única.",
+      "Carece de sede electrónica propia y actúa únicamente como buscador informativo sin validez jurídica para trámites.",
+      "Es único para todo el sector público, de modo que las restantes Administraciones Públicas enlazan sus sedes electrónicas desde el PAGe de la Administración General del Estado.",
+      "Dispondrá de una sede electrónica, a través de la cual se podrá acceder a todas las sedes electrónicas y sedes asociadas de la Administración Pública correspondiente."
+    ],
+    "answer": 3,
+    "explanation": "La respuesta correcta es la D (Dispondrá de una sede electrónica, a través de la cual se podrá acceder a todas las sedes electrónicas y sedes asociadas de la Administración Pública correspondiente.). El artículo 7.2 del Real Decreto 203/2021 establece que el Punto de Acceso General electrónico (PAGe) de cada Administración Pública facilitará el acceso a los servicios, trámites e información de los órganos, organismos públicos y entidades vinculados o dependientes de la Administración Pública correspondiente y dispondrá de una sede electrónica, a través de la cual se podrá acceder a todas las sedes electrónicas y sedes asociadas de dicha Administración. Cada Administración Pública (Estatal, Autonómica o Local) cuenta con su propio PAGe, que no sustituye ni suprime las sedes electrónicas de sus organismos dependientes."
+  },
+  {
+    "orig": 18,
+    "topic": "Tema 14 · Arquitectura de los ordenadores (Taxonomía de Flynn)",
+    "question": "La taxonomía de Flynn clasifica las arquitecturas de computadores según el número de flujos de instrucciones y de datos (Single o Múltiple). Según esta clasificación, los multiprocesadores SMP (Multiprocesamiento Simétrico), los PC multinúcleo actuales y los clústeres de computadores se encuadran en la categoría:",
+    "options": [
+      "SIMD (Single Instruction, Multiple Data), ya que todos los núcleos ejecutan la misma instrucción sobre datos distintos en cada ciclo de reloj.",
+      "MISD (Multiple Instruction, Single Data), ya que varios procesadores aplican instrucciones distintas sobre una única memoria compartida.",
+      "MIMD (Multiple Instruction, Multiple Data), ya que cada procesador puede ejecutar un flujo de instrucciones distinto sobre un flujo de datos distinto.",
+      "SISD (Single Instruction, Single Data), ya que cada núcleo ejecuta un único flujo de instrucciones sobre un único flujo de datos."
+    ],
+    "answer": 2,
+    "explanation": "La respuesta correcta es la C (MIMD (Multiple Instruction, Multiple Data), ya que cada procesador puede ejecutar un flujo de instrucciones distinto sobre un flujo de datos distinto.). En la taxonomía de Michael J. Flynn (1966), los sistemas MIMD (Multiple Instruction, Multiple Data) disponen de múltiples unidades de procesamiento autónomas capaces de ejecutar simultáneamente flujos de instrucciones independientes sobre conjuntos de datos diferentes. Tanto los sistemas multiprocesador simétricos (SMP) con memoria compartida como los procesadores multinúcleo (multicore) actuales y los clústeres de memoria distribuida pertenecen a la clase MIMD. En cambio, SISD corresponde a un procesador secuencial mononúcleo clásico, SIMD a procesadores vectoriales o unidades AVX/GPU que aplican la misma operación a múltiples datos a la vez, y MISD es una categoría teórica poco común."
+  },
+  {
+    "orig": 19,
+    "topic": "Tema 16 · Sistemas Operativos (Planificación de procesos)",
+    "question": "En un sistema operativo, cuando el planificador a corto plazo puede retirar la CPU a un proceso que se está ejecutando, por ejemplo, al vencer su quantum, se dice que la planificación es de tipo:",
+    "options": [
+      "A medio plazo (Medium-term).",
+      "Expropiativa (Preemptive).",
+      "Por lotes secuencial (Batch non-preemptive).",
+      "Cooperativa (Cooperative)."
+    ],
+    "answer": 1,
+    "explanation": "La respuesta correcta es la B (Expropiativa (Preemptive).). En la gestión de procesos de un sistema operativo, la planificación expropiativa o apropiativa permite al planificador a corto plazo (CPU scheduler) interrumpir y desalojar un proceso en estado de ejecución antes de que este finalice o se bloquee voluntariamente, por ejemplo cuando expira su rodaja de tiempo (quantum) en Round Robin o cuando llega un proceso con mayor prioridad. Por el contrario, en la planificación cooperativa o no expropiativa (non-preemptive), una vez asignada la CPU a un proceso, este la conserva hasta que termina o pasa voluntariamente a estado de espera (E/S)."
+  },
+  {
+    "orig": 20,
+    "topic": "Tema 18 · Lenguajes de programación (Python)",
+    "question": "¿Cuál de las siguientes afirmaciones describe correctamente una característica técnica de Python?",
+    "options": [
+      "Es un lenguaje interpretado, con tipado dinámico y que admite varios paradigmas de programación.",
+      "Es un lenguaje compilado directamente a código máquina y exige declarar explícitamente el tipo de todas las variables.",
+      "Es un lenguaje exclusivamente funcional que no soporta programación orientada a objetos ni estructuras imperativas.",
+      "Es un lenguaje de tipado estático en el que el tipo de cada variable debe definirse obligatoriamente antes de utilizarla."
+    ],
+    "answer": 0,
+    "explanation": "La respuesta correcta es la A (Es un lenguaje interpretado, con tipado dinámico y que admite varios paradigmas de programación.). Python es un lenguaje de alto nivel interpretado (compila el código fuente a bytecode que ejecuta la máquina virtual de Python, CPython), con tipado dinámico y fuerte (las variables no requieren declaración previa de tipo y su tipo se determina en tiempo de ejecución, aunque no permite operaciones incoherentes entre tipos incompatibles sin conversión) y multiparadigma, ya que soporta programación imperativa/estructurada, programación orientada a objetos y programación funcional."
+  },
+  {
+    "orig": 21,
+    "topic": "Tema 21 y 22 · Lenguaje SQL (Sublenguajes DDL, DML, DCL)",
+    "question": "¿Qué sublenguaje de SQL se utiliza para definir y modificar la estructura de una base de datos relacional, mediante operaciones como crear, alterar o eliminar tablas, vistas e índices?",
+    "options": [
+      "DCL (Data Control Language).",
+      "TCL (Transaction Control Language).",
+      "DML (Data Manipulation Language).",
+      "DDL (Data Definition Language)."
+    ],
+    "answer": 3,
+    "explanation": "La respuesta correcta es la D (DDL (Data Definition Language).). El lenguaje SQL se divide funcionalmente en varios sublenguajes: DDL (Lenguaje de Definición de Datos), compuesto por sentencias como CREATE, ALTER, DROP y TRUNCATE, que permiten definir y modificar los objetos del esquema de la base de datos (tablas, vistas, índices, esquemas); DML (Data Manipulation Language), que gestiona los datos almacenados mediante SELECT, INSERT, UPDATE y DELETE; DCL (Data Control Language), orientado a permisos y seguridad mediante GRANT y REVOKE; y TCL (Transaction Control Language), que controla las transacciones con COMMIT, ROLLBACK y SAVEPOINT."
+  },
+  {
+    "orig": 22,
+    "topic": "Tema 20 · Arquitectura de un SGBD relacional",
+    "question": "En la arquitectura de un SGBD relacional, ¿qué mecanismo se encarga de comprobar, durante operaciones INSERT, UPDATE y DELETE, que se respeten restricciones como PRIMARY KEY, FOREIGN KEY, UNIQUE, CHECK o NOT NULL?",
+    "options": [
+      "Gestor de almacenamiento y búferes.",
+      "Planificador de recuperación y registro diario (log manager).",
+      "Comprobador de restricciones de integridad.",
+      "Optimizador de consultas."
+    ],
+    "answer": 2,
+    "explanation": "La respuesta correcta es la C (Comprobador de restricciones de integridad.). Dentro de la arquitectura interna de un Sistema Gestor de Bases de Datos (SGBD) relacional, el comprobador o gestor de restricciones de integridad (integrity constraint manager) verifica antes o durante la ejecución de operaciones de modificación (INSERT, UPDATE, DELETE) que los datos cumplan todas las reglas declarativas definidas en el catálogo del sistema: integridad de entidad (PRIMARY KEY, NOT NULL), integridad referencial (FOREIGN KEY) e integridad de dominio o usuario (UNIQUE, CHECK). El optimizador de consultas elige el plan de ejecución más eficiente, mientras que el gestor de almacenamiento y búferes administra la transferencia de páginas entre disco y memoria principal."
+  },
+  {
+    "orig": 23,
+    "topic": "Tema 31 · Arquitecturas web cliente-servidor multicapa",
+    "question": "En una arquitectura cliente-servidor multicapa, una organización decide desacoplar la lógica de negocio utilizando un servidor de aplicaciones y aplicar un balanceador de carga entre los clientes y los servidores web. ¿Cuál de las siguientes afirmaciones es correcta?",
+    "options": [
+      "En una arquitectura de tres capas, la lógica de negocio se sitúa en el servidor de aplicaciones, separándose tanto de la presentación como del almacenamiento de datos, lo que favorece la escalabilidad y el mantenimiento.",
+      "El uso de un servidor de bases de datos compartido convierte automáticamente la arquitectura en una arquitectura distribuida sin necesidad de capas adicionales.",
+      "En una arquitectura multicapa, la capa de presentación debe conectarse directamente con la base de datos para evitar latencia en el servidor de aplicaciones.",
+      "El balanceador de carga elimina la necesidad de gestionar sesiones de usuario, ya que garantiza automáticamente la consistencia de estado entre todos los servidores."
+    ],
+    "answer": 0,
+    "explanation": "La respuesta correcta es la A (En una arquitectura de tres capas, la lógica de negocio se sitúa en el servidor de aplicaciones, separándose tanto de la presentación como del almacenamiento de datos, lo que favorece la escalabilidad y el mantenimiento.). La arquitectura lógica de tres capas (presentación, lógica de negocio y acceso/almacenamiento de datos) separa responsabilidades: la capa de presentación gestiona la interfaz de usuario, el servidor de aplicaciones encapsula las reglas y procesos de negocio, y el servidor de bases de datos gestiona la persistencia. Este desacoplamiento permite escalar horizontalmente cada nivel de forma independiente y facilita el mantenimiento evolutivo. Por el contrario, un balanceador de carga no elimina la gestión de sesiones (exige sesiones persistentes/sticky sessions o almacenes distribuidos de sesión como Redis) ni un SGBD compartido convierte por sí solo el sistema en una base de datos distribuida."
+  },
+  {
+    "orig": 24,
+    "topic": "Tema 15 · Redes y modelo TCP/IP (Direccionamiento IPv6)",
+    "question": "¿Cuál es la dirección de loopback en IPv6?",
+    "options": [
+      "::",
+      "::1",
+      "FF02::1",
+      "FE80::1"
+    ],
+    "answer": 1,
+    "explanation": "La respuesta correcta es la B (::1). En el direccionamiento IPv6 (RFC 4291), la dirección de bucle local o loopback es 0:0:0:0:0:0:0:1, que en formato comprimido se escribe ::1 (equivalente al bloque 127.0.0.0/8 en IPv4) y permite que un nodo se envíe paquetes a sí mismo sin salir a la interfaz física de red. Por su parte, :: (todos los bits a cero) es la dirección no especificada (unspecified address), FE80::/10 corresponde al rango unicast de enlace local (link-local) y FF02::1 es la dirección multicast de todos los nodos del enlace local."
+  },
+  {
+    "orig": 25,
+    "topic": "Tema 31 · Lenguajes web (HTML5)",
+    "question": "¿Cuál es la declaración DOCTYPE que debe utilizarse en un documento HTML5?",
+    "options": [
+      "<?xml version=\"1.0\" encoding=\"UTF-8\"?>",
+      "<!DOCTYPE html5 SYSTEM \"http://www.w3.org/TR/html5/strict.dtd\">",
+      "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01 Transitional//EN\" \"http://www.w3.org/TR/html4/loose.dtd\">",
+      "<!DOCTYPE html>"
+    ],
+    "answer": 3,
+    "explanation": "La respuesta correcta es la D (<!DOCTYPE html>). A diferencia de HTML 4.01 o XHTML 1.0, HTML5 no está basado en SGML y por ello no requiere referenciar ninguna DTD (Document Type Definition) externa. La declaración DOCTYPE estándar en HTML5 es simplemente <!DOCTYPE html> (insensible a mayúsculas/minúsculas, aunque se recomienda en minúsculas), colocada en la primera línea del documento para activar el modo estándar (standards mode) en los navegadores y evitar el modo de compatibilidad retroactiva (quirks mode)."
+  },
+  {
+    "orig": 26,
+    "topic": "Tema 24 · Gestión de Servicios de TI / ITSM (ITIL v3)",
+    "question": "Según el glosario oficial de ITIL v3 (edición 2011), el marco ITIL se basa en un ciclo de vida del servicio compuesto por cinco etapas. ¿Cuál de las siguientes enumeraciones las recoge correctamente?",
+    "options": [
+      "Estrategia, diseño, operación, transición y gobierno del servicio.",
+      "Iniciación, diseño, despliegue, soporte y retirada del servicio.",
+      "Estrategia, diseño, transición, operación y mejora continua del servicio.",
+      "Planificación, diseño, construcción, explotación y auditoría del servicio."
+    ],
+    "answer": 2,
+    "explanation": "La respuesta correcta es la C (Estrategia, diseño, transición, operación y mejora continua del servicio.). El ciclo de vida del servicio en ITIL v3 (edición 2011) se articula en cinco publicaciones troncales y fases secuenciales y cíclicas: 1) Estrategia del Servicio (Service Strategy), 2) Diseño del Servicio (Service Design), 3) Transición del Servicio (Service Transition), 4) Operación del Servicio (Service Operation) y 5) Mejora Continua del Servicio (Continual Service Improvement, CSI), que envuelve a todas las anteriores aplicando el ciclo PHVA/Deming."
+  },
+  {
+    "orig": 27,
+    "topic": "Tema 35 · Normativa de seguridad de la información (ISO/IEC 27001)",
+    "question": "¿Cuál de las siguientes normas ISO establece los requisitos para implantar, mantener y mejorar un Sistema de Gestión de la Seguridad de la Información (SGSI)?",
+    "options": [
+      "ISO 27001.",
+      "ISO 27031.",
+      "ISO 27002.",
+      "ISO 22301."
+    ],
+    "answer": 0,
+    "explanation": "La respuesta correcta es la A (ISO 27001.). La norma ISO/IEC 27001 es el estándar internacional certificable que especifica los requisitos para establecer, implantar, mantener y mejorar continuamente un Sistema de Gestión de la Seguridad de la Información (SGSI) dentro del contexto de la organización. Por el contrario, ISO/IEC 27002 es un código de buenas prácticas que detalla controles de seguridad (no certificable por sí sola), ISO 22301 regula los Sistemas de Gestión de la Continuidad del Negocio (SGCN) e ISO/IEC 27031 proporciona directrices para la preparación de las TIC para la continuidad del negocio."
+  },
+  {
+    "orig": 28,
+    "topic": "Tema 26 y 39 · Control de acceso y autenticación multifactor (MFA)",
+    "question": "Un sistema exige al usuario, para iniciar sesión, su contraseña y a continuación un PIN numérico personal. Respecto a este mecanismo:",
+    "options": [
+      "Es autenticación multifactor si la contraseña y el PIN tienen longitud y complejidad diferentes.",
+      "No es autenticación multifactor, porque ambos elementos pertenecen al mismo tipo de factor (algo que se sabe).",
+      "Es autenticación de doble factor siempre que el PIN se solicite en una pantalla distinta a la de la contraseña.",
+      "Es autenticación multifactor, porque combina dos credenciales distintas."
+    ],
+    "answer": 1,
+    "explanation": "La respuesta correcta es la B (No es autenticación multifactor, porque ambos elementos pertenecen al mismo tipo de factor (algo que se sabe).). La autenticación multifactor (MFA) exige combinar credenciales pertenecientes a al menos dos categorías o factores independientes de autenticación: 1) algo que el usuario sabe (conocimiento: contraseña, PIN, patrón), 2) algo que el usuario tiene (posesión: token criptográfico, tarjeta inteligente, teléfono móvil/app TOTP) y 3) algo que el usuario es o hace (inherencia: huella dactilar, reconocimiento facial, iris). Solicitar una contraseña y además un PIN constituye una verificación en dos pasos, pero no MFA, porque ambos pertenecen al mismo factor de conocimiento."
+  },
+  {
+    "orig": 31,
+    "topic": "Tema 18 · Software libre y licencias (Copyleft)",
+    "question": "Una característica propia de una licencia libre con copyleft es que:",
+    "options": [
+      "El programa y sus modificaciones deben distribuirse necesariamente de forma gratuita.",
+      "Prohíbe el uso comercial del programa original por parte de empresas privadas.",
+      "Las obras derivadas pueden distribuirse como software propietario.",
+      "Las versiones modificadas y ampliadas deben continuar siendo software libre."
+    ],
+    "answer": 3,
+    "explanation": "La respuesta correcta es la D (Las versiones modificadas y ampliadas deben continuar siendo software libre.). El copyleft (como en la licencia GNU GPL) es una cláusula jurídica de reciprocidad que garantiza que, cuando se redistribuye un programa libre —con o sin modificaciones—, el distribuidor debe transmitir también las cuatro libertades esenciales del software libre, obligando a que las obras derivadas se publiquen bajo la misma licencia libre y evitando su apropiación privativa. El software libre con copyleft no exige gratuidad (puede cobrarse por distribución o soporte) ni restringe el uso comercial."
+  },
+  {
+    "orig": 32,
+    "topic": "Tema 19 · Metodologías de desarrollo (Métrica v3 - Proceso EVS)",
+    "question": "En la metodología Métrica v3, el objetivo del proceso Estudio de Viabilidad del Sistema (EVS) es:",
+    "options": [
+      "Obtener una especificación detallada del sistema de información que satisfaga las necesidades de los usuarios y sirva de base para el posterior diseño del sistema.",
+      "Generar el código fuente de los componentes del sistema y ejecutar las pruebas unitarias e integración.",
+      "Analizar un conjunto concreto de necesidades para proponer una solución a corto plazo que tenga en cuenta restricciones económicas, técnicas, legales y operativas.",
+      "Proporcionar un marco estratégico de referencia para los sistemas de información de un ámbito concreto de la organización."
+    ],
+    "answer": 2,
+    "explanation": "La respuesta correcta es la C (Analizar un conjunto concreto de necesidades para proponer una solución a corto plazo que tenga en cuenta restricciones económicas, técnicas, legales y operativas.). En Métrica v3, el proceso Estudio de Viabilidad del Sistema (EVS) tiene como propósito analizar un conjunto concreto de necesidades planteadas por los usuarios o derivadas de un Plan de Sistemas de Información, evaluando distintas alternativas de solución y proponiendo la más adecuada a corto plazo tras valorar criterios económicos, técnicos, legales y operativos. Las otras opciones corresponden respectivamente al Plan de Sistemas de Información (PSI), al Análisis del Sistema de Información (ASI) y a la Construcción del Sistema de Información (CSI)."
+  },
+  {
+    "orig": 33,
+    "topic": "Tema 10, 11 y 26 · Gestión documental y archivo electrónico",
+    "question": "En una organización pública se implanta un Sistema de Gestión Documental corporativo integrado con el registro electrónico, la tramitación administrativa y el archivo electrónico único. Durante una auditoría se detecta que determinados documentos electrónicos conservan su contenido, pero han perdido parte de sus metadatos de gestión y las evidencias asociadas a las firmas electrónicas utilizadas durante la tramitación. ¿Cuál de las siguientes afirmaciones describe mejor el principal riesgo para el sistema?",
+    "options": [
+      "La pérdida de metadatos únicamente afecta a la interoperabilidad entre aplicaciones, pero no a la gestión documental ni al valor archivístico del documento mientras el fichero electrónico sea recuperable.",
+      "La pérdida de metadatos y evidencias asociadas a las firmas puede comprometer la autenticidad, trazabilidad, valor probatorio y capacidad de preservación del documento electrónico, incumpliendo los principios de gestión documental y archivo electrónico a largo plazo.",
+      "El problema se resuelve reimprimiendo el contenido en papel y escaneándolo de nuevo sin necesidad de incorporar metadatos mínimos obligatorios.",
+      "El sistema mantiene la autenticidad, integridad, fiabilidad y disponibilidad de los documentos, ya que el contenido electrónico sigue siendo accesible, aunque se hayan perdido algunos metadatos y evidencias de firma."
+    ],
+    "answer": 1,
+    "explanation": "La respuesta correcta es la B (La pérdida de metadatos y evidencias asociadas a las firmas puede comprometer la autenticidad, trazabilidad, valor probatorio y capacidad de preservación del documento electrónico, incumpliendo los principios de gestión documental y archivo electrónico a largo plazo.). De acuerdo con la Ley 39/2015 (art. 26 y 27) y el Esquema Nacional de Interoperabilidad (RD 4/2010 y NTI de Documento Electrónico y Política de Gestión de Documentos Electrónicos), un documento administrativo electrónico válido está integrado indisociablemente por tres elementos: contenido, firma electrónica y metadatos mínimos obligatorios (contexto, estructura y gestión). Sin los metadatos y las evidencias de validación de firma (como sellos de tiempo y respuestas OCSP/CRL de longevidad), resulta imposible acreditar la autenticidad, integridad, fecha y trazabilidad jurídica del documento a lo largo del tiempo en el archivo electrónico único."
+  },
+  {
+    "orig": 34,
+    "topic": "Tema 19 · Modelos del ciclo de vida (Modelo en espiral)",
+    "question": "¿Qué característica distingue principalmente al modelo en espiral respecto a otros modelos de ciclo de vida?",
+    "options": [
+      "La gestión explícita de los riesgos del proyecto.",
+      "La obligatoriedad de utilizar prototipos en todas las iteraciones.",
+      "La ausencia total de fases de evaluación o revisión por parte del cliente.",
+      "La eliminación de las actividades de planificación."
+    ],
+    "answer": 0,
+    "explanation": "La respuesta correcta es la A (La gestión explícita de los riesgos del proyecto.). El modelo en espiral, propuesto por Barry Boehm en 1986, combina la naturaleza iterativa del prototipado con los aspectos controlados y sistemáticos del modelo en cascada, introduciendo como rasgo distintivo y eje central el análisis y gestión explícita de los riesgos en cada ciclo o vuelta de la espiral. Cada iteración consta de cuatro cuadrantes: 1) determinación de objetivos, alternativas y restricciones; 2) análisis de riesgos y evaluación de alternativas; 3) desarrollo y verificación del producto del nivel; y 4) planificación de la siguiente fase."
+  },
+  {
+    "orig": 35,
+    "topic": "Tema 19 · Planificación y seguimiento de proyectos (Diagrama de Gantt)",
+    "question": "¿Qué técnica de planificación de proyectos tiene como objetivo representar el plan de trabajo, mostrando las tareas a realizar, sus fechas de comienzo y fin, y la forma en que están encadenadas entre sí?:",
+    "options": [
+      "Estructura de Descomposición del Trabajo (EDT).",
+      "Diagrama de Ishikawa (espina de pescado).",
+      "Diagrama de PERT.",
+      "Diagrama de Gantt."
+    ],
+    "answer": 3,
+    "explanation": "La respuesta correcta es la D (Diagrama de Gantt.). El Diagrama de Gantt es una herramienta gráfica de planificación y control temporal de proyectos que representa en el eje vertical las actividades o tareas del proyecto y en el eje horizontal una escala de tiempo calendario, mostrando mediante barras horizontales la fecha de inicio, duración, fecha de finalización, solapamientos y dependencias o encadenamientos entre tareas. Por su parte, la EDT (WBS) descompone jerárquicamente el alcance del proyecto sin eje temporal, mientras que PERT es un grafo de red orientado a eventos y cálculo probabilístico de tiempos y caminos críticos."
+  },
+  {
+    "orig": 36,
+    "topic": "Tema 19 · Prototipado en ingeniería del software",
+    "question": "¿Cómo se clasifican los prototipos en función del alcance funcional que abarcan dentro de un sistema de información?",
+    "options": [
+      "Prototipo desechable o evolutivo.",
+      "Prototipo estático o dinámico.",
+      "Prototipo horizontal y vertical.",
+      "Prototipo de diseño o viabilidad."
+    ],
+    "answer": 2,
+    "explanation": "La respuesta correcta es la C (Prototipo horizontal y vertical.). En ingeniería del software, los prototipos se clasifican según dos criterios principales: 1) Por su destino o ciclo de vida: desechable (throw-away o rápido, usado solo para validar requisitos y luego descartado) y evolutivo (se refina sucesivamente hasta convertirse en el sistema final). 2) Por su alcance funcional o profundidad: prototipo horizontal (abarca muchas funcionalidades o pantallas de la interfaz a nivel superficial, sin implementar la lógica ni la base de datos real) y prototipo vertical (implementa en profundidad todas las capas arquitectónicas —interfaz, lógica y persistencia— para un subconjunto muy reducido de funciones)."
+  },
+  {
+    "orig": 37,
+    "topic": "Tema 19 · Métrica v3 (Diagrama de Flujo de Datos - DFD)",
+    "question": "Según la técnica Diagrama de Flujo de Datos (DFD) de Métrica v3, ¿cuál de las siguientes afirmaciones sobre los elementos del diagrama es correcta?",
+    "options": [
+      "Un almacén de datos no puede crear, transformar ni destruir datos, ni puede estar comunicado directamente con otro almacén de datos o con una entidad externa.",
+      "Un proceso puede ser el origen o el final de los datos, por lo que no resulta necesario como intermediario entre una entidad externa y un almacén de datos.",
+      "Dos entidades externas pueden conectarse directamente entre sí mediante un flujo de datos siempre que representen departamentos internos.",
+      "Un flujo de datos entre dos procesos solo es posible cuando la información es asíncrona, es decir, cuando el proceso destino puede comenzar antes de que el proceso origen finalice su función."
+    ],
+    "answer": 0,
+    "explanation": "La respuesta correcta es la A (Un almacén de datos no puede crear, transformar ni destruir datos, ni puede estar comunicado directamente con otro almacén de datos o con una entidad externa.). En la técnica Diagrama de Flujo de Datos (DFD) de Métrica v3, los almacenes de datos representan depósitos pasivos de información en reposo: no pueden crear, transformar ni destruir datos por sí mismos, y todo flujo de entrada o salida de un almacén debe partir de un proceso o dirigirse a un proceso. Por tanto, está prohibido conectar directamente un almacén con otro almacén, un almacén con una entidad externa o dos entidades externas entre sí sin la intervención de un proceso."
+  },
+  {
+    "orig": 38,
+    "topic": "Tema 22 · Modelado conceptual de datos (Modelo Entidad-Relación)",
+    "question": "En el modelo entidad-relación, una entidad que no puede identificarse unívocamente solo mediante sus propios atributos, sino que necesita el identificador de otra entidad con la que se relaciona, se denomina:",
+    "options": [
+      "Entidad regular.",
+      "Entidad débil.",
+      "Entidad derivada.",
+      "Entidad asociativa."
+    ],
+    "answer": 1,
+    "explanation": "La respuesta correcta es la B (Entidad débil.). En el modelo Entidad-Relación (E/R), una entidad débil (weak entity) carece de suficientes atributos propios para formar una clave primaria que identifique de manera unívoca a cada una de sus ocurrencias, por lo que depende existencial y/o identificativamente de una entidad fuerte o regular (propietaria) a través de una relación identificadora, heredando la clave primaria de esta junto con su propio discriminador o clave parcial (por ejemplo, la entidad «Línea de factura» respecto a «Factura»)."
+  },
+  {
+    "orig": 39,
+    "topic": "Tema 20 y 22 · Arquitectura de bases de datos ANSI/SPARC",
+    "question": "En la arquitectura de tres niveles ANSI/SPARC, ¿qué describe el nivel conceptual de una base de datos?",
+    "options": [
+      "Las vistas específicas de la base de datos adaptadas a las necesidades de cada usuario o aplicación.",
+      "La ubicación geográfica de los servidores replicados en una red distribuida.",
+      "La organización física de los datos, con sus archivos, índices y estructuras de almacenamiento.",
+      "La organización lógica global de los datos, con sus entidades, relaciones y restricciones, independiente del almacenamiento físico."
+    ],
+    "answer": 3,
+    "explanation": "La respuesta correcta es la D (La organización lógica global de los datos, con sus entidades, relaciones y restricciones, independiente del almacenamiento físico.). La arquitectura ANSI/SPARC define tres niveles de abstracción para garantizar la independencia lógica y física de los datos: 1) Nivel interno o físico: describe cómo se almacenan físicamente los datos en disco (ficheros, bloques, índices, punteros). 2) Nivel conceptual: describe la estructura lógica global de toda la base de datos para la comunidad de usuarios (entidades, atributos, tipos de datos, relaciones y restricciones de integridad), ocultando los detalles físicos. 3) Nivel externo o de vistas: define las vistas parciales adaptadas a cada perfil de usuario o aplicación."
+  },
+  {
+    "orig": 40,
+    "topic": "Tema 13 · Estructuras de datos y algoritmos (Ordenación por inserción)",
+    "question": "Si se utiliza el algoritmo de inserción directa, también conocido como método de la baraja, para ordenar la lista [8, 15, 67, 16, 44, 27, 12, 35], ¿cuántas iteraciones del bucle exterior realiza el algoritmo, considerando que en cada una se inserta un nuevo elemento en la parte ya ordenada?",
+    "options": [
+      "11",
+      "8",
+      "7",
+      "5"
+    ],
+    "answer": 2,
+    "explanation": "La respuesta correcta es la C (7). El algoritmo de ordenación por inserción directa (Insertion Sort) parte considerando que el primer elemento de la lista (índice 0, valor 8) ya constituye una sublista ordenada de longitud 1, y recorre mediante el bucle exterior los restantes n - 1 elementos (desde i = 1 hasta i = n - 1) para insertarlos en su posición correcta dentro de la parte izquierda ya ordenada. Como la lista tiene n = 8 elementos, el bucle exterior realiza exactamente n - 1 = 8 - 1 = 7 iteraciones, con independencia del orden inicial de los valores."
+  },
+  {
+    "orig": 41,
+    "topic": "Tema 30 · Inteligencia Artificial (Reglamento (UE) 2024/1689)",
+    "question": "Durante el análisis de requisitos de una aplicación municipal hay que determinar si uno de sus componentes constituye un «sistema de IA» a efectos del Reglamento (UE) 2024/1689 (Reglamento de Inteligencia Artificial). Según la definición de su artículo 3, punto 1, un sistema de IA es:",
+    "options": [
+      "Un sistema basado en una máquina diseñado para funcionar con distintos niveles de autonomía, que puede mostrar capacidad de adaptación tras el despliegue y que, para objetivos explícitos o implícitos, infiere de la información de entrada la manera de generar resultados de salida (predicciones, contenidos, recomendaciones o decisiones) que pueden influir en entornos físicos o virtuales.",
+      "Únicamente un sistema entrenado mediante aprendizaje automático con grandes volúmenes de datos, que modifica necesariamente su comportamiento de forma continua tras el despliegue, que produce exclusivamente predicciones numéricas sobre datos futuros y cuyos resultados de salida solo pueden influir en entornos virtuales, nunca en entornos físicos.",
+      "Exclusivamente un modelo generativo fundacional de propósito general que opere conectado a Internet sin intervención humana.",
+      "Cualquier programa informático que automatice total o parcialmente una tarea humana aplicando reglas definidas de forma explícita y exclusiva por sus programadores para ejecutar operaciones, con independencia de que infiera o no la manera de generar sus resultados de salida y de que estos tengan o no efectos sobre entornos físicos o virtuales."
+    ],
+    "answer": 0,
+    "explanation": "La respuesta correcta es la A (Un sistema basado en una máquina diseñado para funcionar con distintos niveles de autonomía, que puede mostrar capacidad de adaptación tras el despliegue y que, para objetivos explícitos o implícitos, infiere de la información de entrada la manera de generar resultados de salida (predicciones, contenidos, recomendaciones o decisiones) que pueden influir en entornos físicos o virtuales.). El artículo 3.1 del Reglamento (UE) 2024/1689 (AI Act), alineado con la definición de la OCDE, define «sistema de IA» como un sistema basado en una máquina diseñado para funcionar con distintos niveles de autonomía y que puede mostrar capacidad de adaptación tras el despliegue, y que, para objetivos explícitos o implícitos, infiere de la información de entrada que recibe la manera de generar resultados de salida, como predicciones, contenidos, recomendaciones o decisiones, que pueden influir en entornos físicos o virtuales. El elemento clave que lo distingue del software tradicional basado en reglas fijas es la capacidad de inferencia."
+  },
+  {
+    "orig": 42,
+    "topic": "Tema 19 · Métrica v3 (Diagrama de Estructura)",
+    "question": "Según Métrica v3 (técnica \"Diagrama de Estructura\"), en un diagrama de estructura los parámetros de control que se intercambian entre módulos son:",
+    "options": [
+      "La representación de una llamada de un módulo a otro, con trazo continuo cuando el módulo llamado es estático.",
+      "Valores de condición que afectan a la lógica de los módulos llamados y sincronizan su operativa.",
+      "Variables globales almacenadas en una base de datos externa que no aparecen en la interfaz del módulo.",
+      "Información compartida entre módulos que es procesada en los módulos llamados."
+    ],
+    "answer": 1,
+    "explanation": "La respuesta correcta es la B (Valores de condición que afectan a la lógica de los módulos llamados y sincronizan su operativa.). En la técnica Diagrama de Estructura de Métrica v3 (diseño estructurado), se distinguen dos tipos de parámetros intercambiados entre módulos: los parámetros de datos (flecha con círculo hueco en el origen), que representan información compartida que es procesada o transformada por los módulos, y los parámetros de control o banderas/flags (flecha con círculo relleno en el origen), que transportan valores de condición o estado que gobiernan la lógica interna de los módulos llamados y sincronizan su flujo de ejecución."
+  },
+  {
+    "orig": 43,
+    "topic": "Tema 19 · Métrica v3 (Proceso Construcción - CSI)",
+    "question": "¿En qué proceso de Métrica v3 se elaboran los manuales de usuario?",
+    "options": [
+      "Implantación y Aceptación del Sistema de Información.",
+      "Análisis del Sistema de Información.",
+      "Diseño del Sistema de Información.",
+      "Construcción del Sistema de Información."
+    ],
+    "answer": 3,
+    "explanation": "La respuesta correcta es la D (Construcción del Sistema de Información.). Dentro de la metodología Métrica v3, la elaboración de los manuales de usuario se realiza durante el proceso Construcción del Sistema de Información (CSI), concretamente en la actividad CSI 8 («Elaboración de los manuales de usuario»). Estos manuales incluyen la documentación necesaria para la operación por parte de los usuarios finales y sirven posteriormente como material base en el proceso de Implantación y Aceptación del Sistema (IAS) para impartir la formación."
+  },
+  {
+    "orig": 44,
+    "topic": "Tema 19 y 29 · Métrica v3 y Plan de Pruebas",
+    "question": "En la metodología Métrica v3, el plan de pruebas es un producto formal que define los objetivos de la prueba de un sistema y establece una estrategia de trabajo. ¿En qué proceso se inicia su definición, fijando el marco general y los requisitos de las pruebas de aceptación?",
+    "options": [
+      "En el proceso Construcción del Sistema de Información (CSI).",
+      "En el proceso Implantación y Aceptación del Sistema (IAS).",
+      "En el proceso Análisis del Sistema de Información (ASI).",
+      "En el proceso Diseño del Sistema de Información (DSI)."
+    ],
+    "answer": 2,
+    "explanation": "La respuesta correcta es la C (En el proceso Análisis del Sistema de Información (ASI).). En Métrica v3, la definición del Plan de Pruebas sigue un enfoque incremental a lo largo del ciclo de desarrollo: se inicia en el proceso Análisis del Sistema de Información (ASI 11, «Definición de requisitos de implantación» / planificación inicial de pruebas), donde se establece la estrategia general y los requisitos de las pruebas de aceptación a partir de las especificaciones funcionales; posteriormente se detalla en Diseño (DSI 11) con las pruebas de integración y sistema, y se ejecuta en Construcción (CSI) e Implantación (IAS)."
+  },
+  {
+    "orig": 45,
+    "topic": "Tema 24 · Mantenimiento de sistemas de información (Tipos de mantenimiento)",
+    "question": "Un sistema de información funciona correctamente y no presenta incidencias. Se revisa y modifica parte de su código exclusivamente para detectar y corregir defectos latentes que podrían provocar errores en el futuro, sin alterar su funcionalidad ni la calidad del servicio percibida por los usuarios. ¿Qué tipo de mantenimiento se está realizando?",
+    "options": [
+      "Mantenimiento perfectivo.",
+      "Mantenimiento preventivo.",
+      "Mantenimiento correctivo.",
+      "Mantenimiento adaptativo."
+    ],
+    "answer": 1,
+    "explanation": "La respuesta correcta es la B (Mantenimiento preventivo.). Según la norma ISO/IEC 14764 (y Métrica v3), los cuatro tipos de mantenimiento del software son: 1) Correctivo: corrige fallos reales ya manifestados durante la operación. 2) Adaptativo: modifica el sistema para mantenerlo operativo ante cambios en su entorno técnico o legal (nuevo SO, SGBD, normativa). 3) Perfectivo: añade nuevas funcionalidades o mejora el rendimiento/mantenibilidad percibida. 4) Preventivo: modifica el software tras la entrega para detectar y corregir defectos latentes antes de que lleguen a convertirse en fallos operativos reales."
+  },
+  {
+    "orig": 46,
+    "topic": "Tema 17 · Programación Orientada a Objetos (Encapsulación)",
+    "question": "¿Qué principio del análisis y diseño orientado a objetos permite ocultar los detalles internos de una clase y controlar el acceso desde el exterior mediante una interfaz definida?",
+    "options": [
+      "Encapsulación.",
+      "Polimorfismo.",
+      "Sobrecarga de operadores.",
+      "Herencia."
+    ],
+    "answer": 0,
+    "explanation": "La respuesta correcta es la A (Encapsulación.). La encapsulación (encapsulation) es el mecanismo de la programación orientada a objetos que agrupa dentro de una misma unidad (la clase) los datos (atributos) y los métodos que operan sobre ellos, restringiendo el acceso directo a la representación interna mediante modificadores de visibilidad (private, protected, public) y exponiendo únicamente una interfaz pública controlada (getters, setters y métodos de negocio). La herencia permite reutilizar y especializar clases, y el polimorfismo permite que un mismo mensaje sea respondido de distinta forma según la clase del objeto."
+  },
+  {
+    "orig": 47,
+    "topic": "Tema 31 · Desarrollo web en servidor Java (Ciclo de vida de un Servlet)",
+    "question": "¿Cuál es la secuencia de métodos que define el ciclo de vida básico de un Servlet gestionado por el contenedor web?",
+    "options": [
+      "create() para instanciarlo, execute() para atender las solicitudes y close() para liberarlo.",
+      "open() para cargarlo, dispatch() para redirigir peticiones y unload() para descargarlo.",
+      "start() para activarlo, run() para ejecutar las peticiones y stop() para detenerlo.",
+      "init() para inicializarlo, service() para procesar las peticiones y destroy() para finalizarlo."
+    ],
+    "answer": 3,
+    "explanation": "La respuesta correcta es la D (init() para inicializarlo, service() para procesar las peticiones y destroy() para finalizarlo.). La especificación Jakarta Servlet (anteriormente Java Servlet) establece que el contenedor web gestiona el ciclo de vida de cada instancia de Servlet mediante tres métodos definidos en la interfaz jakarta.servlet.Servlet: 1) init(ServletConfig): se invoca una única vez tras instanciar el servlet para realizar tareas de inicialización; 2) service(ServletRequest, ServletResponse): se invoca por cada petición entrante de un cliente (delegando habitualmente en doGet(), doPost(), etc. en HttpServlet); y 3) destroy(): se invoca una única vez antes de retirar el servlet de servicio para liberar recursos."
+  },
+  {
+    "orig": 48,
+    "topic": "Tema 31 · Desarrollo web front-end (Responsive Web Design)",
+    "question": "¿Cuál es el principal objetivo del diseño web responsive (Responsive Web Design)?",
+    "options": [
+      "Facilitar la interacción mediante pantallas táctiles.",
+      "Compilar el código HTML y CSS en una aplicación nativa independiente para cada sistema operativo.",
+      "Adaptar la presentación de una aplicación web a diferentes tamaños de pantalla y dispositivos.",
+      "Garantizar la compatibilidad con navegadores móviles."
+    ],
+    "answer": 2,
+    "explanation": "La respuesta correcta es la C (Adaptar la presentación de una aplicación web a diferentes tamaños de pantalla y dispositivos.). El diseño web adaptativo o responsive (Responsive Web Design, RWD) tiene como finalidad esencial que una misma interfaz web ajuste dinámicamente su maquetación, tipografía, imágenes y elementos visuales al tamaño, resolución y orientación de la pantalla de cualquier dispositivo (ordenador de escritorio, portátil, tableta o teléfono inteligente) utilizando rejillas fluidas, imágenes flexibles y consultas de medios (CSS Media Queries)."
+  },
+  {
+    "orig": 49,
+    "topic": "Tema 18 y 31 · Lenguajes de script en servidor (PHP)",
+    "question": "En PHP, el operador para concatenar dos cadenas de texto es:",
+    "options": [
+      ".",
+      "&",
+      "||",
+      "+"
+    ],
+    "answer": 0,
+    "explanation": "La respuesta correcta es la A (.). En PHP, el operador de concatenación de cadenas (strings) es el punto (.), y su operador de asignación con concatenación es .= (por ejemplo, $saludo = 'Hola ' . $nombre;). A diferencia de lenguajes como Java, Python o JavaScript, en PHP el signo + actúa exclusivamente como operador aritmético de suma (intentando convertir las cadenas a números), mientras que & es el operador bit a bit AND o de referencia."
+  },
+  {
+    "orig": 50,
+    "topic": "Tema 16 y 31 · Dispositivos móviles Android (Notificaciones push)",
+    "question": "¿Qué servicio de Google se utiliza para enviar notificaciones push desde un servidor a una aplicación Android?",
+    "options": [
+      "PushKit.",
+      "FCM.",
+      "GMS Core Bluetooth.",
+      "APNs."
+    ],
+    "answer": 1,
+    "explanation": "La respuesta correcta es la B (FCM.). Firebase Cloud Messaging (FCM) es la solución multiplataforma oficial de Google (sucesora de Google Cloud Messaging, GCM) para enviar de forma fiable mensajes y notificaciones push desde un servidor backend hacia aplicaciones cliente en Android (así como iOS y web). En cambio, APNs (Apple Push Notification service) y PushKit son los servicios equivalentes exclusivos del ecosistema Apple/iOS."
+  },
+  {
+    "orig": 52,
+    "topic": "Tema 19 y 29 · Métrica v3 (Aseguramiento de la calidad)",
+    "question": "Según Métrica v3, ¿qué actividad tiene como objetivo detectar y registrar los defectos de un producto intermedio verificando que satisface sus especificaciones y estándares establecidos?",
+    "options": [
+      "Prueba de implantación.",
+      "Prueba de regresión.",
+      "Auditoría operativa.",
+      "Revisión formal."
+    ],
+    "answer": 3,
+    "explanation": "La respuesta correcta es la D (Revisión formal.). En la interfaz de Aseguramiento de la Calidad de Métrica v3, las revisiones formales (y revisiones técnicas formales) son actividades de verificación estática aplicables a los productos intermedios generados en los distintos procesos (especificaciones, modelos, diseño, código) con el objetivo de detectar lo antes posible desviaciones, omisiones o incumplimientos respecto a los requisitos y estándares establecidos en el Plan de Aseguramiento de Calidad."
+  },
+  {
+    "orig": 53,
+    "topic": "Tema 31 · Usabilidad y experiencia de usuario (Norma ISO 9241-11)",
+    "question": "La norma ISO 9241-11 vigente define la usabilidad como el grado en que un producto puede ser utilizado por usuarios específicos para alcanzar objetivos específicos con:",
+    "options": [
+      "Accesibilidad, portabilidad y mantenibilidad.",
+      "Fiabilidad, disponibilidad y seguridad.",
+      "Eficacia, eficiencia y satisfacción, en un contexto de uso especificado.",
+      "Perceptibilidad, operabilidad y robustez."
+    ],
+    "answer": 2,
+    "explanation": "La respuesta correcta es la C (Eficacia, eficiencia y satisfacción, en un contexto de uso especificado.). La norma internacional ISO 9241-11 (Ergonomía de la interacción persona-sistema — Parte 11: Usabilidad: Definiciones y conceptos) define la usabilidad como el grado en que un sistema, producto o servicio puede ser utilizado por usuarios específicos para lograr objetivos específicos con eficacia (exactitud e integridad con que se alcanzan los objetivos), eficiencia (recursos empleados en relación con los resultados) y satisfacción (grado en que las respuestas físicas, cognitivas y emocionales cumplen las necesidades del usuario) en un contexto de uso especificado. Perceptibilidad, operabilidad, comprensibilidad y robustez son los cuatro principios de accesibilidad de las WCAG."
+  },
+  {
+    "orig": 54,
+    "topic": "Tema 20 y 22 · Almacenes de datos y sistemas OLAP (Operaciones)",
+    "question": "En un sistema OLAP, ¿qué operación permite pasar de las ventas agregadas por año a las ventas desglosadas por trimestre y mes?",
+    "options": [
+      "Drill-down.",
+      "Pivot.",
+      "Slice.",
+      "Roll-up."
+    ],
+    "answer": 0,
+    "explanation": "La respuesta correcta es la A (Drill-down.). En los cubos multidimensionales OLAP (Online Analytical Processing), la operación Drill-down (desglose o navegación hacia abajo en una jerarquía de dimensión) permite descender desde un nivel de datos resumidos o agregados (por ejemplo, total anual) hacia un mayor nivel de detalle (trimestres, meses o días). La operación inversa de consolidación o agregación ascendente es Roll-up; Pivot (rotación) reorienta los ejes dimensionales de visualización; y Slice selecciona un subcubo fijando un único valor en una dimensión."
+  },
+  {
+    "orig": 55,
+    "topic": "Tema 16 · Sistemas Operativos UNIX/LINUX (Gestión de memoria swap)",
+    "question": "En un sistema Linux, el comando que permite activar un área de intercambio (swap) para que el sistema empiece a utilizarla es:",
+    "options": [
+      "vmstat.",
+      "swapon.",
+      "mkswap.",
+      "sysctl."
+    ],
+    "answer": 1,
+    "explanation": "La respuesta correcta es la B (swapon.). En sistemas GNU/Linux, tras formatear una partición o fichero como espacio de intercambio con mkswap, el comando swapon (por ejemplo, swapon /dev/sda2 o swapon -a para activar todas las entradas swap de /etc/fstab) habilita dicha área para que el kernel comience a paginar memoria en ella (y swapoff la desactiva). Por su parte, vmstat muestra estadísticas de memoria virtual y procesos, y sysctl permite consultar o modificar parámetros del núcleo en tiempo de ejecución."
+  },
+  {
+    "orig": 56,
+    "topic": "Tema 20 · Sistemas Gestores de Bases de Datos (Diccionario de datos)",
+    "question": "¿Qué tipo de información almacena principalmente el diccionario de datos o catálogo del sistema de un SGBD?",
+    "options": [
+      "Copias de seguridad completas y registros históricos destinados exclusivamente a la recuperación del sistema.",
+      "Exclusivamente los planes de ejecución cacheados de las consultas SQL ejecutadas en la última hora.",
+      "Datos temporales producidos durante la ejecución de consultas y eliminados al finalizar su procesamiento.",
+      "Metadatos sobre esquemas, tablas, columnas, vistas, índices, restricciones y privilegios."
+    ],
+    "answer": 3,
+    "explanation": "La respuesta correcta es la D (Metadatos sobre esquemas, tablas, columnas, vistas, índices, restricciones y privilegios.). El diccionario de datos o catálogo del sistema (system catalog) es un conjunto de tablas y vistas internas mantenidas automáticamente por el SGBD que almacena los metadatos de la base de datos: definiciones de esquemas, tablas, columnas, tipos de datos, valores por defecto, vistas, índices, claves primarias y foráneas, restricciones CHECK, disparadores, procedimientos almacenados, usuarios, roles y privilegios asignados."
+  },
+  {
+    "orig": 57,
+    "topic": "Tema 24 · Mantenimiento de equipos e instalaciones",
+    "question": "Se ha averiado una de las fuentes de alimentación redundantes de una cabina de almacenamiento y se ha sustituido. ¿Cómo se clasifica la actuación realizada sobre la fuente averiada?",
+    "options": [
+      "Mantenimiento preventivo.",
+      "Mantenimiento predictivo.",
+      "Mantenimiento correctivo.",
+      "Mantenimiento perfectivo."
+    ],
+    "answer": 2,
+    "explanation": "La respuesta correcta es la C (Mantenimiento correctivo.). El mantenimiento correctivo en infraestructuras y equipos hardware consiste en la reparación o sustitución de componentes que ya han sufrido una avería o fallo funcional, con el fin de restablecer el estado operativo normal del equipo (en este caso, devolver la redundancia completa a la cabina de almacenamiento tras el fallo de una fuente de alimentación). El preventivo se realiza de forma programada antes de que ocurra la avería y el predictivo monitoriza parámetros físicos para anticipar el desgaste."
+  },
+  {
+    "orig": 59,
+    "topic": "Tema 16 y 19 · Monitorización y observabilidad (OpenTelemetry)",
+    "question": "OpenTelemetry es:",
+    "options": [
+      "Un planificador de trabajos por lotes equivalente a Control-M.",
+      "Un proyecto de código abierto de la Cloud Native Computing Foundation (CNCF), neutral respecto de proveedores y herramientas, para generar, recopilar y exportar telemetría.",
+      "Un hipervisor de tipo 1 orientado exclusivamente a virtualización de escritorios VDI.",
+      "Una herramienta comercial de monitorización desarrollada en exclusiva por un único proveedor de APM."
+    ],
+    "answer": 1,
+    "explanation": "La respuesta correcta es la B (Un proyecto de código abierto de la Cloud Native Computing Foundation (CNCF), neutral respecto de proveedores y herramientas, para generar, recopilar y exportar telemetría.). OpenTelemetry (OTel) es un proyecto open source graduado/incubado bajo el paraguas de la Cloud Native Computing Foundation (CNCF), surgido de la fusión de OpenTracing y OpenCensus. Proporciona un conjunto estandarizado y neutral respecto a fabricantes (vendor-neutral) de APIs, SDKs, agentes y colectores para instrumentar aplicaciones y generar, recopilar y exportar las tres señales fundamentales de observabilidad: trazas distribuidas (traces), métricas (metrics) y registros (logs)."
+  },
+  {
+    "orig": 60,
+    "topic": "Tema 25 · Almacenamiento de datos (NAS frente a SAN)",
+    "question": "¿Qué caracteriza a un sistema NAS (Network Attached Storage) frente a una SAN (Storage Area Network), en su modalidad habitual?",
+    "options": [
+      "El NAS es un dispositivo conectado a la red que ofrece servicios de acceso a ficheros a los clientes, mientras que la SAN es una red cuyo propósito principal es la transferencia de datos entre sistemas y dispositivos de almacenamiento, habitualmente con acceso a nivel de bloque.",
+      "NAS y SAN son denominaciones sinónimas cuyo uso depende únicamente del fabricante.",
+      "El NAS requiere obligatoriamente cableado dedicado Fibre Channel, mientras que la SAN funciona exclusivamente sobre Wi-Fi.",
+      "El NAS ofrece acceso a nivel de bloque mediante Fibre Channel y la SAN acceso a ficheros mediante NFS."
+    ],
+    "answer": 0,
+    "explanation": "La respuesta correcta es la A (El NAS es un dispositivo conectado a la red que ofrece servicios de acceso a ficheros a los clientes, mientras que la SAN es una red cuyo propósito principal es la transferencia de datos entre sistemas y dispositivos de almacenamiento, habitualmente con acceso a nivel de bloque.). La diferencia arquitectónica fundamental entre NAS y SAN radica en el nivel de abstracción y los protocolos empleados: un NAS (Network Attached Storage) se conecta a la red LAN Ethernet/IP existente y sirve almacenamiento compartido a nivel de ficheros (file-level) utilizando protocolos como NFS (Unix/Linux) o SMB/CIFS (Windows), gestionando él mismo el sistema de archivos. En cambio, una SAN (Storage Area Network) es una red dedicada de alta velocidad (Fibre Channel, iSCSI, FCoE) que presenta volúmenes o LUNs a los servidores a nivel de bloque (block-level), de modo que el sistema operativo cliente ve el espacio como un disco local."
+  },
+  {
+    "orig": 61,
+    "topic": "Tema 25 · Explotación de sistemas y centros de datos (Indicador PUE)",
+    "question": "El indicador PUE (Power Usage Effectiveness), empleado para medir la eficiencia energética de un centro de datos, se calcula como:",
+    "options": [
+      "Las horas anuales de disponibilidad divididas entre las horas totales del año.",
+      "La potencia de refrigeración dividida entre la potencia de los sistemas de alimentación ininterrumpida (SAI).",
+      "La energía consumida por el equipamiento de TI dividida entre la energía total de la instalación.",
+      "La energía total que entra en la instalación dividida entre la energía que utiliza el equipamiento de TI."
+    ],
+    "answer": 3,
+    "explanation": "La respuesta correcta es la D (La energía total que entra en la instalación dividida entre la energía que utiliza el equipamiento de TI.). El indicador PUE (Power Usage Effectiveness), definido por The Green Grid y normalizado en ISO/IEC 30134-2, mide la eficiencia energética de un Centro de Proceso de Datos (CPD) mediante el cociente: PUE = Energía total de la instalación / Energía consumida por el equipamiento de TI. Su valor ideal teórico es 1,0 (toda la energía eléctrica se destina a cómputo, red y almacenamiento, sin pérdidas en climatización, SAI o iluminación); cuanto más cercano a 1 sea el PUE, mayor es la eficiencia energética del CPD (su inverso se denomina DCiE)."
+  },
+  {
+    "orig": 62,
+    "topic": "Tema 25 · Virtualización de sistemas (Hipervisores de tipo 1)",
+    "question": "¿Cuál de los siguientes es un hipervisor de tipo 1 (bare-metal)?",
+    "options": [
+      "VMware Workstation.",
+      "Parallels Desktop para macOS.",
+      "VMware ESXi (vSphere Hypervisor).",
+      "Oracle VirtualBox."
+    ],
+    "answer": 2,
+    "explanation": "La respuesta correcta es la C (VMware ESXi (vSphere Hypervisor).). Los hipervisores de tipo 1 (nativos o bare-metal) se instalan y ejecutan directamente sobre el hardware físico del servidor anfitrión, sin necesidad de un sistema operativo anfitrión intermedio, proporcionando mayor rendimiento y aislamiento en entornos de producción (ejemplos: VMware ESXi, Microsoft Hyper-V, Citrix Hypervisor/XenServer, KVM). En cambio, Oracle VirtualBox, VMware Workstation y Parallels Desktop son hipervisores de tipo 2 (hosted), que se ejecutan como una aplicación sobre un sistema operativo anfitrión convencional (Windows, Linux o macOS)."
+  },
+  {
+    "orig": 63,
+    "topic": "Tema 27 · Cableado estructurado (Fibra óptica multimodo OM5)",
+    "question": "¿Qué tipo de fibra óptica 50/125 µm, normalizada en ANSI/TIA-492AAAE, tiene especificado su ancho de banda modal efectivo (EMB) tanto a 850 nm como a 953 nm?",
+    "options": [
+      "OM5.",
+      "OM4.",
+      "OS2.",
+      "OM3."
+    ],
+    "answer": 0,
+    "explanation": "La respuesta correcta es la A (OM5.). La fibra óptica multimodo de banda ancha OM5 (50/125 µm, normalizada en ANSI/TIA-492AAAE e ISO/IEC 11801-1, habitualmente con cubierta verde lima) está diseñada específicamente para soportar multiplexación por división de longitud de onda corta (SWDM) entre 850 nm y 953 nm, por lo que especifica su ancho de banda modal efectivo (EMB) tanto a 850 nm (4.700 MHz·km) como a 953 nm (2.470 MHz·km). Las fibras OM3 y OM4 solo especifican su EMB a 850 nm (2.000 y 4.700 MHz·km respectivamente), mientras que OS2 es fibra monomodo (9/125 µm)."
+  },
+  {
+    "orig": 64,
+    "topic": "Tema 15 · Protocolo IPv6 (Fragmentación de paquetes)",
+    "question": "En relación con la fragmentación de paquetes en IPv6, señale la afirmación correcta:",
+    "options": [
+      "IPv6 no admite fragmentación en ningún caso, por lo que todos los paquetes deben ajustarse a la MTU mínima.",
+      "Únicamente el nodo origen puede fragmentar un paquete; los routers no fragmentan los paquetes que reenvían.",
+      "La fragmentación en IPv6 se realiza mediante campos obligatorios incluidos dentro de la cabecera básica fija de 40 bytes.",
+      "Los routers intermedios fragmentan el paquete cuando supera la MTU del enlace de salida, igual que en IPv4."
+    ],
+    "answer": 1,
+    "explanation": "La respuesta correcta es la B (Únicamente el nodo origen puede fragmentar un paquete; los routers no fragmentan los paquetes que reenvían.). Una de las mejoras clave de eficiencia en IPv6 (RFC 8200) respecto a IPv4 es que los routers intermedios nunca fragmentan los paquetes en tránsito: si un paquete excede la MTU del enlace de salida, el router lo descarta y devuelve al origen un mensaje ICMPv6 «Packet Too Big» (Tipo 2) indicando la MTU máxima admitida. El nodo origen utiliza el descubrimiento de MTU del camino (Path MTU Discovery, PMTUD) para ajustar el tamaño de sus paquetes o, si es imprescindible, los fragmenta él mismo mediante la cabecera de extensión de Fragmento (Next Header = 44)."
+  },
+  {
+    "orig": 65,
+    "topic": "Tema 15 y 27 · Protocolos de encaminamiento (BGP-4)",
+    "question": "¿Qué protocolo de transporte utiliza BGP-4 y cuál es su “well-known port”?",
+    "options": [
+      "TCP, puerto 646.",
+      "Directamente sobre IP (protocolo 89) sin capa de transporte.",
+      "UDP, puerto 520.",
+      "TCP, puerto 179."
+    ],
+    "answer": 3,
+    "explanation": "La respuesta correcta es la D (TCP, puerto 179.). BGP-4 (Border Gateway Protocol versión 4, RFC 4271), el protocolo estándar de encaminamiento exterior (EGP) entre sistemas autónomos en Internet, establece sesiones fiables entre pares (BGP peers) utilizando TCP como protocolo de transporte en el puerto bien conocido 179. Por su parte, UDP puerto 520 corresponde a RIP, TCP/UDP puerto 646 corresponde a LDP (MPLS) y el protocolo IP 89 corresponde a OSPF."
+  },
+  {
+    "orig": 66,
+    "topic": "Tema 26 y 39 · Seguridad en redes y VPN (IPsec y NAT)",
+    "question": "¿Qué protocolo de IPsec es incompatible con NAT?",
+    "options": [
+      "IKEv2.",
+      "ESP en modo transporte con NAT-T habilitado.",
+      "AH.",
+      "ESP en modo túnel."
+    ],
+    "answer": 2,
+    "explanation": "La respuesta correcta es la C (AH.). El protocolo AH (Authentication Header, protocolo IP 51) de la arquitectura IPsec calcula un código de integridad (ICV) que cubre no solo la carga útil del paquete, sino también los campos inmutables de la cabecera IP externa, incluidas las direcciones IP de origen y destino. Cuando un dispositivo NAT traduce la dirección IP de origen o destino en tránsito, invalida el sello criptográfico de AH y el receptor descarta el paquete. En cambio, ESP (Encapsulating Security Payload) no protege la cabecera IP externa y puede atravesar dispositivos NAT utilizando encapsulación UDP en el puerto 4500 (NAT Traversal, NAT-T)."
+  },
+  {
+    "orig": 67,
+    "topic": "Tema 15 · Gobernanza y direccionamiento de Internet (RIR)",
+    "question": "¿Qué Registro Regional de Internet (RIR) gestiona la distribución de recursos numéricos de Internet (direcciones IPv4, IPv6 y números de sistema autónomo) en Europa, Oriente Medio y parte de Asia Central?",
+    "options": [
+      "RIPE NCC.",
+      "APNIC.",
+      "ARIN.",
+      "LACNIC."
+    ],
+    "answer": 0,
+    "explanation": "La respuesta correcta es la A (RIPE NCC.). Los cinco Registros Regionales de Internet (RIR) coordinados por la IANA distribuyen bloques de direcciones IPv4, IPv6 y números de Sistema Autónomo (ASN) por áreas geográficas: RIPE NCC (Réseaux IP Européens Network Coordination Centre, con sede en Ámsterdam) cubre Europa, Oriente Medio y partes de Asia Central; ARIN cubre Norteamérica; LACNIC cubre América Latina y el Caribe; APNIC cubre Asia-Pacífico; y AFRINIC cubre África."
+  },
+  {
+    "orig": 68,
+    "topic": "Tema 15 · Protocolos de aplicación y multimedia (SIP / SDP)",
+    "question": "En una llamada VoIP basada en SIP, ¿qué formato de descripción de sesión se transporta habitualmente en el cuerpo de los mensajes INVITE y se utiliza, mediante el modelo oferta/respuesta, para acordar códecs, direcciones IP y puertos de los flujos multimedia?",
+    "options": [
+      "SRTP (Secure Real-time Transport Protocol).",
+      "SDP (Session Description Protocol).",
+      "H.245.",
+      "RTCP (RTP Control Protocol)."
+    ],
+    "answer": 1,
+    "explanation": "La respuesta correcta es la B (SDP (Session Description Protocol).). En telefonía IP sobre SIP (Session Initiation Protocol, RFC 3261), SIP gestiona el establecimiento, modificación y terminación de la señalización de la llamada, pero delega la descripción de los parámetros multimedia en SDP (RFC 4566 / modelo oferta-respuesta RFC 3264). SDP viaja encapsulado en el cuerpo (body) de mensajes SIP como INVITE y 200 OK para negociar direcciones IP de recepción, puertos UDP, protocolos de transporte y códecs de audio/vídeo. Posteriormente, el flujo multimedia viaja sobre RTP/SRTP y se monitoriza mediante RTCP."
+  },
+  {
+    "orig": 70,
+    "topic": "Tema 35 · Esquema Nacional de Seguridad (Requisitos mínimos)",
+    "question": "Dentro del Esquema Nacional de Seguridad, ¿cuál de los siguientes requisitos está dentro de la Política de Seguridad y requisitos mínimos de seguridad del ENS?",
+    "options": [
+      "Vigilancia continua.",
+      "Función diferenciada.",
+      "Reevaluación periódica.",
+      "Autorización y control de los accesos."
+    ],
+    "answer": 3,
+    "explanation": "La respuesta correcta es la D (Autorización y control de los accesos.). El Real Decreto 311/2022 (ENS) diferencia entre los Principios Básicos (arts. 5 a 11, entre los que figuran vigilancia continua, reevaluación periódica y función diferenciada) y los Requisitos Mínimos de Seguridad (art. 12 y Capítulo III, arts. 13 a 28), donde se incluye expresamente el artículo 17 («Autorización y control de los accesos»), junto con organización e implantación del proceso de seguridad, análisis y gestión de riesgos, gestión de personal, profesionalidad, protección de las instalaciones, adquisición de productos, seguridad por defecto, integridad y actualización del sistema, protección de la información almacenada y en tránsito, prevención ante otros sistemas interconectados, registro de actividad, incidentes de seguridad, continuidad de la actividad y mejora continua."
+  },
+  {
+    "orig": 71,
+    "topic": "Tema 14 · Arquitectura de computadores (Sistemas ccNUMA)",
+    "question": "En el contexto de los multiprocesadores de memoria compartida, un sistema ccNUMA (Cache Coherent Non-Uniform Memory Access) se caracteriza porque:",
+    "options": [
+      "Todos los procesadores acceden a cualquier posición de memoria con idéntico tiempo de acceso, y la coherencia de caché se mantiene mediante software en el sistema operativo.",
+      "Carece de memorias caché locales en los procesadores para evitar incoherencias entre nodos.",
+      "Toda la memoria es visible y accesible desde cualquier CPU de cualquier nodo, con coherencia de caché gestionada por hardware, pero el tiempo de acceso varía según la distancia entre la CPU y el nodo que contiene la memoria.",
+      "Cada nodo dispone de un espacio de direcciones privado y la comunicación entre nodos se realiza exclusivamente mediante paso de mensajes a través de la red de interconexión."
+    ],
+    "answer": 2,
+    "explanation": "La respuesta correcta es la C (Toda la memoria es visible y accesible desde cualquier CPU de cualquier nodo, con coherencia de caché gestionada por hardware, pero el tiempo de acceso varía según la distancia entre la CPU y el nodo que contiene la memoria.). En una arquitectura ccNUMA (Cache Coherent Non-Uniform Memory Access), la memoria física está distribuida localmente entre distintos nodos o zócalos de procesamiento, pero el hardware ofrece un único espacio de direcciones físico compartido globalmente por todas las CPUs y mantiene la coherencia de las cachés por hardware (habitualmente mediante protocolos basados en directorio). Como consecuencia, cualquier procesador puede leer o escribir en cualquier dirección de memoria, pero el acceso a la memoria local de su propio nodo es más rápido (menor latencia) que el acceso a la memoria remota de otro nodo a través de la interconexión."
+  },
+  {
+    "orig": 72,
+    "topic": "Tema 21 y 22 · Lenguaje SQL (Operaciones JOIN)",
+    "question": "¿Qué ocurre en una operación LEFT OUTER JOIN cuando una fila de la tabla A no tiene correspondencia en la tabla B?",
+    "options": [
+      "Todas las combinaciones posibles entre las filas de A y las filas de B, independientemente de la condición de unión.",
+      "Todas las filas de A y, cuando exista coincidencia, los datos asociados de B; si no existe, las columnas de B toman valor NULL.",
+      "La fila de A se descarta automáticamente y se genera un error de integridad referencial.",
+      "Sólo las filas de A que tienen una correspondencia en B según la condición de unión."
+    ],
+    "answer": 1,
+    "explanation": "La respuesta correcta es la B (Todas las filas de A y, cuando exista coincidencia, los datos asociados de B; si no existe, las columnas de B toman valor NULL.). En SQL estándar, la cláusula A LEFT OUTER JOIN B (o A LEFT JOIN B) preserva íntegramente todas las filas de la tabla izquierda (A): para aquellas filas de A que cumplen el predicado ON con alguna fila de B, devuelve los atributos combinados de ambas tablas; para aquellas filas de A sin ninguna coincidencia en B, conserva igualmente la fila de A rellenando con valores NULL todas las columnas procedentes de B. En cambio, INNER JOIN devuelve solo las filas coincidentes y CROSS JOIN produce el producto cartesiano."
+  },
+  {
+    "orig": 73,
+    "topic": "Tema 31 · Arquitecturas web y servicios (REST)",
+    "question": "¿Qué significan las siglas REST?",
+    "options": [
+      "Representational State Transfer.",
+      "Reliable Enterprise Service Transport.",
+      "Remote Execution State Transaction.",
+      "Resource Endpoint Standard Transfer."
+    ],
+    "answer": 0,
+    "explanation": "La respuesta correcta es la A (Representational State Transfer.). REST corresponde a Representational State Transfer (Transferencia de Estado Representacional), estilo arquitectónico para sistemas hipermedia distribuidos definido por Roy Fielding en su tesis doctoral en el año 2000. Se apoya en principios como la arquitectura cliente-servidor, comunicación sin estado (stateless), cacheabilidad, interfaz uniforme mediante identificadores de recursos (URI) y métodos estándar de HTTP (GET, POST, PUT, PATCH, DELETE) y representaciones intercambiables (JSON, XML)."
+  },
+  {
+    "orig": 74,
+    "topic": "Tema 15 y 27 · Encaminamiento en redes (BGP-4)",
+    "question": "En relación con el protocolo BGP-4, indique la afirmación correcta:",
+    "options": [
+      "Es un protocolo de encaminamiento interior que se transporta directamente sobre IP.",
+      "Es un protocolo de estado de enlace que utiliza el algoritmo de Dijkstra para inundar LSA dentro de un área.",
+      "Es un protocolo de vector distancia cuyo número máximo de saltos es 15.",
+      "Es un protocolo de encaminamiento exterior basado en vector de caminos (path vector)."
+    ],
+    "answer": 3,
+    "explanation": "La respuesta correcta es la D (Es un protocolo de encaminamiento exterior basado en vector de caminos (path vector).). BGP-4 es el protocolo de pasarela exterior (EGP, Exterior Gateway Protocol) estándar utilizado para intercambiar información de alcanzabilidad entre distintos Sistemas Autónomos (AS) en Internet. Utiliza un algoritmo de vector de caminos (path vector), en el que cada ruta anunciada incluye el atributo AS_PATH con la secuencia completa de sistemas autónomos atravesados, lo que permite prevenir bucles de encaminamiento y aplicar políticas complejas de selección de rutas. La primera opción describe a RIP y la segunda/tercera a OSPF."
+  },
+  {
+    "orig": 75,
+    "topic": "Tema 31 · Lenguajes web (XHTML)",
+    "question": "¿Qué especificación del W3C reformula HTML como una aplicación de XML, y exige que sus documentos estén bien formados?",
+    "options": [
+      "DHTML.",
+      "XPath.",
+      "XHTML.",
+      "XSLT."
+    ],
+    "answer": 2,
+    "explanation": "La respuesta correcta es la C (XHTML.). XHTML (Extensible HyperText Markup Language) es una recomendación del W3C que reformula HTML 4 como una aplicación estricta de XML 1.0. Debido a ello, todo documento XHTML debe ser un documento XML bien formado: todas las etiquetas deben estar correctamente cerradas y anidadas, los nombres de elementos y atributos deben escribirse en minúsculas, todos los valores de atributos deben ir entrecomillados y debe existir un único elemento raíz (<html>). XSLT es un lenguaje de transformación de documentos XML y DHTML denomina al uso combinado de HTML, CSS y JavaScript."
+  },
+  {
+    "orig": 76,
+    "topic": "Tema 24 · Gestión de Servicios de TI / ITSM (ISO/IEC 20000-1:2018)",
+    "question": "La edición de 2018 de ISO/IEC 20000-1 incorporó, como cambio estructural relevante respecto de la edición anterior:",
+    "options": [
+      "La estructura de alto nivel común a las normas ISO de sistemas de gestión (Anexo SL).",
+      "Los tres niveles (tiers) de implantación propios de ISO/IEC 19770-1.",
+      "La sustitución de los acuerdos de nivel de servicio (SLA) por contratos de nivel operacional obligatorios.",
+      "El ciclo de vida del servicio en cinco etapas propio de ITIL v3."
+    ],
+    "answer": 0,
+    "explanation": "La respuesta correcta es la A (La estructura de alto nivel común a las normas ISO de sistemas de gestión (Anexo SL).). La tercera edición de la norma ISO/IEC 20000-1 (publicada en septiembre de 2018) adoptó la Estructura de Alto Nivel (HLS, High-Level Structure definida en el Anexo SL de las Directivas ISO/IEC) con sus diez cláusulas comunes (Contexto de la organización, Liderazgo, Planificación, Apoyo, Operación, Evaluación del desempeño y Mejora), alineándose así con otras normas ISO de sistemas de gestión como ISO 9001 e ISO/IEC 27001 para facilitar los sistemas integrados de gestión."
+  },
+  {
+    "orig": 78,
+    "topic": "Tema 26 y 39 · Arquitectura de seguridad (Modelo Zero Trust)",
+    "question": "El modelo de seguridad de “confianza cero” (zero trust) se caracteriza por:",
+    "options": [
+      "Sustituir la autenticación de usuarios y dispositivos por la segmentación de la red en VLAN.",
+      "No conceder confianza implícita a activos ni a cuentas de usuario por el mero hecho de su ubicación física o de red.",
+      "Eliminar el cifrado de comunicaciones internas para reducir la latencia entre microservicios.",
+      "Confiar en todo el tráfico originado dentro del perímetro corporativo una vez superado el cortafuegos perimetral."
+    ],
+    "answer": 1,
+    "explanation": "La respuesta correcta es la B (No conceder confianza implícita a activos ni a cuentas de usuario por el mero hecho de su ubicación física o de red.). El paradigma de seguridad Zero Trust («nunca confiar, siempre verificar», formalizado en NIST SP 800-207) abandona el modelo tradicional basado en un perímetro de confianza interna y establece que ningún usuario, dispositivo, carga de trabajo o flujo de red recibe confianza implícita por encontrarse dentro de la red corporativa o conectado por VPN. Cada solicitud de acceso debe ser autenticada, autorizada y cifrada dinámicamente aplicando el principio de mínimo privilegio y evaluación continua del contexto."
+  },
+  {
+    "orig": 83,
+    "topic": "Tema 19 · Métrica v3 (Análisis de Puntos Función - Método Albrecht)",
+    "question": "En el método Albrecht para el análisis de Puntos Función, tal como lo describe la Guía de Técnicas de Métrica v3, el factor de ajuste (FA) que se aplica a los Puntos Función no ajustados (PFNA):",
+    "options": [
+      "Se calcula como FA = 1 + (0,01 × SVA), está comprendido entre 1 y 1,7 y, por tanto, el ajuste sólo puede incrementar los PFNA.",
+      "Se calcula como FA = 0,75 + (0,01 × SVA), está comprendido entre 0,75 y 1,25 y, por tanto, el ajuste se realiza en ±25 %.",
+      "Se calcula como FA = 0,5 + (0,01 × SVA), está comprendido entre 0,5 y 1,5 y, por tanto, el ajuste se realiza en ±50 %.",
+      "Se calcula como FA = 0,65 + (0,01 × SVA), está comprendido entre 0,65 y 1,35 y, por tanto, el ajuste se realiza en ±35 %."
+    ],
+    "answer": 3,
+    "explanation": "La respuesta correcta es la D (Se calcula como FA = 0,65 + (0,01 × SVA), está comprendido entre 0,65 y 1,35 y, por tanto, el ajuste se realiza en ±35 %.). Según la técnica de Análisis de Puntos Función (método de Albrecht / IFPUG) recogida en la Guía de Técnicas de Métrica v3, tras obtener los Puntos Función No Ajustados (PFNA), se evalúan 14 características generales del sistema (cada una puntuada de 0 a 5), obteniéndose una Suma de Valores de Atributos (SVA) comprendida entre 0 y 70. El Factor de Ajuste (FA) se calcula mediante la fórmula FA = 0,65 + (0,01 × SVA), lo que arroja un valor mínimo de 0,65 (cuando SVA = 0) y máximo de 1,35 (cuando SVA = 70), permitiendo ajustar los PFNA en un ±35 % para obtener los Puntos Función Ajustados (PFA = PFNA × FA)."
+  },
+  {
+    "orig": 84,
+    "topic": "Tema 22 · Modelado de datos (Modelo Entidad-Relación)",
+    "question": "En el modelo Entidad-Relación, ¿cómo se denomina la propiedad que indica el número máximo de ocurrencias de una entidad que pueden asociarse con una ocurrencia de otra entidad en una relación?",
+    "options": [
+      "Dominio.",
+      "Aridad.",
+      "Cardinalidad.",
+      "Grado."
+    ],
+    "answer": 2,
+    "explanation": "La respuesta correcta es la C (Cardinalidad.). En el modelado conceptual Entidad-Relación, la cardinalidad (o razón de cardinalidad máxima) especifica el número máximo de instancias u ocurrencias de una entidad que pueden participar en una relación con una instancia de otra entidad (dando lugar a relaciones 1:1, 1:N o N:M). En cambio, el grado (o aridad) indica el número de tipos de entidad que participan en la relación (unaria, binaria, ternaria), y el dominio es el conjunto de valores atómicos permitidos para un atributo."
+  },
+  {
+    "orig": 85,
+    "topic": "Tema 17 y 19 · Documentación y diagramación (Norma ISO 5807:1985)",
+    "question": "De acuerdo con la norma ISO 5807:1985 (Information processing – Documentation symbols and conventions for data, program and system flowcharts, program network charts and system resources charts), un flujograma de programa (program flowchart) representa:",
+    "options": [
+      "La secuencia de operaciones de un programa, mediante símbolos de proceso, incluidos los que definen el camino a seguir teniendo en cuenta las condiciones lógicas, y símbolos de línea que indican el flujo de control.",
+      "La configuración de las unidades de datos y de las unidades de proceso adecuadas para resolver un problema o un conjunto de problemas, como dispositivos de entrada, salida o almacenamiento y procesadores.",
+      "La trayectoria de los datos desde su origen hasta su destino final a través de procesos de transformación, sin representar decisiones ni flujo de control.",
+      "El control de las operaciones y el flujo de datos de un sistema, mediante símbolos de datos que indican el soporte utilizado, símbolos de proceso y símbolos de línea para el flujo de datos y de control entre procesos."
+    ],
+    "answer": 0,
+    "explanation": "La respuesta correcta es la A (La secuencia de operaciones de un programa, mediante símbolos de proceso, incluidos los que definen el camino a seguir teniendo en cuenta las condiciones lógicas, y símbolos de línea que indican el flujo de control.). La norma ISO 5807:1985 define cinco tipos de diagramas de procesamiento de la información: 1) Flujograma de programa (program flowchart): representa la secuencia de operaciones de un programa mediante símbolos de proceso (incluidas las bifurcaciones por condiciones lógicas) y líneas que muestran el flujo de control. 2) Flujograma de sistema (system flowchart): representa el control de operaciones y el flujo de datos del sistema indicando soportes y procesos. 3) Diagrama de recursos del sistema (system resources chart): muestra la configuración física de unidades de datos y de proceso. 4) Flujograma de datos (data flowchart) y 5) Diagrama de red de programas (program network chart)."
+  },
+  {
+    "orig": 86,
+    "topic": "Tema 17 y 19 · Modelado UML (Diagrama de clases)",
+    "question": "En un diagrama de clases UML, ¿cómo se representa una relación de composición entre una clase que representa el todo y las clases que representan sus partes?",
+    "options": [
+      "Una flecha hueca que apunta a la clase que representa el todo.",
+      "Un rombo relleno en el extremo de la clase que representa el todo.",
+      "Una línea discontinua con flecha abierta hacia la clase que representa las partes.",
+      "Un rombo hueco en el extremo de la clase que representa el todo."
+    ],
+    "answer": 1,
+    "explanation": "La respuesta correcta es la B (Un rombo relleno en el extremo de la clase que representa el todo.). En el lenguaje unificado de modelado (UML), tanto la agregación como la composición son formas de asociación todo-parte, diferenciadas por el ciclo de vida: la composición (relación fuerte, en la que las partes no existen sin el todo y se destruyen con él) se dibuja mediante una línea continua con un rombo negro o relleno en el extremo de la clase que representa el «todo». La agregación (relación débil) usa un rombo blanco o hueco en el extremo del todo; la flecha con triángulo hueco representa herencia/generalización; y la línea discontinua con flecha abierta representa dependencia."
+  },
+  {
+    "orig": 87,
+    "topic": "Tema 22 · Diseño de bases de datos relacionales (Normalización)",
+    "question": "Según la teoría de la normalización relacional, ¿qué debe eliminarse para que una relación que ya está en Primera Forma Normal (1FN) alcance la Segunda Forma Normal (2FN)?",
+    "options": [
+      "Los valores repetidos entre distintas filas, reorganizando la información en estructuras más específicas.",
+      "Las dependencias multivaluadas no triviales entre atributos independientes entre sí.",
+      "Las dependencias transitivas entre atributos no clave, descomponiendo la tabla en nuevas relaciones vinculadas entre sí.",
+      "Las dependencias parciales de atributos no clave respecto a una clave compuesta, creando tablas separadas relacionadas mediante claves foráneas."
+    ],
+    "answer": 3,
+    "explanation": "La respuesta correcta es la D (Las dependencias parciales de atributos no clave respecto a una clave compuesta, creando tablas separadas relacionadas mediante claves foráneas.). En la teoría de normalización de Codd: 1) Una relación está en 1FN si todos sus dominios son atómicos (sin grupos repetitivos). 2) Está en 2FN si está en 1FN y todo atributo no primo (no perteneciente a ninguna clave candidata) tiene dependencia funcional completa respecto a cada clave candidata; es decir, se eliminan las dependencias parciales respecto a una parte de una clave compuesta. 3) Está en 3FN si está en 2FN y ningún atributo no primo depende transitivamente de una clave candidata. 4) La 4FN elimina las dependencias multivaluadas."
+  },
+  {
+    "orig": 88,
+    "topic": "Tema 13 · Estructuras de datos y algoritmos (Grafos - Bellman-Ford)",
+    "question": "En el ámbito de los algoritmos sobre grafos, el algoritmo que calcula los caminos de coste mínimo desde un vértice origen en un grafo ponderado que puede contener aristas de peso negativo, y que permite detectar la existencia de ciclos de peso negativo alcanzables desde dicho vértice origen, es:",
+    "options": [
+      "Kruskal.",
+      "Prim.",
+      "Bellman-Ford.",
+      "Dijkstra."
+    ],
+    "answer": 2,
+    "explanation": "La respuesta correcta es la C (Bellman-Ford.). El algoritmo de Bellman-Ford resuelve el problema del camino más corto desde un único origen en grafos dirigidos ponderados relajando todas las aristas |V| - 1 veces, lo que le permite trabajar correctamente con aristas de peso negativo y detectar ciclos negativos alcanzables realizando una iteración adicional (si alguna distancia sigue disminuyendo, existe un ciclo negativo). En cambio, Dijkstra exige pesos no negativos, mientras que Kruskal y Prim calculan árboles de expansión mínima (MST) en grafos no dirigidos."
+  },
+  {
+    "orig": 90,
+    "topic": "Tema 17 y 19 · Métrica v3 (Cohesión y acoplamiento)",
+    "question": "Según Métrica v3, ¿qué nivel de cohesión se sitúa inmediatamente por debajo de la cohesión funcional en la escala ordenada de mayor a menor cohesión?",
+    "options": [
+      "Procedimental.",
+      "Secuencial.",
+      "Temporal.",
+      "De comunicación."
+    ],
+    "answer": 1,
+    "explanation": "La respuesta correcta es la B (Secuencial.). En el diseño estructurado de Métrica v3, los siete niveles de cohesión de un módulo, ordenados de mayor (más deseable) a menor calidad modular, son: 1) Funcional (máxima cohesión: el módulo realiza una única tarea bien definida), 2) Secuencial (la salida de una actividad del módulo sirve de entrada a la siguiente dentro del mismo módulo), 3) De comunicación (operan sobre los mismos datos de entrada/salida), 4) Procedimental, 5) Temporal, 6) Lógica y 7) Casual o coincidental. Por tanto, inmediatamente por debajo de la cohesión funcional se encuentra la cohesión secuencial."
+  },
+  {
+    "orig": 91,
+    "topic": "Tema 29 · Métodos de prueba del software (Análisis de valores frontera)",
+    "question": "Un campo de un formulario admite como válidos los números enteros comprendidos entre 1 y 100, ambos incluidos. Aplicando el análisis del valor frontera (boundary value analysis) de 2 valores, tal como lo define el ISTQB Foundation Level Syllabus v4.0, ¿cuál es el conjunto mínimo de valores de prueba que permite alcanzar el 100 % de cobertura de las fronteras identificadas?",
+    "options": [
+      "0, 1, 100 y 101.",
+      "1, 2, 99 y 100.",
+      "-1, 0, 1, 100, 101 y 102.",
+      "1, 50 y 100."
+    ],
+    "answer": 0,
+    "explanation": "La respuesta correcta es la A (0, 1, 100 y 101.). En la técnica de caja negra de Análisis de Valores Frontera (BVA) de 2 valores (ISTQB CTFL v4.0), para cada frontera de una partición de equivalencia ordenada se toman dos valores: el propio valor límite perteneciente a la partición y el valor adyacente más próximo situado inmediatamente fuera de ella (a distancia de 1 unidad en enteros). Dado que la partición válida es [1, 100], la frontera inferior exige probar {0, 1} y la frontera superior exige probar {100, 101}, formando el conjunto mínimo {0, 1, 100, 101} para el 100 % de cobertura."
+  },
+  {
+    "orig": 92,
+    "topic": "Tema 19 · Metodologías de desarrollo (Proceso Unificado - RUP)",
+    "question": "¿Cuál de las siguientes secuencias corresponde a las fases del ciclo de vida del Proceso Unificado?",
+    "options": [
+      "Concepción, implementación, aprobación y cierre.",
+      "Planificación, ejecución, verificación y actuación.",
+      "Análisis, diseño, codificación y mantenimiento.",
+      "Inicio (inception), elaboración, construcción y transición."
+    ],
+    "answer": 3,
+    "explanation": "La respuesta correcta es la D (Inicio (inception), elaboración, construcción y transición.). El Proceso Unificado de Desarrollo de Software (UP / Rational Unified Process, RUP) es un marco iterativo e incremental dirigido por casos de uso y centrado en la arquitectura cuya dimensión temporal se estructura en cuatro fases secuenciales, cada una finalizada con un hito principal: 1) Inicio (Inception), 2) Elaboración (Elaboration), 3) Construcción (Construction) y 4) Transición (Transition)."
+  },
+  {
+    "orig": 93,
+    "topic": "Tema 21 y 31 · Motores de persistencia en Java (JPA)",
+    "question": "¿Qué especificación de Java EE/Jakarta EE define un modelo estándar para mapear objetos Java a estructuras de una base de datos relacional y gestionar su persistencia?",
+    "options": [
+      "JNDI.",
+      "JMS.",
+      "JPA.",
+      "JSF."
+    ],
+    "answer": 2,
+    "explanation": "La respuesta correcta es la C (JPA.). JPA (Jakarta Persistence API, anteriormente Java Persistence API) es la especificación estándar de la plataforma Jakarta EE para el mapeo objeto-relacional (ORM) y la gestión de datos relacionales en aplicaciones Java, implementada por proveedores como Hibernate, EclipseLink u OpenJPA. Por su parte, JSF (Jakarta Server Faces) es un framework de interfaz web MVC basado en componentes, JNDI es la interfaz de servicios de nombres y directorios, y JMS gestiona mensajería asíncrona."
+  },
+  {
+    "orig": 94,
+    "topic": "Tema 31 · Servicios web y estándares XML (SOAP)",
+    "question": "¿Qué estándar define un protocolo basado en XML para el intercambio estructurado de información entre servicios web?",
+    "options": [
+      "SOAP.",
+      "WebDAV.",
+      "WSDL.",
+      "JSON."
+    ],
+    "answer": 0,
+    "explanation": "La respuesta correcta es la A (SOAP.). SOAP (Simple Object Access Protocol) es una especificación estándar del W3C que define un protocolo de mensajería basado exclusivamente en XML para el intercambio estructurado de información en arquitecturas orientadas a servicios (SOA) y servicios web, encapsulando cada mensaje en un sobre (<Envelope>) con cabecera opcional (<Header>) y cuerpo (<Body>), transportado habitualmente sobre HTTP/HTTPS. JSON es un formato ligero de intercambio de datos distinto de XML, WSDL describe la interfaz del servicio y WebDAV es una extensión HTTP para edición colaborativa de archivos."
+  },
+  {
+    "orig": 95,
+    "topic": "Tema 31 · Desarrollo web front-end (JavaScript)",
+    "question": "En JavaScript, la instrucción habitual para mostrar un mensaje en la consola del navegador durante la depuración es:",
+    "options": [
+      "echo.",
+      "console.log().",
+      "print_r().",
+      "system.out.println()."
+    ],
+    "answer": 1,
+    "explanation": "La respuesta correcta es la B (console.log().). En JavaScript (tanto en navegadores web a través de las DevTools como en entornos de ejecución como Node.js), el método estándar de la API Console para escribir mensajes informativos o de depuración es console.log() (junto con variantes como console.warn(), console.error() o console.table()). En cambio, System.out.println() pertenece a Java, y echo y print_r() son construcciones propias de PHP."
+  },
+  {
+    "orig": 96,
+    "topic": "Tema 16 y 21 · Sistemas móviles iOS y persistencia (Core Data)",
+    "question": "¿Qué framework de Apple permite definir y gestionar el modelo de objetos de una aplicación iOS y proporciona persistencia de dichos objetos sin gestionar directamente el almacenamiento subyacente?",
+    "options": [
+      "DataStore.",
+      "SwiftUI.",
+      "Room.",
+      "Core Data."
+    ],
+    "answer": 3,
+    "explanation": "La respuesta correcta es la D (Core Data.). Core Data es el framework nativo de Apple (para iOS, iPadOS, macOS, watchOS y tvOS) destinado a gestionar el grafo de objetos y la capa de modelo de una aplicación, proporcionando persistencia (habitualmente respaldada por SQLite, binario o memoria), seguimiento de cambios, deshacer/rehacer y consultas sin que el desarrollador tenga que escribir sentencias SQL directas. Room y Jetpack DataStore son librerías de persistencia de Google para Android, mientras que SwiftUI es el framework declarativo de interfaces de usuario de Apple."
+  },
+  {
+    "orig": 98,
+    "topic": "Tema 19 y 29 · Calidad del software (Aseguramiento vs. Control)",
+    "question": "¿Cuál es la principal diferencia entre aseguramiento de la calidad y control de calidad del software?",
+    "options": [
+      "Ambos conceptos son equivalentes y se definen como la corrección de los defectos detectados en el producto.",
+      "El aseguramiento de la calidad se aplica únicamente al código fuente finalizado y el control de calidad exclusivamente a la fase de licitación.",
+      "El aseguramiento de la calidad se orienta a proporcionar confianza en que se cumplirán los requisitos de calidad, mientras que el control de calidad se orienta al cumplimiento de dichos requisitos.",
+      "El control de calidad se orienta a proporcionar confianza en que se cumplirán los requisitos de calidad, mientras que el aseguramiento de la calidad se orienta al cumplimiento de dichos requisitos."
+    ],
+    "answer": 2,
+    "explanation": "La respuesta correcta es la C (El aseguramiento de la calidad se orienta a proporcionar confianza en que se cumplirán los requisitos de calidad, mientras que el control de calidad se orienta al cumplimiento de dichos requisitos.). Según la norma ISO 9000 (y los estándares IEEE / ISTQB de calidad del software), el Aseguramiento de la Calidad (Quality Assurance, QA) es la parte de la gestión de la calidad orientada a proporcionar confianza en que se cumplirán los requisitos de calidad (enfoque preventivo centrado en los procesos, metodologías, estándares y auditorías), mientras que el Control de Calidad (Quality Control, QC) es la parte de la gestión de la calidad orientada directamente al cumplimiento de los requisitos de calidad (enfoque operativo de detección sobre los productos o entregables mediante inspecciones, revisiones y pruebas)."
+  },
+  {
+    "orig": 99,
+    "topic": "Tema 13 y 30 · Big Data (Las tres V clásicas)",
+    "question": "¿Cuál de las siguientes no forma parte de las tres características principales de Big Data, conocidas como las tres V clásicas?",
+    "options": [
+      "Veracidad.",
+      "Velocidad.",
+      "Volumen.",
+      "Variedad."
+    ],
+    "answer": 0,
+    "explanation": "La respuesta correcta es la A (Veracidad.). El modelo original de las «3 V» de Big Data, formulado por Doug Laney (META Group/Gartner) en 2001, define los tres desafíos fundamentales de los macrodatos: Volumen (grandes cantidades de datos generados y almacenados), Velocidad (rapidez con la que se generan, ingieren y procesan los datos, incluso en tiempo real) y Variedad (diversidad de fuentes y formatos estructurados, semiestructurados y no estructurados). Posteriormente se añadieron otras dimensiones como Veracidad y Valor (formando las 5 V), pero Veracidad no pertenece a las tres V clásicas."
+  },
+  {
+    "orig": 100,
+    "topic": "Tema 16 · Sistemas Operativos Linux (Consola web Cockpit)",
+    "question": "En Red Hat Enterprise Linux, la consola web de administración incluida en el sistema, que permite gestionar desde el navegador los servicios, el almacenamiento, la red y los registros del servidor, es:",
+    "options": [
+      "SMIT.",
+      "Cockpit.",
+      "Webmin.",
+      "YaST."
+    ],
+    "answer": 1,
+    "explanation": "La respuesta correcta es la B (Cockpit.). Cockpit es la interfaz web de administración interactiva incluida de serie en Red Hat Enterprise Linux (RHEL), Fedora y CentOS Stream (accesible habitualmente en el puerto TCP 9090), que permite monitorizar el rendimiento y administrar unidades systemd, almacenamiento LVM/RAID, redes, contenedores, cuentas y logs del sistema. YaST es la herramienta de configuración de SUSE/openSUSE, SMIT pertenece a IBM AIX y Webmin es un paquete de terceros no integrado nativamente como consola oficial de RHEL."
+  },
+  {
+    "orig": 101,
+    "topic": "Tema 20 y 21 · Administración de bases de datos y SQL (Sentencias DCL)",
+    "question": "¿Qué sentencias de DCL utiliza habitualmente un DBA para gestionar privilegios y controlar el acceso a los objetos de una base de datos?",
+    "options": [
+      "CREATE para habilitar derechos de acceso sobre objetos y DROP para revocar las autorizaciones existentes.",
+      "ALLOW para autorizar consultas sobre tablas y DENY para bloquear sesiones de usuario.",
+      "INSERT para asignar privilegios sobre objetos y DELETE para eliminar los permisos previamente concedidos.",
+      "GRANT para conceder privilegios o roles y REVOKE para retirarlos a usuarios o roles."
+    ],
+    "answer": 3,
+    "explanation": "La respuesta correcta es la D (GRANT para conceder privilegios o roles y REVOKE para retirarlos a usuarios o roles.). En el sublenguaje DCL (Data Control Language) de SQL estándar, la gestión de permisos y control de acceso sobre los objetos de la base de datos (tablas, vistas, procedimientos, esquemas) se realiza mediante dos sentencias fundamentales: GRANT (para otorgar privilegios específicos —como SELECT, INSERT, UPDATE, EXECUTE— o asignar roles a usuarios/roles) y REVOKE (para revocar los privilegios o roles previamente concedidos). INSERT/DELETE pertenecen a DML y CREATE/DROP pertenecen a DDL."
+  },
+  {
+    "orig": 102,
+    "topic": "Tema 25 · Almacenamiento y copias de seguridad (Archive bit)",
+    "question": "En el esquema clásico de copias de seguridad basado en el bit de archivo (archive bit), ¿qué tipo de copia no restablece (resetea o desactiva) dicho bit tras realizarse?",
+    "options": [
+      "Incremental.",
+      "Completa sintética.",
+      "Diferencial.",
+      "Completa."
+    ],
+    "answer": 2,
+    "explanation": "La respuesta correcta es la C (Diferencial.). En la gestión clásica de copias de seguridad mediante el atributo o bit de archivo (archive bit): 1) La copia completa (full) respalda todos los archivos seleccionados y desactiva (pone a 0) el archive bit en todos ellos. 2) La copia incremental respalda solo los archivos que tienen el bit activo (modificados desde la última copia completa o incremental) y también desactiva dicho bit. 3) La copia diferencial respalda todos los archivos modificados desde la última copia completa, pero NO restablece el archive bit, de modo que cada copia diferencial acumula todos los cambios desde el último respaldo completo."
+  },
+  {
+    "orig": 103,
+    "topic": "Tema 25 · Almacenamiento de datos (Protocolos NAS)",
+    "question": "¿Qué pareja de protocolos se asocia habitualmente al acceso a ficheros en un NAS?",
+    "options": [
+      "RAID 5 y RAID 6.",
+      "NFS y SMB.",
+      "NVMe-oF y FCoE.",
+      "Fibre Channel e iSCSI."
+    ],
+    "answer": 1,
+    "explanation": "La respuesta correcta es la B (NFS y SMB.). Los sistemas NAS (Network Attached Storage) proporcionan almacenamiento compartido a nivel de archivos sobre redes TCP/IP utilizando protocolos estándar de compartición de ficheros en red: NFS (Network File System), predominante en entornos UNIX y GNU/Linux, y SMB (Server Message Block, evolución de CIFS), estándar en entornos Microsoft Windows (y soportado en Linux/macOS mediante Samba). Fibre Channel, iSCSI, NVMe-oF y FCoE son protocolos de acceso a nivel de bloque propios de redes SAN, mientras que RAID 5 y RAID 6 son niveles de redundancia de discos."
+  },
+  {
+    "orig": 104,
+    "topic": "Tema 25 y 37 · Centros de datos y disponibilidad (Niveles Tier del Uptime Institute)",
+    "question": "Según la clasificación de niveles (Tier) del Uptime Institute, el centro de datos que dispone de componentes redundantes y múltiples rutas de distribución, permitiendo realizar operaciones de mantenimiento planificadas sin interrumpir el funcionamiento de los sistemas de TI, pero que no alcanza el nivel de tolerancia a fallos, corresponde al:",
+    "options": [
+      "Tier III.",
+      "Tier IV.",
+      "Tier II.",
+      "Tier I."
+    ],
+    "answer": 0,
+    "explanation": "La respuesta correcta es la A (Tier III.). El Uptime Institute clasifica la infraestructura de los Centros de Proceso de Datos en cuatro niveles progresivos: Tier I (infraestructura básica sin redundancia), Tier II (componentes de capacidad redundantes, pero una única ruta de distribución), Tier III (mantenimiento concurrente: múltiples rutas independientes de energía y refrigeración —aunque solo una activa— que permiten realizar mantenimientos planificados sin detener la operación de TI, con una disponibilidad de referencia del 99,982 %) y Tier IV (tolerante a fallos: múltiples rutas activas simultáneas que soportan al menos un fallo no planificado sin interrupción, 99,995 %)."
+  },
+  {
+    "orig": 105,
+    "topic": "Tema 25 · Cloud Computing (Definición del NIST SP 800-145)",
+    "question": "Según la definición de computación en la nube del NIST (SP 800-145), ¿cuál de las siguientes NO es una de sus características esenciales?",
+    "options": [
+      "Servicio medido.",
+      "Elasticidad rápida.",
+      "Autoservicio bajo demanda.",
+      "Portabilidad garantizada entre proveedores."
+    ],
+    "answer": 3,
+    "explanation": "La respuesta correcta es la D (Portabilidad garantizada entre proveedores.). La publicación especial NIST SP 800-145 define el modelo de Cloud Computing mediante cinco características esenciales: 1) Autoservicio bajo demanda (on-demand self-service), 2) Acceso amplio a la red (broad network access), 3) Agrupación de recursos (resource pooling), 4) Elasticidad rápida (rapid elasticity) y 5) Servicio medido (measured service). La portabilidad garantizada entre proveedores no figura entre las cinco características esenciales del NIST (de hecho, el vendor lock-in sigue siendo uno de los riesgos habituales de la nube)."
+  },
+  {
+    "orig": 106,
+    "topic": "Tema 15 y 27 · Protocolos de encaminamiento (RIP)",
+    "question": "En el protocolo RIP, ¿qué valor del campo métrica indica que el destino es inalcanzable (infinito)?",
+    "options": [
+      "255.",
+      "0.",
+      "16.",
+      "15."
+    ],
+    "answer": 2,
+    "explanation": "La respuesta correcta es la C (16.). El protocolo RIP (Routing Information Protocol, versiones 1 y 2) es un protocolo de encaminamiento interior de vector distancia que utiliza el número de saltos (hop count) como métrica única. Para evitar bucles de encaminamiento (count-to-infinity), RIP limita el diámetro máximo de una red válida a 15 saltos, estableciendo el valor 16 como métrica de infinito, lo que indica que la red de destino es inalcanzable."
+  },
+  {
+    "orig": 107,
+    "topic": "Tema 15 y 27 · Redundancia de puerta de enlace (VRRP)",
+    "question": "¿Cuál de los siguientes protocolos de redundancia de puerta de enlace por defecto está publicado por el IETF como estándar (Standards Track) y es aplicable tanto a IPv4 como a IPv6?",
+    "options": [
+      "VRRP.",
+      "GLBP.",
+      "CARP.",
+      "HSRP."
+    ],
+    "answer": 0,
+    "explanation": "La respuesta correcta es la A (VRRP.). VRRP (Virtual Router Redundancy Protocol, especificado actualmente en RFC 5798 para VRRPv3 y RFC 9568) es el protocolo abierto estándar del IETF (Standards Track) perteneciente a la familia FHRP (First Hop Redundancy Protocols) que proporciona redundancia automática de puerta de enlace predeterminada tanto en IPv4 como en IPv6 mediante una dirección IP virtual compartida entre un router maestro (Master) y uno o varios de respaldo (Backup). Por el contrario, HSRP y GLBP son protocolos propietarios de Cisco Systems, y CARP procede del ecosistema OpenBSD."
+  }
+];
+
+    const state = {
+      currentIndex: 0,
+      selections: Array(QUESTIONS.length).fill(null)
+    };
+
+    const quizPanel = document.getElementById("quiz-panel");
+    const resultsPanel = document.getElementById("results-panel");
+    const qCounter = document.getElementById("q-counter");
+    const answeredCounter = document.getElementById("answered-counter");
+    const hitsCounter = document.getElementById("hits-counter");
+    const missesCounter = document.getElementById("misses-counter");
+    const progressBar = document.getElementById("progress-bar");
+    const qTopic = document.getElementById("q-topic");
+    const qOrig = document.getElementById("q-orig");
+    const qText = document.getElementById("q-text");
+    const optionsEl = document.getElementById("options");
+    const explanationEl = document.getElementById("explanation");
+    const prevBtn = document.getElementById("prev-btn");
+    const nextBtn = document.getElementById("next-btn");
+    const finishBtn = document.getElementById("finish-btn");
+    const jumpSelect = document.getElementById("jump-select");
+
+    const letters = ["A", "B", "C", "D"];
+
+    function initJumpSelect() {
+      jumpSelect.innerHTML = "";
+      QUESTIONS.forEach((q, idx) => {
+        const opt = document.createElement("option");
+        opt.value = idx;
+        opt.textContent = `${idx + 1}. (Orig. #${q.orig}) ${q.question.slice(0, 68)}...`;
+        jumpSelect.appendChild(opt);
+      });
+    }
+
+    function computeStats() {
+      let correct = 0;
+      let answered = 0;
+      state.selections.forEach((sel, idx) => {
+        if (sel !== null) {
+          answered++;
+          if (sel === QUESTIONS[idx].answer) correct++;
+        }
+      });
+      const incorrect = answered - correct;
+      const percent = Math.round((correct / QUESTIONS.length) * 100);
+      return { correct, incorrect, answered, percent };
+    }
+
+    function renderQuestion() {
+      const q = QUESTIONS[state.currentIndex];
+      const selected = state.selections[state.currentIndex];
+      const stats = computeStats();
+
+      qCounter.textContent = `Pregunta ${state.currentIndex + 1} de ${QUESTIONS.length}`;
+      answeredCounter.textContent = `Contestadas: ${stats.answered} de ${QUESTIONS.length}`;
+      hitsCounter.textContent = `Aciertos: ${stats.correct}`;
+      missesCounter.textContent = `Fallos: ${stats.incorrect}`;
+      progressBar.style.width = `${(stats.answered / QUESTIONS.length) * 100}%`;
+
+      qTopic.textContent = q.topic;
+      qOrig.textContent = `Cuestionario original: pregunta #${q.orig}`;
+      qText.textContent = `${state.currentIndex + 1}. ${q.question}`;
+      jumpSelect.value = state.currentIndex;
+
+      optionsEl.innerHTML = "";
+      q.options.forEach((optText, i) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "option-btn";
+
+        if (selected !== null) {
+          btn.disabled = true;
+          if (i === q.answer) {
+            btn.classList.add("correct");
+          } else if (i === selected && selected !== q.answer) {
+            btn.classList.add("incorrect");
+          }
+        }
+
+        const letterSpan = document.createElement("span");
+        letterSpan.className = "opt-letter";
+        letterSpan.textContent = letters[i];
+
+        const textSpan = document.createElement("span");
+        textSpan.textContent = optText;
+
+        btn.appendChild(letterSpan);
+        btn.appendChild(textSpan);
+        btn.addEventListener("click", () => handleSelect(i));
+        optionsEl.appendChild(btn);
+      });
+
+      if (selected !== null) {
+        const isOk = selected === q.answer;
+        explanationEl.className = `explanation-box ${isOk ? "is-correct" : "is-incorrect"}`;
+        explanationEl.innerHTML = `
+          <div class="explanation-title">
+            ${isOk ? "¡Correcto!" : "Respuesta incorrecta"} · Opción correcta: ${letters[q.answer]}
+          </div>
+          <div class="explanation-correct-text">
+            ${letters[q.answer]}) ${q.options[q.answer]}
+          </div>
+          <p>${q.explanation}</p>
+        `;
+      } else {
+        explanationEl.className = "explanation-box hidden";
+        explanationEl.innerHTML = "";
+      }
+
+      prevBtn.disabled = state.currentIndex === 0;
+
+      const isLast = state.currentIndex === QUESTIONS.length - 1;
+      nextBtn.classList.toggle("hidden", isLast);
+      finishBtn.classList.toggle("hidden", !isLast);
+
+      nextBtn.disabled = selected === null;
+      finishBtn.disabled = stats.answered < QUESTIONS.length;
+    }
+
+    function handleSelect(optionIndex) {
+      if (state.selections[state.currentIndex] !== null) return;
+      state.selections[state.currentIndex] = optionIndex;
+      renderQuestion();
+    }
+
+    function renderResults() {
+      const stats = computeStats();
+      quizPanel.classList.add("hidden");
+      resultsPanel.classList.remove("hidden");
+
+      document.getElementById("final-correct").textContent = stats.correct;
+      document.getElementById("final-incorrect").textContent = stats.incorrect;
+      document.getElementById("final-percent").textContent = `${stats.percent}%`;
+
+      const msg = document.getElementById("result-message");
+      if (stats.percent >= 80) {
+        msg.textContent = "Excelente resultado: dominas con solvencia los bloques normativos y técnicos del temario SERMAS evaluados en este examen.";
+      } else if (stats.percent >= 50) {
+        msg.textContent = "Resultado aprobado: tienes una buena base general, aunque conviene repasar las preguntas falladas en el resumen inferior.";
+      } else {
+        msg.textContent = "Conviene reforzar los temas fallados (normativa administrativa, ENS, Métrica v3, redes y sistemas) antes de repetir el cuestionario.";
+      }
+
+      const reviewList = document.getElementById("review-list");
+      reviewList.innerHTML = "";
+
+      QUESTIONS.forEach((q, idx) => {
+        const sel = state.selections[idx];
+        const isOk = sel === q.answer;
+        const item = document.createElement("div");
+        item.className = `review-item ${isOk ? "ok" : "err"}`;
+        item.innerHTML = `
+          <div class="review-q">${idx + 1}. (Orig. #${q.orig}) ${q.question}</div>
+          <div class="review-ans">
+            Tu respuesta: <strong>${sel !== null ? letters[sel] : "Sin responder"}</strong> ·
+            Correcta: <strong>${letters[q.answer]}</strong> ·
+            Estado: <strong>${isOk ? "Acierto" : "Fallo"}</strong>
+          </div>
+        `;
+        reviewList.appendChild(item);
+      });
+    }
+
+    prevBtn.addEventListener("click", () => {
+      if (state.currentIndex > 0) {
+        state.currentIndex--;
+        renderQuestion();
+      }
+    });
+
+    nextBtn.addEventListener("click", () => {
+      if (state.currentIndex < QUESTIONS.length - 1) {
+        state.currentIndex++;
+        renderQuestion();
+      }
+    });
+
+    jumpSelect.addEventListener("change", (e) => {
+      state.currentIndex = Number(e.target.value);
+      renderQuestion();
+    });
+
+    finishBtn.addEventListener("click", renderResults);
+
+    document.getElementById("restart-btn").addEventListener("click", () => {
+      state.currentIndex = 0;
+      state.selections = Array(QUESTIONS.length).fill(null);
+      resultsPanel.classList.add("hidden");
+      quizPanel.classList.remove("hidden");
+      renderQuestion();
+    });
+
+    document.getElementById("back-to-quiz-btn").addEventListener("click", () => {
+      resultsPanel.classList.add("hidden");
+      quizPanel.classList.remove("hidden");
+      renderQuestion();
+    });
+
+    initJumpSelect();
+    renderQuestion();
+  </script>
+</body>
+</html>

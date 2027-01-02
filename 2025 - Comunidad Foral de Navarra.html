@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Oficial CFN 2025 - Oficial de Sistemas</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f2f5;
+            color: #333;
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 850px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+        header {
+            text-align: center;
+            border-bottom: 3px solid #d4141c;
+            margin-bottom: 25px;
+            padding-bottom: 10px;
+        }
+        h1 {
+            color: #2c3e50;
+            font-size: 22px;
+            margin: 0;
+        }
+        .progress-container {
+            margin-bottom: 20px;
+        }
+        .progress-bar {
+            background-color: #e9ecef;
+            border-radius: 5px;
+            height: 12px;
+            width: 100%;
+        }
+        .progress {
+            background-color: #d4141c;
+            height: 100%;
+            border-radius: 5px;
+            width: 0%;
+            transition: width 0.4s ease;
+        }
+        .question-card {
+            margin-bottom: 25px;
+            animation: fadeIn 0.5s;
+        }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        
+        .question-text {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #2c3e50;
+        }
+        .options-list {
+            list-style: none;
+            padding: 0;
+        }
+        .option-item {
+            background: #fff;
+            border: 2px solid #dee2e6;
+            padding: 12px 18px;
+            margin-bottom: 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .option-item:hover {
+            background: #f8f9fa;
+            border-color: #adb5bd;
+        }
+        .option-item.selected {
+            background: #e7f1ff;
+            border-color: #0d6efd;
+            color: #084298;
+        }
+        .option-item.correct {
+            background-color: #d1e7dd !important;
+            border-color: #198754 !important;
+            color: #0f5132 !important;
+            font-weight: bold;
+        }
+        .option-item.incorrect {
+            background-color: #f8d7da !important;
+            border-color: #dc3545 !important;
+            color: #842029 !important;
+        }
+        .feedback-box {
+            margin-top: 15px;
+            padding: 15px;
+            background-color: #fdfdfe;
+            border-left: 5px solid #0d6efd;
+            border-radius: 4px;
+            display: none;
+        }
+        .feedback-box.show { display: block; }
+        .feedback-title { font-weight: bold; margin-bottom: 5px; color: #0d6efd; }
+        
+        .actions {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 25px;
+        }
+        button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.2s;
+        }
+        .btn-primary { background-color: #0d6efd; color: white; }
+        .btn-primary:hover { background-color: #0b5ed7; }
+        .btn-success { background-color: #198754; color: white; }
+        .btn-success:hover { background-color: #157347; }
+        .btn-secondary { background-color: #6c757d; color: white; }
+        
+        button:disabled { background-color: #ccc; cursor: not-allowed; }
+
+        .results-view { text-align: center; }
+        .score-circle {
+            width: 150px; height: 150px;
+            border-radius: 50%;
+            background: #f8f9fa;
+            border: 8px solid #0d6efd;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            font-weight: bold;
+            margin: 20px auto;
+        }
+        .summary-stats { margin-bottom: 30px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Oposición Oficial Sistemas Informáticos - Navarra 2025</h1>
+    </header>
+
+    <div id="quiz-container">
+        <div class="progress-container">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 5px; font-size: 14px;">
+                <span id="progress-text">Pregunta 1 de 46</span>
+                <span id="progress-percent">0%</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress" id="progress-fill"></div>
+            </div>
+        </div>
+
+        <div id="question-area"></div>
+
+        <div class="actions">
+            <button id="btn-prev" class="btn-secondary" onclick="move(-1)" disabled>Anterior</button>
+            <button id="btn-action" class="btn-primary" onclick="handleAction()" disabled>Comprobar</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Cuestionario de 60 preguntas (antigua pregunta 2 eliminada)
+    const questions = [
+        { q: "De acuerdo con el artículo 1 de la Constitución Española de 1978, los valores superiores del ordenamiento jurídico que propugna España son:", a: "La libertad, la justicia, la responsabilidad de los poderes públicos y la igualdad.", b: "La libertad, la justicia, la igualdad y el pluralismo político.", c: "La libertad, la democracia, la justicia y la igualdad.", d: "La libertad, la democracia, la legalidad y la Igualdad.", ok: "b", reason: "El Art. 1.1 de la CE establece taxativamente estos cuatro valores: libertad, justicia, igualdad y pluralismo político." },
+        { q: "Señale la opción INCORRECTA. En relación con los efectos de los actos Administrativos:", a: "Los actos de las Administraciones Públicas sujetos al Derecho Administrativo se presumirán válidos y producirán efectos desde la fecha en que se dicten, salvo que en ellos se disponga otra cosa.", b: "La eficacia quedará demorada cuando así lo exija el contenido del acto o esté supeditada a su notificación, publicación o aprobación superior.", c: "Nunca podrá otorgarse eficacia retroactiva a los actos administrativos.", d: "Las normas y actos dictados por los órganos de las Administraciones Públicas en el ejercicio de su propia competencia deberán ser observadas por el resto de los órganos administrativos.", ok: "c", reason: "Es incorrecta porque el Art. 39.3 de la Ley 39/2015 permite la eficacia retroactiva excepcionalmente cuando se dicten en sustitución de actos anulados o produzcan efectos favorables al interesado." },
+        { q: "Según lo dispuesto en el capítulo II del Título III 'Derechos de las personas' de la Ley Orgánica 3/2018, de Protección de Datos Personales, se reconocen derechos como:", a: "El derecho de acceso, el derecho de rectificación, el derecho de portabilidad.", b: "El derecho de acceso, el derecho de supresión y el derecho a la no limitación del tratamiento.", c: "El derecho de oposición, el derecho de rectificación y el derecho de expresión.", d: "El derecho de acceso, el derecho de oposición y el de igualdad de trato.", ok: "a", reason: "Los derechos ARSULIPO incluyen Acceso, Rectificación, Supresión, Limitación, Portabilidad y Oposición." },
+        { q: "Señale la opción INCORRECTA. Según el Reglamento (UE) 2016/679 (RGPD), los derechos de las personas son:", a: "Derecho de demanda.", b: "Derecho de acceso.", c: "Derecho de rectificación.", d: "Derecho de información.", ok: "a", reason: "El 'Derecho de demanda' no figura como un derecho ARCO+ en el Reglamento; los otros tres son pilares básicos de la protección de datos." },
+        { q: "La Red de comunicaciones de las Administraciones Públicas Españolas recibe el nombre de:", a: "PILAR.", b: "SVCD.", c: "SARA.", d: "IRIS.", ok: "c", reason: "SARA (Sistemas de Aplicaciones y Redes para las Administraciones) interconecta las AAPP españolas y la UE." },
+        { q: "¿Cuál es la interfaz más rápida para conectar un disco duro interno actualmente?", a: "SATA.", b: "IDE.", c: "SCSI.", d: "PCIe NVMe.", ok: "d", reason: "NVMe sobre el bus PCIe ofrece anchos de banda muy superiores (GB/s) comparado con el límite de 600MB/s de SATA III." },
+        { q: "¿Cuál de las siguientes resoluciones de pantalla en un PC se denomina Full HD?", a: "1900*1080 píxeles.", b: "1920*1080 píxeles.", c: "1930*1200 píxeles.", d: "1940*1080 píxeles.", ok: "b", reason: "1920x1080 es el estándar exacto para la relación de aspecto 16:9 conocida como Full High Definition." },
+        { q: "¿Cuál de las siguientes afirmaciones sobre las interfaces de conexión de Hardware es correcta?", a: "La interfaz SAS usa una transferencia de datos en serie.", b: "La interfaz SCSI también permite conectar discos a través de puertos USB 3.0.", c: "Un disco duro HDD no tiene partes móviles.", d: "La tasa máxima de transferencia que da la interfaz SATA 2.0 es de 0,5 GB/s.", ok: "a", reason: "SAS (Serial Attached SCSI) es una interfaz serie que reemplazó a la SCSI paralela tradicional en entornos de servidor." },
+        { q: "¿Cuál de las siguientes opciones describe correctamente una reunión en Microsoft Teams?", a: "Un chat grupal que solo permite compartir texto.", b: "Una sesión virtual que permite comunicación en tiempo real mediante audio, video y compartición de contenido.", c: "Un documento colaborativo para edición simultánea.", d: "Un sistema exclusivo de notificaciones entre usuarios de Outlook.", ok: "b", reason: "Teams es una plataforma de comunicaciones unificadas que integra videoconferencia y colaboración en tiempo real." },
+        { q: "Sobre el estándar DICOM, cuál de estas afirmaciones es correcta:", a: "US es el código de una modalidad del estándar DICOM.", b: "En el estándar DICOM se define también un formato para el almacenamiento exclusivamente de audio.", c: "El Estándar DICOM no especifica cómo se deben transmitir los datos entre dispositivos.", d: "El Estándar DICOM no especifica protocolos de seguridad.", ok: "a", reason: "US significa 'Ultrasound'. DICOM es el estándar mundial para el intercambio de imágenes médicas (Radiología, ecografía, etc.)." },
+        { q: "Según Microsoft, ¿cuál es un requisito mínimo para actualizar un equipo a Windows 11?", a: "UEFI con arranque seguro.", b: "TPM 4.0.", c: "Tarjeta gráfica compatible con DirectX 8.", d: "2 MB RAM.", ok: "a", reason: "Windows 11 requiere obligatoriamente UEFI, Secure Boot y TPM 2.0 (no 4.0)." },
+        { q: "¿Cuál de las afirmaciones sobre la herramienta DISM es correcta?", a: "Solo para copias de seguridad personales.", b: "Permite montar, modificar y reparar imágenes del sistema operativo Windows.", c: "Solo para Linux y macOS.", d: "Requiere interfaz gráfica siempre.", ok: "b", reason: "DISM (Deployment Image Servicing and Management) es vital para el mantenimiento de archivos .wim y .esd en Windows." },
+        { q: "¿Qué tipo de archivo suele gestionarse con DISM para el mantenimiento de imágenes?", a: ".exe", b: ".vbs", c: ".wim", d: ".dll", ok: "c", reason: "El formato WIM (Windows Imaging Format) es el estándar que DISM manipula para despliegues del sistema." },
+        { q: "¿Cuál de estas afirmaciones sobre protocolos de red es correcta?", a: "DHCP asocia IP a Hostname siempre.", b: "DNS usa los protocolos UDP y TCP.", c: "SSH puede viajar sin cifrar.", d: "NAT dinámico traduce una IP privada en múltiples públicas.", ok: "b", reason: "DNS usa UDP para consultas rápidas (puerto 53) y TCP para transferencias de zona o respuestas largas." },
+        { q: "Con respecto al Switch de red, ¿cuál es correcta?", a: "Usa protocolo RPC.", b: "Puerto PoE usa IMAP.", c: "Un puerto SFP permite la transmisión de datos a través de Fibra Óptica.", d: "Conecta PC directamente a Internet sin otros dispositivos.", ok: "c", reason: "SFP (Small Form-factor Pluggable) son módulos intercambiables que suelen usarse para transceptores de fibra óptica." },
+        { q: "¿Qué tipo de autenticación proporciona mayor seguridad en una red Wifi?", a: "WEP.", b: "WPA.", c: "TKIP.", d: "WPA3.", ok: "d", reason: "WPA3 es el estándar más reciente, corrigiendo vulnerabilidades de WPA2 y mejorando el cifrado." },
+        { q: "¿Cuál describe correctamente la función del protocolo SMTP?", a: "Recibir correos.", b: "Enviar correos desde el cliente al servidor o entre servidores.", c: "Sincronizar entre múltiples dispositivos.", d: "Elimina correos tras descarga.", ok: "b", reason: "SMTP (Simple Mail Transfer Protocol) es exclusivo para la transferencia (envío), no para el acceso/descarga (POP/IMAP)." },
+        { q: "¿Diferencia entre un cortafuegos de red y un cortafuegos de aplicación?", a: "Red inspecciona aplicaciones.", b: "El de aplicación controla el tráfico a nivel de protocolos y contenido específico, el de red filtra por IP y puertos.", c: "Ambos operan en capa física.", d: "Red solo inalámbricas.", ok: "b", reason: "El WAF (Web Application Firewall) entiende el tráfico HTTP/S, mientras que el de red opera en capas 3 y 4 del modelo OSI." },
+        { q: "¿Qué herramienta se considera paliativa en la seguridad de la información?", a: "Cortafuegos.", b: "Sistemas de respaldo y recuperación de datos tras un incidente.", c: "Antivirus.", d: "Políticas de autenticación fuerte.", ok: "b", reason: "Las medidas paliativas o correctivas son las que actúan una vez el daño se ha producido para minimizar el impacto." },
+        { q: "Un certificado SSL emitido por una Autoridad de Certificación de confianza garantiza que un sitio web es auténtico y legítimo.", a: "Acceso libre a recursos de otros dominios.", b: "Restringe el acceso entre sitios web para proteger contra ataques como XSS.", c: "Facilita ejecución de scripts terceros.", d: "Establece cifrado cliente-servidor.", ok: "b", reason: "SOP (Same-Origin Policy) impide que un script de un sitio malicioso acceda a datos de otro sitio donde el usuario está autenticado." },
+        { q: "¿Qué ataque inyecta código malicioso en sitios web para ser ejecutado por el navegador del usuario?", a: "Sniffing.", b: "SQL Injection.", c: "Cross-Site Scripting (XSS).", d: "Brute force.", ok: "c", reason: "XSS consiste precisamente en la inyección de scripts (usualmente JS) en páginas web vistas por otros usuarios." },
+        { q: "Un correo con el remitente falsificado es un ataque de:", a: "Cifra adjuntos.", b: "Usa macros ocultas.", c: "Utiliza un carácter Unicode especial para alterar visualmente el nombre de los archivos adjuntos.", d: "Envío masivo para saturar.", ok: "c", reason: "Se usa para que un archivo llamado 'factura[RLO]txt.exe' se vea como 'facturaexe.txt', engañando al usuario sobre la extensión." },
+        { q: "¿Qué causa puede fallar la instalación de certificados SSL de AutoFirma?", a: "Sin impresora.", b: "Ejecutar sin permisos de administrador.", c: "Sin reinicio previo.", d: "Navegador abierto durante la instalación.", ok: "b", reason: "AutoFirma necesita inyectar certificados en el almacén de confianza de Windows/Java, lo cual requiere privilegios elevados." },
+        { q: "En Microsoft Edge, ¿qué nivel de seguridad aplica protección reforzada incluso a sitios habituales?", a: "Básico.", b: "Equilibrado.", c: "Estricto.", d: "Personalizado.", ok: "c", reason: "El modo 'Estricto' maximiza la seguridad pero puede romper funcionalidades de sitios web al bloquear scripts sospechosos." },
+        { q: "¿Qué característica de Windows 11 IoT Enterprise mantiene la imagen limpia y sin cambios?", a: "Filtro de escritura unificado (UWF).", b: "Explorador de Archivos.", c: "Windows Hello.", d: "Microsoft Edge.", ok: "a", reason: "UWF redirige los intentos de escritura a una capa virtual, de modo que al reiniciar el equipo vuelve a su estado original." },
+        { q: "Para usar el comando SHUTDOWN mediante interfaz gráfica en Windows 11 Pro:", a: "SHUTDOWN /g", b: "SHUTDOWN -i", c: "No dispone de interfaz gráfica.", d: "Doble click en SHUTDOWN.EXE", ok: "b", reason: "El parámetro '-i' abre el cuadro de diálogo de 'Cierre remoto', que es la única interfaz gráfica del comando." },
+        { q: "¿Configuración de autologon en Windows 11 Pro desde el registro?", a: "HKEY_USERS...", b: "Panel de control - Sistema.", c: "HKEY_USERS\\WINDOWS\\WINLOGON.", d: "HKEY_LOCAL_MACHINE\\SOFTWARE\\MICROSOFT\\WINDOWS NT\\CURRENTVERSION\\WINLOGON.", ok: "d", reason: "Es la ruta clásica de Winlogon para definir 'DefaultUserName' y 'AutoAdminLogon'." },
+        { q: "¿Cuál de las siguientes opciones NO indica una distribución de Linux?", a: "Ubuntu.", b: "Pandora.", c: "Debian.", d: "Mint.", ok: "b", reason: "Pandora es usualmente el nombre de un software de monitorización (Pandora FMS), no una distribución de SO." },
+        { q: "¿Cuál representa correctamente un disco físico en Linux?", a: "/dev/sda", b: "/home", c: "/etc/fstab", d: "/proc/cpuinfo", ok: "a", reason: "/dev/sda identifica el primer disco detectado (SATA/SCSI) por el kernel." },
+        { q: "¿Sobre 'Encontrar mi dispositivo' en Android 14, qué es correcto?", a: "Solo con +50% batería.", b: "Sin compartir ubicación.", c: "No si está apagado.", d: "Puede localizar algunos dispositivos aunque estén apagados usando la red de otros Android.", ok: "d", reason: "Android 14 introdujo la capacidad (similar a Apple) de usar una red 'offline' vía Bluetooth con otros dispositivos cercanos." },
+        { q: "Sobre los ficheros de procesos por lotes (.bat), ¿cuál es correcta?", a: "GETMAC no puede incluirse.", b: "Si insertamos el símbolo @ delante de un comando, evitamos el eco.", c: "Extensión FPL.", d: "Comando FORWARD.", ok: "b", reason: "@echo off es el ejemplo más común para ocultar los comandos que se ejecutan." },
+        { q: "¿Cuál es correcta sobre PowerShell?", a: "Solo devuelve texto.", b: "Net View es exclusivo de PS.", c: "Podemos ejecutar el comando IPCONFIG.", d: "Usa tres términos.", ok: "c", reason: "PowerShell es compatible con casi todos los comandos antiguos de CMD/DOS además de sus propios Cmdlets." },
+        { q: "Cambiar contraseña de usuario de Directorio Activo:", a: "Requiere login previo.", b: "Podemos usar el comando NET USER para cambiar la contraseña.", c: "No posible desde consola.", d: "No posible si cuenta deshabilitada.", ok: "b", reason: "Si se tiene permisos de admin, 'net user usuario password /domain' funciona perfectamente." },
+        { q: "Cuentas de equipo en Directorio Activo:", a: "Se puede ver el Sistema Operativo instalado.", b: "No se pueden mover.", c: "Solo en contenedor Computers.", d: "Sin nombre canónico.", ok: "a", reason: "La pestaña 'Sistema operativo' en las propiedades del objeto de equipo muestra el SO y Service Pack." },
+        { q: "Excel 2016: obtener número aleatorio entero con una sola función:", a: "RANDOM", b: "ALEATORIO.ENTRE", c: "ALEATORIO.ENTERO", d: "No es posible.", ok: "b", reason: "ALEATORIO.ENTRE(inferior; superior) devuelve un entero directamente." },
+        { q: "¿Función de la tecla F9 en Microsoft Excel 2016?", a: "Asistente tablas dinámicas.", b: "Guarda cambios.", c: "Revisión vínculos.", d: "Recalcula las fórmulas de la hoja de cálculo en los libros abiertos.", ok: "d", reason: "F9 fuerza el recalculo de todas las fórmulas, útil si el cálculo automático está desactivado." },
+        { q: "Configuración de opciones en Microsoft Word 2016:", a: "Es posible definir las iniciales del nombre de usuario.", b: "Autoguardado max 15 min.", c: "Abrir libros Excel en submenú Office.", d: "Exportar a PDF en submenú Exportar.", ok: "a", reason: "En Opciones -> General se pueden configurar el nombre y las iniciales para marcas de revisión." },
+        { q: "Formularios en Microsoft Word 2016:", a: "Necesario mostrar pestaña 'Desarrollador'.", b: "Extensión DOCF.", c: "Habilitar creación en pestaña FORMULARIOS.", d: "Pass de min 4 caracteres.", ok: "a", reason: "Los controles de contenido y herramientas de formularios están ocultos en la cinta por defecto." },
+        { q: "Respuestas automáticas fuera de oficina en Outlook 2016:", a: "Respuestas diferentes para dentro/fuera de organización.", b: "Max 144 caracteres.", c: "Sin intervalo de tiempo.", d: "Solo si Outlook está abierto.", ok: "a", reason: "Permite segmentar el mensaje para compañeros internos y clientes externos." },
+        { q: "Perfiles de Microsoft Outlook 2016:", a: "Extensión OST.", b: "En servidor Exchange.", c: "Elegir perfil obligatorio.", d: "Los perfiles proporcionan a Outlook qué información de la cuenta usar y dónde se almacenan los datos.", ok: "d", reason: "Un perfil de Outlook contiene las cuentas, archivos de datos y configuraciones del usuario." },
+        { q: "Funcionalidad chat en reuniones Microsoft Teams escritorio:", a: "Invitado ve historial anterior.", b: "Chat no se mantiene en periódicas.", c: "Sin viñetas.", d: "Los mensajes enviados antes de una reunión serán visibles para todos durante y después.", ok: "d", reason: "El chat de la reunión es persistente y accesible antes, durante y después del evento." },
+        { q: "Archivos en Microsoft Teams (Opción INCORRECTA):", a: "Archivos en chat de canal compartido se guardan en OneDrive personal.", b: "Cargas a canal en SharePoint.", c: "Chat de equipo en OneDrive empresa.", d: "Acceso desde portal OneDrive.", ok: "a", reason: "Los archivos de canales (estándar o compartidos) se guardan siempre en SharePoint, no en el OneDrive personal del autor." },
+        { q: "Diferencia entre NFS y CIFS:", a: "CIFS más eficiente en Linux.", b: "NFS por Microsoft.", c: "NFS se usa principalmente en Linux/Unix, CIFS en Windows.", d: "Mismo estándar autenticación.", ok: "c", reason: "NFS es el estándar de compartición de archivos en sistemas POSIX, mientras que CIFS/SMB lo es en Windows." },
+        { q: "Apache Cassandra es:", a: "Servidor comunicaciones.", b: "Una base de datos NoSQL distribuida.", c: "Claves privadas.", d: "Protocolo.", ok: "b", reason: "Cassandra es una de las Herederas de bases de datos NoSQL de tipo columna diseñada para manejar grandes volúmenes de datos." },
+        { q: "Modelo de nube más adecuado para seguridad y protección de datos crítica:", a: "Híbrida.", b: "Pública.", c: "Nube privada.", d: "Comunitaria.", ok: "c", reason: "La nube privada ofrece control total sobre la infraestructura y la seguridad física/lógica de los datos." },
+        { q: "¿Cuál sobre tipos de copias de seguridad es correcta?", a: "Diferencial solo tras incremental.", b: "Incremental réplica exacta sin comprimir.", c: "La copia en espejo elimina archivos en la copia si se eliminan en la fuente.", d: "Completa solo modificados.", ok: "c", reason: "La copia en espejo (mirror) es un reflejo exacto; si algo desaparece en el origen, desaparece en el destino." }
+    ];
+
+    let current = 0;
+    let userAnswers = new Array(questions.length).fill(null);
+    let checked = new Array(questions.length).fill(false);
+
+    function renderQuestion() {
+        const q = questions[current];
+        const isChecked = checked[current];
+        const selected = userAnswers[current];
+
+        document.getElementById('progress-text').innerText = `Pregunta ${current + 1} de ${questions.length}`;
+        const percent = Math.round(((current) / questions.length) * 100);
+        document.getElementById('progress-percent').innerText = `${percent}%`;
+        document.getElementById('progress-fill').style.width = `${percent}%`;
+
+        let html = `
+            <div class="question-card">
+                <div class="question-text">${q.q}</div>
+                <ul class="options-list">
+                    <li class="option-item ${getClass('a', isChecked, selected, q.ok)}" onclick="select('a')"><strong>A)</strong> ${q.a}</li>
+                    <li class="option-item ${getClass('b', isChecked, selected, q.ok)}" onclick="select('b')"><strong>B)</strong> ${q.b}</li>
+                    <li class="option-item ${getClass('c', isChecked, selected, q.ok)}" onclick="select('c')"><strong>C)</strong> ${q.c}</li>
+                    <li class="option-item ${getClass('d', isChecked, selected, q.ok)}" onclick="select('d')"><strong>D)</strong> ${q.d}</li>
+                </ul>
+                <div class="feedback-box ${isChecked ? 'show' : ''}">
+                    <div class="feedback-title">${selected === q.ok ? '✅ ¡Correcto!' : '❌ Incorrecto'}</div>
+                    <p>${q.reason}</p>
+                </div>
+            </div>
+        `;
+        document.getElementById('question-area').innerHTML = html;
+
+        // Botones
+        document.getElementById('btn-prev').disabled = current === 0;
+        const action = document.getElementById('btn-action');
+        action.disabled = selected === null;
+        
+        if (!isChecked) {
+            action.innerText = "Comprobar";
+            action.className = "btn-success";
+        } else {
+            action.innerText = current === questions.length - 1 ? "Ver Resultados" : "Siguiente";
+            action.className = "btn-primary";
+        }
+    }
+
+    function getClass(key, isChecked, selected, ok) {
+        if (!isChecked) return selected === key ? 'selected' : '';
+        if (key === ok) return 'correct';
+        if (selected === key && selected !== ok) return 'incorrect';
+        return '';
+    }
+
+    function select(key) {
+        if (checked[current]) return;
+        userAnswers[current] = key;
+        renderQuestion();
+    }
+
+    function handleAction() {
+        if (!checked[current]) {
+            checked[current] = true;
+            renderQuestion();
+        } else {
+            if (current < questions.length - 1) {
+                current++;
+                renderQuestion();
+            } else {
+                showResults();
+            }
+        }
+    }
+
+    function move(step) {
+        current += step;
+        renderQuestion();
+    }
+
+    function showResults() {
+        let hits = 0;
+        questions.forEach((q, i) => { if(userAnswers[i] === q.ok) hits++; });
+        const score = ((hits / questions.length) * 10).toFixed(2);
+        const percentCorrect = ((hits / questions.length) * 100).toFixed(1);
+        
+        document.getElementById('quiz-container').innerHTML = `
+            <div class="results-view">
+                <h2>Test Finalizado</h2>
+                <div class="score-circle">${score}</div>
+                <div class="summary-stats">
+                    <p>Has acertado <strong>${hits}</strong> preguntas de un total de <strong>${questions.length}</strong>.</p>
+                    <p style="font-size: 18px; color: #198754; font-weight: bold; margin-top: 10px;">Porcentaje de aciertos: ${percentCorrect}%</p>
+                </div>
+                <button class="btn-primary" onclick="location.reload()">Reiniciar Test</button>
+            </div>
+        `;
+    }
+
+    renderQuestion();
+</script>
+</body>
+</html>
+

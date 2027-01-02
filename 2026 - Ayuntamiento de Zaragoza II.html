@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cuestionario Segundo Ejercicio - Técnico Auxiliar Informática Zaragoza 2026</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f7f6; color: #333; margin: 0; padding: 20px; }
+        .container { max-width: 980px; margin: 0 auto; background: #fff; padding: 30px; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+        h1 { color: #2c3e50; text-align: center; border-bottom: 2px solid #3498db; padding-bottom: 10px; }
+        
+        .stats { display: flex; justify-content: space-between; background: #f8f9fa; padding: 12px 18px; border-radius: 6px; margin-bottom: 20px; font-weight: 500; }
+        .progress-bar { background-color: #e0e0e0; border-radius: 4px; height: 12px; margin-bottom: 20px; }
+        .progress { background-color: #3498db; height: 100%; border-radius: 4px; width: 0%; transition: width 0.4s ease; }
+
+        .question-text { font-size: 18px; font-weight: 600; margin-bottom: 18px; color: #2c3e50; }
+        .options-list { list-style: none; padding: 0; }
+        .option-item {
+            background: #f8f9fa; border: 1px solid #dee2e6; padding: 13px 16px; margin-bottom: 10px; border-radius: 6px; cursor: pointer; transition: all 0.2s;
+        }
+        .option-item:hover { background: #e9ecef; }
+        .option-item.selected { background: #d1ecf1; border-color: #bee5eb; font-weight: bold; }
+        .option-item.correct { background-color: #d4edda !important; border-color: #c3e6cb !important; color: #155724; }
+        .option-item.incorrect { background-color: #f8d7da !important; border-color: #f5c6cb !important; color: #721c24; }
+
+        .explanation-box { 
+            margin-top: 18px; 
+            padding: 20px; 
+            background-color: #e8f5e9; 
+            border-left: 6px solid #4caf50; 
+            border-radius: 6px;
+            font-size: 15.5px;
+            line-height: 1.6;
+        }
+        .actions { display: flex; justify-content: space-between; margin-top: 30px; }
+        button {
+            padding: 12px 26px; border: none; border-radius: 6px; font-size: 16px; cursor: pointer;
+        }
+        .btn-primary { background-color: #3498db; color: white; }
+        .btn-success { background-color: #2ecc71; color: white; }
+        .btn-secondary { background-color: #95a5a6; color: white; }
+        button:disabled { background-color: #bdc3c7; cursor: not-allowed; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Técnico Auxiliar Informática - Zaragoza 2026</h1>
+    
+    <div class="stats" id="live-stats">
+        Pregunta <span id="current-q">1</span> de <span id="total-q">0</span> 
+        | Correctas: <span id="correct-count" style="color:#27ae60">0</span> 
+        | Incorrectas: <span id="incorrect-count" style="color:#e74c3c">0</span>
+    </div>
+
+    <div class="progress-bar">
+        <div class="progress" id="progress"></div>
+    </div>
+
+    <div id="quiz-space"></div>
+
+    <div class="actions">
+        <button id="btn-prev" class="btn-secondary" onclick="prevQuestion()" disabled>Anterior</button>
+        <button id="btn-action" class="btn-primary" onclick="handleAction()" disabled>Siguiente</button>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        { text: "No hay comunicación IP con la máquina virtual porque el interfaz de red no está levantado. ¿Qué comando ejecutaría para recuperar la conectividad IP a nivel de sistema operativo?", answers: { a: "netstat -i eth0 up", b: "nslookup --interface eth0", c: "systemctl restart NetworkManager", d: "tracert eth0 down" }, correct: "c", reason: "El comando `systemctl restart NetworkManager` reinicia el gestor de red en sistemas Linux modernos, levantando el interfaz y recuperando la conectividad IP." },
+        { text: "Es necesario ampliar el segundo disco de datos existente (/dev/sdb) con partición LVM con 20GB más, sin necesidad de reiniciar la máquina virtual. Indique la opción CORRECTA:", answers: { a: "En todo caso es necesario el reinicio de la máquina virtual para que el sistema reconozca el nuevo almacenamiento presentado.", b: "Se debe enviar un correo electrónico al soporte de Linux para que autoricen la expansión del sector de arranque (Boot Sector) antes de proceder.", c: "Solo es posible si el sistema de archivos es SWAP.", d: "Tras redimensionar el disco en el hipervisor, se debe realizar un rescan del bus SCSI, ejecutar pvresize sobre el dispositivo físico y finalmente lvextend con el parámetro -r para ampliar el sistema de archivos simultáneamente." }, correct: "d", reason: "En entornos VMware + LVM, después de ampliar el disco virtual, se realiza un rescan del bus SCSI, se redimensiona el PV, el LV y el sistema de archivos con `lvextend -r` sin necesidad de reinicio." },
+        { text: "La MV del enunciado tiene una política de copias de seguridad que establece una copia Completa (Full) los domingos a las 22:00h y copias Diferenciales de lunes a viernes a las 22:00h. Si el sistema sufre una caída total el jueves a las 10:00h de la mañana, ¿qué juegos de copias debe recuperar el técnico para restaurar el sistema al estado más actualizado posible?", answers: { a: "La copia diferencial del domingo y las copias del lunes, martes y miércoles.", b: "La copia completa del domingo y únicamente la copia diferencial del miércoles.", c: "Únicamente la copia diferencial del miércoles, ya que es la que contiene los datos acumulados.", d: "La copia completa del domingo y únicamente la copia diferencial del jueves." }, correct: "b", reason: "Para restaurar con copias diferenciales se necesita la última copia completa (domingo) más la última copia diferencial (miércoles)." },
+        { text: "Se requiere montar de forma manual un recurso compartido mediante el protocolo NFS. El servidor remoto se identifica como servidorNFS, el recurso exportado es /repositorio y el punto de montaje local es /media/repositorio. ¿Cuál es el comando correcto para realizar esta operación?", answers: { a: "mount -t nfs servidorNFS:/repositorio /media/repositorio", b: "mount -t nfs /media/repositorio servidorNFS:/repositorio", c: "mount -t nfs /media/repositorio", d: "mount -t nfs /media/repositorio /servidorNFS/repositorio" }, correct: "a", reason: "El comando correcto es `mount -t nfs servidorNFS:/repositorio /media/repositorio`." },
+        { text: "En el contexto de la programación estructurada, el teorema de Böhm-Jacopini demuestra que cualquier programa computable puede escribirse utilizando exclusivamente tres estructuras de control: 'secuencia','selección' e 'iteración'. ¿Cuál es la característica principal de la 'secuencia'?", answers: { a: "La ejecución de instrucciones una tras otra en el orden en que aparecen.", b: "El salto incondicional a cualquier línea del programa.", c: "La repetición varias veces de un mismo bloque de código mientras se cumpla una condición." }, correct: "a", reason: "La secuencia es la ejecución ordenada de instrucciones una tras otra sin saltos ni repeticiones condicionales." },
+        { text: "En el paradigma de Programación Orientada a Objetos, ¿qué define técnicamente a una 'Clase'?", answers: { a: "Una instancia concreta de un objeto en tiempo de ejecución.", b: "Una función aislada que no comparte estado con otras partes del programa.", c: "Es una plantilla para objetos que incluye definiciones de todos los atributos y operaciones." }, correct: "c", reason: "Una clase es una plantilla o blueprint que define atributos y métodos para crear objetos." },
+        { text: "Según el estándar RFC 9110, ¿qué método HTTP tiene como función principal la lectura de un recurso identificado, siendo definido formalmente como un 'método seguro' y no tiene como objetivo alterar el estado del servidor?", answers: { a: "PUT.", b: "GET.", c: "DELETE." }, correct: "b", reason: "GET es un método seguro e idempotente que se utiliza para recuperar recursos sin modificar el estado del servidor." },
+        { text: "¿Qué significan exactamente las siglas JVM y cuál es su función primordial en el ecosistema Java?", answers: { a: "Java Verified Module; es un componente de seguridad que valida la firma digital de las librerías.", b: "Java Virtual Machine; proporciona un entorno de ejecución en el que se ejecuta el código de bytes (bytecode) de Java.", c: "Java Variable Method; es el sistema que gestiona la declaración de variables dentro de un método." }, correct: "b", reason: "La JVM (Java Virtual Machine) ejecuta el bytecode de Java, proporcionando portabilidad 'Write Once, Run Anywhere'." },
+        { text: "En el contexto de las aplicaciones en entorno WEB. ¿Qué significan las siglas HTML?", answers: { a: "HyperText Markup Language (lenguaje de marcado de hipertexto).", b: "HyperLink Tool Management (Gestión de Herramientas de Hipervínculo).", c: "High-level Text Multimedia Language (Lenguaje Multimedia de Texto de Alto Nivel)." }, correct: "a", reason: "HTML significa HyperText Markup Language, el lenguaje estándar para crear páginas web." },
+        { text: "¿Cómo se denomina el entorno de desarrollo integrado (IDE) que contiene un conjunto de herramientas creadas por Apple para el desarrollo de aplicaciones iOS?", answers: { a: "Xcode.", b: "Eclipse.", c: "Visual Studio Code." }, correct: "a", reason: "Xcode es el IDE oficial de Apple para el desarrollo de aplicaciones iOS y macOS." },
+        { text: "En el contexto de los repositorios y la generación de código. ¿Qué comando de Git se utiliza para actualizar una o más ramas, etiquetas u otras referencias en un repositorio remoto desde su repositorio local y envía todos los datos necesarios que no se encuentren en el repositorio remoto?", answers: { a: "git pull.", b: "git push.", c: "git launch." }, correct: "b", reason: "`git push` envía los cambios locales al repositorio remoto." },
+        { text: "Tras una ampliación de servidores en un rack, se detecta que el aire caliente expulsado está recirculando hacia la entrada de los equipos frontales. Como técnico de CPD, ¿qué medida de climatización es la más eficiente para corregir este problema?", answers: { a: "Aumentar la velocidad de los ventiladores de las unidades CRAC de toda la sala de forma indiscriminada.", b: "Instalar paneles ciegos en las unidades U libres del rack y asegurar el cerramiento del pasillo frío para evitar la mezcla de flujos de aire.", c: "Configurar las rejillas del suelo técnico para que expulsen aire directamente al pasillo caliente, forzando la extracción." }, correct: "b", reason: "Instalar paneles ciegos y cerrar el pasillo frío evita la mezcla de aire caliente y frío, mejorando la eficiencia de la climatización." },
+        { text: "En el contexto de RADIUS, ¿qué dispositivo suele actuar como el 'RADIUS Client'?", answers: { a: "Un servidor de aplicaciones para securizar una web.", b: "Una base de datos SQL donde se guardan las contraseñas.", c: "Un Servidor de Acceso a la Red (NAS), como un punto de acceso WiFi o un servidor VPN." }, correct: "c", reason: "El RADIUS Client suele ser un NAS (Network Access Server) como un AP WiFi o VPN." },
+        { text: "En el contexto de LDAP, ¿qué representa un 'Distinguished Name' (DN)?", answers: { a: "El nombre relativo de un objeto dentro de su contenedor inmediato.", b: "Una contraseña cifrada utilizada para la operación de 'Bind'.", c: "La ruta completa y única que identifica unívocamente a una entrada en el árbol de directorio." }, correct: "c", reason: "El DN es la ruta completa que identifica de forma única una entrada en el directorio LDAP." }
+    ];
+
+    let currentIdx = 0;
+    const userAnswers = {};
+    const checkedQuestions = {};
+
+    function updateLiveStats() {
+        let correct = 0, incorrect = 0;
+        Object.keys(checkedQuestions).forEach(idx => {
+            if (userAnswers[idx] === questions[idx].correct) correct++;
+            else incorrect++;
+        });
+        document.getElementById('current-q').textContent = currentIdx + 1;
+        document.getElementById('total-q').textContent = questions.length;
+        document.getElementById('correct-count').textContent = correct;
+        document.getElementById('incorrect-count').textContent = incorrect;
+    }
+
+    function renderQuestion() {
+        const q = questions[currentIdx];
+        const isChecked = checkedQuestions[currentIdx] === true;
+        const selectedKey = userAnswers[currentIdx];
+
+        let optionsHtml = '';
+        for (const [key, value] of Object.entries(q.answers)) {
+            let state = '';
+            if (isChecked) {
+                if (key === q.correct) state = 'correct';
+                else if (selectedKey === key) state = 'incorrect';
+            } else if (selectedKey === key) state = 'selected';
+            optionsHtml += `<li class="option-item ${state}" ${isChecked ? '' : `onclick="selectOption('${key}')"`}>
+                <strong>${key.toUpperCase()})</strong> ${value}
+            </li>`;
+        }
+
+        let explanation = isChecked ? `<div class="explanation-box" style="border-left-color:${selectedKey === q.correct ? '#4caf50' : '#f44336'}">
+            <strong>${selectedKey === q.correct ? '¡Correcto!' : 'Incorrecto'} (Respuesta correcta: ${q.correct.toUpperCase()})</strong><br><br>${q.reason}
+        </div>` : '';
+
+        document.getElementById('quiz-space').innerHTML = `
+            <div class="question-card">
+                <div class="question-text">Pregunta ${currentIdx + 1} de ${questions.length}: ${q.text}</div>
+                <ul class="options-list">${optionsHtml}</ul>
+                ${explanation}
+            </div>
+        `;
+
+        document.getElementById('btn-prev').disabled = currentIdx === 0;
+        const btn = document.getElementById('btn-action');
+        btn.disabled = !selectedKey && !isChecked;
+        btn.textContent = isChecked ? (currentIdx === questions.length-1 ? "Finalizar y Calificar" : "Siguiente") : "Comprobar";
+        btn.className = isChecked ? "btn-primary" : "btn-success";
+
+        const progress = ((currentIdx + 1) / questions.length) * 100;
+        document.getElementById('progress').style.width = `${progress}%`;
+
+        updateLiveStats();
+    }
+
+    function selectOption(key) {
+        userAnswers[currentIdx] = key;
+        renderQuestion();
+    }
+
+    function handleAction() {
+        if (!checkedQuestions[currentIdx]) {
+            checkedQuestions[currentIdx] = true;
+            renderQuestion();
+        } else if (currentIdx < questions.length - 1) {
+            currentIdx++;
+            renderQuestion();
+        } else {
+            showFinalResults();
+        }
+    }
+
+    function prevQuestion() {
+        if (currentIdx > 0) { currentIdx--; renderQuestion(); }
+    }
+
+    function showFinalResults() {
+        let correct = 0;
+        questions.forEach((q, i) => { if (userAnswers[i] === q.correct) correct++; });
+        const percent = ((correct / questions.length) * 100).toFixed(2);
+
+        document.getElementById('quiz-space').innerHTML = `
+            <div style="text-align:center; padding:50px 20px;">
+                <h2>¡Cuestionario Finalizado!</h2>
+                <p style="font-size:26px; margin:25px 0;">
+                    <strong>${correct} / ${questions.length}</strong><br>
+                    <strong>${percent}%</strong> de aciertos
+                </p>
+                <button class="btn-primary" onclick="resetQuiz()" style="padding:14px 40px; font-size:18px;">Reiniciar Cuestionario</button>
+            </div>
+        `;
+        document.getElementById('btn-prev').style.display = 'none';
+        document.getElementById('btn-action').style.display = 'none';
+    }
+
+    function resetQuiz() {
+        currentIdx = 0;
+        Object.keys(userAnswers).forEach(k => delete userAnswers[k]);
+        Object.keys(checkedQuestions).forEach(k => delete checkedQuestions[k]);
+        renderQuestion();
+    }
+
+    renderQuestion();
+</script>
+</body>
+</html>

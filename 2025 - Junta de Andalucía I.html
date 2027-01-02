@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cuestionario C1 Informática - Junta de Andalucía 2025</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f7f6; color: #333; margin: 0; padding: 20px; }
+        .container { max-width: 980px; margin: 0 auto; background: #fff; padding: 30px; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+        h1 { color: #2c3e50; text-align: center; border-bottom: 2px solid #3498db; padding-bottom: 10px; }
+        
+        .stats { display: flex; justify-content: space-between; background: #f8f9fa; padding: 12px 18px; border-radius: 6px; margin-bottom: 20px; font-weight: 500; }
+        .progress-bar { background-color: #e0e0e0; border-radius: 4px; height: 12px; margin-bottom: 20px; }
+        .progress { background-color: #3498db; height: 100%; border-radius: 4px; width: 0%; transition: width 0.4s ease; }
+
+        .question-text { font-size: 18px; font-weight: 600; margin-bottom: 18px; color: #2c3e50; }
+        .options-list { list-style: none; padding: 0; }
+        .option-item {
+            background: #f8f9fa; border: 1px solid #dee2e6; padding: 13px 16px; margin-bottom: 10px; border-radius: 6px; cursor: pointer; transition: all 0.2s;
+        }
+        .option-item:hover { background: #e9ecef; }
+        .option-item.selected { background: #d1ecf1; border-color: #bee5eb; font-weight: bold; }
+        .option-item.correct { background-color: #d4edda !important; border-color: #c3e6cb !important; color: #155724; }
+        .option-item.incorrect { background-color: #f8d7da !important; border-color: #f5c6cb !important; color: #721c24; }
+
+        .explanation-box { 
+            margin-top: 18px; 
+            padding: 20px; 
+            background-color: #e8f5e9; 
+            border-left: 6px solid #4caf50; 
+            border-radius: 6px;
+            font-size: 15.5px;
+            line-height: 1.6;
+        }
+        .actions { display: flex; justify-content: space-between; margin-top: 30px; }
+        button {
+            padding: 12px 26px; border: none; border-radius: 6px; font-size: 16px; cursor: pointer;
+        }
+        .btn-primary { background-color: #3498db; color: white; }
+        .btn-success { background-color: #2ecc71; color: white; }
+        .btn-secondary { background-color: #95a5a6; color: white; }
+        button:disabled { background-color: #bdc3c7; cursor: not-allowed; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Cuestionario C1 Informática - Junta de Andalucía 2025</h1>
+    
+    <div class="stats" id="live-stats">
+        Pregunta <span id="current-q">1</span> de <span id="total-q">0</span> 
+        | Correctas: <span id="correct-count" style="color:#27ae60">0</span> 
+        | Incorrectas: <span id="incorrect-count" style="color:#e74c3c">0</span>
+    </div>
+
+    <div class="progress-bar">
+        <div class="progress" id="progress"></div>
+    </div>
+
+    <div id="quiz-space"></div>
+
+    <div class="actions">
+        <button id="btn-prev" class="btn-secondary" onclick="prevQuestion()" disabled>Anterior</button>
+        <button id="btn-action" class="btn-primary" onclick="handleAction()" disabled>Siguiente</button>
+    </div>
+</div>
+
+<script>
+    const questions = [
+    { text: "La Ley Orgánica 3/2007, para la igualdad efectiva de mujeres y hombres, considera que el acoso sexual y el acoso por razón de sexo son:", answers: { a: "Conductas reprobables pero no necesariamente discriminatorias.", b: "Formas de discriminación y en todo caso, actos contrarios al principio de igualdad.", c: "Situaciones que solo se dan en el ámbito laboral." }, correct: "b", reason: "La Ley Orgánica 3/2007 establece que tanto el acoso sexual como el acoso por razón de sexo constituyen formas de discriminación y, en todo caso, actos contrarios al principio de igualdad de trato y de oportunidades entre mujeres y hombres. Estas conductas están prohibidas y son sancionables en el ámbito laboral y en otros contextos." },
+    { text: "Según el Esquema Nacional de Seguridad, los sistemas de información se categorizan en función del impacto que tendría un incidente de seguridad sobre las dimensiones de seguridad. Estas categorías son:", answers: { a: "Baja, Media, Alta y Crítica.", b: "Básica, Normal y Avanzada.", c: "Baja, Media y Alta." }, correct: "c", reason: "El Esquema Nacional de Seguridad (ENS) clasifica los sistemas de información en tres niveles principales (Baja, Media y Alta) según el impacto que tendría un incidente de seguridad sobre la confidencialidad, integridad y disponibilidad de la información." },
+    { text: "El Reglamento General de Protección de Datos (RGPD) establece el derecho al olvido, que permite a los interesados:", answers: { a: "Exigir que sus datos personales sean eliminados por completo de internet.", b: "Solicitar la supresión de sus datos personales en determinadas circunstancias, como cuando ya no son necesarios para la finalidad con la que fueron recogidos.", c: "Cambiar su identidad digital cada cierto tiempo." }, correct: "b", reason: "El derecho al olvido, regulado en el artículo 17 del RGPD, permite a los interesados solicitar la supresión de sus datos personales cuando ya no son necesarios para la finalidad para la que fueron recogidos, cuando se retira el consentimiento o cuando el tratamiento es ilícito." },
+    { text: "La obligación de las administraciones públicas a publicar, a iniciativa propia, determinada información en los portales o páginas webs se denomina:", answers: { a: "Publicidad activa.", b: "Publicidad pasiva,", c: "Derecho de acceso." }, correct: "a", reason: "La Publicidad Activa es la obligación que tienen las Administraciones Públicas de publicar de forma proactiva y transparente determinada información de interés general en sus portales web, sin necesidad de que un ciudadano la solicite." },
+    { text: "¿Cuál de las siguientes estructuras de control permite ejecutar un bloque de código repetidamente mientras se cumple una condición?", answers: { a: "if-else", b: "switch", c: "while" }, correct: "c", reason: "La estructura `while` es una estructura de control de iteración que ejecuta repetidamente un bloque de código mientras se cumpla una condición dada. Es fundamental para bucles condicionales." },
+    { text: "¿Cuál de las siguientes afirmaciones describe mejor la arquitectura de microservicios?", answers: { a: "Es un enfoque de desarrollo de software donde las aplicaciones se construyen como una colección de servicios pequeños, independientes y desplegables.", b: "Es una arquitectura monolítica donde todos los componentes están fuertemente acoplados.", c: "Es un paradigma de programación basado en eventos asíncronos." }, correct: "a", reason: "La arquitectura de microservicios consiste en construir aplicaciones como un conjunto de servicios pequeños, independientes, que se comunican entre sí y que pueden ser desarrollados, desplegados y escalados de forma autónoma." },
+    { text: "¿Qué lenguaje de programación es ampliamente utilizado en el desarrollo web para la lógica del lado del cliente?", answers: { a: "JavaScript.", b: "SQL.", c: "Python." }, correct: "a", reason: "JavaScript es el lenguaje estándar para ejecutar lógica en el navegador (lado del cliente). SQL se usa en bases de datos y Python principalmente en backend." },
+    { text: "¿Qué es un sistema de \"control de versiones\" (como Git o SVN) en el desarrollo de software?", answers: { a: "Una herramienta para probar la seguridad de las aplicaciones.", b: "Un sistema para gestionar y rastrear los cambios en el código fuente a lo largo del tiempo, permitiendo colaborar y volver a versiones anteriores.", c: "Un programa para cifrar los datos de la base de datos." }, correct: "b", reason: "Un sistema de control de versiones permite registrar cambios en el código, trabajar en equipo, revertir cambios y mantener un historial completo del proyecto." },
+    { text: "¿Cuál de los siguientes modelos del ciclo de vida de los sistemas de información se caracteriza por una serie de fases secuenciales y bien definidas?", answers: { a: "Modelo en espiral.", b: "Modelo en cascada.", c: "Modelo iterativo." }, correct: "b", reason: "El modelo en cascada es secuencial: cada fase (análisis, diseño, implementación, pruebas, mantenimiento) debe completarse antes de pasar a la siguiente." },
+    { text: "Dentro de las metodologías ágiles, ¿qué rol en Scrum es el responsable de maximizar el valor del producto y de gestionar el Product Backlog?", answers: { a: "Scrum Master.", b: "Development Team.", c: "Product Owner." }, correct: "c", reason: "El Product Owner es responsable de maximizar el valor del producto y de gestionar el Product Backlog." },
+    { text: "DevOps es una práctica que busca integrar y automatizar procesos entre los equipos de desarrollo de software y operaciones de TI, con el objetivo principal de:", answers: { a: "Reducir la complejidad de la infraestructura de red.", b: "Acelerar la entrega de software y mejorar su calidad.", c: "Minimizar los costos de hardware." }, correct: "b", reason: "DevOps busca acortar el ciclo de vida de desarrollo y mejorar la calidad mediante automatización y colaboración entre desarrollo y operaciones." },
+    { text: "¿Cuál es una diferencia fundamental entre metodologías ágiles y tradicionales respecto a los cambios en los requisitos?", answers: { a: "Las metodologías ágiles priorizan la adaptación continua a los cambios, mientras que las tradicionales intentan minimizarlos una vez definidos.", b: "Las metodologías ágiles prohíben cualquier cambio...", c: "Ambas metodologías tratan los cambios de la misma manera..." }, correct: "a", reason: "Las metodologías ágiles aceptan y dan la bienvenida a cambios durante todo el proyecto, mientras que las tradicionales intentan congelar los requisitos al principio." },
+    { text: "¿Cuál de las siguientes afirmaciones describe con mayor precisión la función principal de un Sistema Gestor de Bases de Datos (SGBD)?", answers: { a: "Es el componente encargado de procesar y visualizar grandes volúmenes de datos...", b: "Actúa como una interfaz software que permite la definición, manipulación, control y seguridad de los datos persistentes...", c: "Su rol principal es el de una herramienta de ofimática..." }, correct: "b", reason: "Un SGBD es una interfaz que permite definir, manipular, controlar y asegurar los datos persistentes, gestionando concurrencia e integridad." },
+    { text: "En un Sistema Gestor de Bases de Datos (SGBD), ¿cuál es la función principal del \"Diccionario de Datos\" (o Catálogo del Sistema)?", answers: { a: "Almacenar los datos transaccionales...", b: "Optimizar el rendimiento...", c: "Contener metadatos sobre la estructura de la base de datos..." }, correct: "c", reason: "El Diccionario de Datos contiene metadatos como esquemas de tablas, columnas, índices, vistas, restricciones y permisos de usuarios." },
+    { text: "En el ecosistema de desarrollo Java, ¿cuál es la API estándar que proporciona una interfaz unificada para bases de datos relacionales?", answers: { a: "ODBC", b: "JDBC", c: "ADO.NET" }, correct: "b", reason: "JDBC (Java Database Connectivity) es la API estándar de Java para conectarse y manipular bases de datos relacionales." },
+    { text: "En la metodología Kanban, ¿cuál es el beneficio principal de la práctica de \"Limitar el Trabajo en Curso\" (WIP)?", answers: { a: "Reducir los cuellos de botella, mejorar el flujo continuo de trabajo...", b: "Asegurar que cada miembro del equipo tenga siempre la máxima cantidad de tareas...", c: "Establecer un número mínimo de entregables..." }, correct: "a", reason: "Limitar el WIP reduce cuellos de botella, mejora el flujo y hace visibles los problemas del proceso." },
+    { text: "El Desarrollo Orientado a Pruebas (TDD) se caracteriza por escribir las pruebas:", answers: { a: "Después del código de producción.", b: "Al mismo tiempo que el código de producción.", c: "Antes del código de producción." }, correct: "c", reason: "En TDD las pruebas se escriben antes del código (Red - Green - Refactor)." },
+    { text: "¿Qué tipo de base de datos organiza los datos en tablas, las cuales se relacionan entre sí mediante claves?", answers: { a: "Base de datos orientada a documentos.", b: "Base de datos relacional.", c: "Base de datos de grafos." }, correct: "b", reason: "Las bases de datos relacionales organizan los datos en tablas relacionadas mediante claves primarias y foráneas." },
+    { text: "En el desarrollo de software, ¿qué es un \"patrón de diseño\"?", answers: { a: "Un programa que genera automáticamente interfaces gráficas de usuario.", b: "Una solución probada y reutilizable para un problema de diseño recurrente en el software.", c: "Un método para depurar errores en el código fuente." }, correct: "b", reason: "Un patrón de diseño es una solución probada y reutilizable a problemas comunes de diseño de software." },
+    { text: "¿Qué tipo de clave en una tabla de base de datos se utiliza para identificar de forma única cada registro (fila)?", answers: { a: "Clave foránea.", b: "Clave secundaria.", c: "Clave primaria." }, correct: "c", reason: "La clave primaria identifica de forma única cada registro en una tabla." },
+    { text: "¿Cuál es la principal característica de un lenguaje compilado?", answers: { a: "Su código fuente se ejecuta línea por línea en tiempo real.", b: "Su código fuente es procesado y traducido completamente a un formato ejecutable.", c: "Su código fuente no requiere ningún tipo de traducción para ser ejecutado." }, correct: "b", reason: "Los lenguajes compilados se traducen completamente a código máquina antes de ejecutarse." },
+    { text: "¿Cuál de las siguientes características es propia de un lenguaje de programación de alto nivel?", answers: { a: "Ofrece una mayor abstracción y legibilidad para el programador.", b: "Está más cercano al hardware de la máquina.", c: "Requiere un ensamblador para su ejecución." }, correct: "a", reason: "Los lenguajes de alto nivel ofrecen mayor abstracción y son más legibles para los programadores." },
+    { text: "Cuando se hace referencia a un \"framework\" en el desarrollo de software, ¿qué rol principal desempeña?", answers: { a: "Es una herramienta que permite la traducción de código entre diferentes lenguajes.", b: "Proporciona una estructura predefinida, un conjunto de librerías y patrones de diseño...", c: "Funciona exclusivamente como un sistema de gestión de versiones..." }, correct: "b", reason: "Un framework proporciona estructura, librerías y patrones para desarrollar aplicaciones de forma más eficiente." },
+    { text: "¿Cuál es la función principal de un \"depurador\" (debugger) en un entorno de desarrollo de software?", answers: { a: "Convertir el código fuente a código máquina ejecutable.", b: "Ayudar a los programadores a encontrar y corregir errores (bugs) en el código.", c: "Gestionar la colaboración entre varios programadores en un mismo proyecto." }, correct: "b", reason: "Un depurador permite ejecutar el código paso a paso, inspeccionar variables y corregir errores." },
+    { text: "Una tendencia actual en informática que permite ejecutar aplicaciones sin necesidad de instalaciones locales es:", answers: { a: "Computación en la nube.", b: "Virtualización.", c: "Procesamiento paralelo." }, correct: "a", reason: "La computación en la nube permite ejecutar aplicaciones sin instalaciones locales." },
+    { text: "¿Qué es la teoría de la información?", answers: { a: "Estudio de la transmisión, procesamiento y almacenamiento de información.", b: "Estudio de los sistemas operativos.", c: "Estudio de los sistemas de comunicación." }, correct: "a", reason: "La teoría de la información estudia la transmisión, procesamiento y almacenamiento de información." },
+    { text: "En un equipo microinformático, ¿cuál es la función principal del chip BIOS (Basic Input/Output System)?", answers: { a: "Ejecutar el sistema operativo una vez cargado en la memoria RAM.", b: "Realizar el arranque inicial del sistema, realizando pruebas de hardware y cargando el gestor de arranque.", c: "Gestionar la comunicación entre la CPU y los dispositivos de almacenamiento durante el funcionamiento normal." }, correct: "b", reason: "El BIOS realiza el arranque inicial (POST) y carga el bootloader." },
+    { text: "Al preparar un cable de red de par trenzado... ¿Cuál es el conector de 8 pines que se utiliza universalmente para las redes Ethernet?", answers: { a: "BNC.", b: "RJ45.", c: "SC." }, correct: "b", reason: "El conector RJ45 es el estándar para cables Ethernet de par trenzado." },
+    { text: "¿Qué es una clave primaria en una base de datos?", answers: { a: "Un índice de orden.", b: "Un campo duplicado.", c: "Un identificador único." }, correct: "c", reason: "La clave primaria identifica de forma única cada registro en una tabla." },
+    { text: "En un sistema Windows, ¿cuál es la combinación de teclas más habitual para abrir rápidamente el Administrador de Tareas?", answers: { a: "Ctrl + Shift + Esc", b: "Ctrl + Alt + Supr", c: "Alt + F4" }, correct: "a", reason: "Ctrl + Shift + Esc abre directamente el Administrador de Tareas." },
+    { text: "¿Cuál es la función principal de un servidor DHCP en una red corporativa?", answers: { a: "Filtrar y bloquear el tráfico malicioso...", b: "Asignar automáticamente direcciones IP y parámetros de red a los dispositivos cliente.", c: "Traducir nombres de dominio a direcciones IP..." }, correct: "b", reason: "DHCP asigna automáticamente direcciones IP y configuración de red a los clientes." },
+    { text: "¿Cuál de los siguientes elementos es imprescindible para que un sistema de información pueda considerarse completo y funcional en una organización?", answers: { a: "Un sistema de inteligencia artificial para la toma de decisiones.", b: "Un ERP integrado con la contabilidad.", c: "Un conjunto de procesos que transformen datos en información útil." }, correct: "c", reason: "Los procesos y procedimientos son esenciales para transformar datos en información útil." },
+    { text: "En el sistema de numeración binario, ¿cuál es el equivalente decimal del número binario 1101?", answers: { a: "11.", b: "13.", c: "15." }, correct: "b", reason: "1*8 + 1*4 + 0*2 + 1*1 = 13." },
+    { text: "En la codificación binaria, ¿qué representa un bit de paridad en un sistema de detección de errores?", answers: { a: "Un bit adicional que indica si el número total de bits 1 es par o impar.", b: "Un bit que almacena la información principal del mensaje.", c: "Un bit que se utiliza para comprimir datos." }, correct: "a", reason: "El bit de paridad sirve para detectar errores en la transmisión." },
+    { text: "¿Cuál de las siguientes unidades de almacenamiento se caracteriza por no tener partes móviles y ofrecer mayor velocidad de acceso?", answers: { a: "Unidad de estado sólido (SSD).", b: "Unidad de disco duro (HDD).", c: "Unidad de DVD." }, correct: "a", reason: "Los SSD usan memoria flash y no tienen partes móviles, por lo que son más rápidos." },
+    { text: "En relación con el funcionamiento interno de la Unidad Central de Proceso (CPU), ¿cuál de las siguientes afirmaciones es correcta?", answers: { a: "El registro acumulador se utiliza exclusivamente para almacenar direcciones de memoria.", b: "La unidad de control se encarga de realizar operaciones aritmético-lógicas...", c: "La unidad aritmético-lógica (ALU) es responsable de ejecutar operaciones matemáticas y lógicas sobre los datos." }, correct: "c", reason: "La ALU realiza operaciones aritméticas y lógicas sobre los datos." },
+    { text: "El estándar IEEE 802.3 se refiere a la tecnología de red local cableada más extendida. ¿A qué tecnología nos referimos?", answers: { a: "Wi-Fi.", b: "Ethernet.", c: "Token Ring." }, correct: "b", reason: "IEEE 802.3 es el estándar para Ethernet." },
+    { text: "En un sistema microinformático, el caché de nivel 1 (L1) se caracteriza principalmente por:", answers: { a: "Ser una memoria rápida y pequeña integrada directamente en el procesador...", b: "Ser una memoria de alta capacidad y baja velocidad...", c: "Ser una memoria intermedia que conecta la CPU..." }, correct: "a", reason: "La caché L1 está integrada en el procesador y es la más rápida." },
+    { text: "¿Cuál es la función principal de un índice en una base de datos?", answers: { a: "Almacenar todos los datos de una tabla.", b: "Mejorar la velocidad de acceso y búsqueda de registros en una tabla.", c: "Eliminar registros duplicados automáticamente." }, correct: "b", reason: "Los índices aceleran las consultas de búsqueda." },
+    { text: "¿Cuál de los siguientes componentes NO forma parte de la estructura básica de un sistema operativo?", answers: { a: "El planificador de procesos.", b: "El sistema de archivos.", c: "El navegador web." }, correct: "c", reason: "El navegador web es una aplicación, no parte del núcleo del sistema operativo." },
+    { text: "¿Cuál es la función principal del \"swap\" o archivo de intercambio en un sistema operativo?", answers: { a: "Acelerar el arranque del sistema operativo...", b: "Extender la memoria RAM disponible utilizando espacio en el disco duro cuando la memoria física se agota.", c: "Realizar copias de seguridad automáticas..." }, correct: "b", reason: "El swap extiende la memoria RAM usando disco cuando la RAM física se agota." },
+    { text: "¿Qué función cumple la abstracción de hardware que proporciona el sistema operativo?", answers: { a: "Permite que el sistema operativo se comunique directamente con el hardware sin controladores.", b: "Mejora el rendimiento del hardware...", c: "Facilita que las aplicaciones puedan interactuar con el hardware sin conocer sus detalles específicos." }, correct: "c", reason: "La abstracción permite que las aplicaciones usen el hardware sin conocer sus detalles técnicos." },
+    { text: "¿Cuál de los siguientes no es un componente de un sistema de información?", answers: { a: "Red eléctrica.", b: "Hardware.", c: "Base de datos." }, correct: "a", reason: "La red eléctrica no forma parte de los componentes típicos de un sistema de información." },
+    { text: "¿Qué elemento de un sistema de información es responsable de transformar los datos en información útil para la toma de decisiones?", answers: { a: "El hardware.", b: "La memoria RAM.", c: "Los procesos o procedimientos." }, correct: "c", reason: "Los procesos y procedimientos transforman datos en información útil." },
+    { text: "Para que un paquete de datos pueda ser enviado... ¿Cómo se conoce a esta etiqueta lógica?", answers: { a: "Una dirección IP.", b: "El nombre de host del equipo.", c: "Una clave de seguridad para el WiFi." }, correct: "a", reason: "La dirección IP es el identificador lógico de un dispositivo en una red." },
+    { text: "En una red local moderna... ¿Qué dispositivo opera en la Capa 2 del modelo OSI realizando esta función?", answers: { a: "Hub.", b: "Router.", c: "Switch." }, correct: "c", reason: "El switch opera en la Capa 2 (Enlace de Datos) y aprende direcciones MAC." },
+    { text: "En una red corporativa... Este servidor intermediario se conoce como:", answers: { a: "Servidor Proxy.", b: "Un tipo de cable de red de alta velocidad.", c: "Un algoritmo de cifrado simétrico." }, correct: "a", reason: "Un proxy actúa como intermediario entre clientes e Internet." },
+    { text: "¿Qué protocolo de red es comúnmente utilizado en sistemas Windows para compartir archivos y carpetas en una red de área local?", answers: { a: "HTTP (Hypertext Transfer Protocol).", b: "SMB (Server Message Block).", c: "FTP (File Transfer Protocol)." }, correct: "b", reason: "SMB es el protocolo estándar de Windows para compartir archivos en red local." },
+    { text: "El servicio de atención a usuarios (Service Desk) es crucial... ¿Cuál es su función principal cuando un usuario reporta un fallo?", answers: { a: "Ser el único punto de contacto (SPOC), proporcionar soporte de primer nivel y escalar si es necesario.", b: "Solucionar todos los fallos de forma remota.", c: "Decidir qué nuevas tecnologías debe adquirir la administración." }, correct: "a", reason: "El Service Desk actúa como Single Point of Contact (SPOC)." },
+    { text: "La Consejería de Turismo y Andalucía Exterior necesita publicar su portal web... La arquitectura de red recomendada es:", answers: { a: "Colocarlo en la misma red local (LAN)...", b: "Conectarlo directamente a Internet sin un cortafuegos.", c: "En una Zona Desmilitarizada (DMZ)." }, correct: "c", reason: "La DMZ permite publicar servicios en Internet protegiendo la red interna." },
+    { text: "Para cumplir con el Esquema Nacional de Seguridad (ENS)... ¿Qué tecnología permite vincular a un firmante con un documento y asegurar que no ha sido modificado?", answers: { a: "El cifrado simétrico del documento.", b: "La firma electrónica.", c: "Un sistema de detección de intrusos (IDS)." }, correct: "b", reason: "La firma electrónica garantiza autoría e integridad del documento." },
+    { text: "Un usuario necesita conectar su ordenador de sobremesa a la roseta de red... ¿Qué componente hardware es indispensable?", answers: { a: "Tarjeta de Red.", b: "Tarjeta de sonido.", c: "Memoria USB." }, correct: "a", reason: "La Tarjeta de Red (NIC) es necesaria para conectarse a la red Ethernet." },
+    { text: "Una conversación telefónica permite que ambas personas hablen y escuchen al mismo tiempo... ¿cómo se denomina a esta capacidad?", answers: { a: "Half-duplex.", b: "Simplex.", c: "Full-duplex." }, correct: "c", reason: "Full-duplex permite transmisión y recepción simultánea." },
+    { text: "Una organización utiliza un CRM directamente desde su navegador web... ¿Qué modelo de servicio en la nube está utilizando?", answers: { a: "Infraestructura como Servicio (IaaS).", b: "Plataforma como Servicio (PaaS).", c: "Software como Servicio (SaaS)." }, correct: "c", reason: "SaaS es el modelo donde se usa el software a través de internet (ej. Salesforce, Microsoft 365)." },
+    { text: "¿Qué es un \"escritorio virtual\"?", answers: { a: "Un fondo de pantalla animado.", b: "Un entorno de escritorio de un sistema operativo que se ejecuta en un servidor centralizado y se transmite al cliente.", c: "Un segundo monitor conectado al ordenador." }, correct: "b", reason: "Un escritorio virtual (VDI) se ejecuta en un servidor y se transmite al usuario." },
+    { text: "En un sistema RAID, el nivel que divide los datos en bloques y los escribe en varios discos en paralelo para mejorar el rendimiento, pero sin ofrecer redundancia, se conoce como:", answers: { a: "RAID 1 (Espejo).", b: "RAID 5 (Paridad distribuida).", c: "RAID 0 (Striping o División)." }, correct: "c", reason: "RAID 0 (Striping) mejora el rendimiento pero no ofrece redundancia." },
+    { text: "En una arquitectura de almacenamiento, ¿qué es y para qué sirve una HBA (Host Bus Adapter)?", answers: { a: "Es una tarjeta que permite conectarse a una red de almacenamiento.", b: "Es una tarjeta de red estándar para conectar un servidor a una red Ethernet.", c: "Es una unidad de procesamiento gráfico (GPU)..." }, correct: "a", reason: "Una HBA conecta el servidor a una red de almacenamiento (SAN) mediante Fibre Channel o iSCSI." },
+    { text: "El Servicio de Transformación a Modelo Nube e Inventario... ¿Qué tipo de copia se realiza de martes a viernes?", answers: { a: "Copia de seguridad completa.", b: "Copia de seguridad diferencial.", c: "Copia de seguridad duplicada." }, correct: "b", reason: "La copia diferencial copia solo los cambios desde la última copia completa." },
+    { text: "Cada tarjeta de red (NIC)... ¿Cómo se llama esta dirección?", answers: { a: "Dirección IP.", b: "Dirección lógica.", c: "Dirección MAC." }, correct: "c", reason: "La Dirección MAC es el identificador físico de 48 bits de una tarjeta de red." },
+    { text: "Ramiro Cae Redondo recibe un correo electrónico que aparenta ser del banco... ¿Cómo se denomina este tipo de ataque de ingeniería social?", answers: { a: "Ransomware.", b: "Ataque de Denegación de Servicio (DoS).", c: "Phishing." }, correct: "c", reason: "El Phishing es el intento de obtener información confidencial suplantando una entidad confiable." },
+    { text: "Un técnico necesita configurar manualmente la conexión de red... dirección IP 192.168.10.5 y máscara 255.255.255.0. ¿Qué parte identifica la red y qué parte al host?", answers: { a: "192.168 identifica la red y 10.5 el host.", b: "192.168.10 identifica la red y 5 el host.", c: "192 identifica la red y 168.10.5 el host." }, correct: "b", reason: "Con máscara 255.255.255.0 (/24), los primeros tres octetos identifican la red." },
+    { text: "El personal de intervención necesita intercambiar documentos muy sensibles... cifrado donde la misma clave se usa tanto para cifrar como para descifrar. ¿Cómo se llama este tipo de criptografía?", answers: { a: "Criptografía simétrica o de clave privada.", b: "Criptografía asimétrica o de clave pública.", c: "Criptografía de curva elíptica." }, correct: "a", reason: "La criptografía simétrica usa la misma clave para cifrar y descifrar." },
+    { text: "¿Cuál es la función de una Lista de Control de Acceso (ACL) en un router o firewall?", answers: { a: "Registrar todo el tráfico que pasa por el dispositivo...", b: "Definir un conjunto de reglas para permitir o denegar tráfico en base a IPs y/o puertos.", c: "Negociar los parámetros de un túnel VPN." }, correct: "b", reason: "Las ACL definen reglas de filtrado de tráfico." },
+    { text: "Se ha decidido separar el tráfico de la red de una sede... ¿Qué tecnología permite crear redes lógicas independientes dentro de una misma red física?", answers: { a: "Subnetting.", b: "VLAN.", c: "NAT." }, correct: "b", reason: "Las VLAN crean redes lógicas independientes en un mismo switch físico." },
+    { text: "Al conectar dos edificios municipales separados por una zona con alta interferencia electromagnética... ¿Qué tipo de cable es la mejor elección?", answers: { a: "Cable UTP (Par Trenzado No Apantallado).", b: "Cable STP (Par Trenzado Apantallado).", c: "Fibra óptica." }, correct: "c", reason: "La fibra óptica es inmune a interferencias electromagnéticas." },
+    { text: "Una red que conecta los ordenadores de un único edificio, se clasifica como una:", answers: { a: "LAN (Local Area Network).", b: "WAN (Wide Area Network).", c: "MAN (Metropolitan Area Network)." }, correct: "a", reason: "LAN es una red de área local (un edificio o campus)." },
+    { text: "En el contexto de la ofimática en la nube, ¿qué es un \"tenant\" de Microsoft?", answers: { a: "Un tipo de licencia de software específica para Microsoft Office.", b: "Una instancia dedicada y aislada de servicios de Microsoft 365 para una organización.", c: "Un usuario individual con acceso a aplicaciones de Office online." }, correct: "b", reason: "Un tenant es una instancia aislada de Microsoft 365 para una organización." },
+    { text: "¿Qué es una \"cookie\" HTTP?", answers: { a: "Un pequeño archivo de script que se ejecuta en el servidor web.", b: "Una información que un sitio web almacena en el navegador del cliente y que se envía de vuelta al servidor...", c: "Un tipo de virus informático..." }, correct: "b", reason: "Las cookies son pequeños archivos de texto que el servidor almacena en el navegador del cliente." },
+    { text: "En el contexto de la administración de directorios en un entorno Microsoft, ¿qué servicio es fundamental para la gestión centralizada de usuarios, equipos y recursos?", answers: { a: "Microsoft SharePoint.", b: "Active Directory.", c: "Microsoft Exchange Server." }, correct: "b", reason: "Active Directory es el servicio de directorio centralizado de Microsoft." },
+    { text: "¿Cuál de los siguientes lenguajes se ejecuta típicamente en el lado del servidor en una aplicación web?", answers: { a: "HTML.", b: "PHP.", c: "CSS." }, correct: "b", reason: "PHP es un lenguaje de scripting del lado del servidor." },
+    { text: "¿Qué es un CMS (Content Management System) o Sistema de Gestión de Contenidos?", answers: { a: "Una aplicación informática que permite crear, administrar y modificar contenido digital (principalmente en sitios web) sin necesidad de conocimientos técnicos avanzados de programación.", b: "Un tipo de base de datos optimizada para contenido multimedia.", c: "Un protocolo para la transmisión segura de contenido en la web." }, correct: "a", reason: "Un CMS permite gestionar contenido web sin necesidad de programar." },
+    { text: "¿Cuál es el propósito de XML (eXtensible Markup Language)?", answers: { a: "Definir la estructura y presentación visual de las páginas web.", b: "Permitir la creación de lenguajes de marcado personalizados para almacenar y transportar datos de forma estructurada y legible.", c: "Ejecutar scripts interactivos en el navegador del cliente." }, correct: "b", reason: "XML es un lenguaje de marcado para almacenar y transportar datos estructurados." },
+    { text: "¿Cuál es el objetivo principal del sistema Port@firmas de la Junta de Andalucía?", answers: { a: "Facilitar a los órganos y unidades administrativas el uso de la firma electrónica de documentos procedentes de diferentes sistemas de información.", b: "Validar la autenticidad de los certificados digitales.", c: "Almacenar de forma segura los documentos firmados electrónicamente." }, correct: "a", reason: "Port@firmas facilita la firma electrónica de documentos desde diferentes sistemas." },
+    { text: "El protocolo DNS (Domain Name System) se utiliza principalmente para:", answers: { a: "Transferir archivos entre ordenadores.", b: "Enviar y recibir correos electrónicos.", c: "Traducir nombres de dominio legibles por humanos a direcciones IP numéricas." }, correct: "c", reason: "DNS traduce nombres de dominio (ej. google.com) a direcciones IP." },
+    { text: "Para garantizar el acceso simultáneo y la sincronización del buzón de correo electrónico... ¿qué protocolo es el más adecuado?", answers: { a: "SMTP.", b: "POP3.", c: "IMAP4." }, correct: "c", reason: "IMAP4 permite sincronización bidireccional entre múltiples dispositivos." },
+    { text: "¿Cuál de los siguientes tipos de mantenimiento se centra en mejorar el software existente para satisfacer las necesidades cambiantes del usuario?", answers: { a: "Mantenimiento correctivo.", b: "Mantenimiento adaptativo.", c: "Mantenimiento evolutivo." }, correct: "c", reason: "El mantenimiento evolutivo mejora el software para nuevas necesidades." },
+    { text: "¿Qué es OCS Inventory?", answers: { a: "Un software de gestión de inventario de activos de TI.", b: "Un sistema de monitorización de red.", c: "Una herramienta de administración de sistemas remotos." }, correct: "a", reason: "OCS Inventory es una herramienta open source para inventario de activos TI." },
+    { text: "¿Qué significa \"responsive web design\" (diseño web adaptable)?", answers: { a: "Que la página web responde muy rápidamente a las interacciones del usuario.", b: "Que la página web utiliza inteligencia artificial para personalizar el contenido.", c: "Que el diseño de la página web se adapta fluidamente a diferentes tamaños de pantalla y dispositivos." }, correct: "c", reason: "Responsive Design adapta el diseño a diferentes tamaños de pantalla." },
+    { text: "Una herramienta ITSM (IT Service Management) como GLPI permite principalmente:", answers: { a: "La edición avanzada de código fuente para aplicaciones.", b: "La gestión de servicios de TI, incluyendo el seguimiento de incidencias y la gestión de activos.", c: "El diseño y modelado de bases de datos relacionales." }, correct: "b", reason: "GLPI es una herramienta ITSM para gestión de incidencias y activos." },
+    { text: "¿Para qué se utiliza principalmente una herramienta de control remoto de puestos de usuario?", answers: { a: "Para monitorizar el uso de internet de los empleados.", b: "Para acceder y operar un ordenador a distancia con fines de soporte técnico o administración.", c: "Para realizar copias de seguridad automáticas del puesto de usuario." }, correct: "b", reason: "Las herramientas de control remoto permiten soporte técnico a distancia." },
+    { text: "¿Cuál de los siguientes es el lenguaje estándar para la definición, manipulación y control de datos en bases de datos relacionales?", answers: { a: "SQL.", b: "XML.", c: "JSON." }, correct: "a", reason: "SQL es el lenguaje estándar para bases de datos relacionales." },
+    { text: "¿Cuál es la función principal del núcleo o kernel de un sistema operativo?", answers: { a: "Gestionar únicamente la interfaz gráfica de usuario y las aplicaciones instaladas.", b: "Actuar como intermediario entre el hardware y el software, gestionando los recursos del sistema.", c: "Proporcionar exclusivamente servicios de red y conectividad a Internet." }, correct: "b", reason: "El kernel es el núcleo del SO que gestiona recursos hardware y software." },
+    { text: "En el contexto del desarrollo de aplicaciones, ¿cuál es la función principal de un motor de persistencia?", answers: { a: "Gestionar la interfaz de usuario.", b: "Manejar la forma en que los objetos de una aplicación son almacenados y recuperados de una base de datos.", c: "Realizar cálculos complejos." }, correct: "b", reason: "Un motor de persistencia (como Hibernate o JPA) se encarga de mapear objetos de la aplicación a registros en la base de datos." },
+    { text: "¿Cuál de las siguientes estructuras de datos se caracteriza por seguir el principio LIFO?", answers: { a: "Cola.", b: "Lista enlazada.", c: "Pila." }, correct: "c", reason: "La pila (Stack) sigue el principio LIFO: Last In, First Out." },
+    { text: "En la automatización de operaciones con scripts, ¿qué ventaja ofrece el uso de variables en un script Bash?", answers: { a: "Permiten ejecutar comandos en paralelo para mejorar el rendimiento.", b: "Facilitan la reutilización y modificación de valores sin cambiar todo el script.", c: "Aumentan la seguridad del sistema evitando accesos no autorizados." }, correct: "b", reason: "Las variables permiten almacenar valores que se pueden reutilizar y modificar fácilmente en diferentes partes del script." },
+    { text: "Se necesita conectar una impresora a la red del departamento de personal. El técnico utiliza un cable de par trenzado UTP. Si quiere asegurar una velocidad de hasta 1 Gbps, ¿qué categoría de cable debería usar como mínimo?", answers: { a: "Categoría 3.", b: "Categoría 5e.", c: "Categoría 5." }, correct: "b", reason: "La categoría 5e (Cat 5e) está certificada para Gigabit Ethernet (1000BASE-T)." },
+    { text: "Una sede quiere mejorar la cobertura Wi-Fi en un ala del edificio con señal débil. Se instala un dispositivo que recibe la señal Wi-Fi existente y la retransmite con más potencia. ¿Cómo se llama este dispositivo?", answers: { a: "Un extensor de rango o repetidor.", b: "Un punto de acceso.", c: "Un switch." }, correct: "a", reason: "Un extensor de rango (repetidor Wi-Fi) recibe la señal Wi-Fi existente y la amplifica y retransmite para ampliar la cobertura." }
+    ];
+
+    let currentIdx = 0;
+    const userAnswers = {};
+    const checkedQuestions = {};
+
+    function updateLiveStats() {
+        let correct = 0, incorrect = 0;
+        Object.keys(checkedQuestions).forEach(idx => {
+            if (userAnswers[idx] === questions[idx].correct) correct++;
+            else incorrect++;
+        });
+        document.getElementById('current-q').textContent = currentIdx + 1;
+        document.getElementById('total-q').textContent = questions.length;
+        document.getElementById('correct-count').textContent = correct;
+        document.getElementById('incorrect-count').textContent = incorrect;
+    }
+
+    function renderQuestion() {
+        const q = questions[currentIdx];
+        const isChecked = checkedQuestions[currentIdx] === true;
+        const selectedKey = userAnswers[currentIdx];
+
+        let optionsHtml = '';
+        for (const [key, value] of Object.entries(q.answers)) {
+            let state = '';
+            if (isChecked) {
+                if (key === q.correct) state = 'correct';
+                else if (selectedKey === key) state = 'incorrect';
+            } else if (selectedKey === key) state = 'selected';
+            optionsHtml += `<li class="option-item ${state}" ${isChecked ? '' : `onclick="selectOption('${key}')"`}>
+                <strong>${key.toUpperCase()})</strong> ${value}
+            </li>`;
+        }
+
+        let explanation = isChecked ? `<div class="explanation-box" style="border-left-color:${selectedKey === q.correct ? '#4caf50' : '#f44336'}">
+            <strong>${selectedKey === q.correct ? '¡Correcto!' : 'Incorrecto'} (Respuesta correcta: ${q.correct.toUpperCase()})</strong><br><br>${q.reason}
+        </div>` : '';
+
+        document.getElementById('quiz-space').innerHTML = `
+            <div class="question-card">
+                <div class="question-text">Pregunta ${currentIdx + 1} de ${questions.length}: ${q.text}</div>
+                <ul class="options-list">${optionsHtml}</ul>
+                ${explanation}
+            </div>
+        `;
+
+        document.getElementById('btn-prev').disabled = currentIdx === 0;
+        const btn = document.getElementById('btn-action');
+        btn.disabled = !selectedKey && !isChecked;
+        btn.textContent = isChecked ? (currentIdx === questions.length-1 ? "Finalizar y Calificar" : "Siguiente") : "Comprobar";
+        btn.className = isChecked ? "btn-primary" : "btn-success";
+
+        const progress = ((currentIdx + 1) / questions.length) * 100;
+        document.getElementById('progress').style.width = `${progress}%`;
+
+        updateLiveStats();
+    }
+
+    function selectOption(key) {
+        userAnswers[currentIdx] = key;
+        renderQuestion();
+    }
+
+    function handleAction() {
+        if (!checkedQuestions[currentIdx]) {
+            checkedQuestions[currentIdx] = true;
+            renderQuestion();
+        } else if (currentIdx < questions.length - 1) {
+            currentIdx++;
+            renderQuestion();
+        } else {
+            showFinalResults();
+        }
+    }
+
+    function prevQuestion() {
+        if (currentIdx > 0) { currentIdx--; renderQuestion(); }
+    }
+
+    function showFinalResults() {
+        let correct = 0;
+        questions.forEach((q, i) => { if (userAnswers[i] === q.correct) correct++; });
+        const percent = ((correct / questions.length) * 100).toFixed(2);
+
+        document.getElementById('quiz-space').innerHTML = `
+            <div style="text-align:center; padding:50px 20px;">
+                <h2>¡Cuestionario Finalizado!</h2>
+                <p style="font-size:26px; margin:25px 0;">
+                    <strong>${correct} / ${questions.length}</strong><br>
+                    <strong>${percent}%</strong> de aciertos
+                </p>
+                <button class="btn-primary" onclick="resetQuiz()" style="padding:14px 40px; font-size:18px;">Reiniciar Cuestionario</button>
+            </div>
+        `;
+        document.getElementById('btn-prev').style.display = 'none';
+        document.getElementById('btn-action').style.display = 'none';
+    }
+
+    function resetQuiz() {
+        currentIdx = 0;
+        Object.keys(userAnswers).forEach(k => delete userAnswers[k]);
+        Object.keys(checkedQuestions).forEach(k => delete checkedQuestions[k]);
+        renderQuestion();
+    }
+
+    renderQuestion();
+</script>
+</body>
+</html>

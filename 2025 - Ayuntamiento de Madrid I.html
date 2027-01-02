@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Cuestionario TAI 2025 - Acceso Libre</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .bg-correct { background-color: #d1fae5 !important; border-color: #059669 !important; }
+        .bg-incorrect { background-color: #fee2e2 !important; border-color: #dc2626 !important; }
+        .selected { border-color: #2563eb !important; border-width: 3px !important; }
+    </style>
+</head>
+<body class="bg-gray-100 p-4">
+    <div class="max-w-4xl mx-auto bg-white p-6 rounded-lg shadow-lg">
+        <div class="mb-6">
+            <div class="flex justify-between text-sm font-bold mb-2">
+                <span id="q-counter">Cargando...</span>
+                <div class="flex gap-4">
+                    <span class="text-green-600">Aciertos: <span id="hits">0</span></span>
+                    <span class="text-red-600">Fallos: <span id="misses">0</span></span>
+                </div>
+            </div>
+            <div class="w-full bg-gray-200 h-4 rounded-full overflow-hidden">
+                <div id="progress" class="bg-blue-600 h-4 transition-all" style="width: 0%"></div>
+            </div>
+        </div>
+        <div id="quiz-container">
+            <h2 id="question-text" class="text-lg font-bold mb-6 leading-tight"></h2>
+            <div id="options-container" class="space-y-3"></div>
+            <div id="feedback" class="mt-6 p-4 rounded hidden border-l-4"></div>
+            <button id="action-btn" class="mt-6 w-full bg-blue-600 text-white py-3 rounded font-bold hover:bg-blue-700 transition-colors" onclick="handleBtn()">Comprobar</button>
+        </div>
+    </div>
+    <script>
+        const questions = [
+            {
+        "text": "1. De acuerdo con la Constitución Española, la protección social, económica y jurídica de la familia:",
+        "options": [
+            "a) Constituye un derecho fundamental por lo que cualquier ciudadano podrá recabar su tutela de ante los Tribunales ordinarios...",
+            "b) Constituye uno de los principios rectores de la política social y económica, que corresponde asegurar a los poderes públicos.",
+            "c) Cualquier ciudadano podrá recabar su tutela a través del recurso de amparo ante el Tribunal Constitucional."
+        ],
+        "answer": 1,
+        "explanation": "El artículo 39.1 de la Constitución Española establece explícitamente que los poderes públicos aseguran la protección social, económica y jurídica de la familia. Esto se enmarca dentro del Capítulo III del Título I, que regula los principios rectores de la política social y económica, y no como un derecho fundamental susceptible de recurso de amparo directo."
+    },
+            {
+        "text": "2. De conformidad con lo establecido en el artículo 53 de la Constitución Española, el reconocimiento, el respeto y la protección de los principios reconocidos en el Capítulo tercero:",
+        "options": [
+            "a) Informarán la legislación positiva, la práctica judicial y la actuación de los poderes públicos.",
+            "b) No podrán ser alegados ante la Jurisdicción ordinaria, de acuerdo con lo que disponen las leyes que los desarrollan.",
+            "c) Cualquier ciudadano podrá recabar su tutela ante los Tribunales ordinarios por un procedimiento basado en los principios de preferencia y sumariedad."
+        ],
+        "answer": 0,
+        "explanation": "El artículo 53.3 de la CE determina que los principios rectores de la política social y económica (Capítulo III) informarán la legislación positiva, la práctica judicial y la actuación de los poderes públicos, aunque solo podrán ser alegados ante la jurisdicción ordinaria de acuerdo con lo que dispongan las leyes que los desarrollan."
+    },
+            {
+        "text": "3. De conformidad con lo establecido en el artículo 55 de la Constitución Española, podrá ser suspendido cuando se acuerde la declaración del estado de excepción o de sitio:",
+        "options": [
+            "a) El derecho a la producción y creación literaria, artística, científica y técnica.",
+            "b) El derecho de petición individual y colectiva, por escrito, en la forma y con los efectos que determine la ley.",
+            "c) El derecho a elegir libremente su residencia y a circular por el territorio nacional."
+        ],
+        "answer": 2,
+        "explanation": "El artículo 55.1 de la CE regula la suspensión de derechos, indicando que el derecho a elegir libremente la residencia y a circular por el territorio nacional (art. 19 CE) puede ser suspendido total o parcialmente en caso de estado de excepción o de sitio."
+    },
+            {
+        "text": "4. En el capítulo primero del Título VIII de la Constitución Española, se establece como uno de los principios generales de la Organización Territorial del Estado:",
+        "options": [
+            "a) El Estado se organiza territorialmente en municipios, en provincias y en las Comunidades Autónomas que se constituyan. Todas estas entidades gozan de autonomía para la gestión de sus respectivos intereses.",
+            "b) No podrán existir en ningún caso diferencias entre los Estatutos de las distintas Comunidades Autónomas.",
+            "c) Los derechos y obligaciones de los españoles en cualquier parte del territorio del Estado vendrán establecidos en su caso en los Estatutos de las distintas Comunidades Autónomas."
+        ],
+        "answer": 0,
+        "explanation": "El artículo 137 de la Constitución Española define la organización territorial del Estado, detallando que esta se articula en municipios, provincias y Comunidades Autónomas, reconociendo a todas ellas autonomía plena para la gestión de sus intereses respectivos."
+    },
+            {
+        "text": "5. Según establece la Constitución Española, las Cortes Generales, por motivos de interés nacional, no podrán:",
+        "options": [
+            "a) Autorizar la constitución de una comunidad autónoma cuando su ámbito territorial no supere el de una provincia.",
+            "b) Autorizar o acordar, en su caso, un Estatuto de autonomía para territorios que no estén integrados en la organización provincial.",
+            "c) Autorizar la federación de Comunidades Autónomas."
+        ],
+        "answer": 2,
+        "explanation": "El artículo 145.1 de la Constitución Española prohíbe expresamente la federación de Comunidades Autónomas, estableciendo que en ningún caso se admitirá la federación entre ellas."
+    },
+            {
+        "text": "6. Según establece el artículo 10 del Real Decreto Legislativo 5/2015 (TREBEP), son funcionarios interinos los que son nombrados como tales para el desempeño de funciones propias de funcionarios de carrera, cuando se dé alguna de las siguientes circunstancias:",
+        "options": [
+            "a) La sustitución transitoria de los titulares por un máximo de tres años.",
+            "b) La ejecución de programas de carácter temporal, que no podrán tener una duración superior a tres años.",
+            "c) El exceso o acumulación de tareas por plazo máximo de seis meses, dentro de un periodo de dieciocho meses."
+        ],
+        "answer": 2,
+        "explanation": "El artículo 10.1.c) del TREBEP permite el nombramiento de personal funcionario interino por exceso o acumulación de tareas por un plazo máximo de seis meses dentro de un periodo de dieciocho meses, siendo esta la opción correcta definida por la norma."
+    },
+            {
+        "text": "7. El artículo 96 del TREBEP dispone que por razón de las faltas cometidas podrán imponerse la siguiente sanción:",
+        "options": [
+            "a) Separación del servicio de los funcionarios.",
+            "b) Suspensión firme de funciones, o de empleo y sueldo en el caso del personal laboral, con una duración máxima de 5 años.",
+            "c) Demérito, que consistirá en la penalización a efectos de carrera, promoción o movilidad voluntaria."
+        ],
+        "answer": 2,
+        "explanation": "El artículo 96.2 del TREBEP establece específicamente que el demérito es una sanción que consiste en la penalización a efectos de carrera, promoción o movilidad voluntaria del empleado público."
+    },
+            {
+        "text": "8. Los poderes que se inscriban en los registros electrónicos generales y particulares de apoderamientos deberán corresponder a alguna de las siguientes tipologías:",
+        "options": [
+            "a) Un poder general para que el apoderado pueda actuar en nombre del poderdante en cualquier actuación administrativa y ante cualquier Administración.",
+            "b) Un poder para que el apoderado pueda actuar en nombre del poderdante en cualquier actuación administrativa ante cualquier Organismo.",
+            "c) Un poder para que el apoderado pueda actuar en nombre del poderdante para la realización de los trámites especificados en el poder."
+        ],
+        "answer": 2,
+        "explanation": "Según la normativa de procedimiento administrativo, las tipologías de poderes incluyen: poder para actuar en nombre del poderdante en cualquier actuación administrativa ante cualquier Administración, ante una concreta Administración u Organismo, o para la realización de trámites especificados en el poder. La opción C es la correcta al describir esta modalidad específica."
+    },
+            {
+        "text": "9. Señala la correcta:",
+        "options": [
+            "a) El derecho de acceso a la información pública puede ejercerse a partir de los catorce años.",
+            "b) El derecho de acceso a la información pública puede ejercerse a partir de los dieciséis años.",
+            "c) El derecho de acceso a la información pública puede ejercerse a partir de los dieciocho años."
+        ],
+        "answer": 1,
+        "explanation": "De acuerdo con la Ley 19/2013 de transparencia, acceso a la información pública y buen gobierno, el derecho de acceso a la información pública se puede ejercer a partir de los dieciséis años, salvo que la ley exija una capacidad de obrar plena."
+    },
+            {
+        "text": "10. Según la Ley 39/2015, los procedimientos administrativos podrán iniciarse:",
+        "options": [
+            "a) Sólo de oficio.",
+            "b) Sólo a solicitud del interesado.",
+            "c) De oficio o a solicitud del interesado."
+        ],
+        "answer": 2,
+        "explanation": "El artículo 54 de la Ley 39/2015 establece que los procedimientos administrativos podrán iniciarse de oficio, por iniciativa propia del órgano competente, o a solicitud de persona interesada."
+    },
+            {
+        "text": "11. ¿Qué recursos se pueden interponer en vía administrativa?",
+        "options": [
+            "a) Recurso de alzada y recurso contencioso administrativo.",
+            "b) Recurso de alzada y recurso potestativo de reposición.",
+            "c) Recurso de alzada, recurso potestativo de reposición y recurso contencioso administrativo."
+        ],
+        "answer": 1,
+        "explanation": "En vía administrativa se interponen los recursos de alzada y potestativo de reposición. El recurso contencioso-administrativo es de carácter judicial y pertenece a la vía jurisdiccional."
+    },
+            {
+        "text": "12. Según establece la Ley 31/1995 de Prevención de Riesgos Laborales en su artículo 35, en relación a los Delegados de Prevención:",
+        "options": [
+            "a) En las empresas de hasta cincuenta trabajadores el Delegado de Prevención será el Delegado de Personal.",
+            "b) En las empresas de hasta treinta trabajadores habrá un Delegado de Prevención que será elegido por y entre los Delegados de Personal.",
+            "c) En las empresas de treinta y uno a cuarenta y nueve trabajadores habrá un Delegado de Prevención que será elegido por y entre los Delegados de Personal."
+        ],
+        "answer": 2,
+        "explanation": "El artículo 35.2 de la LPRL indica que en las empresas de treinta y uno a cuarenta y nueve trabajadores habrá un Delegado de Prevención, que será elegido por y entre los Delegados de Personal."
+    },
+            {
+        "text": "13. En cuanto a permisos por motivos de conciliación de la vida personal, familiar y laboral, el artículo 49 del TREBEP establece lo siguiente:",
+        "options": [
+            "a) Permiso parental para el cuidado de hijo... tendrá una duración no superior a ocho semanas.",
+            "b) Permiso por nacimiento para la madre biológica: tendrá una duración de dieciséis semanas, de las cuales las ocho semanas inmediatas posteriores al parto serán de descanso obligatorio e ininterrumpidas.",
+            "c) Permiso por adopción... tendrá una duración de seis semanas a jornada completa de forma obligatoria e ininterrumpida."
+        ],
+        "answer": 0,
+        "explanation": "El artículo 49.h) del TREBEP regula el permiso parental, estableciendo que para el cuidado de hijo o menor acogido por tiempo superior a un año, hasta que el menor cumpla ocho años, se tendrá derecho a un permiso no superior a ocho semanas."
+    },
+            {
+        "text": "14. El artículo 2 de la Ley Orgánica 3/2007 para la igualdad efectiva de mujeres y hombres establece con relación a su ámbito de aplicación:",
+        "options": [
+            "a) Todas las personas gozarán de los derechos derivados del principio de igualdad de trato y de la prohibición de discriminación por razón de sexo.",
+            "b) Todas las mujeres gozarán de los derechos derivados del principio de igualdad de trato.",
+            "c) Las obligaciones establecidas en esta Ley serán de aplicación a toda persona que se encuentre o actúe en territorio español, cualquiera que fuese su nacionalidad, domicilio o residencia."
+        ],
+        "answer": 2,
+        "explanation": "El artículo 2 de la Ley Orgánica 3/2007 determina que las obligaciones establecidas son de aplicación a toda persona, física o jurídica, que actúe en territorio español, independientemente de su nacionalidad o residencia."
+    },
+            {
+        "text": "15. ¿En qué consiste la representación de la información en un sistema informático?",
+        "options": [
+            "a) En codificar los datos en formato binario para que puedan ser procesados por los circuitos lógicos de la computadora.",
+            "b) En mostrar los datos al usuario final a través de la pantalla del monitor.",
+            "c) En el proceso de encriptación simétrica de los datos de un disco duro."
+        ],
+        "answer": 0,
+        "explanation": "La representación consiste en transformar y codificar los datos a sistema binario (ceros y unos), que es el único lenguaje que los circuitos electrónicos e integrados de la computadora pueden procesar directamente."
+    },
+            {
+        "text": "16. ¿Cuál es la principal diferencia de la arquitectura de tipo Harvard frente a la de Von Neumann?",
+        "options": [
+            "a) Carece de unidad aritmético-lógica (ALU).",
+            "b) Separa físicamente las memorias de instrucciones y de datos, permitiendo accesos simultáneos y mejorando el rendimiento.",
+            "c) Utiliza un único bus compartido para acceder tanto a las instrucciones como a los datos."
+        ],
+        "answer": 1,
+        "explanation": "La arquitectura Harvard dispone de memorias y buses independientes para datos e instrucciones, lo que evita los cuellos de botella característicos del modelo de Von Neumann al permitir lecturas y escrituras simultáneas."
+    },
+            {
+        "text": "17. ¿Qué tipo de periférico es una memoria USB (Pendrive)?",
+        "options": [
+            "a) Periférico exclusivo de entrada.",
+            "b) Periférico mixto o de almacenamiento.",
+            "c) Periférico exclusivo de salida."
+        ],
+        "answer": 1,
+        "explanation": "La memoria USB es un periférico mixto (entrada/salida) de almacenamiento porque permite tanto introducir datos al sistema (lectura) como extraerlos de él (escritura)."
+    },
+            {
+        "text": "18. ¿Por qué motivo principal se siguen utilizando las impresoras matriciales (matriz de puntos) en determinados entornos de gestión?",
+        "options": [
+            "a) Porque el impacto mecánico de las agujas permite imprimir en papel autocopiativo o formularios multicopia.",
+            "b) Porque ofrecen una resolución fotográfica superior a las impresoras láser.",
+            "c) Por ser el sistema de impresión más silencioso del mercado actual."
+        ],
+        "answer": 0,
+        "explanation": "A diferencia de la inyección de tinta o láser, las impresoras matriciales funcionan por impacto físico, lo que las hace indispensables para imprimir facturas, albaranes o recibos que requieren copias carbón o papel autocopiativo."
+    },
+            {
+        "text": "19. En la organización de ficheros secuenciales:",
+        "options": [
+            "a) Se puede acceder directamente a cualquier registro mediante una tabla hash.",
+            "b) Los registros se ubican en sectores aleatorios del disco duro.",
+            "c) El acceso a los registros requiere recorrer el fichero de forma lineal desde el inicio hasta encontrar el dato buscado."
+        ],
+        "answer": 2,
+        "explanation": "En la organización secuencial pura, los datos se almacenan uno tras otro siguiendo el orden cronológico de inserción, obligando a leer todos los registros previos para acceder a uno específico."
+    },
+            {
+        "text": "20. ¿Qué formato de imagen se considera el estándar de facto para el archivo histórico y digitalización documental por garantizar la preservación íntegra?",
+        "options": [
+            "a) JPEG con alta compresión.",
+            "b) GIF animado.",
+            "c) TIFF sin compresión (Tagged Image File Format)."
+        ],
+        "answer": 2,
+        "explanation": "El formato TIFF sin compresión se utiliza ampliamente en archivística digital porque guarda toda la información de la imagen sin pérdida de calidad o alteración de los píxeles originales."
+    },
+            {
+        "text": "21. En una estructura de datos de tipo pila (Stack), ¿qué ocurre al intentar realizar una operación de extracción (pop) sobre una pila que ya está vacía?",
+        "options": [
+            "a) Se dispara un error de desbordamiento (Stack overflow).",
+            "b) Se produce una condición de error denominada subdesbordamiento (Underflow).",
+            "c) La pila devuelve un valor nulo de manera silenciosa sin lanzar ninguna excepción."
+        ],
+        "answer": 1,
+        "explanation": "El underflow o subdesbordamiento de pila ocurre cuando se intenta sacar un elemento de una estructura LIFO (Last In, First Out) que no contiene ningún dato."
+    },
+            {
+        "text": "22. ¿Qué ventaja técnica fundamental ofrecen las pantallas táctiles capacitivas en comparación con la tecnología resistiva?",
+        "options": [
+            "a) Ofrecen mayor durabilidad, precisión y soporte nativo para gestos multitáctiles.",
+            "b) Son significativamente más económicas de fabricar.",
+            "c) Permiten su uso eficiente con cualquier tipo de guantes gruesos convencionales o punteros de plástico."
+        ],
+        "answer": 0,
+        "explanation": "Las pantallas capacitivas detectan los cambios eléctricos provocados por el dedo humano, ofreciendo una experiencia mucho más fluida, clara y permitiendo registrar varios puntos de contacto simultáneos (multitouch)."
+    },
+            {
+        "text": "23. Según el estándar RFC 4180 que rige los ficheros CSV, ¿cómo debe formatearse un campo de texto si su contenido incluye el propio carácter delimitador (una coma)?",
+        "options": [
+            "a) El campo entero debe estar obligatoriamente delimitado por comillas dobles (\").",
+            "b) Se debe escapar la coma anteponiendo una barra invertida (\\).",
+            "c) No está permitido, el estándar RFC 4180 prohíbe las comas dentro de los valores."
+        ],
+        "answer": 0,
+        "explanation": "Para evitar que el analizador interprete la coma interna del texto como una separación de columnas, el estándar dicta que todo el campo debe encapsularse entre comillas dobles (ej: \"Madrid, España\")."
+    },
+            {
+        "text": "25. ¿Qué comando se utiliza en el intérprete de comandos nativo de Microsoft Windows (CMD) para borrar un directorio y todo su contenido de forma recursiva?",
+        "options": [
+            "a) rm -rf",
+            "b) rmdir /s",
+            "c) del /tree"
+        ],
+        "answer": 1,
+        "explanation": "En Windows, 'rmdir /s' (o 'rd /s') elimina un árbol de directorios completo. 'rm -rf' es el comando equivalente, pero para entornos Linux/Unix."
+    },
+            {
+        "text": "26. ¿Cuál es una de las características técnicas que distingue a la mayoría de las bases de datos NoSQL frente a los SGBD relacionales tradicionales?",
+        "options": [
+            "a) La relajación de las propiedades transaccionales ACID en favor de una mayor disponibilidad y escalabilidad horizontal (Teorema CAP).",
+            "b) El uso obligatorio y estricto del lenguaje estándar SQL-92.",
+            "c) La dependencia absoluta de un esquema de tablas rígidamente predefinido."
+        ],
+        "answer": 0,
+        "explanation": "Las bases de datos NoSQL suelen aplicar el modelo BASE (Básicamente Disponible, Estado Suave, Consistencia Eventual) para escalar masivamente y ofrecer alta disponibilidad, relajando las estrictas restricciones ACID relacionales."
+    },
+            {
+        "text": "27. En el estándar SQL, ¿qué subconjunto del lenguaje engloba las sentencias SELECT, INSERT, UPDATE y DELETE?",
+        "options": [
+            "a) DML (Data Manipulation Language o Lenguaje de Manipulación de Datos).",
+            "b) DDL (Data Definition Language o Lenguaje de Definición de Datos).",
+            "c) DCL (Data Control Language o Lenguaje de Control de Datos)."
+        ],
+        "answer": 0,
+        "explanation": "El DML es la parte de SQL dedicada exclusivamente a la consulta, agregación, modificación o eliminación de los registros o datos almacenados en las tablas."
+    },
+            {
+        "text": "28. ¿Cuál de los siguientes acrónimos NO corresponde a un estándar de la industria para la interoperabilidad y conexión con bases de datos?",
+        "options": [
+            "a) ODBC (Open Database Connectivity).",
+            "b) JDBC (Java Database Connectivity).",
+            "c) PDBC (Python Database Connectivity)."
+        ],
+        "answer": 2,
+        "explanation": "Mientras que ODBC (Microsoft) y JDBC (Java) son API estándar universales para conexión a bases de datos, PDBC no existe como estándar oficial reconocido (en Python se utiliza la especificación DB-API)."
+    },
+            {
+        "text": "29. Respecto a la plataforma tecnológica Java EE (Enterprise Edition), señale la afirmación que es FALSA:",
+        "options": [
+            "a) Constituye una plataforma integral para el desarrollo y ejecución de aplicaciones empresariales multicapa.",
+            "b) Sus orígenes y primer desarrollo fueron llevados a cabo en el Instituto Tecnológico de Massachusetts (MIT).",
+            "c) Tras su donación a la Fundación Eclipse, el proyecto evolucionó y fue rebautizado como Jakarta EE."
+        ],
+        "answer": 1,
+        "explanation": "Es falso que naciera en el MIT. Java y la especificación Java EE (inicialmente J2EE) fueron desarrolladas y promovidas originalmente por Sun Microsystems antes de su adquisición por Oracle."
+    },
+            {
+        "text": "30. ¿Qué lenguaje de programación moderno, multiparadigma y compilado fue diseñado por Apple para desplazar progresivamente a Objective-C en el desarrollo de sus ecosistemas (iOS, macOS)?",
+        "options": [
+            "a) Kotlin.",
+            "b) Rust.",
+            "c) Swift."
+        ],
+        "answer": 2,
+        "explanation": "Swift fue presentado por Apple en 2014 como un lenguaje seguro, rápido y expresivo, convirtiéndose rápidamente en el estándar principal para el desarrollo nativo en sus plataformas."
+    },
+            {
+        "text": "31. ¿Cuál fue la última gran versión de la plataforma publicada bajo la denominación comercial \"Java EE\" antes de ser cedida a la Fundación Eclipse?",
+        "options": [
+            "a) Java EE 6.",
+            "b) Java EE 7.",
+            "c) Java EE 8."
+        ],
+        "answer": 2,
+        "explanation": "Java EE 8 fue la versión final liberada por Oracle en 2017 bajo este nombre antes de transferir las tecnologías a la Fundación Eclipse, donde pasó a llamarse Jakarta EE a partir de la versión 9."
+    },
+            {
+        "text": "32. En el diseño de software, ¿por qué se caracteriza primordialmente la arquitectura de Microservicios?",
+        "options": [
+            "a) Por agrupar toda la lógica y la interfaz de usuario en un único bloque monolítico altamente acoplado.",
+            "b) Por estructurar la aplicación como una colección de servicios pequeños, autónomos, débilmente acoplados y orientados a dominios de negocio específicos.",
+            "c) Por la obligación de que todos los componentes compartan exactamente la misma base de datos relacional centralizada."
+        ],
+        "answer": 1,
+        "explanation": "Los microservicios descomponen las aplicaciones grandes en componentes independientes que se comunican a través de APIs (generalmente HTTP/REST), lo que permite que cada uno se desarrolle, despliegue y escale de forma autónoma."
+    },
+            {
+        "text": "33. Dentro de los estándares y protocolos relacionados con los Servicios Web, ¿qué función cumple UDDI?",
+        "options": [
+            "a) Cifrar los paquetes de datos durante la transmisión a través de Internet.",
+            "b) Actuar como un registro o directorio universal basado en XML para que las empresas puedan publicar y descubrir servicios web.",
+            "c) Definir estrictamente el formato visual de los datos devueltos por el servidor web."
+        ],
+        "answer": 1,
+        "explanation": "UDDI (Universal Description, Discovery, and Integration) se diseñó como las \"páginas amarillas\" de los servicios web, permitiendo la publicación y localización dinámica de las interfaces de servicio."
+    },
+            {
+        "text": "34. ¿Qué es SOAP en la arquitectura clásica de Servicios Web?",
+        "options": [
+            "a) Un protocolo de transporte físico que sustituye a TCP/IP.",
+            "b) Un protocolo estándar basado en XML que define la estructura para el intercambio de mensajes estructurados entre sistemas informáticos.",
+            "c) Un lenguaje de programación diseñado exclusivamente para ejecutar consultas sobre bases de datos distribuidas."
+        ],
+        "answer": 1,
+        "explanation": "SOAP (Simple Object Access Protocol) es el protocolo de mensajería fundamental en los servicios web tradicionales, utilizando XML para estructurar los datos (con su Envelope, Header y Body)."
+    },
+            {
+        "text": "35. En las especificaciones de Web Storage de HTML5, ¿qué diferencia clave existe entre sessionStorage y localStorage?",
+        "options": [
+            "a) sessionStorage almacena datos cifrados, mientras que localStorage almacena datos en texto plano.",
+            "b) sessionStorage tiene un límite de 50MB, frente a los 5MB de localStorage.",
+            "c) Los datos en sessionStorage se borran automáticamente al cerrar la pestaña o el navegador, mientras que localStorage persiste sin fecha de expiración."
+        ],
+        "answer": 2,
+        "explanation": "La API de Web Storage define sessionStorage para datos efímeros asociados a una sesión de navegación específica, y localStorage para datos que deben sobrevivir a reinicios del navegador hasta que se borren explícitamente."
+    },
+            {
+        "text": "36. En el modelo de seguridad informática, ¿a qué hace referencia la propiedad de \"integridad\"?",
+        "options": [
+            "a) A que la información sea accesible solo para las personas autorizadas.",
+            "b) A que la información sea precisa, completa y no haya sido alterada de forma no autorizada durante su almacenamiento o transmisión.",
+            "c) A que el sistema sea capaz de recuperarse tras un desastre natural."
+        ],
+        "answer": 1,
+        "explanation": "La integridad garantiza que los datos no han sufrido modificaciones accidentales o malintencionadas, manteniendo su estado original y correcto."
+    },
+            {
+        "text": "37. ¿Qué es un ataque de tipo \"Man-in-the-Middle\" (MitM)?",
+        "options": [
+            "a) Un ataque donde el atacante intercepta y potencialmente altera la comunicación entre dos partes que creen estar hablando directamente entre sí.",
+            "b) Un ataque para saturar un servidor enviando millones de peticiones falsas.",
+            "c) Una técnica de ingeniería social para adivinar contraseñas mediante fuerza bruta."
+        ],
+        "answer": 0,
+        "explanation": "En el ataque MitM, el atacante se sitúa en medio del canal de comunicación para espiar o manipular el tráfico de forma transparente para las víctimas."
+    },
+            {
+        "text": "38. ¿Cuál es el objetivo principal del protocolo HTTPS respecto a HTTP?",
+        "options": [
+            "a) Aumentar la velocidad de carga de las imágenes.",
+            "b) Proporcionar cifrado y autenticación mediante TLS/SSL, garantizando la privacidad e integridad de los datos transferidos.",
+            "c) Permitir la visualización de vídeos en alta definición directamente en el navegador."
+        ],
+        "answer": 1,
+        "explanation": "HTTPS (HyperText Transfer Protocol Secure) añade una capa de seguridad (SSL/TLS) para cifrar los datos que viajan entre el cliente y el servidor."
+    },
+            {
+        "text": "39. ¿Qué define el Esquema Nacional de Seguridad (ENS) en España?",
+        "options": [
+            "a) Las normas técnicas para la fabricación de ordenadores en el país.",
+            "b) Un conjunto de principios básicos y requisitos mínimos para una protección adecuada de la información en el sector público.",
+            "c) Los derechos salariales de los profesionales de la informática en la Administración."
+        ],
+        "answer": 1,
+        "explanation": "El ENS establece el marco normativo para asegurar el acceso, confidencialidad, integridad, trazabilidad, autenticidad y disponibilidad de la información en las Administraciones Públicas."
+    },
+            {
+        "text": "40. ¿Cuál es la función del Centro Criptológico Nacional (CCN) en España?",
+        "options": [
+            "a) Gestionar la venta de hardware a empresas privadas.",
+            "b) Analizar el tráfico de ciudadanos en redes sociales.",
+            "c) Velar por la seguridad de las tecnologías de la información en las Administraciones Públicas y organismos de interés para la seguridad nacional."
+        ],
+        "answer": 2,
+        "explanation": "El CCN es el organismo responsable de garantizar la seguridad de los sistemas de información y comunicaciones que manejan información clasificada o sensible para el Estado."
+    },
+            {
+        "text": "41. ¿Qué es una \"botnet\"?",
+        "options": [
+            "a) Una red de computadoras infectadas y controladas remotamente por un atacante para realizar actividades maliciosas.",
+            "b) Un software legal para gestionar inventarios de una empresa.",
+            "c) Un sistema de refrigeración líquida para centros de datos."
+        ],
+        "answer": 0,
+        "explanation": "Una botnet es un conjunto de bots (robots software) que ejecutan comandos coordinados por un atacante, a menudo usados para ataques DDoS, spam o robo de datos."
+    },
+            {
+        "text": "42. ¿Qué herramienta se utiliza comúnmente para el escaneo de puertos y detección de vulnerabilidades en una red?",
+        "options": [
+            "a) Microsoft Paint.",
+            "b) Nmap.",
+            "c) VLC Media Player."
+        ],
+        "answer": 1,
+        "explanation": "Nmap (Network Mapper) es la herramienta estándar de código abierto utilizada por administradores y auditores para descubrir hosts y servicios en una red informática."
+    },
+            {
+        "text": "43. En el contexto del Reglamento General de Protección de Datos (RGPD), ¿quién es el \"encargado del tratamiento\"?",
+        "options": [
+            "a) La persona física cuyos datos están siendo tratados.",
+            "b) La persona física o jurídica que trata datos personales por cuenta del responsable del tratamiento.",
+            "c) El organismo público encargado de sancionar delitos económicos."
+        ],
+        "answer": 1,
+        "explanation": "El RGPD diferencia entre el responsable (quien decide los fines) y el encargado (quien realiza el tratamiento por orden del responsable)."
+    },
+            {
+        "text": "44. ¿Qué significa que una contraseña sea \"salteada\" (salted) en el proceso de almacenamiento?",
+        "options": [
+            "a) Que se ha encriptado con una clave muy larga y compleja.",
+            "b) Que se ha añadido una cadena de caracteres aleatoria a la contraseña antes de aplicar la función hash, para prevenir ataques por tabla arcoíris (rainbow tables).",
+            "c) Que la contraseña ha sido enviada a través de una red inalámbrica pública."
+        ],
+        "answer": 1,
+        "explanation": "El 'salt' (sal) es un dato aleatorio único por cada usuario que complica enormemente la recuperación de contraseñas mediante tablas precalculadas de hashes."
+    },
+            {
+        "text": "45. ¿Cuál es el propósito de un sistema de detección de intrusos (IDS)?",
+        "options": [
+            "a) Bloquear automáticamente todo el tráfico entrante de Internet.",
+            "b) Supervisar la actividad de una red o sistema para identificar patrones sospechosos que puedan indicar una intrusión o violación de política.",
+            "c) Aumentar la velocidad de descarga de los archivos."
+        ],
+        "answer": 1,
+        "explanation": "Un IDS analiza el tráfico en busca de comportamientos anómalos o firmas conocidas de ataques, alertando al administrador sin necesariamente bloquear el tráfico (a diferencia del IPS)."
+    },
+            {
+        "text": "46. ¿Qué es el \"phishing\"?",
+        "options": [
+            "a) Un método de autenticación biométrica de alta seguridad.",
+            "b) Una técnica de engaño para obtener información sensible (contraseñas, tarjetas) suplantando a una entidad legítima mediante correo o mensajes falsos.",
+            "c) Un tipo de lenguaje de programación para aplicaciones móviles."
+        ],
+        "answer": 1,
+        "explanation": "El phishing es una forma de ingeniería social donde el atacante se disfraza de una fuente confiable para engañar al usuario y obtener sus credenciales."
+    },
+            {
+        "text": "47. ¿Qué es una VPN (Virtual Private Network)?",
+        "options": [
+            "a) Una red física de cables de fibra óptica exclusiva para una empresa.",
+            "b) Una red que extiende una red local sobre una red pública o no controlada, permitiendo comunicaciones seguras mediante túneles cifrados.",
+            "c) Un software antivirus para dispositivos móviles."
+        ],
+        "answer": 1,
+        "explanation": "Las VPN utilizan túneles cifrados sobre internet para conectar dispositivos remotos a una red privada, garantizando la confidencialidad y la integridad de los datos."
+    },
+            {
+        "text": "48. ¿En qué consiste la técnica de \"cifrado simétrico\"?",
+        "options": [
+            "a) En usar una clave diferente para cifrar y otra para descifrar.",
+            "b) En usar la misma clave secreta tanto para el proceso de cifrado como para el de descifrado.",
+            "c) En no usar ninguna clave para agilizar la transmisión."
+        ],
+        "answer": 1,
+        "explanation": "El cifrado simétrico requiere que emisor y receptor compartan exactamente la misma clave, siendo un proceso muy eficiente computacionalmente."
+    },
+            {
+        "text": "49. ¿Cuál es una ventaja principal del cifrado asimétrico (clave pública/privada)?",
+        "options": [
+            "a) No necesita la distribución previa de una clave secreta compartida para establecer una comunicación segura.",
+            "b) Es significativamente más rápido que el cifrado simétrico para grandes volúmenes de datos.",
+            "c) Permite cifrar los datos sin necesidad de usar ninguna clave matemática."
+        ],
+        "answer": 0,
+        "explanation": "El cifrado asimétrico resuelve el problema de intercambio de claves, permitiendo que cualquiera cifre con la clave pública, pero solo el dueño de la clave privada pueda descifrar."
+    },
+            {
+        "text": "50. ¿Qué significa el concepto de \"Alta Disponibilidad\" en sistemas informáticos?",
+        "options": [
+            "a) Que el sistema solo puede ser accedido desde computadoras de muy alto rendimiento.",
+            "b) Que el sistema está diseñado para operar con un tiempo de inactividad mínimo, garantizando la continuidad del servicio.",
+            "c) Que el sistema tiene una interfaz de usuario muy sofisticada."
+        ],
+        "answer": 1,
+        "explanation": "La alta disponibilidad (High Availability) se basa en redundancia y tolerancia a fallos para asegurar que el servicio esté disponible casi el 100% del tiempo."
+    },
+            {
+        "text": "51. ¿Qué es la virtualización de servidores?",
+        "options": [
+            "a) La sustitución de servidores físicos por servidores de cartón.",
+            "b) La técnica que permite ejecutar múltiples sistemas operativos aislados sobre un único hardware físico mediante un hipervisor.",
+            "c) El proceso de borrar todos los discos duros de una empresa."
+        ],
+        "answer": 1,
+        "explanation": "El hipervisor (como VMware, KVM o Hyper-V) abstrae el hardware, permitiendo ejecutar diversas máquinas virtuales independientes sobre la misma máquina física."
+    },
+            {
+        "text": "52. ¿Para qué se utiliza el comando \"ping\" en redes?",
+        "options": [
+            "a) Para medir la velocidad máxima de descarga de internet.",
+            "b) Para comprobar la conectividad y latencia entre dos puntos mediante paquetes ICMP Echo Request.",
+            "c) Para configurar las direcciones IP de los routers."
+        ],
+        "answer": 1,
+        "explanation": "Ping utiliza el protocolo ICMP para verificar si un host remoto está alcanzable y cuánto tiempo tardan en viajar los paquetes hasta él."
+    },
+            {
+        "text": "53. ¿Qué es una dirección MAC?",
+        "options": [
+            "a) Una dirección IP pública asignada por el proveedor de internet.",
+            "b) Un identificador único de 48 bits asignado permanentemente a la interfaz de red de un dispositivo físico.",
+            "c) El nombre de un fabricante de memorias RAM."
+        ],
+        "answer": 1,
+        "explanation": "La MAC (Media Access Control) funciona en la capa 2 del modelo OSI y es grabada en fábrica por el fabricante de la tarjeta de red."
+    },
+            {
+        "text": "54. ¿Cuál es la principal función de un servidor DNS?",
+        "options": [
+            "a) Almacenar páginas web completas.",
+            "b) Traducir nombres de dominio legibles por humanos (ej. www.ejemplo.es) a direcciones IP numéricas.",
+            "c) Gestionar la seguridad de las contraseñas de los usuarios."
+        ],
+        "answer": 1,
+        "explanation": "El DNS actúa como un directorio telefónico de Internet, permitiendo que los usuarios utilicen nombres fáciles de recordar en lugar de direcciones IP complejas."
+    },
+            {
+        "text": "55. ¿Qué significa que una red sea \"Wi-Fi 6\" (estándar 802.11ax)?",
+        "options": [
+            "a) Que es una red que solo funciona con cables.",
+            "b) Que es un estándar inalámbrico diseñado para mejorar la eficiencia, velocidad y capacidad en entornos de alta densidad de dispositivos.",
+            "c) Que es una red que no requiere de una contraseña."
+        ],
+        "answer": 1,
+        "explanation": "Wi-Fi 6 introduce tecnologías como OFDMA y MU-MIMO para gestionar mejor múltiples conexiones simultáneas y mejorar el rendimiento global."
+    },
+            {
+        "text": "56. ¿Qué hace el protocolo DHCP?",
+        "options": [
+            "a) Cifra los correos electrónicos.",
+            "b) Asigna automáticamente configuraciones de red (direcciones IP, máscaras, gateways) a los clientes que se conectan.",
+            "c) Detecta virus en la red."
+        ],
+        "answer": 1,
+        "explanation": "Dynamic Host Configuration Protocol (DHCP) facilita la gestión de redes al evitar la configuración manual de las direcciones IP en cada dispositivo."
+    },
+            {
+        "text": "57. ¿Qué diferencia principal existe entre un Switch y un Hub?",
+        "options": [
+            "a) Ninguna, son exactamente el mismo dispositivo.",
+            "b) El Switch envía los datos solo al destinatario correcto mediante el aprendizaje de direcciones MAC, mientras que el Hub retransmite todo a todos.",
+            "c) El Hub es mucho más seguro contra ataques informáticos."
+        ],
+        "answer": 1,
+        "explanation": "El switch inteligente optimiza el tráfico al enviar frames solo al puerto correcto, reduciendo colisiones, mientras que el hub es un dispositivo tonto (broadcast total)."
+    },
+            {
+        "text": "58. ¿Qué es un \"Proxy\"?",
+        "options": [
+            "a) Un servidor que actúa como intermediario para las peticiones de los clientes que buscan recursos en otros servidores.",
+            "b) Un antivirus gratuito para el hogar.",
+            "c) Una impresora de alta velocidad."
+        ],
+        "answer": 0,
+        "explanation": "Los proxies pueden ocultar la IP del cliente, cachear contenidos web o filtrar el acceso a ciertos sitios, actuando como un puente entre cliente y servidor."
+    },
+            {
+        "text": "59. ¿Cuál es el rango de puertos TCP/UDP reservados para servicios comunes (conocidos)?",
+        "options": [
+            "a) 0 a 1023.",
+            "b) 5000 a 10000.",
+            "c) 49152 a 65535."
+        ],
+        "answer": 0,
+        "explanation": "Los puertos del 0 al 1023 están asignados por la IANA a servicios estándar muy comunes como HTTP (80), HTTPS (443), FTP (21) o SSH (22)."
+    },
+            {
+        "text": "60. En el modelo OSI, ¿a qué capa pertenece el protocolo IP?",
+        "options": [
+            "a) Capa de Aplicación.",
+            "b) Capa de Red (Capa 3).",
+            "c) Capa Física (Capa 1)."
+        ],
+        "answer": 1,
+        "explanation": "El protocolo de Internet (IP) es el principal responsable del direccionamiento lógico y el enrutamiento de paquetes en la Capa 3 o Capa de Red del modelo OSI."
+    },
+            {
+        "text": "61. ¿Qué función cumple el protocolo SMTP en una infraestructura de red?",
+        "options": [
+            "a) Transferencia de archivos pesados.",
+            "b) Envío y transmisión de correo electrónico entre servidores.",
+            "c) Resolución de nombres de dominio."
+        ],
+        "answer": 1,
+        "explanation": "SMTP (Simple Mail Transfer Protocol) es el estándar técnico utilizado universalmente para la transmisión de mensajes de correo electrónico entre servidores."
+    },
+            {
+        "text": "62. ¿Qué es un certificado digital?",
+        "options": [
+            "a) Un documento digital que vincula una clave pública con una entidad, permitiendo verificar su identidad en internet.",
+            "b) Un permiso para usar software pirateado.",
+            "c) Un comprobante de pago de impuestos en papel."
+        ],
+        "answer": 0,
+        "explanation": "Los certificados digitales (basados en el estándar X.509) son el pilar de la identidad electrónica, permitiendo autenticar sitios web, usuarios o documentos."
+    },
+            {
+        "text": "63. ¿Qué es un \"Firewall\" o cortafuegos?",
+        "options": [
+            "a) Un sistema de refrigeración para evitar que el PC se queme.",
+            "b) Un dispositivo o software diseñado para bloquear el acceso no autorizado a una red privada mientras permite comunicaciones autorizadas.",
+            "c) Una herramienta para limpiar archivos temporales."
+        ],
+        "answer": 1,
+        "explanation": "El firewall actúa como la primera línea de defensa, filtrando el tráfico entrante y saliente según reglas de seguridad preestablecidas."
+    },
+            {
+        "text": "64. ¿Qué significa que una base de datos sea \"relacional\"?",
+        "options": [
+            "a) Que los datos están organizados en tablas interconectadas mediante claves primarias y foráneas.",
+            "b) Que los datos se almacenan en archivos de texto simples.",
+            "c) Que no utiliza lenguaje SQL."
+        ],
+        "answer": 0,
+        "explanation": "El modelo relacional (basado en el álgebra relacional) estructura la información en tablas (entidades) vinculadas mediante relaciones lógicas, garantizando la integridad referencial."
+    },
+            {
+        "text": "65. ¿Qué es la latencia en una red?",
+        "options": [
+            "a) La cantidad de datos descargados por segundo.",
+            "b) El tiempo que tarda un paquete de datos en viajar desde el origen hasta su destino.",
+            "c) El número de cables conectados al router."
+        ],
+        "answer": 1,
+        "explanation": "La latencia (o ping) mide el retardo temporal en la comunicación; cuanto menor sea, más rápida y fluida se siente la conexión."
+    },
+            {
+        "text": "66. ¿Cuál es la principal ventaja de usar contenedores (como Docker) frente a las máquinas virtuales?",
+        "options": [
+            "a) Son más ligeros, inician mucho más rápido y comparten el kernel del sistema operativo anfitrión.",
+            "b) No necesitan internet para funcionar.",
+            "c) Son obligatoriamente más seguros que cualquier máquina virtual."
+        ],
+        "answer": 0,
+        "explanation": "Al no requerir un sistema operativo invitado completo por cada instancia, los contenedores son extremadamente eficientes en el uso de recursos."
+    },
+            {
+        "text": "67. ¿Qué es un repositorio en el desarrollo de software (ej. Git)?",
+        "options": [
+            "a) Un lugar donde se almacenan las copias de seguridad de las fotos personales.",
+            "b) Un sistema de almacenamiento para el control de versiones, donde se guarda el historial completo de cambios en el código fuente.",
+            "c) Una base de datos de clientes de una empresa."
+        ],
+        "answer": 1,
+        "explanation": "Git permite registrar cada cambio realizado en el código, facilitando el trabajo colaborativo, la gestión de ramas (branches) y la vuelta a versiones anteriores."
+    },
+            {
+        "text": "68. ¿Qué significa el concepto de \"Cloud Computing\"?",
+        "options": [
+            "a) El almacenamiento de datos en discos duros físicos dentro de nuestra oficina.",
+            "b) La prestación de servicios de computación (servidores, almacenamiento, software) a través de internet con pago por uso.",
+            "c) Una forma de procesar datos usando energía solar."
+        ],
+        "answer": 1,
+        "explanation": "La computación en la nube traslada el procesamiento y almacenamiento a centros de datos remotos, permitiendo elasticidad y acceso bajo demanda."
+    },
+            {
+        "text": "69. En SQL, ¿qué cláusula se utiliza para filtrar los resultados de una consulta después de un agrupamiento (GROUP BY)?",
+        "options": [
+            "a) WHERE.",
+            "b) HAVING.",
+            "c) ORDER BY."
+        ],
+        "answer": 1,
+        "explanation": "Mientras que WHERE filtra filas antes de agrupar, HAVING se utiliza para aplicar condiciones sobre los resultados de las funciones de agregado en los grupos creados."
+    },
+            {
+        "text": "70. ¿Qué es un algoritmo de búsqueda binaria?",
+        "options": [
+            "a) Un método muy ineficiente que siempre recorre todos los elementos.",
+            "b) Un algoritmo eficiente que encuentra un elemento en una lista ordenada dividiendo repetidamente el espacio de búsqueda a la mitad.",
+            "c) Un programa para borrar carpetas duplicadas."
+        ],
+        "answer": 1,
+        "explanation": "La búsqueda binaria tiene una complejidad logarítmica, lo que la hace extremadamente rápida para conjuntos de datos grandes ordenados."
+    },
+            {
+        "text": "71. ¿Cuál es el propósito del protocolo SNMP?",
+        "options": [
+            "a) Gestionar y monitorizar dispositivos en una red (routers, switches, servidores).",
+            "b) Cifrar las páginas web.",
+            "c) Enviar correos electrónicos masivos."
+        ],
+        "answer": 0,
+        "explanation": "Simple Network Management Protocol (SNMP) permite a los administradores recoger datos de estado y gestionar equipos de red de forma remota."
+    },
+            {
+        "text": "72. ¿Qué es un \"Backdoor\" (puerta trasera)?",
+        "options": [
+            "a) Una función útil para entrar rápido al sistema.",
+            "b) Un método de acceso al sistema que elude los mecanismos de autenticación habituales, a menudo creado malintencionadamente.",
+            "c) Un tipo de monitor de alta resolución."
+        ],
+        "answer": 1,
+        "explanation": "Las puertas traseras son vulnerabilidades creadas para permitir accesos no autorizados, saltándose los controles de seguridad normales."
+    },
+            {
+        "text": "73. En la arquitectura web, ¿qué es un \"Load Balancer\" (balanceador de carga)?",
+        "options": [
+            "a) Un software para medir el peso de los archivos.",
+            "b) Un dispositivo o servicio que distribuye el tráfico entrante entre varios servidores para evitar la sobrecarga de uno solo.",
+            "c) Un compresor de imágenes de alta calidad."
+        ],
+        "answer": 1,
+        "explanation": "El balanceador de carga es crítico en aplicaciones de alta disponibilidad para distribuir la demanda y asegurar que ningún servidor se bloquee."
+    },
+            {
+        "text": "74. ¿Qué es el \"Zero Day\" (Día Cero) en ciberseguridad?",
+        "options": [
+            "a) El día en que se instala un antivirus nuevo.",
+            "b) Una vulnerabilidad en el software que es desconocida por el fabricante y para la cual no existe parche o solución todavía.",
+            "c) El primer día de trabajo de un informático."
+        ],
+        "answer": 1,
+        "explanation": "Los exploits de día cero son muy peligrosos porque los atacantes pueden usarlos antes de que nadie sepa que la falla existe para arreglarla."
+    },
+            {
+        "text": "75. ¿Qué función tiene un archivo \"hosts\" local en un sistema operativo?",
+        "options": [
+            "a) Servir como directorio local para mapear nombres de host a direcciones IP, antes de consultar al servidor DNS.",
+            "b) Almacenar todas las contraseñas de los usuarios en texto plano.",
+            "c) Bloquear todas las conexiones a Internet."
+        ],
+        "answer": 0,
+        "explanation": "El archivo hosts permite redirigir nombres de dominio a direcciones IP específicas de forma estática y local, sin necesidad de realizar consultas externas."
+    },
+            {
+        "text": "76. ¿Qué significa \"SaaS\" (Software as a Service)?",
+        "options": [
+            "a) Que el software se instala obligatoriamente en un CD-ROM.",
+            "b) Que el software se entrega y se accede a través de Internet (vía navegador) sin necesidad de instalación local compleja.",
+            "c) Que el software es gratuito para siempre."
+        ],
+        "answer": 1,
+        "explanation": "El modelo SaaS permite usar aplicaciones (como Gmail, Salesforce o Slack) directamente desde la web, sin gestionar la infraestructura o actualizaciones locales."
+    },
+            {
+        "text": "77. ¿Qué es la integridad referencial en una base de datos?",
+        "options": [
+            "a) Una regla que garantiza que las relaciones entre tablas sean consistentes, evitando registros huérfanos.",
+            "b) Un proceso para eliminar todas las tablas de una base de datos.",
+            "c) Un método para cifrar los nombres de las columnas."
+        ],
+        "answer": 0,
+        "explanation": "La integridad referencial asegura que, si una fila en una tabla hace referencia a otra en una tabla distinta, esa fila de destino realmente exista."
+    },
+            {
+        "text": "78. ¿Qué es una \"API\"?",
+        "options": [
+            "a) Una herramienta para reparar hardware físico.",
+            "b) Un conjunto de definiciones y protocolos que permiten a dos aplicaciones comunicarse entre sí.",
+            "c) Un tipo de sistema operativo para servidores."
+        ],
+        "answer": 1,
+        "explanation": "Application Programming Interface (API) permite que diferentes piezas de software se conecten e intercambien información de forma estandarizada."
+    }
+                ];
+
+        let idx = 0, hits = 0, misses = 0, selected = null, answered = false;
+
+        function render() {
+            const q = questions[idx];
+            document.getElementById('q-counter').innerText = `Pregunta ${idx + 1} de ${questions.length}`;
+            document.getElementById('progress').style.width = `${((idx)/questions.length)*100}%`;
+            document.getElementById('question-text').innerText = q.text;
+            
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+            q.options.forEach((opt, i) => {
+                const div = document.createElement('div');
+                div.id = 'opt-' + i;
+                div.className = 'w-full p-4 border-2 border-gray-200 rounded cursor-pointer hover:bg-gray-50 transition-all text-left break-words';
+                div.innerText = opt;
+                div.onclick = () => { 
+                    if(!answered) { 
+                        selected = i; 
+                        document.querySelectorAll('#options-container div').forEach(el => el.classList.remove('selected')); 
+                        div.classList.add('selected'); 
+                    }
+                };
+                container.appendChild(div);
+            });
+            document.getElementById('feedback').classList.add('hidden');
+            document.getElementById('action-btn').innerText = 'Comprobar';
+            answered = false; selected = null;
+        }
+
+        function handleBtn() {
+            if (!answered) {
+                if (selected === null) { alert('Selecciona una opción'); return; }
+                answered = true;
+                const q = questions[idx];
+                document.getElementById('opt-' + q.answer).classList.add('bg-correct');
+                if (selected !== q.answer) { document.getElementById('opt-' + selected).classList.add('bg-incorrect'); }
+                const feedback = document.getElementById('feedback');
+                feedback.classList.remove('hidden');
+                feedback.className = (selected === q.answer) ? 'mt-6 p-4 rounded bg-correct border-l-4 border-green-600' : 'mt-6 p-4 rounded bg-incorrect border-l-4 border-red-600';
+                feedback.innerHTML = `<strong>${selected === q.answer ? '¡Correcto!' : 'Incorrecto.'}</strong><br>${q.explanation}`;
+                if (selected === q.answer) hits++; else misses++;
+                document.getElementById('hits').innerText = hits; document.getElementById('misses').innerText = misses;
+                document.getElementById('action-btn').innerText = idx === questions.length - 1 ? 'Finalizar' : 'Siguiente';
+            } else {
+                if (idx < questions.length - 1) {
+                    idx++;
+                    render();
+                } else {
+                    const porcentaje = ((hits / questions.length) * 100).toFixed(2);
+                    document.getElementById('quiz-container').innerHTML = `
+                        <div class="text-center py-10">
+                            <h2 class="text-3xl font-bold mb-4">Test Finalizado</h2>
+                            <p class="text-lg">Has obtenido <strong>${hits}</strong> aciertos de ${questions.length} preguntas.</p>
+                            <p class="text-2xl font-bold text-blue-600 my-4">Puntuación: ${porcentaje}%</p>
+                            <button onclick="location.reload()" class="mt-6 w-full bg-green-600 text-white py-3 rounded font-bold hover:bg-green-700 transition-colors">
+                                Reiniciar Test
+                            </button>
+                        </div>
+                    `;
+                }
+            }
+        }
+        render();
+    </script>
+</body>
+</html>

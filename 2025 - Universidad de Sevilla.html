@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cuestionario OEP - Universidad de Sevilla (2025)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f7f6; color: #333; }
+        .container { max-width: 900px; margin: 20px auto; background: #fff; padding: 30px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); }
+        .stats { display: flex; justify-content: space-between; background: #eef6ff; padding: 15px; border-radius: 8px; margin-bottom: 20px; font-weight: bold; color: #0056b3; }
+        .progress-bar { background-color: #e0e0e0; border-radius: 10px; height: 15px; margin-bottom: 20px; overflow: hidden; }
+        .progress { background-color: #0056b3; height: 100%; width: 0%; transition: width 0.4s ease; }
+        .question-text { font-size: 1.25rem; font-weight: 600; margin-bottom: 20px; color: #34495e; }
+        .option-item { background: #fff; border: 2px solid #ddd; padding: 15px; margin-bottom: 12px; border-radius: 8px; cursor: pointer; transition: all 0.2s; }
+        .option-item:hover { background: #f0f7ff; border-color: #0056b3; }
+        .option-item.selected { background: #d1e7ff; border-color: #0056b3; }
+        .option-item.correct { background-color: #d1e7dd !important; border-color: #0f5132 !important; }
+        .option-item.incorrect { background-color: #f8d7da !important; border-color: #842029 !important; }
+        .explanation-box { margin-top: 20px; padding: 20px; background-color: #f8f9fa; border-left: 6px solid #0056b3; border-radius: 4px; color: #2c3e50; }
+        .btn-action { background-color: #0056b3; color: white; padding: 12px 30px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; }
+        button:disabled { background-color: #ccc; cursor: not-allowed; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1 class="text-2xl font-bold text-center mb-6 text-gray-800 border-b-2 pb-4">Cuestionario OEP - Informática (2025)</h1>
+    
+    <div class="stats">
+        <span>Pregunta <span id="current-q">1</span> de <span id="total-q">79</span></span>
+        <span>Aciertos: <span id="correct-count">0</span></span>
+        <span>Fallos: <span id="incorrect-count">0</span></span>
+    </div>
+    <div class="progress-bar"><div class="progress" id="progress"></div></div>
+
+    <div id="quiz-space"></div>
+
+    <div class="flex justify-between mt-8">
+        <button id="btn-prev" class="bg-gray-500 text-white px-6 py-2 rounded" onclick="prevQuestion()" disabled>Anterior</button>
+        <button id="btn-action" class="btn-action" onclick="handleAction()" disabled>Comprobar</button>
+    </div>
+</div>
+
+<script>
+    const questions = [
+{ text: "Según el artículo 1.1 de la Ley Orgánica 3/2007, ¿en qué son iguales las mujeres y los hombres?", options: ["Dignidad humana, derechos y deberes", "Convocatorias empleo público", "Ofertas de Empleo", "Conciliación"], answer: 0, explanation: "El artículo 1.1 establece la igualdad plena en dignidad, derechos y deberes como principio fundamental que informa todo el ordenamiento jurídico." },
+{ text: "Según el artículo 51 de la Ley 3/2007, ¿qué deben promover las Administraciones públicas?", options: ["Conciliación sin promoción", "Información en igualdad", "Presencia equilibrada de sexos", "Acoso sexual"], answer: 2, explanation: "La ley enfatiza la presencia equilibrada (paridad) en órganos de gobierno para garantizar la justicia democrática y la representatividad." },
+{ text: "Según el artículo 8 de la Ley 3/2007, ¿qué constituye discriminación directa?", options: ["Trato adverso laboral", "Cláusulas de contratos", "Trato desfavorable a mujeres por embarazo o maternidad", "Desigualdad de oportunidades"], answer: 2, explanation: "Cualquier trato desfavorable relacionado con el embarazo o maternidad se considera discriminación directa, sin excepciones." },
+{ text: "Según el artículo 9.2 de la Ley 39/2015, ¿qué sistema se menciona como válido para identificación electrónica?", options: ["Contraseña simple", "Pregunta secreta", "Certificados electrónicos cualificados", "Firma manuscrita escaneada"], answer: 2, explanation: "La firma electrónica cualificada garantiza la autenticidad e integridad del emisor en el ámbito administrativo." },
+{ text: "Según el artículo 10.1 de la Ley 39/2015, ¿qué permite acreditar la firma electrónica?", options: ["Teléfono y pin", "Autenticidad de voluntad e integridad", "Residencia", "Situación fiscal"], answer: 1, explanation: "La firma electrónica cumple doble función: autenticar la voluntad del firmante y garantizar que el documento no ha sido alterado." },
+{ text: "Según el artículo 11.1 de la Ley 39/2015, ¿qué será suficiente para actuar en un procedimiento?", options: ["Cita previa", "Acreditar la identidad", "Presencialidad física", "Escrito manuscrito"], answer: 1, explanation: "La acreditación de la identidad digital es el requisito clave para interactuar de forma remota, desburocratizando la administración." },
+{ text: "Según el artículo 1 de la LOPDGDD 3/2018, ¿cuál es su objeto?", options: ["Garantizar derechos digitales", "Adaptar al Reglamento 2016/679", "Deberes analógicos", "Proteger datos públicos"], answer: 0, explanation: "La ley adapta el RGPD europeo al derecho español y desarrolla nuevos derechos digitales para el siglo XXI." },
+{ text: "Según el artículo 3.1 de la LOPDGDD 3/2018, ¿quiénes pueden solicitar el acceso a datos de un fallecido?", options: ["Médicos", "Notarios", "Personas vinculadas y herederos", "Cualquiera"], answer: 2, explanation: "Los derechos de protección de datos no desaparecen instantáneamente tras la muerte; familiares y herederos pueden ejercerlos." },
+{ text: "Según el artículo 5 de la LOPDGDD 3/2018, ¿hasta cuándo se mantiene la obligación de confidencialidad?", options: ["Incluso después de finalizar la relación", "Hasta publicación", "Hasta indicación", "Solo contrato"], answer: 0, explanation: "La confidencialidad es un deber permanente; el cese de la relación laboral no exime de proteger los datos conocidos." },
+{ text: "En el caso de que un sistema presente deficiencias graves de seguridad, ¿quién tiene la función de detener el acceso a la información o la prestación del servicio?", options: ["El Responsable de la Información", "El Responsable del Sistema", "El Delegado de Protección de Datos", "Cualquier usuario que detecte el problema"], answer: 1, explanation: "El Responsable del Sistema es la figura técnica que garantiza la disponibilidad; ante un riesgo grave, es su deber salvaguardar la infraestructura cesando el servicio." },
+{ text: "La ALU (Unidad Aritmético Lógica) es un componente de:", options: ["La unidad de control", "El secuenciador", "La CPU", "La memoria"], answer: 2, explanation: "La CPU integra la ALU, responsable de ejecutar las operaciones aritméticas y lógicas necesarias para el procesamiento de datos." },
+{ text: "En el sistema decimal, el valor de un número se determina por:", options: ["La suma de sus dígitos", "El dígito y su posición en potencias de 10", "La multiplicación de sus dígitos", "El dígito en sí mismo"], answer: 1, explanation: "El sistema decimal es posicional. Cada dígito tiene un valor distinto según la potencia de 10 asociada a su posición." },
+{ text: "El primer programa que se ejecuta al encender el ordenador es:", options: ["La BIOS", "La RAM", "La SRAM", "La CMOS"], answer: 0, explanation: "La BIOS realiza el POST (Power-On Self-Test) y comprueba el hardware esencial antes de iniciar el sistema operativo." },
+{ text: "¿Qué tipo de dispositivo de almacenamiento se compone de uno o varios discos magnéticos?", options: ["SSD", "Memoria Flash", "Soporte óptico", "Disco duro (HDD)"], answer: 3, explanation: "El disco duro magnético utiliza platos rígidos recubiertos de material ferromagnético para lectura/escritura." },
+{ text: "Entre los distintos tipos de cables para conectar monitores, se encuentra:", options: ["HDMI", "DVE", "BNC", "RCA"], answer: 0, explanation: "HDMI es el estándar actual para transmisión de audio y video digital de alta resolución." },
+{ text: "¿Qué puerto permite la conexión en caliente de dispositivos?", options: ["Firewire", "USB 1.0", "Paralelo", "Serie (PS/2)"], answer: 1, explanation: "USB (Universal Serial Bus) está diseñado para 'Hot Swapping', permitiendo desconectar y conectar dispositivos sin apagar el equipo." },
+{ text: "¿Cómo se llaman las listas donde el último elemento que entra es el primero en salir?", options: ["FIFO", "Lista primaria inversa", "Colas", "LIFO"], answer: 3, explanation: "LIFO (Last In, First Out) es la estructura típica de una pila (stack)." },
+{ text: "¿Cuál es la extensión de los ficheros para textos planos sin formato?", options: ["tex", "txt", "doc", "tsf"], answer: 1, explanation: ".txt es el formato universal para texto plano sin metadatos de formato." },
+{ text: "En programación, ¿cómo se puede definir un algoritmo?", options: ["Secuencia de instrucciones para solucionar un problema", "Cabecera de un fichero", "Acceso al disco duro", "Núcleo de memoria RAM"], answer: 0, explanation: "Un algoritmo es un método paso a paso, finito y ordenado, para resolver un problema determinado." },
+{ text: "¿Qué es un sistema operativo?", options: ["Editor de texto", "Gestor recursos hardware/software", "Aplicación música", "Dispositivo físico"], answer: 1, explanation: "Es el software fundamental que abstrae el hardware y proporciona servicios a los programas y usuarios." },
+{ text: "¿Qué afirmación es cierta sobre el registro de Windows?", options: ["Histórico usuarios", "Archivo documentos", "Base de datos crítica para el sistema", "Copia de seguridad"], answer: 2, explanation: "Es una base de datos jerárquica donde Windows almacena configuraciones críticas de bajo nivel." },
+{ text: "¿En qué archivo se guardan las claves de usuario cifradas en Linux?", options: ["/etc/shadow", "/etc/passwd", "/etc/group", "/etc/user"], answer: 0, explanation: "/etc/shadow almacena hashes de contraseñas de forma restringida, a diferencia de /etc/passwd." },
+{ text: "¿Qué característica de una BBDD relacional evita la duplicación?", options: ["Independencia", "Seguridad", "Reducción información innecesaria", "Evitar inconsistencia"], answer: 2, explanation: "La normalización busca minimizar la redundancia de datos." },
+{ text: "¿Qué elemento nos determina de forma unívoca un objeto?", options: ["Relaciones", "Dominio", "Grado", "Clave principal"], answer: 3, explanation: "La clave principal (Primary Key) garantiza la unicidad de cada registro en la tabla." },
+{ text: "¿Cómo se llama el atributo que es clave en otra tabla?", options: ["Candidata", "Superclave", "Principal", "Clave externa"], answer: 3, explanation: "La clave externa (Foreign Key) vincula una tabla con otra." },
+{ text: "En un flujograma, ¿cuál es el símbolo que representa una decisión?", options: ["Elipse", "Rectángulo", "Rombo", "Círculo"], answer: 2, explanation: "El rombo marca puntos de bifurcación lógica según una condición (Sí/No)." },
+{ text: "¿Cuál es el lenguaje que entiende directamente la máquina?", options: ["Bajo nivel", "Medio nivel", "Alto nivel", "Lenguaje máquina"], answer: 3, explanation: "El lenguaje máquina es código binario ejecutable directamente por la CPU." },
+{ text: "Operador aritmético con mayor prioridad:", options: ["Multiplicación", "División", "Paréntesis", "Relacionales"], answer: 2, explanation: "Los paréntesis siempre tienen la precedencia máxima." },
+{ text: "¿Cómo se llaman los datos pasados entre programas?", options: ["Registros", "Parámetros", "Vectores", "Archivo"], answer: 1, explanation: "Los parámetros son el mecanismo de intercambio de información en funciones." },
+{ text: "¿Cómo se llama la información en filas de una tabla?", options: ["Atributo", "Registro", "Índice", "Vista"], answer: 1, explanation: "Una fila constituye una tupla o registro con información completa sobre una entidad." },
+{ text: "¿Qué comando SQL proporciona privilegios?", options: ["Access", "Privilege", "DDP", "Grant"], answer: 3, explanation: "GRANT es el comando estándar para otorgar permisos a usuarios." },
+{ text: "¿Cómo se llaman objetos ejecutados ante eventos?", options: ["Index", "Triggers", "References", "Update"], answer: 1, explanation: "Los disparadores (triggers) se ejecutan automáticamente ante modificaciones en tablas." },
+{ text: "¿Cuál es una característica de REST?", options: ["Arquitectura monolítica", "Servidor guarda estado", "Usa verbos HTTP (GET/POST)", "Transferencia mediante ejecutables"], answer: 2, explanation: "REST utiliza stateless, aprovechando los verbos HTTP para manipular recursos." },
+{ text: "Ejemplos de CMS:", options: ["Wordpass, jitsi, Drupal", "Wordpress, GitHub, Drupal", "Wordpress, Joomla, Drupal", "Wordpress, Joomla, Octopus"], answer: 2, explanation: "Estos son los tres gestores de contenidos líderes en el mercado." },
+{ text: "¿Qué etiqueta y atributo usan JS externo?", options: ["<script src='archivo.js'>", "<link rel='javascript'>", "<js src='archivo.js'>", "<script href='archivo.js'>"], answer: 0, explanation: "La etiqueta estándar es <script> con src." },
+{ text: "Tres aspectos de la seguridad informática:", options: ["Confidencialidad, integridad y disponibilidad", "Privacidad, integridad y disponibilidad", "Confidencialidad, universalidad y disponibilidad", "Privacidad, universalidad y accesibilidad"], answer: 0, explanation: "La tríada CIA es el pilar fundamental de la seguridad." },
+{ text: "¿Qué es un desbordamiento de buffer?", options: ["Optimización memoria", "Vulnerabilidad sobreescritura", "Protección", "Velocidad"], answer: 1, explanation: "Ocurre al escribir datos más allá de los límites de un búfer, corrompiendo memoria." },
+{ text: "¿Función de control de versiones?", options: ["Edición sin historial", "Seguimiento y gestión cambios", "Solo compartir", "Solo entornos locales"], answer: 1, explanation: "Permite gestionar hitos y colaborar eficazmente en el desarrollo." },
+{ text: "¿Qué son pruebas de integración?", options: ["Evalúan sistema completo", "Verifican combinación componentes", "Usuarios finales", "Rendimiento"], answer: 1, explanation: "Comprueban la correcta interacción entre módulos ya desarrollados." },
+{ text: "¿Función 'Net Use'?", options: ["Gestionar conexiones red", "Actualizar sistema", "Ejecutar programas", "Configurar impresora"], answer: 0, explanation: "Permite conectar y gestionar recursos compartidos SMB en red." },
+{ text: "Siglas de interfaz línea de comandos:", options: ["GUI", "NUI", "CLI", "TLI"], answer: 2, explanation: "Command Line Interface (CLI)." },
+{ text: "¿Tipo de backup?", options: ["Referencial", "Residual", "Diferencial", "Standar"], answer: 2, explanation: "El diferencial copia datos modificados desde la última copia completa." },
+{ text: "Objetivos de backup:", options: ["RPO y RBO", "RTT y RBO", "RPO y RTO", "RTT y RBO"], answer: 2, explanation: "RPO es pérdida máxima tolerable; RTO es tiempo de recuperación máximo." },
+{ text: "Protocolo transferencia email MTAs:", options: ["POP3", "IMAP", "HTTP", "SMTP"], answer: 3, explanation: "SMTP gestiona el envío de correos entre servidores." },
+{ text: "Función MTA:", options: ["Enviar correos entre servidores", "Almacenar correos", "Interfaz web", "Filtrar spam"], answer: 0, explanation: "Se encarga del transporte del mensaje hasta el destino." },
+{ text: "¿Qué es un hipervisor?", options: ["SO especializado", "Gestión redes", "Capa para máquinas virtuales", "Migración nube"], answer: 2, explanation: "Abstrae el hardware físico para ejecutar SO aislados." },
+{ text: "Traductor IP a nombres:", options: ["Proxy", "DNS", "DHCP", "Archivos"], answer: 1, explanation: "DNS realiza la resolución de nombres de dominio." },
+{ text: "Asigna IP dinámica:", options: ["Router", "Switch", "Servidor DHCP", "Proxy"], answer: 2, explanation: "DHCP es el protocolo de configuración dinámica." },
+{ text: "Monitorización red:", options: ["TCP/IP", "HTTP", "DNS", "SNMP"], answer: 3, explanation: "SNMP es estándar para gestionar dispositivos." },
+{ text: "Malware encriptador:", options: ["Ransomware", "Exploit", "Riskware", "Spyware"], answer: 0, explanation: "Cifra datos y pide rescate." },
+{ text: "Saturar recursos:", options: ["Spoofing", "Fuerza bruta", "Elevación", "Denegación de servicio"], answer: 3, explanation: "El ataque DoS busca agotar los recursos para dejar el sistema offline." },
+{ text: "Acceso externo seguro:", options: ["VPN", "HTTPS", "PCI-DSS", "FTP"], answer: 0, explanation: "La VPN crea un canal privado sobre internet." },
+{ text: "Red AAPP:", options: ["EUPAN", "NEREA", "SARA", "IRIS"], answer: 2, explanation: "SARA es la interconexión de redes para AAPP." },
+{ text: "Capa protocolo SMTP:", options: ["Capa 7", "Capa 3", "Capa 4", "Capa 5"], answer: 0, explanation: "Pertenece a la capa de Aplicación." },
+{ text: "Fibra monomodo:", options: ["Mayor onda", "Cercana onda", "Independiente", "Mucho mayor"], answer: 1, explanation: "Su núcleo es muy estrecho para un único modo de luz." },
+{ text: "Métrica RIP:", options: ["Ancho banda", "Conteo saltos", "Retardo", "Costo"], answer: 1, explanation: "Utiliza el número de saltos como métrica de ruta." },
+{ text: "Mejor seguridad WIFI:", options: ["WPA2 + AES", "WEP", "WPA + AES", "WPA + TKIP"], answer: 0, explanation: "WPA2-AES es el estándar actual más seguro." },
+{ text: "Datagrama:", options: ["Circuito virtual", "Mensaje completo", "Encriptación", "Unidad básica datos IP"], answer: 3, explanation: "La unidad de envío de IP." },
+{ text: "Servicio capa aplicación:", options: ["ARP", "FTP", "ICMP", "IPv4"], answer: 1, explanation: "FTP es un protocolo de aplicación." },
+{ text: "Unidad enlace datos:", options: ["Paquetes", "Segmentos", "Tramas", "Bits"], answer: 2, explanation: "Encapsula en tramas (frames)." },
+{ text: "Representación valor IPv4:", options: ["4 bits", "16 bits", "8 bits", "32 bits"], answer: 2, explanation: "Cada octeto representa 8 bits." },
+{ text: "Hosts máscara /25 (128):", options: ["254", "126", "64", "30"], answer: 1, explanation: "Calcula 2^7 - 2 = 126." },
+{ text: "Función ICMP:", options: ["Diagnóstico/errores", "IP", "Telnet", "Velocidad"], answer: 0, explanation: "Protocolo de control y reporte de errores." },
+{ text: "Portal cautivo:", options: ["Ransomware", "Web pruebas", "No accesible", "Gestiona acceso"], answer: 3, explanation: "Página de validación previa al acceso." },
+{ text: "Dirección loopback:", options: ["0.0.0.0", "255.255.255.255", "127.0.0.1", "Pasarela"], answer: 2, explanation: "127.0.0.1 es la interfaz de bucle local." },
+{ text: "Enviar archivo FTP:", options: ["GET", "ACCT", "PUT", "CWD"], answer: 2, explanation: "PUT sube un archivo." },
+{ text: "Protocolo NO en VPN:", options: ["PPTP", "OSPF", "L2TP", "Ipsec"], answer: 1, explanation: "OSPF es para enrutamiento." },
+{ text: "Dispositivo capa 2:", options: ["Repetidor", "Hub", "Switch", "Router"], answer: 2, explanation: "El switch conmutador actúa según direcciones MAC." },
+{ text: "Seguridad cifrada correo:", options: ["POP3", "IMAP", "SSL/TLS", "SMTP"], answer: 2, explanation: "SSL/TLS es el estándar de cifrado." },
+{ text: "Primer paso diagnóstico:", options: ["Monitorización", "Nuevas tecnologías", "Copias seguridad", "Contraseñas"], answer: 0, explanation: "La visibilidad mediante monitorización es el inicio." },
+{ text: "Grado daño:", options: ["Riesgo residual", "Vulnerabilidad", "Impacto", "Amenaza"], answer: 2, explanation: "El impacto cuantifica el daño materializado." }
+    ];
+
+    let currentIdx = 0;
+    const userAnswers = {};
+    const answered = new Array(questions.length).fill(false);
+    let correctCount = 0;
+
+    function render() {
+        const q = questions[currentIdx];
+        document.getElementById('current-q').textContent = currentIdx + 1;
+        document.getElementById('total-q').textContent = questions.length;
+        document.getElementById('progress').style.width = `${((currentIdx + 1) / questions.length) * 100}%`;
+        
+        let html = `<div class="question-text">${currentIdx + 1}. ${q.text}</div>`;
+        q.options.forEach((opt, i) => {
+            let clazz = 'option-item';
+            if (answered[currentIdx]) {
+                if (i === q.answer) clazz += ' correct';
+                else if (userAnswers[currentIdx] === i) clazz += ' incorrect';
+            } else if (userAnswers[currentIdx] === i) clazz += ' selected';
+            html += `<div class="${clazz}" onclick="select(${i})">${String.fromCharCode(65+i)}) ${opt}</div>`;
+        });
+        
+        if (answered[currentIdx]) {
+            html += `<div class="explanation-box">
+                <h3 class="font-bold mb-2">💡 ¿Por qué es la respuesta correcta?</h3>
+                <p>${q.explanation || 'Sin explicación disponible.'}</p>
+            </div>`;
+        }
+        
+        document.getElementById('quiz-space').innerHTML = html;
+        document.getElementById('btn-prev').disabled = currentIdx === 0;
+        document.getElementById('btn-action').disabled = userAnswers[currentIdx] === undefined;
+        document.getElementById('btn-action').textContent = answered[currentIdx] ? (currentIdx === questions.length - 1 ? "Finalizar" : "Siguiente") : "Comprobar";
+    }
+
+    function select(idx) {
+        if (!answered[currentIdx]) {
+            userAnswers[currentIdx] = idx;
+            render();
+        }
+    }
+
+    function handleAction() {
+        if (!answered[currentIdx]) {
+            answered[currentIdx] = true;
+            if (userAnswers[currentIdx] === questions[currentIdx].answer) correctCount++;
+            document.getElementById('correct-count').textContent = correctCount;
+            document.getElementById('incorrect-count').textContent = (Object.keys(userAnswers).length) - correctCount;
+            render();
+        } else if (currentIdx < questions.length - 1) {
+            currentIdx++;
+            render();
+        } else {
+            showFinal();
+        }
+    }
+
+    function prevQuestion() {
+        if (currentIdx > 0) { currentIdx--; render(); }
+    }
+
+    function showFinal() {
+        const percent = ((correctCount / questions.length) * 100).toFixed(2);
+        document.querySelector('.container').innerHTML = `
+            <div style="text-align:center; padding:40px;">
+                <h2 class="text-3xl font-bold mb-4">¡Cuestionario Completado!</h2>
+                <p class="text-2xl mb-6">Tu puntuación final: <strong>${percent}%</strong></p>
+                <p class="text-gray-600 mb-8">Has acertado ${correctCount} de ${questions.length} preguntas.</p>
+                <button class="btn-action" onclick="location.reload()">Reiniciar Test</button>
+            </div>`;
+    }
+
+    render();
+</script>
+</body>
+</html>

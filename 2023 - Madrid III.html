@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cuestionario Técnico - 2026</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .bg-correct { background-color: #d1fae5 !important; border-color: #059669 !important; }
+        .bg-incorrect { background-color: #fee2e2 !important; border-color: #dc2626 !important; }
+        .selected { border-color: #2563eb !important; border-width: 3px !important; }
+    </style>
+</head>
+<body class="bg-gray-100 p-4">
+    <div class="max-w-4xl mx-auto bg-white p-6 rounded-lg shadow-lg">
+        <div class="mb-6">
+            <div class="flex justify-between text-sm font-bold mb-2">
+                <span id="q-counter">Cargando...</span>
+                <div class="flex gap-4">
+                    <span class="text-green-600">Aciertos: <span id="hits">0</span></span>
+                    <span class="text-red-600">Fallos: <span id="misses">0</span></span>
+                </div>
+            </div>
+            <div class="w-full bg-gray-200 h-4 rounded-full overflow-hidden">
+                <div id="progress" class="bg-blue-600 h-4 transition-all" style="width: 0%"></div>
+            </div>
+        </div>
+        <div id="quiz-container">
+            <h2 id="question-text" class="text-lg font-bold mb-6 leading-tight"></h2>
+            <div id="options-container" class="space-y-3"></div>
+            <div id="feedback" class="mt-6 p-4 rounded hidden border-l-4"></div>
+            <button id="action-btn" class="mt-6 w-full bg-blue-600 text-white py-3 rounded font-bold hover:bg-blue-700 transition-colors" onclick="handleBtn()">Comprobar</button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                "text": "1. En Windows, ¿se puede recuperar un archivo borrado?",
+                "options": [
+                    "a) No, en ningún caso",
+                    "b) Sí, accediendo al registro",
+                    "c) Sí, utilizando la papelera de reciclaje",
+                    "d) Sí, utilizando la huella digital del archivo borrado"
+                ],
+                "answer": 2,
+                "explanation": "La opción correcta es la <b>c</b>. En los sistemas operativos Windows, cuando se elimina un archivo de manera convencional, este se traslada de forma predeterminada a la <b>Papelera de reciclaje</b>."
+            },
+            {
+                "text": "2. Para conectar un PC a una red cableada Ethernet se necesita:",
+                "options": [
+                    "a) Un cable de red con conector RJ45",
+                    "b) Una señal WIFI, un usuario y una contraseña",
+                    "c) Un cable coaxial",
+                    "d) Un enchufe con toma de tierra"
+                ],
+                "answer": 0,
+                "explanation": "La opción correcta es la <b>a</b>. Para establecer una conexión física por cable en una red Ethernet, es imprescindible emplear un cable con conectores estándar <b>RJ45</b>."
+            },
+            {
+                "text": "3. En Windows 10, ¿qué permite el comando SFC?",
+                "options": [
+                    "a) Acceder y cambiar ajustes del sistema como fecha, hora, etc.",
+                    "b) Gestionar los servicios del sistema operativo",
+                    "c) Chequear el estado de salud del sistema operativo, comprobando ficheros de sistema corruptos y reparándolos si es posible",
+                    "d) Comprobar las particiones y reparar los errores encontrados, si es posible"
+                ],
+                "answer": 2,
+                "explanation": "La opción correcta es la <b>c</b>. El comando <b>SFC</b> (System File Checker) verifica la integridad de los archivos protegidos del sistema operativo y repara los dañados."
+            },
+            {
+                "text": "4. Con una segunda pantalla conectada en Windows 10, ¿Qué combinaciones de teclas tengo que utilizar para navegar entre los modos de visualización?",
+                "options": [
+                    "a) Ctrl+Alt+P",
+                    "b) Windows+P",
+                    "c) Ctrl+P",
+                    "d) Alt+P"
+                ],
+                "answer": 1,
+                "explanation": "La opción correcta es la <b>b</b>. La combinación <b>Windows + P</b> abre el panel lateral de proyección para alternar los modos de visualización."
+            },
+            {
+                "text": "5. En un equipo con Windows 10, si queremos dejar la pantalla bloqueada pero no en suspensión, ¿Qué combinación de teclas podemos usar?",
+                "options": [
+                    "a) Windows + M",
+                    "b) Windows + P",
+                    "c) Windows + E",
+                    "d) Windows + L"
+                ],
+                "answer": 3,
+                "explanation": "La opción correcta es la <b>d</b>. La combinación <b>Windows + L</b> bloquea la sesión de usuario de forma instantánea manteniendo el equipo encendido."
+            },
+            {
+                "text": "6. Se considerarán como daños derivados del trabajo:",
+                "options": [
+                    "a) Los accidentes y enfermedades que pueda sufrir un trabajador",
+                    "b) Enfermedades, patologías o lesiones sufridas con motivo u ocasión del trabajo",
+                    "c) Cualquier lesión que sufra el trabajador en su vida diaria",
+                    "d) Enfermedades profesionales y riesgos no laborales"
+                ],
+                "answer": 1,
+                "explanation": "La opción correcta es la <b>b</b>. Según la LPRL, son las patologías o lesiones sufridas con motivo u ocasión del trabajo."
+            },
+            {
+                "text": "7. Predeterminadamente, ¿de qué manera se presentan los archivos y carpetas en explorador de Windows?",
+                "options": [
+                    "a) Según el autor y fecha, de más nuevo a más antiguo",
+                    "b) De acuerdo a su nombre, y de forma ascendente",
+                    "c) Según el tipo de archivo",
+                    "d) Según su fecha, y de forma descendente"
+                ],
+                "answer": 1,
+                "explanation": "La opción correcta es la <b>b</b>. Se muestran ordenados alfabéticamente por su nombre y de forma ascendente."
+            },
+            {
+                "text": "8. ¿Cómo llamamos a las aplicaciones que recopilan información sobre una persona u organización sin su consentimiento ni conocimiento?",
+                "options": [
+                    "a) App",
+                    "b) Spyware",
+                    "c) Troyano",
+                    "d) Keylogger"
+                ],
+                "answer": 1,
+                "explanation": "La opción correcta es la <b>b</b>. El <b>Spyware</b> recopila información confidencial de los hábitos de navegación sin consentimiento."
+            },
+            {
+                "text": "9. ¿Cuál de los siguientes lenguajes es un lenguaje web de servidor?",
+                "options": [
+                    "a) HTML",
+                    "b) CSS",
+                    "c) SQL",
+                    "d) PHP"
+                ],
+                "answer": 3,
+                "explanation": "La opción correcta es la <b>d</b>. <b>PHP</b> está diseñado para la creación de páginas web dinámicas del lado del servidor."
+            },
+            {
+                "text": "10. En Windows 10 ¿existe una herramienta para gestionar los certificados digitales?",
+                "options": [
+                    "a) No",
+                    "b) No, se instalan en el navegador que es quien tiene el almacén para certificados",
+                    "c) Sí",
+                    "d) No, pero el almacén de certificados que gestionan los navegadores es común"
+                ],
+                "answer": 2,
+                "explanation": "La opción correcta es la <b>c</b>. <b>Sí</b>, Windows cuenta con el Administrador de certificados accesible mediante `certmgr.msc`."
+            },
+            {
+                "text": "11. En Windows 10 ¿existe el editor del registro?",
+                "options": [
+                    "a) No",
+                    "b) No, en Windows 10 no es posible acceder al registro porque dispone de utilidades específicas para la resolución de problemas",
+                    "c) Sí",
+                    "d) No, en Windows 10 no se usa el registro, sólo se usa en versiones anteriores de Windows"
+                ],
+                "answer": 2,
+                "explanation": "La opción correcta es la <b>c</b>. <b>Sí</b>, se accede mediante el comando `regedit`."
+            },
+            {
+                "text": "17. En un equipo con Windows 10 instalado resulta necesario arrancar desde un medio extraible USB. ¿Dónde puedo realizar los ajustes necesarios?",
+                "options": [
+                    "a) En el panel de control en \"Opciones de arranque del equipo\"",
+                    "b) En la BIOS del equipo",
+                    "c) En la ruta c:\\windows\\system32\\NTLoader.ini",
+                    "d) En el administrador de dispositivos en \"Medios externos/USB\""
+                ],
+                "answer": 1,
+                "explanation": "La opción correcta es la <b>b</b>. Se configura modificando la secuencia de arranque en la <b>BIOS o UEFI</b>."
+            },
+            {
+                "text": "18. En Windows 10 ¿Qué es el comando SYSPREP?",
+                "options": [
+                    "a) Es la consola de reparación de servicios de sistema",
+                    "b) Es la herramienta de preparación del sistema que permite entre otras muchas funciones, generalizar un equipo antes de capturar una imagen.",
+                    "c) Es un comando que optimiza el sistema y los servicios para un arranque más rápido y ligero",
+                    "d) Es la herramienta que permite actualizar el sistema a Windows 11"
+                ],
+                "answer": 1,
+                "explanation": "La opción correcta es la <b>b</b>. Permite generalizar un equipo para poder desplegar su imagen en múltiples dispositivos."
+            },
+            {
+                "text": "19. Sobre clonado de disco duro. Seleccione la respuesta incorrecta:",
+                "options": [
+                    "a) La clonación de discos es el proceso que consiste en copiar exactamente el contenido del disco duro de un ordenador a otro disco, o a un archivo “imagen”.",
+                    "b) Uno de los métodos más frecuentes para realizar la clonación consiste en utilizar RAID 1.",
+                    "c) Si se clona directamente sobre otro disco duro es recomendable que sea de tamaño igual o superior al de origen.",
+                    "d) Se puede utilizar como base para desplegar una imagen de disco duro en varios equipos iguales."
+                ],
+                "answer": 1,
+                "explanation": "La opción correcta es la <b>b</b>. RAID 1 es una técnica de almacenamiento en espejo, no un método de clonación."
+            },
+            {
+                "text": "20. Si queremos que un equipo obtenga dirección IP de forma automática utilizaremos:",
+                "options": [
+                    "a) VPN",
+                    "b) DHCP",
+                    "c) DNS",
+                    "d) ICMP"
+                ],
+                "answer": 1,
+                "explanation": "La opción correcta es la <b>b</b>. <b>DHCP</b> asigna de forma automática los parámetros de red."
+            },
+            {
+                "text": "21. En cuanto a las diferencia entre cuenta local y cuenta Microsoft para iniciar sesión en la máquina. Seleccione la opción correcta:",
+                "options": [
+                    "a) No existe ninguna diferencia entre ambos tipos de cuenta.",
+                    "b) Las cuentas de Microsoft dan acceso a diversos servicios en línea y las cuentas locales no.",
+                    "c) Las cuentas locales no requieren contraseña y las cuentas de Microsoft sí la requieren.",
+                    "d) Las cuentas de Microsoft conceden privilegios elevados a nivel de sistema."
+                ],
+                "answer": 1,
+                "explanation": "La opción correcta es la <b>b</b>. Las cuentas de Microsoft vinculan el perfil a servicios en la nube."
+            },
+            {
+                "text": "22. ¿En qué rama del registro se configura el autologon para el inicio automático de un usuario concreto?",
+                "options": [
+                    "a) HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Winlogon",
+                    "b) HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Winlogon",
+                    "c) HKEY_CURRENT_USER\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Winlogon",
+                    "d) HKEY_CURRENT_USER\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Winlogon"
+                ],
+                "answer": 0,
+                "explanation": "La opción correcta es la <b>a</b>. Se configura en la clave Winlogon dentro de Windows NT."
+            },
+            {
+                "text": "23. Tenemos un equipo con Windows 10 en el que vamos a realizar una instalación de programas que puede invalidar su operatividad y ser necesaria su recuperación. Para hacer una copia de seguridad de los drivers en la carpeta D:\\CopiaDrivers, sin utilizar ningún programa, sólo con comandos en la consola, ¿cuál sería el comando correcto?",
+                "options": [
+                    "a) dism /online /export-driver /destination: D:\\CopiaDrivers",
+                    "b) pnp /export-driver /destination: D:\\CopiaDrivers",
+                    "c) expdrv /all /destination: D:\\CopiaDrivers",
+                    "d) Ninguno es válido, se necesitan utilidades del menú de configuración"
+                ],
+                "answer": 0,
+                "explanation": "La opción correcta es la <b>a</b>. Se emplea la utilidad nativa DISM."
+            },
+            {
+                "text": "24. Para hacer una imagen completa del disco duro que nos permita restaurar ante posibles problemas por virus, ¿cómo se puede llegar a la opción de creación de una imagen?",
+                "options": [
+                    "a) Inicio > Accesorios de Windows > Crear copia de seguridad",
+                    "b) Inicio > Panel de control > Sistema y Seguridad > Administrar espacios de almacenamiento > Crear copia de seguridad",
+                    "c) Inicio > Panel de control > Seguridad y mantenimiento > Crear copia de seguridad",
+                    "d) Ninguna es válida"
+                ],
+                "answer": 3,
+                "explanation": "La opción correcta es la <b>d</b>. Las rutas clásicas del panel de control difieren de las opciones listadas."
+            },
+            {
+                "text": "25. Desde un punto de restauración, ¿a cuál de los siguientes elementos, instalados después de crear el punto de restauración, no afecta la restauración del sistema Windows?",
+                "options": [
+                    "a) A las aplicaciones.",
+                    "b) A los controladores.",
+                    "c) A los archivos personales",
+                    "d) A las actualizaciones"
+                ],
+                "answer": 2,
+                "explanation": "La opción correcta es la <b>c</b>. La restauración respeta y no afecta a los archivos personales."
+            },
+            {
+                "text": "26. Para restaurar la imagen obtenida en la pregunta anterior, ¿Cómo se puede llegar a la opción de restauración?",
+                "options": [
+                    "a) Inicio > Accesorios de Windows > Restaurar copia de seguridad",
+                    "b) Inicio > Panel de control > Sistema y Seguridad > Administrar espacios dealmacenamiento > Restaurar copia de seguridad",
+                    "c) Inicio > Panel de control > Seguridad y mantenimiento > Restaurar copia deseguridad",
+                    "d) Ninguna es válida"
+                ],
+                "answer": 3,
+                "explanation": "La opción correcta es la <b>d</b>."
+            },
+            {
+                "text": "27. Es necesario realizar una conexión de red a un recurso compartido desde línea de comandos. Los datos asignados son:\nUsuario asignado: CONECTOR\nPassword: PASSWORD\nEquipo remoto: recurso\nRecurso compartido: “Ofimática”\nIndique la cadena de conexión correcta.",
+                "options": [
+                    "a) net use z: \\\\recurso\\ofimatica -user:CONECTOR -p:PASSWORD",
+                    "b) net use z: \\\\recurso\\ofimatica /user:CONECTOR PASSWORD /persistent:yes",
+                    "c) net use z: \\\\recurso\\ofimatica -u:CONECTOR -p:PASSWORD",
+                    "d) net use z: \\\\recurso\\ofimatica /user:CONECTOR /password:PASSWORD /persistent:yes"
+                ],
+                "answer": 3,
+                "explanation": "La opción correcta es la <b>d</b>. El comando `net use` emplea barras inclinadas para los parámetros y credenciales."
+            },
+            {
+                "text": "28. ¿Cómo desinstalamos una aplicación que ya no deseamos en el sistema?",
+                "options": [
+                    "a) Borrando los archivos y carpetas en donde ésta se encuentre en el disco duro",
+                    "b) Con la opción Aplicaciones y características de la ventana Configuración > Sistema",
+                    "c) Con la aplicación Desinstalador de la carpeta Herramientas administrativas de Windows",
+                    "d) Una aplicación instalada no se puede ya desinstalar"
+                ],
+                "answer": 1,
+                "explanation": "La opción correcta es la <b>b</b>. Se realiza a través de Configuración > Aplicaciones."
+            },
+            {
+                "text": "29. Debemos configurar los recursos compartidos en un equipo y hacer la instalación de programas:\nDesde la consola de comandos de Windows ¿cómo podemos mostrar equipos o recursos de uso compartido disponibles en un equipo específico?",
+                "options": [
+                    "a) netstat \\\\NombreEquipo",
+                    "b) net view \\\\NombreEquipo",
+                    "c) netuse \\\\NombreEquipo",
+                    "d) net stat \\\\NombreEquipo"
+                ],
+                "answer": 1,
+                "explanation": "La opción correcta es la <b>b</b>. El comando `net view` lista los recursos compartidos."
+            },
+            {
+                "text": "30. En Windows 10 ¿Cómo podemos saber qué recursos estamos compartiendo en nuestro equipo?",
+                "options": [
+                    "a) En línea de comandos con “net use”",
+                    "b) Abriendo Configuración -> Sistema –> Propiedades.",
+                    "c) Pulsando la tecla Windows + R y ejecutando “fsmgmt.msc”, accedemos a las carpetas y recursos compartidos en el equipo local.",
+                    "d) En el Explorador de archivos pulsamos botón derecho del ratón sobre “Este equipo” y luego accedemos a Administrar --> Almacenamiento."
+                ],
+                "answer": 2,
+                "explanation": "La opción correcta es la <b>c</b>. Ejecutando `fsmgmt.msc` se abren las carpetas compartidas activas."
+            },
+            {
+                "text": "34. ¿Con qué comando podemos forzar el cierre de una aplicación que está bloqueada?",
+                "options": [
+                    "a) Chkdsk",
+                    "b) Tasklist",
+                    "c) Taskkill",
+                    "d) Kill"
+                ],
+                "answer": 2,
+                "explanation": "La opción correcta es la <b>c</b>. El comando `taskkill` finaliza procesos bloqueados."
+            },
+            {
+                "text": "36. NTFS, ext4, FAT16 y FAT32 son ejemplos de:",
+                "options": [
+                    "a) Sistemas de archivo",
+                    "b) Tipos de memorias",
+                    "c) Unidades de almacenamiento",
+                    "d) Sistemas Operativos de Red"
+                ],
+                "answer": 0,
+                "explanation": "La opción correcta es la <b>a</b>. Son sistemas de archivos."
+            },
+            {
+                "text": "37. ¿Se puede conectar una impresora en red?",
+                "options": [
+                    "a) Sí, en el caso de ser una impresora con escáner",
+                    "b) No, nunca",
+                    "c) No, una impresora únicamente puede conectase a un ordenador y éste puede ofrecer en red el servicio de impresión",
+                    "d) Sí, siempre que disponga de conexión a Red"
+                ],
+                "answer": 3,
+                "explanation": "La opción correcta es la <b>d</b>. Cualquier impresora con interfaz de red integrada se puede conectar directamente."
+            }
+                ];
+
+        let idx = 0, hits = 0, misses = 0, selected = null, answered = false;
+
+        function render() {
+            if (questions.length === 0) return;
+            const q = questions[idx];
+            document.getElementById('q-counter').innerText = `Pregunta ${idx + 1} de ${questions.length}`;
+            document.getElementById('progress').style.width = `${((idx + 1) / questions.length) * 100}%`;
+            document.getElementById('question-text').innerText = q.text;
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+            q.options.forEach((opt, i) => {
+                const div = document.createElement('div');
+                div.className = 'w-full p-4 border-2 border-gray-200 rounded cursor-pointer hover:bg-gray-50 transition-all text-left';
+                div.innerText = opt;
+                div.onclick = () => { 
+                    if(!answered) { 
+                        selected = i; 
+                        document.querySelectorAll('#options-container div').forEach(el => el.classList.remove('selected')); 
+                        div.classList.add('selected'); 
+                    } 
+                };
+                container.appendChild(div);
+            });
+            document.getElementById('feedback').classList.add('hidden');
+            document.getElementById('action-btn').innerText = 'Comprobar';
+            answered = false; selected = null;
+        }
+
+        function handleBtn() {
+            if (!answered) {
+                if (selected === null) { alert('Selecciona una opción'); return; }
+                answered = true;
+                const q = questions[idx];
+                const options = document.querySelectorAll('#options-container div');
+                options[q.answer].classList.add('bg-correct');
+                if (selected !== q.answer) { options[selected].classList.add('bg-incorrect'); }
+                const feedback = document.getElementById('feedback');
+                feedback.className = `mt-6 p-4 rounded border-l-4 ${selected === q.answer ? 'bg-green-100 border-green-500' : 'bg-red-100 border-red-500'}`;
+                feedback.innerHTML = `<strong>${selected === q.answer ? '¡Correcto!' : 'Incorrecto.'}</strong><br>${q.explanation}`;
+                feedback.classList.remove('hidden');
+                if (selected === q.answer) hits++; else misses++;
+                document.getElementById('hits').innerText = hits; document.getElementById('misses').innerText = misses;
+                document.getElementById('action-btn').innerText = idx === questions.length - 1 ? 'Finalizar' : 'Siguiente';
+            } else {
+                if (idx < questions.length - 1) { 
+                    idx++; 
+                    render(); 
+                } else { 
+                    const porcentaje = Math.round((hits / questions.length) * 100);
+                    document.getElementById('quiz-container').innerHTML = `
+                        <div class="text-center py-10">
+                            <h2 class="text-3xl font-bold mb-4">Test Finalizado</h2>
+                            <p class="text-lg mb-2">Aciertos: ${hits} de ${questions.length}</p>
+                            <p class="text-lg mb-2 text-red-600 font-semibold">Fallos: ${misses}</p>
+                            <p class="text-2xl font-bold text-blue-600 mb-6">Porcentaje de aciertos: ${porcentaje}%</p>
+                            <button onclick="location.reload()" class="mt-2 w-full bg-green-600 text-white py-3 rounded font-bold hover:bg-green-700">Reiniciar Cuestionario</button>
+                        </div>`; 
+                }
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', render);
+    </script>
+</body>
+</html>

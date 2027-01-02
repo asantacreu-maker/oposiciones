@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cuestionario Técnico Auxiliar Informática - Zaragoza 2026</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f7f6; color: #333; margin: 0; padding: 20px; }
+        .container { max-width: 980px; margin: 0 auto; background: #fff; padding: 30px; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+        h1 { color: #2c3e50; text-align: center; border-bottom: 2px solid #3498db; padding-bottom: 10px; }
+        
+        .stats { display: flex; justify-content: space-between; background: #f8f9fa; padding: 12px 18px; border-radius: 6px; margin-bottom: 20px; font-weight: 500; }
+        .progress-bar { background-color: #e0e0e0; border-radius: 4px; height: 12px; margin-bottom: 20px; }
+        .progress { background-color: #3498db; height: 100%; border-radius: 4px; width: 0%; transition: width 0.4s ease; }
+
+        .question-text { font-size: 18px; font-weight: 600; margin-bottom: 18px; color: #2c3e50; }
+        .options-list { list-style: none; padding: 0; }
+        .option-item {
+            background: #f8f9fa; border: 1px solid #dee2e6; padding: 13px 16px; margin-bottom: 10px; border-radius: 6px; cursor: pointer; transition: all 0.2s;
+        }
+        .option-item:hover { background: #e9ecef; }
+        .option-item.selected { background: #d1ecf1; border-color: #bee5eb; font-weight: bold; }
+        .option-item.correct { background-color: #d4edda !important; border-color: #c3e6cb !important; color: #155724; }
+        .option-item.incorrect { background-color: #f8d7da !important; border-color: #f5c6cb !important; color: #721c24; }
+
+        .explanation-box { 
+            margin-top: 18px; 
+            padding: 20px; 
+            background-color: #e8f5e9; 
+            border-left: 6px solid #4caf50; 
+            border-radius: 6px;
+            font-size: 15.5px;
+            line-height: 1.6;
+        }
+        .actions { display: flex; justify-content: space-between; margin-top: 30px; }
+        button {
+            padding: 12px 26px; border: none; border-radius: 6px; font-size: 16px; cursor: pointer;
+        }
+        .btn-primary { background-color: #3498db; color: white; }
+        .btn-success { background-color: #2ecc71; color: white; }
+        .btn-secondary { background-color: #95a5a6; color: white; }
+        button:disabled { background-color: #bdc3c7; cursor: not-allowed; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Cuestionario Técnico Auxiliar Informática - Zaragoza 2026</h1>
+    
+    <div class="stats" id="live-stats">
+        Pregunta <span id="current-q">1</span> de <span id="total-q">0</span> 
+        | Correctas: <span id="correct-count" style="color:#27ae60">0</span> 
+        | Incorrectas: <span id="incorrect-count" style="color:#e74c3c">0</span>
+    </div>
+
+    <div class="progress-bar">
+        <div class="progress" id="progress"></div>
+    </div>
+
+    <div id="quiz-space"></div>
+
+    <div class="actions">
+        <button id="btn-prev" class="btn-secondary" onclick="prevQuestion()" disabled>Anterior</button>
+        <button id="btn-action" class="btn-primary" onclick="handleAction()" disabled>Siguiente</button>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        { text: "¿Cuál es el epígrafe del Título I de la Constitución española de 1978?", answers: { a: "Derechos y libertades.", b: "De los derechos y deberes fundamentales.", c: "De los derechos fundamentales y de las libertades públicas." }, correct: "b", reason: "El Título I de la Constitución Española de 1978 se titula 'De los derechos y deberes fundamentales'. Este título incluye los derechos fundamentales y las libertades públicas reconocidas en la Carta Magna." },
+        { text: "Según el artículo 2.1 de la Ley Orgánica 3/2007, de 22 de marzo, para la igualdad efectiva de mujeres y hombres, ¿Quiénes gozarán de los derechos derivados del principio de igualdad de trato y de la prohibición de discriminación por razón de sexo?", answers: { a: "Todos los ciudadanos.", b: "Todos los españoles.", c: "Todas las personas." }, correct: "c", reason: "La Ley Orgánica 3/2007 establece que todas las personas gozarán de los derechos derivados del principio de igualdad de trato y de la prohibición de discriminación por razón de sexo, independientemente de su nacionalidad." },
+        { text: "En relación con la iniciación del procedimiento, el artículo 69 (Declaración responsable y comunicación) de la Ley 39/2015, de 1 de octubre, del Procedimiento Administrativo Común de las Administraciones Públicas:", answers: { a: "Figura en una sección denominada iniciación del procedimiento de oficio por la administración.", b: "Figura en una sección denominada inicio del procedimiento a solicitud del interesado.", c: "Figura en una sección denominada disposiciones generales." }, correct: "b", reason: "El artículo 69 de la Ley 39/2015 se encuentra en la sección dedicada al inicio del procedimiento a solicitud del interesado, regulando la declaración responsable y la comunicación previa." },
+        { text: "Según el apartado 2, del artículo 82 ('trámite de audiencia') de la Ley 39/2015, de 1 de octubre, del Procedimiento Administrativo Común de las Administraciones Públicas, los interesados, podrán alegar y presentar los documentos y justificaciones que estimen pertinentes:", answers: { a: "En un plazo no inferior a diez días ni superior a quince.", b: "En un plazo de diez días.", c: "En un plazo de quince días." }, correct: "a", reason: "El artículo 82.2 establece que el trámite de audiencia se concederá por un plazo no inferior a diez días ni superior a quince, permitiendo a los interesados alegar y presentar documentos." },
+        { text: "¿Cuál de los siguientes es un principio del tratamiento de datos personales?", answers: { a: "Minimización de los tratamientos.", b: "Limitación de la finalidad.", c: "Publicidad del tratamiento." }, correct: "b", reason: "El principio de limitación de la finalidad establece que los datos deben recogerse para fines determinados, explícitos y legítimos, y no tratarse de manera incompatible con dichos fines." },
+        { text: "¿Cuál es la principal diferencia entre una vista y una vista materializada en Oracle?", answers: { a: "La vista materializada permite joins y la vista no.", b: "La vista materializada almacena físicamente los datos resultantes.", c: "La vista materializada no puede actualizarse." }, correct: "b", reason: "Una vista materializada almacena físicamente los resultados de la consulta, lo que mejora el rendimiento en consultas complejas, a diferencia de una vista normal que es virtual." },
+        { text: "¿Qué ocurre si se produce una excepción NO manejada en PL/SQL?", answers: { a: "Oracle la ignora.", b: "Se hace commit automático.", c: "Se propaga al entorno que invocó el bloque." }, correct: "c", reason: "Si una excepción no es manejada en el bloque PL/SQL, se propaga al entorno llamador, pudiendo abortar la transacción si no se captura." },
+        { text: "El operador del álgebra relacional que elimina atributos o columnas es:", answers: { a: "Selección.", b: "Proyección.", c: "Diferencia." }, correct: "b", reason: "La proyección (π) es el operador que selecciona columnas específicas de una relación, eliminando las no deseadas." },
+        { text: "¿Quién gestiona la plataforma @firma?", answers: { a: "Ministerio de Justicia.", b: "Agencia Tributaria.", c: "Secretaría General de Administración Digital." }, correct: "c", reason: "La plataforma @firma es gestionada por la Secretaría General de Administración Digital (SGAD)." },
+        { text: "El DNI electrónico incluye:", answers: { a: "Un certificado.", b: "Dos certificados.", c: "Tres certificados." }, correct: "b", reason: "El DNI electrónico incluye dos certificados: uno de autenticación y otro de firma electrónica." },
+        { text: "La obligatoriedad de relacionarse electrónicamente con la Administración afecta, entre otros, a:", answers: { a: "Todos los ciudadanos.", b: "Personas jurídicas y determinados colectivos.", c: "Exclusivamente a empleados públicos." }, correct: "b", reason: "La Ley 39/2015 establece la obligatoriedad para personas jurídicas y determinados colectivos de relacionarse electrónicamente con la Administración." },
+        { text: "¿Qué principio de seguridad se vulnera principalmente por un ransomware?", answers: { a: "Integridad y disponibilidad.", b: "Autenticidad.", c: "No repudio." }, correct: "a", reason: "Un ransomware cifra los datos (afectando integridad) y bloquea el acceso (afectando disponibilidad)." },
+        { text: "La LOPDGDD tiene como función principal:", answers: { a: "Transponer el RGPD a la legislación española.", b: "Complementar y desarrollar el RGPD en España.", c: "Sustituir al RGPD en el ordenamiento jurídico español." }, correct: "b", reason: "La LOPDGDD complementa y desarrolla el RGPD en el ordenamiento jurídico español." },
+        { text: "Las medidas de seguridad del ENS se organizan en:", answers: { a: "Preventivas, detectivas y correctivas.", b: "Marco organizativo, marco operacional y medidas de protección.", c: "Físicas, lógicas y administrativas." }, correct: "b", reason: "El ENS organiza las medidas en tres bloques: organizativas, operacionales y de protección." },
+        { text: "En una red de almacenamiento Storage Area Network (SAN), ¿cómo se presenta habitualmente el almacenamiento a los servidores?", answers: { a: "Como una estructura de directorios y ficheros compartidos mediante el protocolo SMB/CIFS.", b: "Como un repositorio de objetos accesible exclusivamente mediante APIs de servicios web.", c: "Como unidades de disco lógicas (LUN) que el sistema operativo gestiona a nivel de bloque." }, correct: "c", reason: "En una SAN, el almacenamiento se presenta como LUNs (Logical Unit Numbers) gestionadas a nivel de bloque." },
+        { text: "En los entornos de virtualización de centros de datos, ¿qué papel desempeña el hipervisor?", answers: { a: "Ejecutar las aplicaciones del usuario final directamente sobre el firmware de la BIOS.", b: "Intermediar entre el hardware físico y las máquinas virtuales para gestionar el reparto de recursos.", c: "Realizar el balanceo de carga de tráfico HTTP entre servidores web físicos." }, correct: "b", reason: "El hipervisor es el software que crea y gestiona máquinas virtuales, repartiendo los recursos físicos entre ellas." },
+        { text: "En el modelo de servicios en la nube conocido como Infraestructura como Servicio (IaaS), ¿qué responsabilidad asume el proveedor?", answers: { a: "La gestión total de los datos y la configuración de las aplicaciones finales del cliente.", b: "El suministro de recursos de computación, almacenamiento y red de forma virtualizada.", c: "El mantenimiento de las licencias del software de gestión empresarial (ERP) utilizado por el cliente." }, correct: "b", reason: "En IaaS, el proveedor suministra recursos de computación, almacenamiento y red virtualizados, mientras que el cliente gestiona el sistema operativo y las aplicaciones." },
+        { text: "¿Cuál es la principal mejora que aporta el protocolo HTTPS respecto al protocolo HTTP estándar?", answers: { a: "La optimización del tamaño de las imágenes transmitidas mediante algoritmos de compresión en el lado del cliente.", b: "La seguridad en la transmisión de datos mediante el uso de protocolos de cifrado TLS/SSL.", c: "La capacidad de mantener sesiones persistentes sin necesidad de utilizar cookies de navegador." }, correct: "b", reason: "HTTPS añade cifrado mediante TLS/SSL para garantizar confidencialidad, integridad y autenticación en la transmisión de datos." },
+        { text: "Dentro del ecosistema Java EE, ¿cuál es el propósito de un servidor de aplicaciones?", answers: { a: "Proveer un contenedor y servicios de infraestructura para ejecutar lógica de negocio distribuida y componentes empresariales.", b: "Gestionar exclusivamente el envío de correos electrónicos a través del protocolo SMTP.", c: "Actuar como un servidor de archivos para el despliegue de contenido multimedia estático." }, correct: "a", reason: "Un servidor de aplicaciones Java EE proporciona un contenedor para ejecutar componentes empresariales (EJB, servlets, etc.) y servicios de infraestructura." },
+        { text: "¿Qué tecnología se emplea de forma estándar en Java EE para establecer la comunicación con bases de datos relacionales?", answers: { a: "El uso de scripts de automatización de shell en el servidor de base de datos.", b: "El uso de controladores JDBC y la configuración de pools de conexiones (DataSources).", c: "El intercambio de ficheros CSV a través de conexiones seguras FTP." }, correct: "b", reason: "JDBC es la API estándar de Java para conectar y manipular bases de datos relacionales, junto con pools de conexiones." },
+        { text: "El modelo de desarrollo en cascada se caracteriza principalmente por ser:", answers: { a: "Un proceso altamente flexible donde se pueden cambiar los requisitos en cualquier momento del desarrollo.", b: "Una metodología ágil basada en la entrega diaria de prototipos funcionales al usuario.", c: "Una metodología lineal y secuencial donde cada fase debe completarse íntegramente para iniciar la siguiente." }, correct: "c", reason: "El modelo en cascada es lineal y secuencial: cada fase debe completarse antes de pasar a la siguiente." },
+        { text: "¿Cómo se comunican los distintos niveles en una arquitectura moderna de desarrollo de aplicaciones?", answers: { a: "Mediante el acceso compartido a variables globales residentes en la memoria física común de los servidores.", b: "Mediante el uso de protocolos estandarizados e interfaces de programación de aplicaciones (API) bien definidas.", c: "Mediante el envío de paquetes de control a través de los servicios de comunicaciones." }, correct: "b", reason: "En arquitecturas modernas, los niveles se comunican mediante APIs bien definidas y protocolos estandarizados." },
+        { text: "¿Cuál es la principal diferencia entre un entorno de Big Data y un sistema de Business Intelligence (BI) tradicional?", answers: { a: "El Big Data gestiona volúmenes masivos de datos (estructurados y no estructurados) variables en el tiempo, mientras que BI se centra principalmente en datos estructurados.", b: "El BI se enfoca en el almacenamiento de datos no estructurados, mientras que el Big Data solo admite tablas SQL.", c: "El BI requiere hardware especializado de tipo Mainframe, mientras que el Big Data solo puede ejecutarse en la nube pública." }, correct: "a", reason: "Big Data maneja volúmenes masivos y datos no estructurados, mientras que BI tradicional se centra en datos estructurados y volúmenes más manejables." },
+        { text: "Antes de realizar una actualización crítica de un parche de seguridad en el sistema operativo de un servidor virtual, ¿cuál es la mejor práctica en VMware para asegurar una recuperación inmediata?", answers: { a: "Realizar una clonación completa de la máquina virtual hacia un datastore de backup externo.", b: "Exportar la máquina virtual a formato OVF para tener un respaldo en caso de corrupción del almacenamiento local.", c: "Realizar un Snapshot (Instantánea) de la máquina virtual para poder revertir todos los cambios en segundos si la actualización falla." }, correct: "c", reason: "Un Snapshot permite revertir rápidamente a un estado anterior en caso de fallo durante la actualización." },
+        { text: "En la infraestructura de soporte de un CPD, ¿cuál es el propósito técnico de un sistema de alimentación ininterrumpida (SAI)?", answers: { a: "Realizar el filtrado de armónicos únicamente cuando se detecta un corte en el suministro de la red eléctrica principal.", b: "Conmutar a baterías solo en caso de picos de tensión superiores al 15% del valor nominal para proteger la electrónica de red.", c: "Proporcionar energía eléctrica limpia y constante a los equipos, aislándolos de cualquier anomalía de la red durante un tiempo determinado." }, correct: "c", reason: "Un SAI proporciona energía limpia y constante, protegiendo los equipos de cortes y fluctuaciones de tensión." },
+        { text: "¿Cuál es la principal ventaja de la interfaz UEFI en comparación con la BIOS tradicional en cuanto a la gestión de almacenamiento?", answers: { a: "Soporte nativo para particiones muy grandes mediante el uso de GPT.", b: "Eliminación completa de la necesidad de controladores para discos duros SATA.", c: "Capacidad de formatear discos magnéticos a una velocidad diez veces superior." }, correct: "a", reason: "UEFI soporta GPT, permitiendo particiones de más de 2 TB, a diferencia del MBR de la BIOS tradicional." },
+        { text: "¿Qué tipo de red local lógica se puede crear en un switch para agrupar dispositivos independientemente de su ubicación física?", answers: { a: "VPN", b: "WLAN", c: "VLAN" }, correct: "c", reason: "Una VLAN permite crear redes lógicas independientes dentro de un mismo switch físico." },
+        { text: "¿Cuál es el propósito del protocolo LDAP en el contexto de la administración de directorios?", answers: { a: "Permitir buscar destinatarios con el buzón lleno en el envío de correos electrónicos masivos.", b: "Permitir la consulta y modificación de información en servicios de directorio como eDirectory.", c: "Permitir el acceso a los datos de un directorio ligero." }, correct: "b", reason: "LDAP es un protocolo para consultar y modificar información en servicios de directorio." },
+        { text: "¿Cuál es la función principal del comando `sudo` en la administración de sistemas Linux?", answers: { a: "Cambiar permanentemente la identidad del usuario actual a root.", b: "Cerrar la sesión actual para entrar como otro usuario.", c: "Ejecutar un comando con los privilegios de otro usuario." }, correct: "c", reason: "`sudo` permite ejecutar comandos con privilegios elevados (generalmente de root) de forma temporal." },
+        { text: "En la representación numérica de permisos, ¿qué significa el valor 755 aplicado a un directorio?", answers: { a: "El propietario tiene todos los permisos, mientras que el grupo y otros solo lectura y ejecución.", b: "El archivo es privado y solo el propietario puede leerlo y modificarlo.", c: "Todos los usuarios tienen permisos totales de lectura, escritura y ejecución." }, correct: "a", reason: "755 significa: propietario (rwx), grupo (r-x), otros (r-x)." },
+        { text: "¿Qué caracteriza al formato de archivo ODF (Open Document Format)?", answers: { a: "Es el formato binario nativo que solo puede ser abierto por las versiones antiguas de Microsoft Office.", b: "Es un estándar abierto basado en XML, diseñado para ser independiente de cualquier aplicación o plataforma.", c: "Es un formato exclusivo para presentaciones que no permite la inclusión de imágenes ni gráficos vectoriales." }, correct: "b", reason: "ODF es un estándar abierto basado en XML, promovido por OASIS para garantizar interoperabilidad." },
+        { text: "En la gestión de certificados digitales en un navegador, ¿cuál es la función de una Autoridad de Certificación (CA)?", answers: { a: "Almacenar de forma segura las contraseñas de todos los usuarios de Internet.", b: "Actuar como un tercero de confianza que valida la identidad del titular y firma el certificado.", c: "Bloquear automáticamente el acceso a sitios web que tengan contenido inadecuado." }, correct: "b", reason: "Una CA es un tercero de confianza que valida la identidad y firma los certificados digitales." },
+        { text: "¿Qué componente de un certificado digital permite al receptor verificar la firma del emisor?", answers: { a: "La clave pública del emisor.", b: "La clave privada del emisor.", c: "La clave pública del receptor." }, correct: "a", reason: "La clave pública del emisor permite verificar la firma digital realizada con su clave privada." },
+        { text: "En el ámbito de los conceptos básicos de la metodología de Análisis y Diseño Orientado a Objetos, ¿qué término de la orientación a objetos permite que una única interfaz o identificador (nombre de un método o mensaje) represente diferentes implementaciones funcionales dependiendo de la clase del objeto que lo recibe?", answers: { a: "Abstracción.", b: "Herencia.", c: "Polimorfismo." }, correct: "c", reason: "El polimorfismo permite que un mismo método tenga diferentes implementaciones según la clase del objeto." },
+        { text: "En el contexto del lenguaje unificado de modelado (UML). ¿Cuál de los siguientes diagramas es el más adecuado para modelar el paso de mensajes entre objetos ordenados cronológicamente?", answers: { a: "Diagrama de Secuencia.", b: "Diagrama de Objetos.", c: "Diagrama de Actividades." }, correct: "a", reason: "El diagrama de secuencia muestra el intercambio de mensajes entre objetos en orden cronológico." },
+        { text: "En el contexto del mantenimiento y control de versiones de sistemas de información, según el estándar ISO/IEC 14764, ¿cómo se denomina al mantenimiento realizado para corregir errores descubiertos después de la entrega del software?", answers: { a: "Mantenimiento Preventivo.", b: "Mantenimiento Correctivo.", c: "Mantenimiento Perfectivo." }, correct: "b", reason: "El mantenimiento correctivo se realiza para corregir errores detectados después de la entrega." },
+        { text: "En el contexto de la programación estructurada, el teorema de Böhm-Jacopini demuestra que cualquier programa computable puede escribirse utilizando exclusivamente tres estructuras de control: 'secuencia','selección' e 'iteración'. ¿Cuál es la característica principal de la 'secuencia'?", answers: { a: "La ejecución de instrucciones una tras otra en el orden en que aparecen.", b: "El salto incondicional a cualquier línea del programa.", c: "La repetición varias veces de un mismo bloque de código mientras se cumpla una condición." }, correct: "a", reason: "La secuencia es la ejecución ordenada de instrucciones una tras otra." },
+        { text: "En el paradigma de Programación Orientada a Objetos, ¿qué define técnicamente a una 'Clase'?", answers: { a: "Una instancia concreta de un objeto en tiempo de ejecución.", b: "Una función aislada que no comparte estado con otras partes del programa.", c: "Es una plantilla para objetos que incluye definiciones de todos los atributos y operaciones." }, correct: "c", reason: "Una clase es una plantilla o blueprint que define atributos y métodos para crear objetos." },
+        { text: "Según el estándar RFC 9110, ¿qué método HTTP tiene como función principal la lectura de un recurso identificado, siendo definido formalmente como un 'método seguro' y no tiene como objetivo alterar el estado del servidor?", answers: { a: "PUT.", b: "GET.", c: "DELETE." }, correct: "b", reason: "GET es un método seguro e idempotente que se utiliza para recuperar recursos sin modificar el estado del servidor." },
+        { text: "¿Qué significan exactamente las siglas JVM y cuál es su función primordial en el ecosistema Java?", answers: { a: "Java Verified Module; es un componente de seguridad que valida la firma digital de las librerías.", b: "Java Virtual Machine; proporciona un entorno de ejecución en el que se ejecuta el código de bytes (bytecode) de Java.", c: "Java Variable Method; es el sistema que gestiona la declaración de variables dentro de un método." }, correct: "b", reason: "La JVM (Java Virtual Machine) ejecuta el bytecode de Java, proporcionando portabilidad 'Write Once, Run Anywhere'." },
+        { text: "En el contexto de las aplicaciones en entorno WEB. ¿Qué significan las siglas HTML?", answers: { a: "HyperText Markup Language (lenguaje de marcado de hipertexto).", b: "HyperLink Tool Management (Gestión de Herramientas de Hipervínculo).", c: "High-level Text Multimedia Language (Lenguaje Multimedia de Texto de Alto Nivel)." }, correct: "a", reason: "HTML significa HyperText Markup Language, el lenguaje estándar para crear páginas web." },
+        { text: "¿Cómo se denomina el entorno de desarrollo integrado (IDE) que contiene un conjunto de herramientas creadas por Apple para el desarrollo de aplicaciones iOS?", answers: { a: "Xcode.", b: "Eclipse.", c: "Visual Studio Code." }, correct: "a", reason: "Xcode es el IDE oficial de Apple para el desarrollo de aplicaciones iOS y macOS." },
+        { text: "En el contexto de los repositorios y la generación de código. ¿Qué comando de Git se utiliza para actualizar una o más ramas, etiquetas u otras referencias en un repositorio remoto desde su repositorio local y envía todos los datos necesarios que no se encuentren en el repositorio remoto?", answers: { a: "git pull.", b: "git push.", c: "git launch." }, correct: "b", reason: "`git push` envía los cambios locales al repositorio remoto." },
+        { text: "Tras una ampliación de servidores en un rack, se detecta que el aire caliente expulsado está recirculando hacia la entrada de los equipos frontales. Como técnico de CPD, ¿qué medida de climatización es la más eficiente para corregir este problema?", answers: { a: "Aumentar la velocidad de los ventiladores de las unidades CRAC de toda la sala de forma indiscriminada.", b: "Instalar paneles ciegos en las unidades U libres del rack y asegurar el cerramiento del pasillo frío para evitar la mezcla de flujos de aire.", c: "Configurar las rejillas del suelo técnico para que expulsen aire directamente al pasillo caliente, forzando la extracción." }, correct: "b", reason: "Instalar paneles ciegos y cerrar el pasillo frío evita la mezcla de aire caliente y frío, mejorando la eficiencia de la climatización." },
+        { text: "En el contexto de RADIUS, ¿qué dispositivo suele actuar como el 'RADIUS Client'?", answers: { a: "Un servidor de aplicaciones para securizar una web.", b: "Una base de datos SQL donde se guardan las contraseñas.", c: "Un Servidor de Acceso a la Red (NAS), como un punto de acceso WiFi o un servidor VPN." }, correct: "c", reason: "El RADIUS Client suele ser un NAS (Network Access Server) como un AP WiFi o VPN." },
+        { text: "En el contexto de LDAP, ¿qué representa un 'Distinguished Name' (DN)?", answers: { a: "El nombre relativo de un objeto dentro de su contenedor inmediato.", b: "Una contraseña cifrada utilizada para la operación de 'Bind'.", c: "La ruta completa y única que identifica unívocamente a una entrada en el árbol de directorio." }, correct: "c", reason: "El DN es la ruta completa que identifica de forma única una entrada en el directorio LDAP." }
+    ];
+
+    let currentIdx = 0;
+    const userAnswers = {};
+    const checkedQuestions = {};
+
+    function updateLiveStats() {
+        let correct = 0, incorrect = 0;
+        Object.keys(checkedQuestions).forEach(idx => {
+            if (userAnswers[idx] === questions[idx].correct) correct++;
+            else incorrect++;
+        });
+        document.getElementById('current-q').textContent = currentIdx + 1;
+        document.getElementById('total-q').textContent = questions.length;
+        document.getElementById('correct-count').textContent = correct;
+        document.getElementById('incorrect-count').textContent = incorrect;
+    }
+
+    function renderQuestion() {
+        const q = questions[currentIdx];
+        const isChecked = checkedQuestions[currentIdx] === true;
+        const selectedKey = userAnswers[currentIdx];
+
+        let optionsHtml = '';
+        for (const [key, value] of Object.entries(q.answers)) {
+            let state = '';
+            if (isChecked) {
+                if (key === q.correct) state = 'correct';
+                else if (selectedKey === key) state = 'incorrect';
+            } else if (selectedKey === key) state = 'selected';
+            optionsHtml += `<li class="option-item ${state}" ${isChecked ? '' : `onclick="selectOption('${key}')"`}>
+                <strong>${key.toUpperCase()})</strong> ${value}
+            </li>`;
+        }
+
+        let explanation = isChecked ? `<div class="explanation-box" style="border-left-color:${selectedKey === q.correct ? '#4caf50' : '#f44336'}">
+            <strong>${selectedKey === q.correct ? '¡Correcto!' : 'Incorrecto'} (Respuesta correcta: ${q.correct.toUpperCase()})</strong><br><br>${q.reason}
+        </div>` : '';
+
+        document.getElementById('quiz-space').innerHTML = `
+            <div class="question-card">
+                <div class="question-text">Pregunta ${currentIdx + 1} de ${questions.length}: ${q.text}</div>
+                <ul class="options-list">${optionsHtml}</ul>
+                ${explanation}
+            </div>
+        `;
+
+        document.getElementById('btn-prev').disabled = currentIdx === 0;
+        const btn = document.getElementById('btn-action');
+        btn.disabled = !selectedKey && !isChecked;
+        btn.textContent = isChecked ? (currentIdx === questions.length-1 ? "Finalizar y Calificar" : "Siguiente") : "Comprobar";
+        btn.className = isChecked ? "btn-primary" : "btn-success";
+
+        const progress = ((currentIdx + 1) / questions.length) * 100;
+        document.getElementById('progress').style.width = `${progress}%`;
+
+        updateLiveStats();
+    }
+
+    function selectOption(key) {
+        userAnswers[currentIdx] = key;
+        renderQuestion();
+    }
+
+    function handleAction() {
+        if (!checkedQuestions[currentIdx]) {
+            checkedQuestions[currentIdx] = true;
+            renderQuestion();
+        } else if (currentIdx < questions.length - 1) {
+            currentIdx++;
+            renderQuestion();
+        } else {
+            showFinalResults();
+        }
+    }
+
+    function prevQuestion() {
+        if (currentIdx > 0) { currentIdx--; renderQuestion(); }
+    }
+
+    function showFinalResults() {
+        let correct = 0;
+        questions.forEach((q, i) => { if (userAnswers[i] === q.correct) correct++; });
+        const percent = ((correct / questions.length) * 100).toFixed(2);
+
+        document.getElementById('quiz-space').innerHTML = `
+            <div style="text-align:center; padding:50px 20px;">
+                <h2>¡Cuestionario Finalizado!</h2>
+                <p style="font-size:26px; margin:25px 0;">
+                    <strong>${correct} / ${questions.length}</strong><br>
+                    <strong>${percent}%</strong> de aciertos
+                </p>
+                <button class="btn-primary" onclick="resetQuiz()" style="padding:14px 40px; font-size:18px;">Reiniciar Cuestionario</button>
+            </div>
+        `;
+        document.getElementById('btn-prev').style.display = 'none';
+        document.getElementById('btn-action').style.display = 'none';
+    }
+
+    function resetQuiz() {
+        currentIdx = 0;
+        Object.keys(userAnswers).forEach(k => delete userAnswers[k]);
+        Object.keys(checkedQuestions).forEach(k => delete checkedQuestions[k]);
+        renderQuestion();
+    }
+
+    renderQuestion();
+</script>
+</body>
+</html>

@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Cuestionario SAS 2025 - Técnico Informática</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .bg-correct { background-color: #d1fae5 !important; border-color: #059669 !important; }
+        .bg-incorrect { background-color: #fee2e2 !important; border-color: #dc2626 !important; }
+        .selected { border-color: #2563eb !important; border-width: 3px !important; }
+    </style>
+</head>
+<body class="bg-gray-100 p-4">
+    <div class="max-w-4xl mx-auto bg-white p-6 rounded-lg shadow-lg">
+        <div class="mb-6">
+            <div class="flex justify-between text-sm font-bold mb-2">
+                <span id="q-counter">Cargando...</span>
+                <div class="flex gap-4">
+                    <span class="text-green-600">Aciertos: <span id="hits">0</span></span>
+                    <span class="text-red-600">Fallos: <span id="misses">0</span></span>
+                </div>
+            </div>
+            <div class="w-full bg-gray-200 h-4 rounded-full overflow-hidden">
+                <div id="progress" class="bg-blue-600 h-4 transition-all" style="width: 0%"></div>
+            </div>
+        </div>
+        <div id="quiz-container">
+            <h2 id="question-text" class="text-lg font-bold mb-6 leading-tight"></h2>
+            <div id="options-container" class="space-y-3"></div>
+            <div id="feedback" class="mt-6 p-4 rounded hidden border-l-4"></div>
+            <button id="action-btn" class="mt-6 w-full bg-blue-600 text-white py-3 rounded font-bold hover:bg-blue-700 transition-colors" onclick="handleBtn()">Comprobar</button>
+        </div>
+    </div>
+    <script>
+        const questions = [
+{"text": "¿Cuál es el término que se utiliza en el Glosario del Anexo I del Esquema Nacional de Seguridad para referirse al \"dominio global y dinámico compuesto por infraestructuras de tecnología de la información -incluyendo internet-, redes de telecomunicaciones y sistemas de información que configura un ámbito virtual\"?", "options": ["Ciberámbito.", "Cibersistema.", "Ciberdominio.", "Ciberespacio."], "answer": 3, "explanation": "El Esquema Nacional de Seguridad (ENS) define el ciberespacio como el dominio global y dinámico descrito."},
+{"text": "¿Qué herramienta de seguridad incluida con Microsoft Windows 11 se puede activar para cifrar unidades o volúmenes de almacenamiento y así proteger la información incluida en los mismos?", "options": ["BitLocker.", "BitWise.", "BitVault.", "BitDome."], "answer": 0, "explanation": "BitLocker es la tecnología nativa de Microsoft para el cifrado de unidades."},
+{"text": "¿Qué requisito mínimo ha establecido Microsoft para poder instalar Microsoft Windows 11?", "options": ["Módulo de plataforma segura (TPM) versión 2.0.", "Firmware del sistema BIOS, compatible con arranque seguro.", "Las respuestas A) y B) son correctas.", "Ninguna de las respuestas es correcta."], "answer": 2, "explanation": "Microsoft requiere tanto TPM 2.0 como UEFI con Secure Boot para Windows 11."},
+{"text": "¿Qué porcentaje de almacenamiento se empleará para la paridad en un sistema RAID 5 compuesto por 10 discos?", "options": ["10%.", "15%.", "20%.", "25%."], "answer": 0, "explanation": "En un RAID 5, la capacidad de un disco (1/10 = 10%) se dedica a la información de paridad."},
+{"text": "¿Qué etiquetas son utilizadas para añadir significado (web semántica) en las páginas web?", "options": ["<article>, <section>, <footer>", "<main>, <nav>, <aside>", "Las respuestas A) y B) son correctas.", "Ninguna de las respuestas a esta pregunta es correcta."], "answer": 2, "explanation": "Todas las etiquetas mencionadas son elementos semánticos de HTML5."},
+{"text": "¿Qué tipos de metodologías ágiles se pueden gestionar en JIRA?", "options": ["Solo Business.", "Scrum y Kanban.", "Business y Software.", "SGI y SGA."], "answer": 1, "explanation": "JIRA es una herramienta estándar para la gestión de proyectos Scrum y Kanban."},
+{"text": "¿Qué comando permite verificar el estado de un repositorio en Git?", "options": ["git status", "git situation", "git check", "git verify."], "answer": 0, "explanation": "El comando 'git status' muestra el estado del directorio de trabajo."},
+{"text": "¿Cuál de las siguientes es una de las principales características de Java?", "options": ["No soporta la programación orientada a objetos.", "Es un lenguaje no compilado.", "Es multiplataforma gracias a la JVM (Java Virtual Machine).", "No permite el manejo de excepciones."], "answer": 2, "explanation": "La portabilidad de Java está garantizada por la JVM."},
+{"text": "¿Qué es la máquina JVM en el contexto del lenguaje de programación Java?", "options": ["Un entorno de ejecución que convierte el código BYTECODE en instrucciones que el hardware puede interpretar.", "El compilador que convierte los ficheros java a class (BYTECODE).", "La biblioteca de clases para desarrollar aplicaciones Java.", "Un sistema operativo diseñado específicamente para ejecutar programas Java."], "answer": 0, "explanation": "La JVM actúa como una máquina virtual que interpreta el bytecode en instrucciones hardware."},
+{"text": "¿Cuál de las siguientes es una de las principales características de Python?", "options": ["Es un lenguaje de bajo nivel.", "Es un lenguaje interpretado y de tipado dinámico.", "Solo permite programación orientada a objetos.", "Requiere la compilación previa de código antes de ejecutarse."], "answer": 1, "explanation": "Python se caracteriza por ser interpretado y por no requerir declaración explícita de tipos."},
+{"text": "¿Qué operador se utiliza para la concatenación de 2 cadenas de caracteres en Python?", "options": ["*", "+", "&", "."], "answer": 1, "explanation": "En Python, el símbolo '+' concatena cadenas."},
+{"text": "¿Cuál de las siguientes siglas corresponden al Lenguaje de Marcado de Hipertexto?", "options": ["HMTL.", "HLMT.", "HLTM.", "HTML."], "answer": 3, "explanation": "HTML son las siglas de HyperText Markup Language."},
+{"text": "¿Cuál de los siguientes lenguajes es el más adecuado para crear una API que interactúe con bases de datos desde una aplicación web?", "options": ["Python.", "HTML.", "CSS.", "Wordpress."], "answer": 0, "explanation": "Python cuenta con frameworks (como FastAPI o Flask) muy eficientes para crear APIs de base de datos."},
+{"text": "¿Qué atributo se debe emplear en un elemento <a> para indicar el enlace web al que va dirigido?", "options": ["href", "link", "target", "src"], "answer": 0, "explanation": "El atributo 'href' (hypertext reference) define la URL de destino."},
+{"text": "¿Cuál de las siguientes afirmaciones sobre los sistemas informáticos y su jerarquía de niveles es correcta?", "options": ["Los niveles más bajos en la jerarquía se ocupan únicamente del almacenamiento de datos.", "En la jerarquía de niveles, el sistema operativo actúa como una capa de abstracción entre el hardware y el software de aplicación.", "En la jerarquía de sistemas informáticos, el software de aplicación interactúa directamente con el hardware.", "Los sistemas informáticos siempre siguen una jerarquía estricta, sin excepción."], "answer": 1, "explanation": "El S.O. gestiona el hardware, ocultando la complejidad a las aplicaciones."},
+{"text": "¿Qué característica define mejor un sistema con alta disponibilidad?", "options": ["Puede dar acceso a un alto número de usuarios simultáneamente.", "Permite compartir un alto número de recursos.", "Permite ejecutar un alto número de tareas en paralelo por cada CPU.", "Garantiza un tiempo mínimo de inactividad y una recuperación rápida."], "answer": 3, "explanation": "La alta disponibilidad se mide por la minimización del tiempo de inactividad."},
+{"text": "¿Cuál es la combinación de teclas para bloquear un equipo como medida de seguridad en el sistema operativo Microsoft Windows?", "options": ["Windows + L", "Windows + D", "Windows + G", "Windows + Esc"], "answer": 0, "explanation": "Windows + L es el atajo estándar para bloquear la sesión."},
+{"text": "Microsoft dejará de ofrecer actualizaciones de seguridad desde Windows Update, asistencia técnica y correcciones de seguridad de forma gratuita para Windows 10 después del:", "options": ["14 de octubre de 2025.", "11 de noviembre de 2025.", "31 de diciembre de 2025.", "Ninguna de estas fechas es la correcta."], "answer": 0, "explanation": "Microsoft ha establecido el 14 de octubre de 2025 como fecha fin de soporte para Windows 10."},
+{"text": "En general, en el sistema operativo Microsoft Windows, para pegar sin formato se utiliza la combinación de teclas:", "options": ["Ctrl + V", "Windows + Ctrl + V", "Ctrl + Mays + V", "Windows + Mays + V"], "answer": 2, "explanation": "La combinación estándar para pegar texto sin formato es Ctrl + Mayús + V."},
+{"text": "¿Cuál de los siguientes comandos es el menos aconsejable de ejecutar en un equipo con sistema operativo Linux?", "options": ["sudo wc -l /etc/passwd", "sudo init 6", "sudo rm -rf /", "sudo shutdown -r now"], "answer": 2, "explanation": "El comando 'sudo rm -rf /' intentaría borrar recursivamente todo el sistema."},
+{"text": "Señale la opción correcta con respecto al software libre:", "options": ["Es software que debe ofrecerse sin costo alguno.", "Es software que permite a los usuarios modificar, distribuir y mejorar el software.", "Es software que únicamente se puede usar en proyectos sin ánimo de lucro.", "Es software que siempre debe ser utilizado en su versión original."], "answer": 1, "explanation": "El software libre garantiza la libertad de uso, modificación y distribución."},
+{"text": "En las redes de telecomunicaciones, ¿cómo se clasifica una red MAN?", "options": ["Como una red que conecta dispositivos dentro de un edificio o una pequeña oficina.", "Como una red que utiliza exclusivamente tecnología inalámbrica.", "Como una red de redes, que se extiende a nivel mundial.", "Como una red que abarca una ciudad o área metropolitana."], "answer": 3, "explanation": "MAN significa Metropolitan Area Network."},
+{"text": "Dadas las siguientes direcciones IP y máscara de subred, determine si ambas IPs pertenecen a la misma subred: IP1: 10.0.1.5; IP2: 10.0.2.10; Máscara de subred: 255.255.255.0", "options": ["Sí, están en la misma subred.", "No, no están en la misma subred.", "Depende del tipo de red utilizada.", "No hay información suficiente para determinar si están o no en la misma subred."], "answer": 1, "explanation": "La máscara /24 indica redes distintas (10.0.1.0 y 10.0.2.0)."},
+{"text": "¿En qué capa del modelo OSI opera principalmente un switch?", "options": ["Capa de aplicación.", "Capa de transporte.", "Capa de enlace de datos.", "Capa de red."], "answer": 2, "explanation": "Los switches estándar operan en la capa 2 (enlace de datos)."},
+{"text": "¿En qué capa del modelo OSI opera principalmente un router?", "options": ["Capa de enlace de datos.", "Capa de red.", "Capa de transporte.", "Capa física."], "answer": 1, "explanation": "Los routers operan en la capa 3 (red) para el enrutamiento IP."},
+{"text": "¿Cuál de los siguientes servicios se basa en el protocolo TCP?", "options": ["SNMP.", "UDP.", "HTTP.", "TFTP."], "answer": 2, "explanation": "HTTP requiere la fiabilidad de TCP para la transferencia web."},
+{"text": "¿Cuál es el objetivo principal de la Calidad de Servicio (QoS) en redes IP?", "options": ["Garantizar el uso exclusivo de ancho de banda por aplicaciones críticas.", "Priorizar el tráfico de red sensible a retrasos y pérdida de datos, como voz y video.", "Reducir la velocidad de transmisión de datos en la red.", "Garantizar que todo el tráfico de red reciba el mismo tratamiento."], "answer": 1, "explanation": "QoS permite asegurar el rendimiento para tráfico sensible."},
+{"text": "¿Cuál de los siguientes protocolos es utilizado por las redes VPN para cifrar los datos transmitidos?", "options": ["HTTP/HTTPS", "SSL/TLS", "FTP/SFTPS", "VPN/SVPN"], "answer": 1, "explanation": "SSL/TLS es el protocolo comúnmente usado para el cifrado en VPNs."},
+{"text": "¿Cuál es el propósito principal de una Red Privada Virtual, cuyas siglas en inglés son VPN?", "options": ["Asegurar que los dispositivos conectados a una red compartan el mismo ancho de banda y así poder acceder a la red corporativa por esa igualdad.", "Permitir el acceso remoto seguro a una red privada a través de internet.", "Encapsular las IPs públicas para poder acceder a redes privadas.", "Dotar de una conexión 4G o 5G para poder acceder a la red corporativa."], "answer": 1, "explanation": "Las VPNs proporcionan acceso seguro a redes privadas mediante túneles sobre internet."},
+{"text": "¿Cuál es el propósito principal de la Red SARA en España?", "options": ["Gestionar las redes sociales oficiales del gobierno español.", "Ofrecer servicios de correo electrónico a las empresas privadas.", "Conectar las infraestructuras de comunicaciones y servicios básicos de las Administraciones Públicas españolas.", "Proporcionar acceso público a internet para los ciudadanos, origen de la implantación de Andalucía Vuela."], "answer": 2, "explanation": "Red SARA interconecta a las AAPP españolas."},
+{"text": "¿Cuál es la función principal de un firewall?", "options": ["Filtrar el correo \"spam\" entrante.", "Monitorizar, filtrar y controlar el tráfico de red entrante y saliente.", "Detectar virus y malware entrante y saliente.", "Garantizar el cifrado del tráfico de red entrante y saliente."], "answer": 1, "explanation": "La función básica de un firewall es filtrar el tráfico según políticas."},
+{"text": "¿Qué es un CERT en el ámbito de la seguridad informática?", "options": ["Es un equipo de personas dedicado a prevenir, detectar y responder eficazmente a los incidentes de seguridad que puedan materializarse sobre los sistemas informáticos.", "Es un sistema automatizado de gestión de contraseñas que permite recuperar accesos para redes privadas.", "Un protocolo de red diseñado para optimizar la velocidad de transferencia de datos en conexiones inalámbricas.", "Un software para la creación de copias de seguridad en la nube."], "answer": 0, "explanation": "CERT es el equipo de respuesta ante emergencias informáticas."},
+{"text": "¿Cuál es el principal objetivo del modelo de referencia ANSI/SPARC en el contexto de las bases de datos?", "options": ["Establecer un conjunto de reglas para la creación de interfaces gráficas de usuario en bases de datos.", "Definir un estándar para la arquitectura de los sistemas de gestión de bases de datos.", "Regular los tipos de datos utilizados en bases de datos relacionales.", "Mejorar la velocidad de consultas en bases de datos distribuidas."], "answer": 1, "explanation": "ANSI/SPARC definió una arquitectura de 3 niveles para SGBD."},
+{"text": "¿Dónde se encontraría la definición de un tipo de datos \"integer\" según el modelo de referencia ANSI/SPARC para Bases de Datos?", "options": ["En el Núcleo de la Base de Datos.", "En el Esquema de Tabla.", "En el Diccionario de Datos.", "En la Capa de Aplicación."], "answer": 2, "explanation": "La definición de tipos de datos reside en el diccionario de datos."},
+{"text": "¿Qué es la normalización en un Sistema Gestor de Bases de Dato (SGBD)?", "options": ["El proceso de optimizar la consulta de datos mediante el análisis de los índices.", "El proceso de reducir la redundancia y mejorar la estructura de las tablas mediante la aplicación de reglas.", "El proceso de encriptar los datos antes de almacenarlos en la base de datos.", "El proceso de preparación de copias de seguridad automáticas para prevenir pérdidas de datos."], "answer": 1, "explanation": "La normalización reduce redundancia y mejora la integridad."},
+{"text": "¿Cuál de los siguientes Sistemas Gestores de Bases de datos (SGBD) NO es relacional?", "options": ["Oracle Database.", "Microsoft SQL Server.", "MySQL.", "Apache Hbase."], "answer": 3, "explanation": "HBase es una base de datos orientada a columnas de tipo NoSQL."},
+{"text": "De los siguientes, ¿cuál es un Sistema Gestor de Bases de Datos (SGBD)?", "options": ["MariaDB.", "SQLighten.", "DataForge.", "MongoSQL."], "answer": 0, "explanation": "MariaDB es un SGBD relacional muy utilizado."},
+{"text": "¿Cuál de los siguientes Sistemas Gestores de Bases de Datos (SGBD) es de código abierto?", "options": ["Microsoft SQL Server.", "Oracle Database.", "PostgreSQL.", "IBM DB2."], "answer": 2, "explanation": "PostgreSQL es un SGBD de código abierto muy robusto."},
+{"text": "¿Qué es una transacción en un Sistema Gestor de Bases de Datos (SGBD)?", "options": ["Un conjunto de operaciones que se ejecutan de manera atómica para garantizar la consistencia.", "Un solo comando de lectura o escritura sobre la base de datos.", "Un proceso de optimización de consultas.", "Una operación de respaldo de la base de datos."], "answer": 0, "explanation": "La transacción garantiza la atomicidad y consistencia (ACID)."},
+{"text": "¿Cuál es el objetivo principal de la herramienta PILAR?", "options": ["Desarrollar aplicaciones de software.", "Monitorear el tráfico de red en tiempo real.", "Proporcionar servicios de almacenamiento en la nube.", "Analizar y gestionar riesgos en sistemas de información."], "answer": 3, "explanation": "PILAR es la herramienta del CCN para la gestión de riesgos (MAGERIT)."},
+{"text": "¿Cuál es el principal objetivo de la metodología MAGERIT?", "options": ["Realizar auditorías de cumplimiento normativo.", "Gestionar exclusivamente la seguridad física de los sistemas informáticos.", "Garantizar la instalación adecuada de hardware en las organizaciones.", "Proporcionar una guía para el análisis y gestión de riesgos en sistemas de información."], "answer": 3, "explanation": "MAGERIT es la metodología de análisis y gestión de riesgos en TI."},
+{"text": "¿Qué es la evaluación de impacto relativa a la protección de datos (EIPD)?", "options": ["Es un proceso para evaluar de manera anticipada los potenciales riesgos a los que están expuestos los datos personales en función de las actividades de tratamiento que se llevan a cabo con los mismos.", "Es un proceso para el análisis de las consecuencias que supondría la eliminación de datos personales obsoletos de los sistemas de información.", "Es un procedimiento que evalúa el rendimiento de los sistemas de protección de datos, pero no se refiere a los riesgos para los derechos y libertades de las personas.", "Es un proceso que se realiza en el momento en el que se produce una violación de datos con el fin de evaluar las consecuencias de la fuga."], "answer": 0, "explanation": "La EIPD evalúa riesgos de protección de datos antes del tratamiento."},
+{"text": "Según el Reglamento (UE) 2016/679 RGPD, ¿qué derecho tiene una persona física en relación con sus datos personales?", "options": ["Derecho a la protección de los datos de carácter personal que le conciernan.", "Derecho a obtener beneficios económicos por sus datos personales.", "Derecho a compartir libremente los datos de otras personas.", "Ninguna de las opciones es correcta."], "answer": 0, "explanation": "El RGPD protege los datos personales de las personas físicas."},
+{"text": "¿Qué elemento HTML se puede utilizar para incluir gráficos mediante scripts de JavaScript?", "options": ["<canvas>", "<code>", "<script>", "<graph>"], "answer": 0, "explanation": "La etiqueta <canvas> sirve para dibujar gráficos con scripts."},
+{"text": "¿Cuál es la versión actual de LibreOffice?", "options": ["7.6", "14.10", "25.2", "Ninguna de las anteriores."], "answer": 2, "explanation": "La numeración 25.2 corresponde a la versión actual."},
+{"text": "¿Qué fórmula daría ERROR al intentar mecanizarla en una celda de una hoja de cálculo de Microsoft Excel para realizar el redondeo a dos cifras del valor de un importe de 121,21€ más el 21% de IVA?", "options": ["+Redondear(121,21*1,21;2)", "=+Redondear (121,21*1,21;2)", "=Redondear(121,21*1,21;2)", "+=Redondear(121,21*1,21;2)"], "answer": 3, "explanation": "La sintaxis '+=' no es una forma válida de iniciar una fórmula en Excel."}
+];
+
+        let idx = 0, hits = 0, misses = 0, selected = null, answered = false;
+
+        function render() {
+            const q = questions[idx];
+            document.getElementById('q-counter').innerText = `Pregunta ${idx + 1} de ${questions.length}`;
+            document.getElementById('progress').style.width = `${((idx)/questions.length)*100}%`;
+            document.getElementById('question-text').innerText = `${idx + 1}. ${q.text}`;
+            
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+            q.options.forEach((opt, i) => {
+                const div = document.createElement('div');
+                div.id = 'opt-' + i;
+                div.className = 'w-full p-4 border-2 border-gray-200 rounded cursor-pointer hover:bg-gray-50 transition-all text-left break-words';
+                div.innerText = opt;
+                div.onclick = () => { 
+                    if(!answered) { 
+                        selected = i; 
+                        document.querySelectorAll('#options-container div').forEach(el => el.classList.remove('selected')); 
+                        div.classList.add('selected'); 
+                    }
+                };
+                container.appendChild(div);
+            });
+            document.getElementById('feedback').classList.add('hidden');
+            document.getElementById('action-btn').innerText = 'Comprobar';
+            answered = false; selected = null;
+        }
+
+        // ... (el resto de tu código anterior permanece igual)
+
+        function handleBtn() {
+            if (!answered) {
+                if (selected === null) { alert('Selecciona una opción'); return; }
+                answered = true;
+                const q = questions[idx];
+                document.getElementById('opt-' + q.answer).classList.add('bg-correct');
+                if (selected !== q.answer) { document.getElementById('opt-' + selected).classList.add('bg-incorrect'); }
+                const feedback = document.getElementById('feedback');
+                feedback.classList.remove('hidden');
+                feedback.className = (selected === q.answer) ? 'mt-6 p-4 rounded bg-correct border-l-4 border-green-600' : 'mt-6 p-4 rounded bg-incorrect border-l-4 border-red-600';
+                feedback.innerHTML = `<strong>${selected === q.answer ? '¡Correcto!' : 'Incorrecto.'}</strong><br>${q.explanation}`;
+                if (selected === q.answer) hits++; else misses++;
+                document.getElementById('hits').innerText = hits; document.getElementById('misses').innerText = misses;
+                document.getElementById('action-btn').innerText = idx === questions.length - 1 ? 'Finalizar' : 'Siguiente';
+            } else {
+                if (idx < questions.length - 1) {
+                    idx++;
+                    render();
+                } else {
+                    // AQUÍ ESTÁ EL BLOQUE NUEVO QUE SUSTITUYE AL ALERT
+                    const porcentaje = ((hits / questions.length) * 100).toFixed(2);
+                    document.getElementById('quiz-container').innerHTML = `
+                        <div class="text-center py-10">
+                            <h2 class="text-3xl font-bold mb-4">Test Finalizado</h2>
+                            <p class="text-lg">Has obtenido <strong>${hits}</strong> aciertos de ${questions.length} preguntas.</p>
+                            <p class="text-2xl font-bold text-blue-600 my-4">Puntuación: ${porcentaje}%</p>
+                            <button onclick="location.reload()" class="mt-6 w-full bg-green-600 text-white py-3 rounded font-bold hover:bg-green-700 transition-colors">
+                                Reiniciar Test
+                            </button>
+                        </div>
+                    `;
+                }
+            }
+        }
+        render(); // Esta línea es la que llama a la función al cargar
+    </script>
+</body>
+</html>

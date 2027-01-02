@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cuestionario Interactivo - Alcalá de Henares (Depurado)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .selected {
+            border-color: #3b82f6 !important;
+            background-color: #eff6ff !important;
+        }
+        .bg-correct {
+            background-color: #bbf7d0 !important;
+            border-color: #22c55e !important;
+        }
+        .bg-incorrect {
+            background-color: #fecaca !important;
+            border-color: #ef4444 !important;
+        }
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen py-8">
+    <div class="max-w-3xl mx-auto px-4">
+        <div id="quiz-container" class="bg-white rounded-xl shadow-lg p-6 md:p-8">
+            <div class="flex flex-wrap justify-between items-center gap-2 mb-4">
+                <span id="q-counter" class="text-sm font-medium text-gray-500">Pregunta 1 de 66</span>
+                <div class="flex gap-4 text-sm">
+                    <span class="text-gray-700">Total: <strong>66</strong></span>
+                    <span class="text-green-600">Aciertos: <strong id="hits">0</strong></span>
+                    <span class="text-red-600">Fallos: <strong id="misses">0</strong></span>
+                </div>
+            </div>
+
+            <div class="w-full bg-gray-200 rounded-full h-2.5 mb-6">
+                <div id="progress" class="bg-blue-600 h-2.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+
+            <h2 id="question-text" class="text-xl font-semibold text-gray-800 mb-6 leading-relaxed whitespace-pre-line"></h2>
+
+            <div id="options-container" class="space-y-3 mb-6"></div>
+
+            <div id="feedback" class="hidden mt-6 p-4 rounded border-l-4"></div>
+
+            <button id="action-btn" onclick="handleBtn()"
+                class="mt-6 w-full bg-blue-600 text-white py-3 rounded-lg font-bold hover:bg-blue-700 transition-colors">
+                Comprobar
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+        {
+                "id": 2,
+                "pregunta": "2. Según el artículo 16 de la Constitución Española,",
+                "opciones": [
+                        "a) Nadie podrá ser obligado a declarar sobre su ideología, religión o creencias, salvo que pertenezca a las Fuerzas y Cuerpos de Seguridad del Estado.",
+                        "b) Un ciudadano detenido por las Fuerzas y Cuerpos de Seguridad del Estado está obligado a declarar sobre su ideología si se le requiere para ello.",
+                        "c) Nadie podrá ser obligado a declarar sobre su ideología, religión o creencias.",
+                        "d) Cualquier ciudadano está obligado a declarar ante un juez sobre su ideología si esté se lo requiere."
+                ],
+                "correcta": "c",
+                "explicacion": "El artículo 16.2 de la Constitución Española consagra que nadie podrá ser obligado a declarar sobre su ideología, religión o creencias. Se trata de una garantía nuclear de la libertad ideológica y religiosa sin excepciones por razón de cargo, detención o requerimiento judicial. Las opciones a, b y d introducen excepciones inexistentes en el texto constitucional."
+        },
+        {
+                "id": 3,
+                "pregunta": "3. Según la Constitución, las normas relativas a los derechos fundamentales y las libertades que reconoce se interpretarán de conformidad con:",
+                "opciones": [
+                        "a) El Tribunal sancionador de La Haya.",
+                        "b) La Declaración Universal de los Derechos Humanos.",
+                        "c) Las normas de la Organización Internacional del Trabajo.",
+                        "d) Las normas de Amnistía Internacional."
+                ],
+                "correcta": "b",
+                "explicacion": "El artículo 10.2 de la Constitución Española dispone que las normas relativas a los derechos fundamentales y a las libertades que la Constitución reconoce se interpretarán de conformidad con la Declaración Universal de Derechos Humanos y los tratados y acuerdos internacionales sobre las mismas materias ratificados por España. No se remite a órganos o entidades como las indicadas en las demás opciones."
+        },
+        {
+                "id": 7,
+                "pregunta": "7. Según la Ley 31/1995, de 8 de noviembre, de prevención de Riesgos Laborales, los equipos de protección individual:",
+                "opciones": [
+                        "a) Deberán utilizarse en todo caso, siempre y cuando los facilite el empresario.",
+                        "b) Deberán utilizarse en todo caso, siempre y cuando los facilite el empresario, corriendo el coste de éstos a su cargo.",
+                        "c) Deberán utilizarse cuando los riesgos no se puedan evitar.",
+                        "d) Se anteponen siempre las medidas de protección colectiva."
+                ],
+                "correcta": "c",
+                "explicacion": "El artículo 14.2 de la Ley 31/1995, de 8 de noviembre, de Prevención de Riesgos Laborales, establece que el empresario deberá adoptar las medidas necesarias para que los equipos de protección individual (EPI) se utilicen cuando los riesgos no se puedan evitar o no puedan limitarse suficientemente por medios técnicos de protección colectiva o mediante medidas, métodos o procedimientos de organización del trabajo. Además, la protección colectiva siempre tiene prioridad sobre la individual."
+        },
+        {
+                "id": 11,
+                "pregunta": "11. Conforme el artículo 2 de la Ley 19/2013, de 9 de diciembre, de transparencia, acceso a la información pública y buen gobierno, NO se incluyen en el ámbito subjetivo de la misma...",
+                "opciones": [
+                        "a) Los partidos políticos.",
+                        "b) La Casa de su Majestad el Rey.",
+                        "c) Las mutuas de accidentes de trabajo y enfermedades profesionales colaboradoras de la Seguridad Social.",
+                        "d) Las universidades públicas."
+                ],
+                "correcta": "a",
+                "explicacion": "El artículo 2 de la Ley 19/2013, de 9 de diciembre, de transparencia, acceso a la información pública y buen gobierno, delimita su ámbito subjetivo e incluye a las Administraciones Públicas, organismos autónomos, entidades de derecho público, Casa de su Majestad el Rey, universidades públicas y mutuas colaboradoras en lo relativo a sus funciones públicas. Los partidos políticos cuentan con su propio régimen específico de transparencia (Ley Orgánica 8/2007 y control del Tribunal de Cuentas), no integrándose en el ámbito general del art. 2 de la Ley 19/2013."
+        },
+        {
+                "id": 12,
+                "pregunta": "12. Según la ley 39/2015 de Procedimiento Administrativo Común de las Administraciones Públicas, el anuncio del acuerdo de información pública señalará el lugar de exhibición, y determinará el plazo para formular alegaciones, que en ningún caso podrá ser:",
+                "opciones": [
+                        "a) Inferior a 10 días.",
+                        "b) Inferior a 20 días.",
+                        "c) Superior a 20 días.",
+                        "d) Superior a 10 días."
+                ],
+                "correcta": "b",
+                "explicacion": "El artículo 83.2 de la Ley 39/2015, de 1 de octubre, del Procedimiento Administrativo Común de las Administraciones Públicas, establece que el anuncio del acuerdo de información pública señalará el lugar de exhibición y determinará el plazo para formular alegaciones, que en ningún caso podrá ser inferior a veinte días."
+        },
+        {
+                "id": 15,
+                "pregunta": "15. Según la Ley 39/2015, de 1 de octubre, del Procedimiento Administrativo Común, en el Capítulo II del Título IV, que trata de la iniciación del procedimiento administrativo. ¿De qué forma/s puede iniciarse el mismo?",
+                "opciones": [
+                        "a) Exclusivamente de oficio por la Administración competente.",
+                        "b) De oficio por solicitud del ciudadano.",
+                        "c) De oficio o a solicitud del ciudadano.",
+                        "d) De oficio o a solicitud del interesado."
+                ],
+                "correcta": "d",
+                "explicacion": "El artículo 54 de la Ley 39/2015 (dentro del Capítulo II del Título IV) señala que los procedimientos administrativos podrán iniciarse de oficio o a solicitud del interesado. Se emplea el término 'interesado' (y no genéricamente 'ciudadano'), abarcando tanto personas físicas como jurídicas o entidades con capacidad de obrar en los términos de la ley."
+        },
+        {
+                "id": 16,
+                "pregunta": "16. Según la Ley Orgánica 3/2018 de Protección de Datos Personales, indique lo INCORRECTO respecto a quién está sujeto al deber de confidencialidad:",
+                "opciones": [
+                        "a) Los responsables del tratamiento de datos.",
+                        "b) Los encargados del tratamiento de datos.",
+                        "c) Las personas que intervengan en cualquier fase del tratamiento de datos.",
+                        "d) Las afectados del tratamiento de datos."
+                ],
+                "correcta": "d",
+                "explicacion": "El artículo 5 de la Ley Orgánica 3/2018, de 5 de diciembre, de Protección de Datos Personales y garantía de los derechos digitales (LOPDGDD), impone el deber de confidencialidad a los responsables y encargados del tratamiento, así como a todas las personas que intervengan en cualquier fase de este. El afectado es el titular de los datos, no un sujeto obligado por el deber de confidencialidad sobre su propia información."
+        },
+        {
+                "id": 17,
+                "pregunta": "17. La información sujeta a las obligaciones de transparencia será publicada en...",
+                "opciones": [
+                        "a) Al menos dos periódicos de ámbito nacional.",
+                        "b) El Boletín Oficial de la Comunidad Autónoma que corresponda.",
+                        "c) Los medios de comunicación social con los que se hubiere suscrito el oportuno convenio o los propios de la entidad, en su caso.",
+                        "d) La sede electrónica o página web de la entidad obligada."
+                ],
+                "correcta": "d",
+                "explicacion": "Conforme a la Ley 19/2013 de transparencia, la información sujeta a obligaciones de publicidad activa debe publicarse en las sedes electrónicas o páginas web correspondientes de las entidades obligadas, de manera clara, estructurada y entendible para los interesados y, de ser posible, en formatos reutilizables."
+        },
+        {
+                "id": 18,
+                "pregunta": "18. De acuerdo con el artículo 18 de la Constitución Española,",
+                "opciones": [
+                        "a) La ley limitará el uso de la informática para garantizar el honor y la intimidad personal y familiar de los ciudadanos.",
+                        "b) La ley limitará el uso de la informática y las comunicaciones para garantizar el honor y la intimidad personal y familiar de los ciudadanos.",
+                        "c) La ley limitará el uso de las comunicaciones y, en especial, de las postales, telegráficas y telefónicas, para garantizar el honor y la intimidad personal y familiar de los ciudadanos.",
+                        "d) La ley limitará el uso de las tecnologías para garantizar el honor y la intimidad personal y familiar de los ciudadanos."
+                ],
+                "correcta": "a",
+                "explicacion": "El artículo 18.4 de la Constitución Española establece literalmente que la ley limitará el uso de la informática para garantizar el honor y la intimidad personal y familiar de los ciudadanos y el pleno ejercicio de sus derechos. Las demás opciones alteran o amplían indebidamente el tenor literal del precepto."
+        },
+        {
+                "id": 19,
+                "pregunta": "19. Según la Ley 31/1995, de 8 de noviembre, de prevención de Riesgos Laborales, las personas elegidas por y entre los representantes de los trabajadores con funciones específicas en materia de prevención de riesgos en el trabajo se denominan:",
+                "opciones": [
+                        "a) Delegados de riesgos laborales.",
+                        "b) Delegados de salud laboral.",
+                        "c) Delegados de prevención.",
+                        "d) Delegados de prevención de riesgos laborales."
+                ],
+                "correcta": "c",
+                "explicacion": "Según el artículo 35 de la Ley 31/1995, de Prevención de Riesgos Laborales, los Delegados de Prevención son los representantes de los trabajadores con funciones específicas en materia de prevención de riesgos en el trabajo, designados por y entre los representantes del personal."
+        },
+        {
+                "id": 20,
+                "pregunta": "20. Según la Ley Orgánica 3/2018 de 5 de diciembre, de Protección de Datos Personales y garantía de los derechos digitales, al ejercer el derecho de rectificación, el afectado deberá indicar en su solicitud:",
+                "opciones": [
+                        "a) A qué datos se refiere y la corrección que haya de realizarse.",
+                        "b) Únicamente la corrección que haya de realizarse.",
+                        "c) A qué datos se refiere la corrección que haya de realizarse y el lugar en el que debe publicarse la corrección.",
+                        "d) El impacto causado por la no rectificación solicitada, en su caso."
+                ],
+                "correcta": "a",
+                "explicacion": "De acuerdo con la LOPDGDD (LO 3/2018) en concordancia con el RGPD, al ejercer el derecho de rectificación el afectado deberá indicar en su solicitud a qué datos se refiere y la corrección que haya de realizarse, acompañando en su caso la documentación justificativa."
+        },
+        {
+                "id": 21,
+                "pregunta": "21. Según la Ley Orgánica 3/2018 de 5 de diciembre, de Protección de Datos Personales y garantía de los derechos digitales, el derecho de acceso se entenderá otorgado si el responsable del tratamiento facilitara al afectado un sistema de acceso remoto, directo y seguro a los datos personales que garantice:",
+                "opciones": [
+                        "a) De modo permanente, el acceso a su totalidad.",
+                        "b) De modo temporal, el acceso parcial.",
+                        "c) De modo temporal, el acceso a su totalidad.",
+                        "d) De modo permanente, el acceso parcial."
+                ],
+                "correcta": "a",
+                "explicacion": "El artículo 13.3 de la Ley Orgánica 3/2018 establece que el derecho de acceso se entenderá otorgado si el responsable del tratamiento facilitara al afectado un sistema de acceso remoto, directo y seguro a los datos personales que garantice, de modo permanente, el acceso a su totalidad."
+        },
+        {
+                "id": 23,
+                "pregunta": "23. Según la ley 39/2015 de Procedimiento Administrativo Común de las Administraciones Públicas, el plazo máximo para dictar y notificar la resolución de un recurso de alzada será:",
+                "opciones": [
+                        "a) Tres meses.",
+                        "b) Un mes.",
+                        "c) Un año.",
+                        "d) Seis meses."
+                ],
+                "correcta": "a",
+                "explicacion": "El artículo 122.2 de la Ley 39/2015 fija en tres meses el plazo máximo para dictar y notificar la resolución del recurso de alzada. Transcurrido este plazo sin que recaiga resolución, se podrá entender desestimado el recurso, salvo en el supuesto previsto en el último párrafo del artículo 24.1."
+        },
+        {
+                "id": 26,
+                "pregunta": "26. ¿Cuál de los siguientes NO es un límite al derecho de acceso a la información pública, según el artículo 14 de la Ley 19/2013, de 9 de diciembre, de transparencia, acceso a la información pública y buen gobierno?",
+                "opciones": [
+                        "a) La defensa.",
+                        "b) La seguridad nacional.",
+                        "c) La protección del medio ambiente.",
+                        "d) La igualdad entre hombres y mujeres."
+                ],
+                "correcta": "d",
+                "explicacion": "El artículo 14.1 de la Ley 19/2013 enumera los límites al derecho de acceso a la información pública (seguridad nacional, defensa, relaciones exteriores, seguridad pública, prevención de delitos, medio ambiente, etc.). La igualdad entre hombres y mujeres es un principio constitucional y de política pública, no un límite tasado en el artículo 14."
+        },
+        {
+                "id": 27,
+                "pregunta": "27. Según la ley 39/2015 de Procedimiento Administrativo Común de las Administraciones Públicas, NO es obligatoria la relación con las Administraciones Públicas a través de medios electrónicos para:",
+                "opciones": [
+                        "a) Las personas físicas.",
+                        "b) Las entidades sin personalidad jurídica.",
+                        "c) Los notarios y registradores.",
+                        "d) Las personas jurídicas."
+                ],
+                "correcta": "a",
+                "explicacion": "El artículo 14.2 de la Ley 39/2015 establece los sujetos obligados a relacionarse electrónicamente con las Administraciones Públicas (personas jurídicas, entidades sin personalidad jurídica, quienes ejerzan actividad profesional con colegiación obligatoria, notarios y registradores, etc.). Para las personas físicas, la regla general del art. 14.1 es que la elección del medio es un derecho, no una obligación (salvo excepciones reglamentarias)."
+        },
+        {
+                "id": 29,
+                "pregunta": "29. La Ley 19/2013, de 9 de diciembre, de Transparencia, Acceso a la Información Pública y Buen Gobierno establece que existirán unidades de información especializadas en el ámbito de:",
+                "opciones": [
+                        "a) Las Administraciones Públicas.",
+                        "b) La Administracion General del Estado.",
+                        "c) Las Comunidades Autónomas.",
+                        "d) Las Corporaciones Locales."
+                ],
+                "correcta": "b",
+                "explicacion": "La Ley 19/2013 prevé la existencia de unidades de información especializadas en el ámbito de la Administración General del Estado (art. 21), encargadas de recabar y difundir la información de publicidad activa y canalizar las solicitudes de acceso."
+        },
+        {
+                "id": 31,
+                "pregunta": "31. ¿Cuál de los siguientes NO es un derecho reconocido por el artículo 20 de la Constitución Española?",
+                "opciones": [
+                        "a) La producción y creación literaria, artística, científica y técnica.",
+                        "b) Expresar y difundir libremente los pensamientos, ideas y opiniones mediante la palabra, el escrito o cualquier otro medio de reproducción.",
+                        "c) La ciencia y la investigación científica y técnica en beneficio del interés general.",
+                        "d) La libertad de cátedra."
+                ],
+                "correcta": "c",
+                "explicacion": "El artículo 20.1 de la Constitución Española reconoce la libertad de expresión, la producción y creación literaria, artística, científica y técnica, y la libertad de cátedra. El fomento de la ciencia y la investigación científica y técnica en beneficio del interés general figura en el artículo 44.2, dentro de los principios rectores de la política social y económica."
+        },
+        {
+                "id": 32,
+                "pregunta": "32. Según el artículo 77 de la Ley 39/2015, de 1 de octubre de Procedimiento Administrativo Común de las Administraciones Públicas, cuando la Administración no tenga por ciertos los hechos alegados por los interesados o la naturaleza del procedimiento lo exija, el instructor del mismo acordará la apertura de un periodo de prueba por un plazo de:",
+                "opciones": [
+                        "a) No inferior a quince días, a fin de que puedan practicarse cuantas pruebas juzgue convenientes.",
+                        "b) No superior a veinte días ni inferior a diez, a fin de que puedan practicarse cuantas pruebas juzgue convenientes.",
+                        "c) No superior a treinta días ni inferior a diez, a fin de que puedan practicarse cuantas pruebas juzgue convenientes.",
+                        "d) No superior a veinte días."
+                ],
+                "correcta": "c",
+                "explicacion": "El artículo 77.2 de la Ley 39/2015 dispone que cuando la Administración no tenga por ciertos los hechos alegados por los interesados o la naturaleza del procedimiento lo exija, el instructor acordará la apertura de un período de prueba por un plazo no superior a treinta días ni inferior a diez."
+        },
+        {
+                "id": 33,
+                "pregunta": "33. Según la ley 19/2013 de Transparencia, acceso a la información pública y buen gobierno, el Consejo de Transparencia elevará a las Cortes Generales una memoria sobre el desarrollo de sus actividades y sobre el grado de cumplimiento. Esta memoria se presentará:",
+                "opciones": [
+                        "a) Bianualmente.",
+                        "b) Solo a petición del presidente del Consejo de Transparencia.",
+                        "c) Anualmente.",
+                        "d) Bienalmente."
+                ],
+                "correcta": "c",
+                "explicacion": "Conforme a la Ley 19/2013, el Consejo de Transparencia y Buen Gobierno eleva anualmente a las Cortes Generales una memoria sobre el desarrollo de sus actividades y el grado de cumplimiento de las disposiciones establecidas en la ley."
+        },
+        {
+                "id": 34,
+                "pregunta": "34. Según la Ley 19/2013, de 9 de diciembre, de Transparencia, Acceso a la Información Pública y Buen Gobierno, la reclamación ante el Consejo de Transparencia y Buen Gobierno que podrá interponerse frente a toda resolución expresa o presunta en materia de acceso:",
+                "opciones": [
+                        "a) Se interpondrá en el plazo de dos meses a contar desde el día siguiente al de la notificación del acto impugnado o desde el día siguiente a aquel en que se produzcan los efectos del silencio administrativo.",
+                        "b) Tendrá carácter sustitutivo a su impugnación en vía penal.",
+                        "c) Tendrá carácter potestativo y previo a su impugnación en vía contencioso-administrativa.",
+                        "d) Tendrá carácter sustitutivo a su impugnación en vía contencioso-administrativa."
+                ],
+                "correcta": "c",
+                "explicacion": "Según el artículo 24 de la Ley 19/2013, la reclamación ante el Consejo de Transparencia y Buen Gobierno tiene carácter potestativo y previo a su impugnación en vía contencioso-administrativa (salvo en los casos en que exista órgano autonómico equivalente con competencia atribuida)."
+        },
+        {
+                "id": 36,
+                "pregunta": "36. Indique la afirmación INCORRECTA respecto la jerarquía de las leyes y su competencia:",
+                "opciones": [
+                        "a) Los reglamentos son normas dictadas por la Administración de rango inferior a la Ley.",
+                        "b) A través de decreto legislativo se podrá autorizar la celebración de tratados internacionales.",
+                        "c) La Constitución ocupa el más alto rango jerárquico, como norma que culmina el ordenamiento jurídico.",
+                        "d) Las leyes orgánicas son las leyes relativas al desarrollo de los derechos fundamentales y de las libertades públicas."
+                ],
+                "correcta": "b",
+                "explicacion": "La autorización para celebrar tratados internacionales corresponde a las Cortes Generales conforme a los artículos 93 y 94 de la Constitución Española, no mediante decreto legislativo. El resto de afirmaciones reflejan correctamente el principio de jerarquía normativa y la reserva de ley orgánica del art. 81."
+        },
+        {
+                "id": 37,
+                "pregunta": "37. Según la ley de prevención de Riesgos Laborales, el encargado de la formación teórica y práctica de los trabajadores en materia preventiva en el puesto de trabajo es:",
+                "opciones": [
+                        "a) Los representantes de los trabajadores.",
+                        "b) El trabajador o trabajadores.",
+                        "c) El empresario.",
+                        "d) Los delegados de Personal."
+                ],
+                "correcta": "c",
+                "explicacion": "El artículo 19 de la Ley 31/1995 atribuye al empresario el deber de garantizar que cada trabajador reciba una formación teórica y práctica, suficiente y adecuada, en materia preventiva, tanto en el momento de su contratación como cuando se produzcan cambios en las funciones o tecnologías."
+        },
+        {
+                "id": 39,
+                "pregunta": "39. Según la Ley 31/1995, de 8 de noviembre, de prevención de Riesgos Laborales, ¿cómo debe desarrollar el empresario la acción de seguimiento de la actividad preventiva, con el fin de perfeccionar de manera continua las actividades de identificación, evaluación y control de los riesgos que no se hayan podido evitar y los niveles de protección existentes?",
+                "opciones": [
+                        "a) Sólo a demanda de los Delegados de Prevención.",
+                        "b) A demanda de los trabajadores afectados o sus representantes.",
+                        "c) De forma puntual, cuando aparezcan los riesgos.",
+                        "d) De forma permanente."
+                ],
+                "correcta": "d",
+                "explicacion": "El artículo 16 de la Ley 31/1995 establece que el instrumento esencial para la gestión y aplicación del plan de prevención es la evaluación de riesgos y la planificación de la actividad preventiva, con un seguimiento permanente para perfeccionar de manera continua los niveles de protección."
+        },
+        {
+                "id": 40,
+                "pregunta": "40. Según la Ley 30/1995 de prevención de Riesgos Laborales, en cuanto a la formación de los trabajadores...",
+                "opciones": [
+                        "a) El empresario deberá garantizar que cada trabajador reciba una formación teórica y práctica en materia preventiva en el momento de su contratación, salvo que se trate de un contrato temporal.",
+                        "b) Se podrá impartir por la empresa mediante medios propios o concertándola con servicios ajenos.",
+                        "c) Se realizará, siempre que sea posible, fuera de la jornada de trabajo.",
+                        "d) Su coste recaerá sobre los trabajadores."
+                ],
+                "correcta": "b",
+                "explicacion": "Según el artículo 19 de la Ley 31/1995 (el enunciado contiene una errata tipográfica al citar 'Ley 30/1995'), la formación preventiva puede impartirse por la empresa mediante medios propios o concertándola con servicios ajenos, debe realizarse dentro de la jornada de trabajo (o descontando el tiempo invertido) y su coste nunca recae sobre los trabajadores."
+        },
+        {
+                "id": 41,
+                "pregunta": "41. Según la Ley 39/2015, de 1 de octubre, del Procedimiento Administrativo Común ¿Cuál de las siguientes alternativas NO constituye objeto de esta ley?",
+                "opciones": [
+                        "a) La transparencia de la actividad de las Administraciones Públicas y la garantía del derecho de acceso a la información relativa a aquella actividad.",
+                        "b) Los requisitos de validez y eficacia de los actos administrativos.",
+                        "c) Los principios a los que se ha de ajustar el ejercicio de la iniciativa legislativa y la potestad reglamentaria.",
+                        "d) El procedimiento administrativo común a todas las Administraciones Públicas, incluyendo el sancionador y el de reclamación de responsabilidad de las Administraciones Públicas."
+                ],
+                "correcta": "a",
+                "explicacion": "La transparencia de la actividad pública y el derecho de acceso a la información se regulan en la Ley 19/2013, no constituyen el objeto de la Ley 39/2015, que regula los requisitos de validez y eficacia de los actos, el procedimiento administrativo común y los principios de iniciativa legislativa y potestad reglamentaria (art. 1)."
+        },
+        {
+                "id": 47,
+                "pregunta": "47. Según la Ley Orgánica 3/2018 de 5 de diciembre, de Protección de Datos Personales y garantía de los derechos digitales, los derechos de acceso, rectificación, cancelación, oposición o cualesquiera otros que pudieran corresponderles en el contexto de esta ley podrán ser ejercitados por los titulares de la patria potestad en nombre y representación de:",
+                "opciones": [
+                        "a) Los menores de 16 años.",
+                        "b) Los menores de 18 años.",
+                        "c) Los menores de 13 años.",
+                        "d) Los menores de 14 años."
+                ],
+                "correcta": "d",
+                "explicacion": "El artículo 7.1 de la Ley Orgánica 3/2018 fija en catorce años la edad a partir de la cual el consentimiento del menor es válido con carácter general en materia de protección de datos. Por debajo de los 14 años, el tratamiento requiere el consentimiento del titular de la patria potestad o tutela."
+        },
+        {
+                "id": 50,
+                "pregunta": "50. Según el artículo 9 de la Ley Orgánica 3/2018 del 5 de diciembre de Protección de Datos Personales y garantía de los derechos digitales, se consideran categorías especiales de datos:",
+                "opciones": [
+                        "a) Ideología, religión, nivel de educación y orientación sexual.",
+                        "b) Ideología, religión, orientación sexual, nivel educativo, geolocalización y origen racial o étnico.",
+                        "c) Ideología, afiliación sindical, religión, orientación sexual, creencias u origen racial o étnico.",
+                        "d) Ideología, religión, diversidad funcional, orientación sexual, creencias u origen racial o étnico."
+                ],
+                "correcta": "c",
+                "explicacion": "El artículo 9 del RGPD y la LOPDGDD consideran categorías especiales de datos personales aquellos que revelen el origen étnico o racial, las opiniones políticas, las convicciones religiosas o filosóficas, la afiliación sindical, los datos genéticos, biométricos, de salud o relativos a la vida sexual o la orientación sexual."
+        },
+        {
+                "id": 52,
+                "pregunta": "52. En una empresa de 4.500 trabajadores se elegirán....",
+                "opciones": [
+                        "a) 4 delegados de Prevención.",
+                        "b) 10 delegados de Prevención.",
+                        "c) 6 delegados de Prevención.",
+                        "d) 8 delegados de Prevención."
+                ],
+                "correcta": "d",
+                "explicacion": "Conforme a la escala del artículo 35.2 de la Ley 31/1995, en las empresas de 4.001 en adelante trabajadores corresponden 8 Delegados de Prevención (de 1.001 a 2.000: 4; de 2.001 a 3.000: 5; de 3.001 a 4.000: 6; de 4.001 en adelante: 8)."
+        },
+        {
+                "id": 53,
+                "pregunta": "53. Según la Ley Orgánica 3/2018, de 5 de diciembre, de Protección de datos Personales y garantía de los derechos digitales, la prueba del cumplimiento del deber de responder a la solicitud de ejercicio de sus derechos formulado por el afectado recaerá sobre:",
+                "opciones": [
+                        "a) El responsable.",
+                        "b) El propio afectado o, en su defecto, sobre el responsable.",
+                        "c) El responsable o, en su defecto, sobre el propio afectado.",
+                        "d) El propio afectado."
+                ],
+                "correcta": "a",
+                "explicacion": "Conforme a la LOPDGDD (LO 3/2018) y al principio de responsabilidad proactiva del RGPD, la carga de la prueba sobre el cumplimiento del deber de responder a la solicitud de ejercicio de derechos formulada por el afectado recae sobre el responsable del tratamiento."
+        },
+        {
+                "id": 55,
+                "pregunta": "55. ¿Cuál de las siguientes no es una herramienta de administración de versiones de desarrollo software?",
+                "opciones": [
+                        "a) Subversion.",
+                        "b) Planner.",
+                        "c) SourceSafe.",
+                        "d) CVS."
+                ],
+                "correcta": "b",
+                "explicacion": "Subversion (SVN), SourceSafe y CVS son sistemas de control o administración de versiones de software. Microsoft Planner es una herramienta de gestión de tareas y planificación de proyectos, no un sistema de control de versiones de código."
+        },
+        {
+                "id": 56,
+                "pregunta": "56. Una VLAN define:",
+                "opciones": [
+                        "a) Un conjunto de switches.",
+                        "b) Una red IP.",
+                        "c) Un dominio de broadcast.",
+                        "d) Un dominio de colisión."
+                ],
+                "correcta": "c",
+                "explicacion": "Una VLAN (Virtual Local Area Network) define un dominio de broadcast lógico independiente dentro de una infraestructura de red física. Permite segmentar el tráfico de difusión y aplicar políticas de seguridad sin necesidad de separar físicamente los cables o switches."
+        },
+        {
+                "id": 57,
+                "pregunta": "57. ¿Cuál de los siguientes conectores NO permite conexión de pantalla?",
+                "opciones": [
+                        "a) DisplayPort.",
+                        "b) Mini DisplayPort.",
+                        "c) DVI.",
+                        "d) Micro DisplayPort."
+                ],
+                "correcta": "d",
+                "explicacion": "DisplayPort, Mini DisplayPort y DVI son interfaces estándar de conexión de vídeo/pantalla. 'Micro DisplayPort' no es un conector estándar de pantalla reconocido en la especificación VESA (a diferencia de Micro HDMI)."
+        },
+        {
+                "id": 58,
+                "pregunta": "58. En una base de datos Oracle de nuestro sistema existe una tabla denominada eventos, con un campo \"codigoE\" tipo varchar. Se quiere obtener una lista de todos los eventos que comienzan por \"4\". Indique en ANSI SQL la sentencia CORRECTA:",
+                "opciones": [
+                        "a) SELECT * FROM EVENTOS WHERE CODIGOE STARTS WITH 4.",
+                        "b) SELECT * FROM EVENTOS WHERE CODIGOE LIKE ('4%').",
+                        "c) SELECT CODIGOE = 4* FROM EVENTOS.",
+                        "d) SELECT * FROM EVENTOS WHERE CODIGOE IN ('4.')."
+                ],
+                "correcta": "b",
+                "explicacion": "En SQL estándar (ANSI SQL), el operador LIKE combinado con el comodín '%' permite filtrar cadenas que comienzan por un prefijo determinado. La expresión WHERE CODIGOE LIKE ('4%') selecciona todos los registros cuyo código empieza por '4'."
+        },
+        {
+                "id": 59,
+                "pregunta": "59. El protocolo LLDP permite:",
+                "opciones": [
+                        "a) Que los dispositivos de red comuniquen su identidad, capacidades y vecinos en una LAN.",
+                        "b) Compartir información de enrutamiento entre los routers de una red.",
+                        "c) Proporcionar suministro eléctrico a los equipos conectados a un switch.",
+                        "d) La transmisión de voz en tiempo real."
+                ],
+                "correcta": "a",
+                "explicacion": "LLDP (Link Layer Discovery Protocol) es un protocolo de capa de enlace (IEEE 802.1AB) que permite a los dispositivos de red anunciar su identidad, capacidades, gestión y vecinos directamente conectados en una LAN."
+        },
+        {
+                "id": 60,
+                "pregunta": "60. En relación con el almacenamiento NAS (Network Attached Storage) y SAN (Storage Area Network), señale la opción CORRECTA:",
+                "opciones": [
+                        "a) Ambos operan a nivel de bloque.",
+                        "b) NAS opera a nivel de bloque y SAN a nivel de fichero.",
+                        "c) NAS opera a nivel de fichero y SAN a nivel de bloque.",
+                        "d) Ambos operan a nivel de fichero."
+                ],
+                "correcta": "c",
+                "explicacion": "NAS (Network Attached Storage) expone almacenamiento a nivel de sistema de ficheros mediante protocolos de red (SMB/CIFS, NFS), mientras que SAN (Storage Area Network) proporciona acceso a nivel de bloque (Fibre Channel, iSCSI) como si fueran discos locales."
+        },
+        {
+                "id": 61,
+                "pregunta": "61. ¿Cuál de los siguientes NO es un ataque de Denegación de Servicio (DoS)?",
+                "opciones": [
+                        "a) Flooding.",
+                        "b) Tampering.",
+                        "c) Ping of death.",
+                        "d) Land Attack."
+                ],
+                "correcta": "b",
+                "explicacion": "Flooding, Ping of Death y Land Attack son técnicas clásicas de denegación de servicio (DoS). Tampering (alteración o manipulación no autorizada de datos/mensajes) pertenece principalmente a la amenaza de integridad, no a una categoría típica de DoS."
+        },
+        {
+                "id": 62,
+                "pregunta": "62. ¿Cuál de las siguientes afirmaciones en relación con los dispositivos para la interconexión de redes de área local NO es cierta?",
+                "opciones": [
+                        "a) Un puerto de un switch (conmutador) puede pertenecer a más de una VLAN (Virtual Local Area Networks).",
+                        "b) Los bridges (puentes) y los switches son capaces de aprender qué estaciones están conectadas a cada uno de sus puertos a partir de la dirección MAC (Media Access Control) de origen de las tramas emitidas por dicha estación.",
+                        "c) Los hubs (concentradores) de tercera generación incrementan el número de dominios de broadcast.",
+                        "d) Un switch permite el uso eficiente del ancho de banda al crear dominios de colisión más pequeños."
+                ],
+                "correcta": "c",
+                "explicacion": "Los hubs operan en capa 1 (física) repitiendo señales por todos los puertos y pertenecen a un único dominio de colisión y de broadcast; no segmentan ni incrementan dominios de broadcast. Los switches sí aíslan dominios de colisión por puerto y admiten puertos troncalizados (trunk) en múltiples VLAN."
+        },
+        {
+                "id": 63,
+                "pregunta": "63. ¿Cuál de las siguientes claves o carpetas del Registro de Windows contiene la información del perfil de hardware del equipo cuando se inicia el sistema?",
+                "opciones": [
+                        "a) HKEY_CURRENT_USER.",
+                        "b) HKEY CURRENT_CONFIG.",
+                        "c) HKEY LOCAL_MACHINE.",
+                        "d) HKEY CLASSES_ROOT."
+                ],
+                "correcta": "b",
+                "explicacion": "En el Registro de Windows, HKEY_CURRENT_CONFIG contiene la información del perfil de hardware activo utilizado por el sistema durante el arranque (la opción b presenta un error tipográfico por falta de guion bajo, pero es la clave de perfil de hardware frente a HKCU, HKLM y HKCR)."
+        },
+        {
+                "id": 64,
+                "pregunta": "64. En un entorno de virtualización ¿qué es el hipervisor?",
+                "opciones": [
+                        "a) La extensión del gestor de procesos del sistema operativo anfitrión que permite monitorizar el uso de recursos del mismo.",
+                        "b) Un proceso que crea y ejecuta máquinas virtuales y permite que un ordenador host preste soporte a varias máquinas virtuales invitadas mediante el uso compartido virtual de sus recursos, como la memoria y el procesamiento.",
+                        "c) Un proceso que rastrea, almacena, archiva y organiza ficheros generados por las aplicaciones virtuales.",
+                        "d) Un módulo del sistema operativo huésped que monitoriza el uso de recursos hiperconvergentes."
+                ],
+                "correcta": "b",
+                "explicacion": "El hipervisor (o monitor de máquina virtual) es la capa de software o firmware que crea, ejecuta y gestiona máquinas virtuales, abstrayendo y repartiendo los recursos físicos del host (CPU, memoria, E/S) entre los sistemas invitados."
+        },
+        {
+                "id": 66,
+                "pregunta": "66. En desarrollo orientado a objetos, el término que expresa que los datos de un objeto solamente pueden ser manipulados por medio de mensajes y métodos predefinidos es:",
+                "opciones": [
+                        "a) Polimorfismo.",
+                        "b) Encapsulamiento.",
+                        "c) Herencia.",
+                        "d) Reusabilidad."
+                ],
+                "correcta": "b",
+                "explicacion": "El encapsulamiento (u ocultación de información) consiste en agrupar datos y métodos dentro de una clase y restringir el acceso directo a los atributos internos, exponiendo únicamente operaciones controladas mediante interfaces o métodos."
+        },
+        {
+                "id": 67,
+                "pregunta": "67. El comando para gestionar el listener de Oracle es:",
+                "opciones": [
+                        "a) Ist.",
+                        "b) listen.",
+                        "c) Irct.",
+                        "d) Isnrct."
+                ],
+                "correcta": "d",
+                "explicacion": "La herramienta de línea de comandos para administrar el listener de red de Oracle Database es lsnrctl (en el enunciado aparece transcrita con errata como 'Isnrct'). Permite iniciar, detener, consultar estado y recargar la configuración del listener."
+        },
+        {
+                "id": 68,
+                "pregunta": "68. En HTML hay distintos tipos de listas. Las listas ordenadas se marcan con:",
+                "opciones": [
+                        "a) <dl> /dl>.",
+                        "b) <ol> /ol>",
+                        "c) <li> /li>",
+                        "d) <ul> /ul>"
+                ],
+                "correcta": "b",
+                "explicacion": "En HTML, las listas ordenadas (numeradas o alfabéticas) se definen con la etiqueta <ol> (Ordered List), mientras que <ul> corresponde a listas no ordenadas, <li> a cada elemento de lista y <dl> a listas de descripción."
+        },
+        {
+                "id": 69,
+                "pregunta": "69. La dirección MAC (Media Access Control):",
+                "opciones": [
+                        "a) Se asigna al conectar el dispositivo a la red LAN.",
+                        "b) Cada interfaz de red tiene una dirección MAC única que la identifica en la red.",
+                        "c) Consiste en cuatro grupos de cuatro caracteres hexadecimales cada uno.",
+                        "d) Es la dirección IP usada por Apple."
+                ],
+                "correcta": "b",
+                "explicacion": "La dirección MAC (Media Access Control) es un identificador de capa de enlace (normalmente de 48 bits en formato hexadecimal) asignado a cada interfaz de red para distinguirla en el segmento local."
+        },
+        {
+                "id": 70,
+                "pregunta": "70. La memoria RAM...",
+                "opciones": [
+                        "a) Tiene una parte permanente y otra volátil.",
+                        "b) Es volátil.",
+                        "c) Es permanente.",
+                        "d) Puede ser permanente o volátil."
+                ],
+                "correcta": "b",
+                "explicacion": "La memoria RAM (Random Access Memory) principal de un equipo es volátil: pierde su contenido cuando se interrumpe el suministro eléctrico, a diferencia del almacenamiento no volátil (SSD, HDD, flash)."
+        },
+        {
+                "id": 71,
+                "pregunta": "71. ¿Cuál de las siguientes NO es una palabra reservada para declarar variables en Javascript?",
+                "opciones": [
+                        "a) int.",
+                        "b) let.",
+                        "c) const.",
+                        "d) var."
+                ],
+                "correcta": "a",
+                "explicacion": "En JavaScript, var, let y const son palabras reservadas para declarar variables o constantes. int no es una palabra reservada para declarar variables en JavaScript (sí lo es en lenguajes de tipado estático como Java o C)."
+        },
+        {
+                "id": 74,
+                "pregunta": "74. ¿Cuál de los siguientes NO es un tipo de dato básico de PHP?",
+                "opciones": [
+                        "a) float.",
+                        "b) boolean.",
+                        "c) double.",
+                        "d) integer."
+                ],
+                "correcta": "c",
+                "explicacion": "En la clasificación de tipos de datos de PHP, los tipos escalares/básicos incluyen boolean, integer, float y string. double no es un tipo distinto en PHP, sino un alias histórico/sinónimo de float."
+        },
+        {
+                "id": 75,
+                "pregunta": "75. La técnica utilizada en sistemas de almacenamiento para eliminar copias duplicadas o repetidas de datos con el objetivo de optimizar al máximo el espacio de almacenamiento utilizado se denomina:",
+                "opciones": [
+                        "a) Hashing.",
+                        "b) Striping.",
+                        "c) RAID.",
+                        "d) Deduplicación."
+                ],
+                "correcta": "d",
+                "explicacion": "La deduplicación elimina bloques o segmentos redundantes de datos idénticos en sistemas de backup o almacenamiento, conservando una única copia y referencias al resto para reducir drásticamente el espacio ocupado."
+        },
+        {
+                "id": 76,
+                "pregunta": "76. ¿Qué medida protege la confidencialidad en el acceso remoto a un sistema de información?",
+                "opciones": [
+                        "a) El uso de dispositivos móviles.",
+                        "b) El uso de antivirus.",
+                        "c) El uso de redes privadas virtuales.",
+                        "d) El uso de dispositivos fijos."
+                ],
+                "correcta": "c",
+                "explicacion": "Las redes privadas virtuales (VPN) cifran y encapsulan el tráfico sobre redes públicas o no confiables, garantizando la confidencialidad e integridad de las comunicaciones en el acceso remoto."
+        },
+        {
+                "id": 77,
+                "pregunta": "77. Cuando se exporta un certificado en un navegador nativo de Windows 10 sin su clave privada, se genera un archvio con extensión:",
+                "opciones": [
+                        "a) .p12.",
+                        "b) .cer.",
+                        "c) .pfx.",
+                        "d) .ast."
+                ],
+                "correcta": "b",
+                "explicacion": "Al exportar un certificado desde el almacén de Windows sin su clave privada, el formato habitual de certificado X.509 resultante es .cer (o .der/.crt). Los formatos .pfx y .p12 (PKCS#12) se emplean cuando se incluye la clave privada."
+        },
+        {
+                "id": 78,
+                "pregunta": "78. ¿Cuál de los siguientes, NO es un software de control remoto de equipos informáticos?",
+                "opciones": [
+                        "a) ISL Light.",
+                        "b) AnyDesk.",
+                        "c) ITERC.",
+                        "d) TeamViewer."
+                ],
+                "correcta": "c",
+                "explicacion": "AnyDesk, TeamViewer e ISL Light son herramientas de control y soporte remoto. ITERC no es un software estándar de control remoto de equipos informáticos."
+        },
+        {
+                "id": 79,
+                "pregunta": "79. ¿Cuál de los siguientes NO es un inconveniente de las copias de seguridad COMPLETAS?",
+                "opciones": [
+                        "a) La ventana de copia de seguridad es menor frente a otros tipos de copias.",
+                        "b) Necesitan mayor espacio de almacenamiento, frente a otros tipos de copias.",
+                        "c) No se suele realizar una copia completa en horario laboral por la carga que conlleva sobre el servidor y los sistemas.",
+                        "d) Su coste es más elevado debido a que se necesita más espacio de almacenamiento."
+                ],
+                "correcta": "a",
+                "explicacion": "La copia de seguridad completa (full) no tiene una ventana de respaldo menor que las incrementales o diferenciales; al contrario, suele requerir mayor tiempo y ventana de ejecución, además de más espacio y coste de almacenamiento."
+        },
+        {
+                "id": 80,
+                "pregunta": "80. En una etiqueta HTML los atributos constan de un nombre separado de su valor por el signo \"=\". Indique la afirmación INCORRECTA.",
+                "opciones": [
+                        "a) id: es el atributo que se usa para declarar un identificador único para cada elemento.",
+                        "b) rows: es el atributo que especifica el número de filas visibles en un área de texto.",
+                        "c) style: es el atributo que especifica el estilo CSS que se aplicará al elemento. Este valor estará formado por propiedades CSS separadas por espacios.",
+                        "d) title: es el atributo que se utiliza para mostrar información extra acerca del elemento que lo contiene."
+                ],
+                "correcta": "c",
+                "explicacion": "En HTML, el atributo style contiene declaraciones CSS separadas por punto y coma (;), no por espacios. Los atributos id, rows y title se describen correctamente en las demás opciones."
+        },
+        {
+                "id": 81,
+                "pregunta": "81. Indica la afirmación INCORRECTA respecto al protocolo HTTPS:",
+                "opciones": [
+                        "a) Usa una capa de encriptación basada en SSL/TLS.",
+                        "b) Su implementación no necesita certificados.",
+                        "c) Establece la forma en que se establecen las comunicaciones entre cliente y servidor.",
+                        "d) Son las siglas de Hyper Text Transfer Protocol Secure."
+                ],
+                "correcta": "b",
+                "explicacion": "HTTPS (HyperText Transfer Protocol Secure) cifra la comunicación mediante TLS/SSL y requiere certificados digitales (al menos en el servidor para autenticación y negociación de claves) para establecer la confianza criptográfica."
+        },
+        {
+                "id": 83,
+                "pregunta": "83. La directiva DocumentRoot en Apache se usa para:",
+                "opciones": [
+                        "a) Indicar datos sobre Apache en el pie de los mensajes de error.",
+                        "b) Definir el directorio del árbol de documentos visibles desde la web.",
+                        "c) Definir la dirección de correo del administrador del servidor.",
+                        "d) Configurar la cantidad de información que Apache aporta sobre sí mismo."
+                ],
+                "correcta": "b",
+                "explicacion": "En el servidor HTTP Apache, la directiva DocumentRoot establece el directorio raíz del sistema de ficheros desde el que se sirven los documentos y recursos web accesibles."
+        },
+        {
+                "id": 85,
+                "pregunta": "85. En el lenguaje PHP, la sentencia que se utiliza dentro de estructuras iterativas para saltar el resto de la iteración actual del bucle y continuar la ejecución del proceso en la evaluación de la condición, para luego comenzar la siguiente iteración es:",
+                "opciones": [
+                        "a) go.",
+                        "b) continue.",
+                        "c) repeat.",
+                        "d) break."
+                ],
+                "correcta": "b",
+                "explicacion": "En PHP, continue salta el resto de la iteración actual del bucle y pasa a evaluar la condición para continuar con la siguiente iteración. break finaliza por completo la estructura iterativa."
+        },
+        {
+                "id": 86,
+                "pregunta": "86. ¿Cuál de los siguientes NO es un protocolo de gestión de red?",
+                "opciones": [
+                        "a) CMOT.",
+                        "b) NETMOD.",
+                        "c) CMIP.",
+                        "d) SNMP."
+                ],
+                "correcta": "b",
+                "explicacion": "SNMP, CMIP y CMOT son protocolos o marcos clásicos de gestión de red. NETMOD es un grupo de trabajo del IETF centrado en el modelado de datos (como YANG), no un protocolo de gestión de red en sí."
+        },
+        {
+                "id": 87,
+                "pregunta": "87. ¿Cuál es el estándar que define las reglas para describir los objetos gestionados y cómo los protocolos de gestión pueden acceder a ellos?",
+                "opciones": [
+                        "a) PDU (Packet Data Unit).",
+                        "b) SMI (Structure of Management Information).",
+                        "c) MIB (Management Information Base).",
+                        "d) CMIS (Common Management Information Services)."
+                ],
+                "correcta": "b",
+                "explicacion": "SMI (Structure of Management Information) define la sintaxis y las reglas para describir los objetos gestionados y su estructura, mientras que la MIB es la base de información concreta que instancia dichos objetos."
+        },
+        {
+                "id": 88,
+                "pregunta": "88. En el modelo OSI de interconexión de sistemas abiertos, la capa 7 se denomina:",
+                "opciones": [
+                        "a) Aplicación.",
+                        "b) Presentación.",
+                        "c) Transporte.",
+                        "d) Física."
+                ],
+                "correcta": "a",
+                "explicacion": "En el modelo de referencia OSI de siete capas, la capa 7 corresponde a la capa de Aplicación, proporcionando servicios de red directos a las aplicaciones de usuario."
+        },
+        {
+                "id": 90,
+                "pregunta": "90. En la programación orientada a objetos (POO) ¿qué es la herencia?",
+                "opciones": [
+                        "a) Es la propiedad de un objeto que indica la clase a la que pertenece.",
+                        "b) Es el mecanismo por el cual dos objetos (padre e hijo) pueden intercambiar mensajes.",
+                        "c) Son los métodos de la clase que se aplican a los objetos que derivan de ella.",
+                        "d) Es el mecanismo por el cual una clase hereda características (atributos y métodos) de otra clase."
+                ],
+                "correcta": "d",
+                "explicacion": "En la programación orientada a objetos, la herencia es el mecanismo por el que una clase (subclase o derivada) adquiere atributos y comportamientos de otra clase (superclase o base), favoreciendo la reutilización y la jerarquía de tipos."
+        },
+        {
+                "id": 91,
+                "pregunta": "91. En una llamada VoIP:",
+                "opciones": [
+                        "a) Una vez establecida la llamada mediante el protocolo SIP, los terminales establecen la comunicación directamente entre sí mediante el protocolo RTP.",
+                        "b) Los terminales establecen la comunicación a través de la centralita mediante el protocolo RTP.",
+                        "c) Tanto en el establecimiento de llamada como en la comunicación, se utiliza el protocolo SIP.",
+                        "d) Tanto en el establecimiento de llamada como en la comunicación, se utiliza el protocolo RDP."
+                ],
+                "correcta": "a",
+                "explicacion": "En VoIP, SIP se utiliza habitualmente para la señalización (establecimiento, modificación y finalización de la sesión), mientras que el transporte de audio/medios en tiempo real se realiza mediante RTP directamente entre los extremos cuando la topología lo permite."
+        },
+        {
+                "id": 92,
+                "pregunta": "92. ¿Cuál de las siguientes instrucciones no existe en el estándar ANSI SQL?",
+                "opciones": [
+                        "a) CURRENT_DATE.",
+                        "b) CURRENT_TIME.",
+                        "c) CURRENT_TIMESTAMP.",
+                        "d) CURRENT_TIMEDATE."
+                ],
+                "correcta": "d",
+                "explicacion": "El estándar SQL define funciones de fecha y hora como CURRENT_DATE, CURRENT_TIME y CURRENT_TIMESTAMP. CURRENT_TIMEDATE no forma parte del estándar ANSI SQL."
+        },
+        {
+                "id": 93,
+                "pregunta": "93. Indique la afirmación FALSA respecto al lenguaje PHP:",
+                "opciones": [
+                        "a) Fuertemente tipado.",
+                        "b) Interpretado.",
+                        "c) Multiplataforma.",
+                        "d) Imperativo."
+                ],
+                "correcta": "a",
+                "explicacion": "PHP es un lenguaje interpretado, multiplataforma y con soporte imperativo/orientado a objetos, pero no es fuertemente tipado por defecto: utiliza tipado dinámico y débil (con conversiones implícitas), aunque admite declaraciones de tipo opcionales."
+        },
+        {
+                "id": 94,
+                "pregunta": "94. Las copias de seguridad permiten recuperar datos perdidos, accidental o intencionadamente. Las copias de seguridad se deben proteger para que un incidente no pueda afectar tanto al repositorio original como a la copia simultáneamente, por ello es necesario que:",
+                "opciones": [
+                        "a) La copia de seguridad se almacene junto al repositorio original para poder realizar una rápida restauración.",
+                        "b) Al menos, una de las copias de seguridad se almacene de forma separada en lugar diferente al repositorio original.",
+                        "c) La copia de seguridad se almacene en un armario en la misma sala del repositorio original.",
+                        "d) Se realicen tres copias de seguridad como mínimo, cada una de ellas almacenada en un lugar diferente al repositorio original."
+                ],
+                "correcta": "b",
+                "explicacion": "Para evitar que un mismo incidente destruya tanto el origen como el respaldo, al menos una copia de seguridad debe almacenarse de forma separada (lógica o físicamente aislada, fuera de la ubicación/fallo del repositorio original)."
+        },
+        {
+                "id": 95,
+                "pregunta": "95. En relación con la estructura del sistema de archivo de los sistemas Unix, los ficheros se organizan en distintos directorios cuya misión y nombre son estándar. Señale la respuesta INCORRECTA:",
+                "opciones": [
+                        "a) /dev - Contiene los archivos de dispositivos del sistema.",
+                        "b) /lib - Contiene las bibliotecas compartidas y módulos del kernel necesarios para ejecutar los programas que residen en /bin y /sbin.",
+                        "c) /proc - Contiene los directorios de trabajo de los usuarios.",
+                        "d) /etc - Contiene los ficheros de configuración del sistema."
+                ],
+                "correcta": "c",
+                "explicacion": "En la jerarquía de directorios Unix/Linux, /proc es un sistema de ficheros virtual que expone información de procesos y del kernel; los directorios de trabajo de los usuarios se ubican habitualmente en /home (o /Users)."
+        },
+        {
+                "id": 96,
+                "pregunta": "96. En IPSec, el modo de funcionamiento en el que todo el paquete original está cifrado y se utiliza un nuevo encabezado IP externo, se denomina:",
+                "opciones": [
+                        "a) Modo transparente.",
+                        "b) Modo encapsulado.",
+                        "c) Modo transporte.",
+                        "d) Modo túnel."
+                ],
+                "correcta": "d",
+                "explicacion": "En IPsec, el modo túnel cifra y encapsula el paquete IP original completo (incluida su cabecera) dentro de un nuevo paquete con una cabecera IP externa, habitual en pasarelas VPN site-to-site."
+        },
+        {
+                "id": 97,
+                "pregunta": "97. Durante la instalación de Oracle se generan automáticamente dos usuarios. Son:",
+                "opciones": [
+                        "a) MANAGER y DBA.",
+                        "b) SYS y SYSTEM.",
+                        "c) SYSTEM y DBA.",
+                        "d) SYS y DBA."
+                ],
+                "correcta": "b",
+                "explicacion": "En una instalación estándar de Oracle Database, se crean automáticamente las cuentas administrativas principales SYS (propietario del diccionario de datos) y SYSTEM (administración general de base de datos)."
+        }
+];
+
+        let idx = 0, hits = 0, misses = 0, selected = null, answered = false;
+
+        function letraAIndice(letra) {
+            return {'a': 0, 'b': 1, 'c': 2, 'd': 3}[letra.toLowerCase()] ?? 0;
+        }
+
+        function render() {
+            if (questions.length === 0) return;
+            const q = questions[idx];
+            document.getElementById('q-counter').innerText = `Pregunta ${idx + 1} de ${questions.length}`;
+            document.getElementById('progress').style.width = `${((idx + 1) / questions.length) * 100}%`;
+
+            document.getElementById('question-text').innerText = q.pregunta;
+
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+
+            q.opciones.forEach((opt, i) => {
+                const div = document.createElement('div');
+                div.className = 'w-full p-4 border-2 border-gray-200 rounded cursor-pointer hover:bg-gray-50 transition-all text-left';
+                div.innerText = opt;
+                div.onclick = () => {
+                    if(!answered) {
+                        selected = i;
+                        document.querySelectorAll('#options-container div').forEach(el => el.classList.remove('selected'));
+                        div.classList.add('selected');
+                    }
+                };
+                container.appendChild(div);
+            });
+            document.getElementById('feedback').classList.add('hidden');
+            document.getElementById('action-btn').innerText = 'Comprobar';
+            answered = false; selected = null;
+        }
+
+        function handleBtn() {
+            if (!answered) {
+                if (selected === null) { alert('Selecciona una opción'); return; }
+                answered = true;
+                const q = questions[idx];
+                const options = document.querySelectorAll('#options-container div');
+
+                const correctIndex = letraAIndice(q.correcta);
+                const correctText = q.opciones[correctIndex] || q.correcta.toUpperCase();
+
+                options[correctIndex].classList.add('bg-correct');
+                if (selected !== correctIndex) {
+                    options[selected].classList.add('bg-incorrect');
+                }
+
+                const feedback = document.getElementById('feedback');
+                feedback.className = `mt-6 p-4 rounded border-l-4 ${selected === correctIndex ? 'bg-green-100 border-green-500' : 'bg-red-100 border-red-500'}`;
+
+                const estado = selected === correctIndex ? '¡Correcto!' : 'Incorrecto.';
+                feedback.innerHTML = `<strong>${estado}</strong><br><strong>Respuesta correcta:</strong> ${correctText}<br><br>${q.explicacion}`;
+                feedback.classList.remove('hidden');
+
+                if (selected === correctIndex) hits++; else misses++;
+                document.getElementById('hits').innerText = hits;
+                document.getElementById('misses').innerText = misses;
+                document.getElementById('action-btn').innerText = idx === questions.length - 1 ? 'Finalizar' : 'Siguiente';
+            } else {
+                if (idx < questions.length - 1) {
+                    idx++;
+                    render();
+                } else {
+                    const porcentaje = Math.round((hits / questions.length) * 100);
+                    const container = document.getElementById('quiz-container');
+
+                    let resultHtml = `
+                        <h2 class="text-2xl font-bold mb-4 text-center">¡Cuestionario finalizado!</h2>
+                        <div class="text-lg text-center space-y-4 my-8 p-6 bg-gray-50 rounded-lg border">
+                            <p>Total de preguntas: <strong class="text-gray-800 text-2xl">${questions.length}</strong></p>
+                            <p>Has acertado: <strong class="text-green-600 text-2xl">${hits}</strong> preguntas.</p>
+                            <p>Has fallado: <strong class="text-red-600 text-2xl">${misses}</strong> preguntas.</p>
+                            <div class="mt-6 pt-6 border-t border-gray-300">
+                                <p>Porcentaje de acierto:</p>
+                                <strong class="text-4xl ${porcentaje >= 50 ? 'text-green-600' : 'text-red-600'}">${porcentaje}%</strong>
+                            </div>
+                        </div>
+                        <button class="mt-6 w-full bg-blue-600 text-white py-3 rounded font-bold hover:bg-blue-700 transition-colors" onclick="location.reload()">Reiniciar Cuestionario</button>
+                    `;
+                    container.innerHTML = resultHtml;
+                }
+            }
+        }
+
+        render();
+    </script>
+</body>
+</html>

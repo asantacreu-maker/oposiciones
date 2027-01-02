@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cuestionario Técnico - 2026</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .bg-correct { background-color: #d1fae5 !important; border-color: #059669 !important; }
+        .bg-incorrect { background-color: #fee2e2 !important; border-color: #dc2626 !important; }
+        .selected { border-color: #2563eb !important; border-width: 3px !important; }
+    </style>
+</head>
+<body class="bg-gray-100 p-4">
+    <div class="max-w-4xl mx-auto bg-white p-6 rounded-lg shadow-lg">
+        <div class="mb-6">
+            <div class="flex justify-between text-sm font-bold mb-2">
+                <span id="q-counter">Cargando...</span>
+                <div class="flex gap-4">
+                    <span class="text-green-600">Aciertos: <span id="hits">0</span></span>
+                    <span class="text-red-600">Fallos: <span id="misses">0</span></span>
+                </div>
+            </div>
+            <div class="w-full bg-gray-200 h-4 rounded-full overflow-hidden">
+                <div id="progress" class="bg-blue-600 h-4 transition-all" style="width: 0%"></div>
+            </div>
+        </div>
+        <div id="quiz-container">
+            <h2 id="question-text" class="text-lg font-bold mb-6 leading-tight"></h2>
+            <div id="options-container" class="space-y-3"></div>
+            <div id="feedback" class="mt-6 p-4 rounded hidden border-l-4"></div>
+            <button id="action-btn" class="mt-6 w-full bg-blue-600 text-white py-3 rounded font-bold hover:bg-blue-700 transition-colors" onclick="handleBtn()">Comprobar</button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                        "text": "1. El objetivo del Esquema Nacional de Seguridad es:",
+                        "options": [
+                                    "a) Implantar un único antivirus",
+                                    "b) Eliminar certificados",
+                                    "c) Garantizar un nivel adecuado de seguridad basado en riesgos",
+                                    "d) Obligar al software libre"
+                        ],
+                        "answer": 2,
+                        "explanation": "La opción correcta es la **c**. El Esquema Nacional de Seguridad (ENS), regulado actualmente por el Real Decreto 311/2022, tiene como objetivo principal crear las condiciones necesarias de confianza en el uso de los medios electrónicos. Para ello, establece una política de seguridad basada en la gestión integral de riesgos, permitiendo dimensionar los requisitos de protección en función de la naturaleza de la información y de los servicios a proteger, de manera proporcionada y eficiente."
+            },
+            {
+                        "text": "2. ¿Qué mecanismo utiliza Android para controlar el acceso de las aplicaciones a recursos sensibles como la ubicación o la cámara?",
+                        "options": [
+                                    "a) Políticas de grupo",
+                                    "b) Certificados SSL",
+                                    "c) Sistema de permisos",
+                                    "d) Servicios DNS"
+                        ],
+                        "answer": 2,
+                        "explanation": "La opción correcta es la **c**. El sistema operativo Android se basa en un modelo de seguridad basado en un **sistema de permisos** en tiempo de ejecución (y declarativos en el manifiesto). Cuando una aplicación necesita acceder a recursos críticos y sensibles del dispositivo —como el hardware de la cámara, el GPS (ubicación), los contactos o el almacenamiento—, debe solicitar explícitamente el permiso al usuario, quien tiene el control absoluto para concederlo o denegarlo."
+            },
+            {
+                        "text": "3. Una sede electrónica es:",
+                        "options": [
+                                    "a) Una intranet",
+                                    "b) El punto oficial para realizar trámites electrónicos",
+                                    "c) Cualquier web institucional",
+                                    "d) Un servidor DNS"
+                        ],
+                        "answer": 1,
+                        "explanation": "La opción correcta es la **b**. De acuerdo con la normativa administrativa vigente (como la Ley 39/2015 del Procedimiento Administrativo Común), una sede electrónica es aquella dirección electrónica disponible para los ciudadanos a través de redes de comunicación cuya titularidad, gestión y administración corresponde a una Administración Pública, órgano o entidad de derecho público, constituyendo **el punto oficial de acceso y realización de trámites electrónicos**, garantizando la seguridad, identificación y autenticidad."
+            },
+            {
+                        "text": "4. ¿Qué es el \"Roaming\" en una red inalámbrica de una oficina grande?",
+                        "options": [
+                                    "a) Medir la distancia exacta en metros entre el ordenador y el router.",
+                                    "b) Pasar de un Punto de Acceso a otro sin perder la conexión a internet.",
+                                    "c) Bloquear a los usuarios que descargan archivos muy grandes.",
+                                    "d) Enviar correos electrónicos sin necesidad de estar conectado a la red."
+                        ],
+                        "answer": 1,
+                        "explanation": "La opción correcta es la **b**. El **roaming** (o itinerancia) Wi-Fi en redes corporativas o de grandes oficinas describe la capacidad que tiene un dispositivo cliente (como un portátil o móvil) para **desplazarse por el espacio físico y cambiar de un Punto de Acceso (AP) a otro** de manera totalmente transparente y sin interrumpir la conexión de red ni perder la sesión activa con los servicios."
+            },
+            {
+                        "text": "5. ¿Qué información es más útil al registrar una incidencia?",
+                        "options": [
+                                    "a) Descripción detallada, usuario afectado y pasos para reproducirla",
+                                    "b) Solo la fecha",
+                                    "c) El modelo del monitor",
+                                    "d) Solo el nombre del usuario"
+                        ],
+                        "answer": 0,
+                        "explanation": "La opción correcta es la **a**. Para que el departamento de soporte técnico o sistemas pueda diagnosticar, aislar y resolver un fallo de forma ágil, resulta fundamental contar con metadatos precisos: una **descripción detallada del síntoma o error, el usuario o equipo afectado y los pasos exactos para reproducirlo**, ya que esto reduce drásticamente el tiempo de resolución y evita ambigüedades."
+            },
+            {
+                        "text": "6. ¿Qué ocurre si un usuario tiene permiso de \"Lectura\" a nivel de recurso compartido y permiso de \"Modificación\" a nivel NTFS?",
+                        "options": [
+                                    "a) El usuario obtiene permisos de \"Control total\" de forma automática.",
+                                    "b) El usuario puede modificar los archivos porque el permiso NTFS es más permisivo.",
+                                    "c) Se produce un conflicto de sistema y el acceso queda completamente barredo.",
+                                    "d) El usuario solo puede leer los archivos porque se aplica la restricción más estricta."
+                        ],
+                        "answer": 3,
+                        "explanation": "La opción correcta es la **d**. En los sistemas de ficheros de Windows, cuando se accede a una carpeta a través de la red confluyen deux capas de seguridad independientes: los permisos de compartición y los permisos NTFS. El principio general de evaluación cuando se accede por red es que **se aplica la restricción más restrictiva** (la intersección restrictiva entre ambos). Por tanto, si el recurso compartido limita a \"Lectura\", aunque a nivel NTFS se posea \"Modificación\", el acceso efectivo a través de la red quedará limitado a lectura."
+            },
+            {
+                        "text": "7. ¿Cuál de los siguientes conjuntos está formado exclusivamente por formatos OpenDocument soportados de forma nativa por LibreOffice?",
+                        "options": [
+                                    "a) .odt, .ods, .odp, .odg",
+                                    "b) .odt, .ods, .pptx, .odg",
+                                    "c) .odf, .odp, .odg, .ogg",
+                                    "d) .odt, .odb, .pdf, .odp"
+                        ],
+                        "answer": 0,
+                        "explanation": "La opción correcta es la **a**. El conjunto nativo estándar basado en especificaciones OASIS OpenDocument (ODF) integrado en LibreOffice comprende: `.odt` para textos de procesador, `.ods` para hojas de cálculo, `.odp` para presentaciones y `.odg` para gráficos vectoriales y dibujos. Las demás opciones incluyen formatos propietarios (como `.pptx`), contenedores generales de fórmulas (`.odf`) o formatos multimedia y de intercambio externo (`.ogg`, `.pdf`, `.odb`)."
+            },
+            {
+                        "text": "8. Los discos de estado sólido (SSD) almacenan la información en:",
+                        "options": [
+                                    "a) Memorias DRAM de acceso rápido",
+                                    "b) Platos magnéticos giratorios",
+                                    "c) Discos ópticos láser",
+                                    "d) Memorias flash tipo NAND no volátiles"
+                        ],
+                        "answer": 3,
+                        "explanation": "La opción correcta es la **d**. Los discos de estado sólido (**SSD**) carecen por completo de partes mecánicas o magnéticas móviles; en su lugar, emplean **chips de memoria flash basados en tecnología NAND de tipo no volátil** (compuestos por celdas de transistores de puerta flotante o multicapa), lo que les permite retener la información de forma permanente sin suministro eléctrico y ofrecer tiempos de acceso ultrarrápidos en comparación con los discos duros mecánicos tradicionales (HDD)."
+            },
+            {
+                        "text": "9. ¿Qué protocolo de la capa de transporte garantiza que los datos lleguen completos, sin errores y en el orden correcto?",
+                        "options": [
+                                    "a) FTP",
+                                    "b) ICMP",
+                                    "c) TCP",
+                                    "d) UDP"
+                        ],
+                        "answer": 2,
+                        "explanation": "La opción correcta es la **c**. El protocolo **TCP** (*Transmission Control Protocol*), perteneciente a la capa de transporte del modelo TCP/IP, está orientado a conexión y diseñado específicamente para garantizar la entrega fiable de los paquetes de datos. Utiliza números de secuencia, confirmaciones de recibo (*ACKs*) y mecanismos de retransmisión ante pérdida o corrupción, asegurando que la información llegue íntegra, sin errores y ordenada secuencialmente."
+            },
+            {
+                        "text": "10. Si la primera subred empieza en 192.168.1.0 y la segunda empieza en 192.168.1.32, ¿cuál es la dirección de Broadcast de la primera red?",
+                        "options": [
+                                    "a) 192.168.1.0",
+                                    "b) 192.168.1.31",
+                                    "c) 192.168.1.1",
+                                    "d) 192.168.1.32"
+                        ],
+                        "answer": 1,
+                        "explanation": "La opción correcta es la **b**. Dado que cada bloque de subred abarca 32 direcciones IP (desde `.0` hasta el inicio de la siguiente subred en `.32`), la primera subred comprende el rango operativo entre `192.168.1.0` y `192.168.1.31`. En cualquier subred IPv4, la última dirección IP del bloque reservado se destina siempre a la difusión general o **broadcast**. Por tanto, la dirección de broadcast de este bloque es `192.168.1.31`."
+            },
+            {
+                        "text": "11. ¿Cuál de estos programas se usa entre otras cosas para clonar y restaurar discos duros y crear imágenes de ellos?",
+                        "options": [
+                                    "a) Rufus",
+                                    "b) Filezilla",
+                                    "c) CloneW",
+                                    "d) Clonezilla"
+                        ],
+                        "answer": 3,
+                        "explanation": "La opción correcta es la **d**. **Clonezilla** es una potente herramienta de software libre basada en Linux (utilizando utilidades como Partclone o dd bajo el capó) ampliamente utilizada a nivel de administración de sistemas para la clonación de discos y particiones, la realización de copias de seguridad de imágenes de sistemas operativos y la restauración masiva de equipos."
+            },
+            {
+                        "text": "12. ¿Cuál de las siguientes operaciones puede realizar LibreOffice Writer de forma nativa?",
+                        "options": [
+                                    "a) Sincronizar el documento con un gestor documental corporativo",
+                                    "b) Generar una aplicación web interactiva a partir del documento automáticamente",
+                                    "c) Exportar a PDF manteniendo la maquetación",
+                                    "d) Compilar el documento en código ejecutable para Windows"
+                        ],
+                        "answer": 2,
+                        "explanation": "La opción correcta es la **c**. LibreOffice Writer incluye de forma nativa la capacidad de **exportar documentos directamente a formato PDF** (Portable Document Format) conservando fielmente la estructura tipográfica, fuentes, imágenes y diseño de maquetación original, facilitando la distribución universal de documentos estáticos de oficina."
+            },
+            {
+                        "text": "13. Una referencia tridimensional permite",
+                        "options": [
+                                    "a) Referirse a una tercera hoja",
+                                    "b) Solver solo podrá aplicarse en estas referencias",
+                                    "c) Crear gráficos 3D",
+                                    "d) Referirse a tres celdas"
+                        ],
+                        "answer": 0,
+                        "explanation": "La opción correcta es la **a**. En aplicaciones de hojas de cálculo (como LibreOffice Calc o Microsoft Excel), una **referencia tridimensional (3D)** es aquella fórmula o rango que hace referencia a una celda o un rango que abarca **dos o más hojas de cálculo** dentro del mismo libro (por ejemplo, `SUMA(Hoja1.A1:Hoja3.A1)`), facilitando la consolidación de datos tabulares distribuidos en distintas pestañas."
+            },
+            {
+                        "text": "14. En administración de dispositivos de Windows, si un dispositivo aparece con un triangulo amarillo y un signo de exclamación, significa que:",
+                        "options": [
+                                    "a) No puede ser expulsado con seguridad",
+                                    "b) Funciona lento",
+                                    "c) Es un dispositivo que esta al 90% de su capacidad",
+                                    "d) Hay un problema con el dispositivo o falta el controlador correcto"
+                        ],
+                        "answer": 3,
+                        "explanation": "La opción correcta es la **d**. En el Administrador de dispositivos de Microsoft Windows, la presencia de un icono de advertencia consistente en un triángulo amarillo con un signo de exclamación indica que el subsistema ha detectado un código de error operativo en el hardware, lo cual significa por lo general que **hay un problema de funcionamiento en el dispositivo, un conflicto de recursos o que falta por instalar el controlador (driver)** adecuado."
+            },
+            {
+                        "text": "15. ¿Con qué clave se genera normalmente una firma electrónica?",
+                        "options": [
+                                    "a) Con la clave privada del firmante",
+                                    "b) Con la clave privada del destinatario",
+                                    "c) Con la clave pública del destinatario",
+                                    "d) Con la clave pública del firmante"
+                        ],
+                        "answer": 0,
+                        "explanation": "La opción correcta es la **a**. En los sistemas de criptografía de clave pública (asimétrica) aplicados a la firma electrónica, el proceso de generación o firma digital de un documento se realiza cifrando el resumen (hash) del documento **utilizando exclusivamente la clave privada del firmante**. Esto garantiza el no repudio y la autenticidad, ya que dicha clave es única y custodiada exclusivamente por su propietario, pudiendo ser validada por cualquier tercero mediante la correspondiente clave pública."
+            },
+            {
+                        "text": "16. Un empleado recibe un correo que aparenta proceder del servicio informático solicitando sus credenciales. ¿Cuál debe ser su primera actuación?",
+                        "options": [
+                                    "a) No facilitar las credenciales y verificar el remitente por un canal alternativo",
+                                    "b) Abrir el enlace para comprobar si es legítimo",
+                                    "c) Responder indicando que cambiará la contraseña",
+                                    "d) Reenviar el correo a todos los compañeros"
+                        ],
+                        "answer": 0,
+                        "explanation": "La opción correcta es la **a**. Ante una posible campaña de suplantación de identidad o *phishing*, la pauta fundamental de seguridad consiste en **no facilitar bajo ningún concepto las credenciales** y reportar o verificar la autenticidad del mensaje utilizando un canal de comunicación alternativo y seguro (como llamar directamente al departamento de IT por extensión oficial), evitando por completo interactuar con enlaces o ficheros adjuntos."
+            },
+            {
+                        "text": "17. ¿Cuál es el principal motivo por el que muchas organizaciones limitan la ejecución de macros en documentos ofimáticos?",
+                        "options": [
+                                    "a) Impiden la compatibilidad entre distintas versiones de LibreOffice",
+                                    "b) Incrementan significativamente el tiempo de apertura de los documentos",
+                                    "c) Pueden modificar la estructura interna de los formatos OpenDocument",
+                                    "d) Pueden ejecutar código con los privilegios del usuario que las ejecuta"
+                        ],
+                        "answer": 3,
+                        "explanation": "La opción correcta es la **d**. Las macros contenidas en ficheros ofimáticos (como scripts en VBA o Basic) poseen la capacidad intrínseca de interactuar con el sistema operativo y el entorno de software. Por motivos de seguridad, las organizaciones restringen o bloquean su ejecución predeterminada porque **pueden ejecutar código malicioso con los privilegios del usuario que abre el documento**, facilitando la penetración de malware y ransomware."
+            },
+            {
+                        "text": "18. En una hoja de cálculo con miles de registros ¿qué operación permite analizar únicamente los datos que cumplen determinados criterios sin alterar los datos originales?",
+                        "options": [
+                                    "a) Ordenación",
+                                    "b) Consolidación",
+                                    "c) Filtrado",
+                                    "d) Agrupación"
+                        ],
+                        "answer": 2,
+                        "explanation": "La opción correcta es la **c**. El **filtrado** de datos en herramientas de hoja de cálculo permite ocultar temporalmente aquellas filas que no se ajustan a condiciones o criterios lógicos específicos definidos por el usuario, mostrando solo los registros coincidentes en pantalla sin eliminar ni modificar de forma permanente la base de datos o tabla original."
+            },
+            {
+                        "text": "19. Un equipo actualizado pero usado siempre con privilegios de administrador incrementa principalmente:",
+                        "options": [
+                                    "a) La latencia de red",
+                                    "b) El consumo eléctrico",
+                                    "c) La velocidad de impresión",
+                                    "d) El impacto de una infección por malware"
+                        ],
+                        "answer": 3,
+                        "explanation": "La opción correcta es la **d**. Trabajar de forma cotidiana con una cuenta dotada de privilegios de administrador (*root* o *Administrator*) vulnera el principio de menor privilegio. Si el usuario ejecuta software contaminado o experimenta una brecha de seguridad por malware, **el código malicioso heredará todos los privilegios del sistema**, pudiendo modificar archivos críticos del sistema operativo, instalar rootkits y comprometer por completo la integridad de la máquina con un impacto máximo."
+            },
+            {
+                        "text": "20. Tienes que clonar el disco duro de un ordenador maestro para instalar esa misma imagen en 100 equipos nuevos de la DPH. ¿Qué utilidad nativa de Windows debes ejecutar obligatoriamente antes de clonar para evitar conflictos de red y borrar el SID (Identificador de Seguridad)?",
+                        "options": [
+                                    "a) Sysprep",
+                                    "b) sfc",
+                                    "c) Chkdsk",
+                                    "d) Administración de discos"
+                        ],
+                        "answer": 0,
+                        "explanation": "La opción correcta es la **a**. La herramienta **Sysprep** (*System Preparation Tool*) es obligatoria en entornos Windows antes de capturar una imagen maestra destinada a la clonación masiva. Su función consiste en limpiar los datos específicos de la instalación de origen, incluyendo el Identificador de Seguridad (SID) único y los controladores vinculados al hardware, permitiendo que al encender cada nuevo equipo se regenere un perfil de identidad limpio y sin duplicidades en la red corporativa."
+            },
+            {
+                        "text": "21. ¿Por qué la frecuencia Wi-Fi de 2.4 GHz sufre más interferencias en una casa que la de 5 GHz?",
+                        "options": [
+                                    "a) Porque es una frecuencia exclusiva para teléfonos móviles modernos.",
+                                    "b) Porque la comparten otros aparatos como microondas y dispositivos Bluetooth.",
+                                    "c) Porque solo permite conectar un dispositivo a la vez al router.",
+                                    "d) Porque los cables de luz de las paredes bloquean esta señal por completo."
+                        ],
+                        "answer": 1,
+                        "explanation": "La opción correcta es la **b**. La banda de 2.4 GHz es una frecuencia industrial, científica y médica (ISM) de uso libre muy congestionada. Está altamente solicitada y **es compartida de forma simultánea por numerosos dispositivos domésticos** como hornos microondas, teléfonos inalámbricos analógicos/digitales, mandos a distancia y dispositivos de audio o periféricos Bluetooth, generando un alto nivel de ruido e interferencias colaterales."
+            },
+            {
+                        "text": "22. Si usas el protocolo IMAP para revisar tu correo electrónico, ¿qué ocurre con los mensajes?",
+                        "options": [
+                                    "a) Se convierten automáticamente en páginas web.",
+                                    "b) Se quedan guardados en el servidor para verlos desde cualquier dispositivo.",
+                                    "c) Se borran del servidor en cuanto los lees.",
+                                    "d) Solo se pueden leer si no tienes conexión a internet."
+                        ],
+                        "answer": 1,
+                        "explanation": "La opción correcta es la **b**. El protocolo **IMAP** (*Internet Message Access Protocol*) está diseñado para mantener los mensajes de correo electrónico almacenados centralmente **en el servidor de correo**. Esto permite que múltiples dispositivos (móvil, tablet, ordenador portátil) se conecten y sincronicen el estado exacto de los buzones (leídos, borrados, carpetas), a diferencia de POP3, que suele descargar y purgar los mensajes localmente."
+            },
+            {
+                        "text": "23. En un puesto de atención al usuario, ¿qué práctica mejora la seguridad?",
+                        "options": [
+                                    "a) Trabajar siempre como administrador",
+                                    "b) Compartir la contraseña",
+                                    "c) Desactivar el antivirus",
+                                    "d) Bloquear la sesión al abandonar el puesto"
+                        ],
+                        "answer": 3,
+                        "explanation": "La opción correcta es la **d**. En entornos de atención presencial o oficinas con tránsito de personas, **bloquear la sesión de usuario** (mediante atajos como Windows + L) cada vez que se abandona físicamente el puesto de trabajo es una medida elemental de seguridad física y lógica para evitar accesos no autorizados a datos sensibles, expedientes en curso o aplicaciones corporativas abiertas."
+            },
+            {
+                        "text": "24. ¿Qué ventaja técnica presenta vincular imágenes frente a incrustarlas?",
+                        "options": [
+                                    "a) Impide modificaciones",
+                                    "b) Reduce el tamaño del documento y facilita la actualización de recursos",
+                                    "c) Mejora la resolución",
+                                    "d) Incrementa la compatibilidad entre los productos de la suite"
+                        ],
+                        "answer": 1,
+                        "explanation": "La opción correcta es la **b**. Al vincular una imagen en lugar de incrustarla, el documento ofimático almacena únicamente una referencia o ruta hacia el archivo gráfico externo. Esto **reduce drásticamente el tamaño del archivo final** del documento y permite que, si el archivo de imagen original es modificado o actualizado externamente, los cambios se reflejen automáticamente al reabrir el documento sin necesidad de reinsertarlo."
+            },
+            {
+                        "text": "25. En documentación técnica, ¿qué ventaja aporta una referencia cruzada frente a una referencia escrita manualmente?",
+                        "options": [
+                                    "a) Genera índices automáticamente",
+                                    "b) Reduce tamaño del documento",
+                                    "c) Mantiene actualizada la numeración asociada",
+                                    "d) Crea las etiquetas xml para facilitar la conversión a PDF"
+                        ],
+                        "answer": 2,
+                        "explanation": "La opción correcta es la **c**. Las referencias cruzadas automatizadas en un procesador de textos enlazan dinámicamente elementos internos (como figuras, tablas, apartados o páginas). Su gran ventaja radica en que **mantienen actualizada de forma automática la numeración asociada** aunque se inserten, eliminen o reordenen párrafos completos en el documento, evitando errores humanos de concordancia."
+            },
+            {
+                        "text": "26. ¿Qué medida pertenece a la seguridad física de un CPD?",
+                        "options": [
+                                    "a) Cifrado de discos",
+                                    "b) Actualización del antivirus",
+                                    "c) Política de contraseñas robustas",
+                                    "d) Control de acceso mediante tarjeta o biometría"
+                        ],
+                        "answer": 3,
+                        "explanation": "La opción correcta es la **d**. La seguridad física de un Centro de Proceso de Datos (CPD) engloba todas aquellas barreras y mecanismos destinados a proteger la infraestructura de hardware y el recinto frente a accesos no autorizados o desastres ambientales. El **control de acceso mediante tarjeta inteligente o sistemas biométricos** constituye un mecanismo clásico de seguridad física activa."
+            },
+            {
+                        "text": "27. ¿Qué chip de seguridad por hardware es indispensable para poder instalar Windows 11?",
+                        "options": [
+                                    "a) HPM",
+                                    "b) TPM",
+                                    "c) SWM",
+                                    "d) SPM"
+                        ],
+                        "answer": 1,
+                        "explanation": "La opción correcta es la **b**. Microsoft exige obligatoriamente la presencia de un módulo de plataforma segura por hardware versión 2.0 (**TPM** - *Trusted Platform Module*) en la placa base para la instalación y ejecución oficial de Windows 11. Este chip dedicado se encarga de almacenar de forma segura claves de cifrado, certificados y credenciales de autenticación del sistema."
+            },
+            {
+                        "text": "28. ¿Qué estructura define a una tipología en Estrella Extendida?",
+                        "options": [
+                                    "a) Una estrella que utiliza solo enlaces inalámbricos.",
+                                    "b) Una red en bus cerrada en forma de anillo.",
+                                    "c) Varias estrellas conectadas a través de sus nodos centrales.",
+                                    "d) Todos los ordenadores conectados entre sí en malla."
+                        ],
+                        "answer": 2,
+                        "explanation": "La opción correcta es la **c**. Una topología en **Estrella Extendida** es una variante jerárquica de la topología en estrella donde **varias redes en estrella individuales se encuentran conectadas entre sí a través de sus nodos centrales** (como switches o concentradores principales), ampliando el radio y la estructura de distribución de la red local."
+            },
+            {
+                        "text": "29. ¿Cómo se denomina a la tecnología integrada nativamente en la gran mayoría de discos duros y SSD modernos, que monitoriza su estado de salud interno (temperatura, sectores reasignados, tasas de error) para emitir alertas de un fallo inminente?",
+                        "options": [
+                                    "a) FNAND",
+                                    "b) SSDCHK",
+                                    "c) TRIM",
+                                    "d) S.M.A.R.T."
+                        ],
+                        "answer": 3,
+                        "explanation": "La opción correcta es la **d**. **S.M.A.R.T.** (*Self-Monitoring, Analysis and Reporting Technology*) es un sistema de autocontrol y diagnóstico integrado en los controladores de discos duros mecánicos y unidades SSD. Monitoriza continuamente parámetros críticos de funcionamiento físico y lógico para avisar de forma temprana al administrador sobre fallos mecánicos o desgaste inminente."
+            },
+            {
+                        "text": "30. ¿Qué función cumple la máscara de subred en el direccionamiento IPv4?",
+                        "options": [
+                                    "a) Delimitar qué parte de la dirección IP corresponde a la red y cuál al host",
+                                    "b) Ocultar la dirección IP real frente a los ataques de hackers externos",
+                                    "c) Traducir el nombre de un dominio web a formato binario",
+                                    "d) Duplicar la velocidad de descarga de paquetes en conexiones locales"
+                        ],
+                        "answer": 0,
+                        "explanation": "La opción correcta es la **a**. La máscara de subred es un número binario de 32 bits que acompaña a una dirección IPv4 y cuya función principal es **delimitar qué porción de bits de la dirección IP identifica a la red** y qué porción restante identifica de forma unívoca al equipo o interfaz concreta (**host** dentro de esa red)."
+            },
+            {
+                        "text": "31. ¿Qué garantiza un sello de tiempo?",
+                        "options": [
+                                    "a) Que solo puede abrirse con AutoFirma",
+                                    "b) Que fue registrado presencialmente",
+                                    "c) Que un documento existía en un momento determinado",
+                                    "d) Que está cifrado"
+                        ],
+                        "answer": 2,
+                        "explanation": "La opción correcta es la **c**. Un sello de tiempo (*timestamp*) emitido por un prestador cualificado de servicios de confianza es un dato electrónico que vincula otros datos en formato electrónico a una hora y fecha concretas, aportando la evidencia criptográfica de que **un determinado documento electrónico existía y no ha sido alterado desde ese momento temporal exacto**."
+            },
+            {
+                        "text": "32. Una empresa dispone de 4 discos de 2 TB cada uno y configura un RAID 5. ¿Cuál será la capacidad útil aproximada del sistema?",
+                        "options": [
+                                    "a) 8 TB",
+                                    "b) 4 TB",
+                                    "c) 2 TB",
+                                    "d) 6 TB"
+                        ],
+                        "answer": 3,
+                        "explanation": "La opción correcta es la **d**. El nivel **RAID 5** requiere un mínimo de 3 discos y distribuye tanto los datos como la información de paridad en rotación entre todos los miembros del conjunto. La capacidad de almacenamiento útil se calcula mediante la fórmula general (N - 1) * capacidad_disco. Aplicado al caso: (4 - 1) * 2 TB = 3 * 2 TB = 6 TB útiles (destinándose el equivalente a un disco completo exclusivamente para paridad)."
+            },
+            {
+                        "text": "33. Una fórmula contiene la referencia $A1. Al copiarla a otra ubicación ¿qué comportamiento tendrá dicha referencia?",
+                        "options": [
+                                    "a) Permanecerán fijas la fila y la columna",
+                                    "b) Variará la columna, pero no la fila",
+                                    "c) Variará la fila, pero no la columna",
+                                    "d) Variarán tanto la fila como la columna"
+                        ],
+                        "answer": 2,
+                        "explanation": "La opción correcta es la **c**. En las referencias de celdas de hojas de cálculo, el símbolo de dólar `$` actúa como un modificador de bloqueo absoluto. En la referencia mixta `$A1`, el símbolo precede exclusivamente a la columna `A`, manteniéndola **fija** ante el desplazamiento, mientras que el número de fila carece de símbolo de bloqueo, por lo que **variará dinámicamente** al copiar o arrastrar la fórmula a otras celdas."
+            },
+            {
+                        "text": "34. ¿Cuál es la función principal de una unidad organizativa (ou) en AD?",
+                        "options": [
+                                    "a) Conectar diferentes oficinas de la organización",
+                                    "b) Organizar las políticas de la organización",
+                                    "c) Organizar objetos como usuarios y equipos para aplicarles politicas",
+                                    "d) Organizar politicas de grupo de la organización"
+                        ],
+                        "answer": 2,
+                        "explanation": "La opción correcta es la **c**. Una Unidad Organizativa (OU) dentro de un dominio de Active Directory es un contenedor de nivel lógico diseñado específicamente para **organizar y agrupar objetos de directorio (como usuarios, equipos, grupos y otras OUs)**, facilitando la administración delegada y la aplicación estructurada de políticas de grupo (GPOs)."
+            },
+            {
+                        "text": "35. ¿Qué mecanismo permite identificarse en una sede electrónica?",
+                        "options": [
+                                    "a) El teléfono",
+                                    "b) Un certificado digital o Cl@ve",
+                                    "c) El correo electrónico",
+                                    "d) La dirección IP"
+                        ],
+                        "answer": 1,
+                        "explanation": "La opción correcta es la **b**. Para garantizar una autenticación fehaciente y segura en las sedes electrónicas de las Administraciones Públicas, se emplean sistemas de identificación electrónica basados en **certificados digitales** cualificados (como el DNIe o FNMT) o sistemas de clave concertada corporativa como la plataforma **Cl@ve**."
+            },
+            {
+                        "text": "36. ¿Qué carácter oculta un recurso compartido en Windows?",
+                        "options": [
+                                    "a) @",
+                                    "b) #",
+                                    "c) _",
+                                    "d) $"
+                        ],
+                        "answer": 3,
+                        "explanation": "La opción correcta es la **d**. En los sistemas operativos Windows, si al crear un recurso compartido de red se añade el carácter de cierre **símbolo de dólar (`$`)** al final del nombre del recurso (por ejemplo, `CarpetaOculta$`), dicho recurso se convierte en un recurso compartido oculto, lo que significa que no aparecerá en las listas de recursos compartidos visibles cuando los usuarios exploren la red corporativa por red."
+            },
+            {
+                        "text": "37. ¿Cuál es la principal ventaja de ODT desde el punto de vista de la interoperabilidad administrativa?",
+                        "options": [
+                                    "a) Es un estándar abierto normalizado",
+                                    "b) Admite imágenes vectoriales",
+                                    "c) Funciona en exclusiva para LibreOffice",
+                                    "d) Ocupa menos espacio que DOCX"
+                        ],
+                        "answer": 0,
+                        "explanation": "La opción correcta es la **a**. El formato OpenDocument (`.odt`) destaca en el ámbito de la interoperabilidad administrativa por ser un **estándar abierto normalizado** internacionalmente (ISO/IEC 26300), lo que garantiza la independencia tecnológica, la accesibilidad universal a los documentos públicos a largo plazo y la no dependencia de licencias o software privativo específico."
+            },
+            {
+                        "text": "38. En sistemas Windows, ¿cuál es la principal diferencia entre los permisos compartidos y los permisos NTFS?",
+                        "options": [
+                                    "a) Los permisos compartidos sólo se aplican cuando se accede a través de la red.",
+                                    "b) Los permisos NTFS solo se pueden aplicar a carpetas, nunca a archivos.",
+                                    "c) Los permisos compartidos permiten cifrar el disco duro por completo.",
+                                    "d) Los permisos NTFS solo se aplican de forma local y no por red."
+                        ],
+                        "answer": 0,
+                        "explanation": "La opción correcta es la **a**. La diferencia fundamental estriba en su ámbito de actuación: **los permisos de compartición operan y se aplican únicamente cuando los usuarios acceden al recurso a través de la red**, mientras que los permisos NTFS se aplican tanto si se accede de forma local en la máquina como a través de la red sobre el sistema de ficheros."
+            },
+            {
+                        "text": "39. ¿Qué función cumple el sistema DNS (Domain Name System) en la arquitectura de Internet?",
+                        "options": [
+                                    "a) Distribuir la corriente eléctrica a los servidores locales",
+                                    "b) Cifrar las contraseñas de los usuarios en páginas web",
+                                    "c) Traducir nombres de dominio legibles en direcciones IP",
+                                    "d) Almacenar copias de seguridad de los correos electrónicos"
+                        ],
+                        "answer": 2,
+                        "explanation": "La opción correcta es la **c**. El DNS actúa como la \"agenda telefónica\" descentralizada de Internet. Su función fundamental es **traducir nombres de dominio legibles y fáciles de recordar** por los seres humanos (como `www.madrid.es`) en las correspondientes **direcciones IP** numéricas de red que emplean los routers y sistemas para encaminar los paquetes."
+            },
+            {
+                        "text": "40. ¿Qué ventaja ofrece el cable blindado STP frente al cable sin blindar UTP?",
+                        "options": [
+                                    "a) Protege mejor contra interferencias electromagnéticas.",
+                                    "b) Soporta distancias de cableado mucho mayores.",
+                                    "c) No requiere trenzar sus hilos de cobre internos.",
+                                    "d) Utiliza conectores ópticos más veloces."
+                        ],
+                        "answer": 0,
+                        "explanation": "La opción correcta es la **a**. El cable STP (*Shielded Twisted Pair*) incorpora una malla metálica de protección o blindaje individual o global alrededor de sus pares trenzados. Esto le confiere una gran ventaja técnica frente al cable UTP estandarizado al **proteger de forma muy eficaz contra interferencias electromagnéticas externas (EMI)** y ruido eléctrico industrial."
+            },
+            {
+                        "text": "41. ¿Qué elemento permite mantener una imagen corporativa homogénea en una presentación con múltiples diapositivas?",
+                        "options": [
+                                    "a) Diapositiva maestra",
+                                    "b) Patrón de animación",
+                                    "c) Tema de presentación",
+                                    "d) Plantilla de diseño"
+                        ],
+                        "answer": 0,
+                        "explanation": "La opción correcta es la **a**. La **diapositiva maestra** (*Slide Master*) es la diapositiva principal que almacena toda la información sobre el tema y los diseños de diapositiva, incluidos los colores, fuentes, efectos, tamaños de marcador de posición y la ubicación de elementos gráficos institucionales (como logotipos), permitiendo mantener una identidad corporativa homogénea de manera automatizada en todo el pase."
+            },
+            {
+                        "text": "42. ¿Qué puerto utiliza por defecto el protocolo HTTPS para las conexiones web seguras?",
+                        "options": [
+                                    "a) Puerto 23",
+                                    "b) Puerto 443",
+                                    "c) Puerto 21",
+                                    "d) Puerto 80"
+                        ],
+                        "answer": 1,
+                        "explanation": "La opción correcta es la **b**. Por convención estándar de la IANA, el tráfico web cifrado basado en HTTP sobre TLS/SSL (**HTTPS**) utiliza por defecto el **puerto 443**. (Como referencia complementaria, el puerto 80 se destina a HTTP sin cifrar, el 21 a FTP y el 23 a Telnet)."
+            },
+            {
+                        "text": "43. Según el ENS, antes de seleccionar medidas de seguridad debe realizarse:",
+                        "options": [
+                                    "a) Una auditoría contable",
+                                    "b) Una copia de seguridad",
+                                    "c) Una migración de servidores",
+                                    "d) Un análisis de riesgos"
+                        ],
+                        "answer": 3,
+                        "explanation": "La opción correcta es la **d**. El principio rector del Esquema Nacional de Seguridad establece que la seguridad debe entenderse como un proceso integral y basado en la gestión de riesgos. Por ello, antes de proceder a seleccionar e implantar medidas de protección específicas, es un requisito metodológico obligatorio realizar un **análisis de riesgos** para determinar las amenazas, los impactos y las dimensiones de seguridad afectadas."
+            },
+            {
+                        "text": "44. ¿Cuál es la principal diferencia entre un sistema NAS y un sistema SAN?",
+                        "options": [
+                                    "a) El NAS requiere una red dedicada de Fibre Channel.",
+                                    "b) La SAN solo puede utilizarse en pequeñas empresas.",
+                                    "c) El NAS proporciona acceso a nivel de archivos y la SAN a nivel de bloques.",
+                                    "d) El NAS utiliza discos SSD y la SAN discos HDD."
+                        ],
+                        "answer": 2,
+                        "explanation": "La opción correcta es la **c**. La diferencia arquitectónica clave radica en el nivel de abstracción del almacenamiento: un dispositivo **NAS** (*Network Attached Storage*) opera en la capa de red ofreciendo acceso compartido a nivel de **ficheros** (mediante protocolos como SMB o NFS), mientras que una **SAN** (*Storage Area Network*) interconecta bloques de discos de alto rendimiento ofreciendo acceso directo a nivel de **bloques** lógicos sin formato de archivo inicial."
+            },
+            {
+                        "text": "45. ¿Qué característica arquitectónica fundamental diferencia a un módulo de memoria RAM ECC de una RAM no-ECC?",
+                        "options": [
+                                    "a) La ECC funciona a voltajes muy superiores (más de 3V).",
+                                    "b) La ECC incluye chips adicionales y paridad matemática para detectar y corregir errores de un bit al vuelo.",
+                                    "c) La ECC prescinde del bus de datos y se conecta directo al bus de control.",
+                                    "d) La ECC utiliza memoria ROM."
+                        ],
+                        "answer": 1,
+                        "explanation": "La opción correcta es la **b**. La memoria RAM de tipo **ECC** (*Error-Correcting Code*) incorpora circuitos y chips de memoria adicionales dedicados a almacenar códigos de redundancia matemática. Esto le permite **detectar y corregir automáticamente errores de un bit al vuelo** en tiempo real, garantizando la integridad máxima de los datos en servidores críticos y estaciones de trabajo profesionales."
+            },
+            {
+                        "text": "46. Una organización desea compartir documentos entre decenas de usuarios de forma sencilla utilizando la red local existente, sin desplegar una infraestructura compleja. ¿Qué solución encaja mejor?",
+                        "options": [
+                                    "a) Blu-ray multicapa.",
+                                    "b) NAS.",
+                                    "c) SAN.",
+                                    "d) RAID 0."
+                        ],
+                        "answer": 1,
+                        "explanation": "La opción correcta es la **b**. Para un entorno departamental o de oficina que precise compartir archivos en red local de forma ágil sin la complejidad de despliegue ni los costes de una SAN corporativa, un dispositivo **NAS** (*Network Attached Storage*) conectado directamente al switch Ethernet es la solución idónea, económica y escalable."
+            },
+            {
+                        "text": "47. En un ordenador del departamento de Obras el usuario reporta un mensaje de posible DLL crítica de Windows no encontrada, el sistema lanza errores continuamente. ¿Qué comando utilizarías en el CMD como Administrador para que el sistema busque y restaure automáticamente los archivos base de Windows afectados?",
+                        "options": [
+                                    "a) chkdsk /r",
+                                    "b) defrag c: /u",
+                                    "c) fsc /repair",
+                                    "d) sfc /scannow"
+                        ],
+                        "answer": 3,
+                        "explanation": "La opción correcta es la **d**. El comando nativo de Windows `sfc /scannow` (*System File Checker*), ejecutado desde una consola de comandos con privilegios elevados de administrador, analiza minuciosamente la integridad de todos los archivos protegidos del sistema operativo y **reemplaza automáticamente las DLLs o ficheros dañados o ausentes** utilizando una copia caché protegida."
+            },
+            {
+                        "text": "48. En documentación corporativa extensa, ¿qué mecanismo facilita cambios globales de formato y uniformidad visual?",
+                        "options": [
+                                    "a) Estilos",
+                                    "b) Diccionario",
+                                    "c) Índices",
+                                    "d) Campos"
+                        ],
+                        "answer": 0,
+                        "explanation": "La opción correcta es la **a**. Los **estilos** tipográficos y de párrafo en los procesadores de textos agrupan conjuntos de propiedades de formato (como tipografía, tamaño, interlineado y color). Su utilización permite aplicar cambios de forma centralizada y global en todo el documento corporativo, garantizando la absoluta uniformidad visual y el cumplimiento de la guía de estilo."
+            },
+            {
+                        "text": "49. Has creado una subcarpeta y la estas configurando, necesitas que no reciba los permisos de la carpeta superior. Entras en Seguridad Avanzada y haces clic en \"Deshabilitar herencia\". ¿Qué deux opciones te pregunta Windows en ese momento?",
+                        "options": [
+                                    "a) Convertir los permisos heredados en permisos explícitos, o quitar todos los permisos heredados.",
+                                    "b) Cambiar el propietario o mantener el actual.",
+                                    "c) Cifrar el contenido o hacerlo de solo lectura.",
+                                    "d) No se puede quitar la herencia en subcarpetas."
+                        ],
+                        "answer": 0,
+                        "explanation": "La opción correcta es la **a**. Al deshabilitar la herencia de permisos NTFS en una carpeta en Windows, el sistema operativo despliega un cuadro de diálogo crítico ofreciendo deux alternativas lógicas: **convertir los permisos heredados en permisos explícitos** (manteniendo los mismos accesos actuales de forma independiente) o **eliminar todos los permisos heredados** de golpe para empezar a configurar las reglas desde cero."
+            },
+            {
+                        "text": "50. ¿Qué elemento reúne los documentos de un procedimiento administrativo?",
+                        "options": [
+                                    "a) El expediente electrónico",
+                                    "b) El registro electrónico",
+                                    "c) La factura electrónica",
+                                    "d) Una carpeta compartida"
+                        ],
+                        "answer": 0,
+                        "explanation": "La opción correcta es la **a**. Según la legislación de procedimiento administrativo común, el **expediente electrónico** se define como el conjunto de documentos, datos, pruebas e informaciones electrónicos reunidos en torno a un procedimiento administrativo, cualquiera que sea el soporte en que se encuentren, garantizando su integridad y trazabilidad."
+            },
+            {
+                        "text": "51. Si asignas los permisos 755 a una carpeta utilizando el comando chmod, ¿qué nivel de acceso estás otorgando al Grupo propietario de la carpeta?",
+                        "options": [
+                                    "a) Solo lectura.",
+                                    "b) Lectura, escritura y ejecución.",
+                                    "c) Con chmod no se tocan los permisos.",
+                                    "d) Lectura y ejecución."
+                        ],
+                        "answer": 3,
+                        "explanation": "La opción correcta es la **d**. En la notación octal del comando `chmod` en sistemas UNIX/Linux, el número de trois dígitos representa de izquierda a derecha los permisos del Propietario, del **Grupo** y de Otros. El dígito central `5` corresponde a la suma binaria de lectura (4) + ejecución (1), otorgando al grupo permisos de **lectura y ejecución** (sin capacidad de modificación o escritura)."
+            },
+            {
+                        "text": "52. ¿Cuál es el objetivo principal de la concienciación en seguridad de la información?",
+                        "options": [
+                                    "a) Sustituir los controles técnicos",
+                                    "b) Evitar las copias de seguridad",
+                                    "c) Reducir el riesgo derivado del comportamiento de los usuarios",
+                                    "d) Eliminar la necesidad de antivirus"
+                        ],
+                        "answer": 2,
+                        "explanation": "La opción correcta es la **c**. Dado que el usuario suele considerarse tradicionalmente el \"eslabón más débil\" de la cadena de seguridad, los programas y planes de concienciación persiguen educar, formar y sensibilizar al personal corporativo para **reducir drásticamente el riesgo operativo derivado de errores de comportamiento humano** (como caer en phishing, malas prácticas con contraseñas o negligencias)."
+            },
+            {
+                        "text": "53. Para forzar la actualización inmediata de las GPOs en un equipo cliente modificando solamente las directivas de usuario, ¿Qué comando hay que ejecutar?",
+                        "options": [
+                                    "a) gpupdate /enforce /target:user",
+                                    "b) gpupdate /force /target:user",
+                                    "c) gpresult /user",
+                                    "d) gpupdate /user"
+                        ],
+                        "answer": 1,
+                        "explanation": "La opción correcta es la **b**. La sintaxis correcta del comando nativo en Windows para actualizar políticas de grupo de forma forzosa sobre un ámbito específico es `gpupdate /force /target:user`, donde el parámetro `/force` reoptimiza y vuelve a aplicar todas las directivas (incluso las no modificadas) y `/target:user` restringe el refresco exclusivamente a la sección de configuración de usuario."
+            },
+            {
+                        "text": "54. En LINUX, que comando se utiliza para leer las ultimas 10 líneas de un fichero(por ejemplo un log):",
+                        "options": [
+                                    "a) ls -an",
+                                    "b) tac",
+                                    "c) cat",
+                                    "d) tail"
+                        ],
+                        "answer": 3,
+                        "explanation": "La opción correcta es la **d**. El comando `tail` en sistemas operativos Linux se emplea específicamente para mostrar la parte final de un fichero de texto (por defecto las últimas 10 líneas), siendo una utilidad de diagnóstico indispensable para inspeccionar ficheros de registro (*logs*) en tiempo real mediante su parámetro de seguimiento (`tail -f`)."
+            },
+            {
+                        "text": "55. ¿Qué mecanismo de autenticación proporciona mejor equilibrio entre seguridad y usabilidad en dispositivos móviles corporativos?",
+                        "options": [
+                                    "a) Desbloqueo por proximidad",
+                                    "b) Biometría complementada con PIN",
+                                    "c) Patrón",
+                                    "d) PIN de 4 dígitos"
+                        ],
+                        "answer": 1,
+                        "explanation": "La opción correcta es la **b**. En dispositivos móviles profesionales, la combinación de sistemas de autenticación **biométrica** avanzada (como reconocimiento facial o lector de huella dactilar) respaldada obligatoriamente por un **PIN o contraseña de respaldo** ofrece el equilibrio óptimo de seguridad robusta frente al acceso no autorizado y una excelente experiencia de usabilidad cotidiana."
+            },
+            {
+                        "text": "56. ¿Cuál es la finalidad principal de una VPN?",
+                        "options": [
+                                    "a) Sustituir al cortafuegos",
+                                    "b) Compartir impresoras automáticamente",
+                                    "c) Crear un canal cifrado para acceder de forma segura a una red remota",
+                                    "d) Aumentar la velocidad de Internet"
+                        ],
+                        "answer": 2,
+                        "explanation": "La opción correcta es la **c**. Una VPN (*Virtual Private Network*) o red privada virtual permite extender de forma segura una red local sobre una infraestructura de red pública o no confiable (como Internet) mediante la creación de un túnel virtual dotado de fuertes mecanismos de cifrado y autenticación de extremo a extremo."
+            },
+            {
+                        "text": "57. El proceso por el cual un escáner analiza el texto de una imagen y lo convierte en un formato de texto editable se conoce por sus siglas en inglés como:",
+                        "options": [
+                                    "a) PDFR",
+                                    "b) OCR",
+                                    "c) OTR",
+                                    "d) OMR"
+                        ],
+                        "answer": 1,
+                        "explanation": "La opción correcta es la **b**. **OCR** (*Optical Character Recognition* - Reconocimiento Óptico de Caracteres) es la tecnología de software orientada a examinar los mapas de bits o imágenes procedentes de un escáner o documento fotografiado para identificar patrones de caracteres tipográficos y convertirlos en texto plano editable y buscable."
+            },
+            {
+                        "text": "58. Si en un análisis de red Wi-Fi ves que el \"ruido de fondo\" es muy alto, ¿qué consecuencia directa sufren los usuarios?",
+                        "options": [
+                                    "a) La cobertura de la señal aumenta de forma artificial.",
+                                    "b) Las contraseñas guardadas se borran del dispositivo.",
+                                    "c) La conexión se vuelve lenta y sufre microcortes.",
+                                    "d) Los ordenadores se apagan por seguridad."
+                        ],
+                        "answer": 2,
+                        "explanation": "La opción correcta es la **c**. Un nivel elevado de ruido radioeléctrico en el entorno degrada significativamente la relación señal-ruido (SNR) de la red inalámbrica. Esto provoca que el receptor tenga dificultades para decodificar las tramas de datos, repercutiendo de forma directa en una caída de velocidad y provocando paquetes corruptos y microcortes continuos."
+            },
+            {
+                        "text": "59. ¿Qué característica del formato PDF lo hace especialmente adecuado para el intercambio documental entre Administraciones?",
+                        "options": [
+                                    "a) Permite la modificación estructural del documento con herramientas específicas",
+                                    "b) Permite edición colaborativa nativa",
+                                    "c) Preserva el formato independientemente del entorno",
+                                    "d) Admite macros"
+                        ],
+                        "answer": 2,
+                        "explanation": "La opción correcta es la **c**. El formato PDF (*Portable Document Format*) destaca en los flujos de trabajo interadministrativos porque encapsula de forma independiente la información visual, fuentes y recursos, **preservando intacto el formato de presentación independientemente del sistema operativo**, hardware o aplicación de visualización empleada por el receptor."
+            },
+            {
+                        "text": "60. ¿Cuál de las siguientes direcciones IPv4 está reservada exclusivamente para pruebas de bucle local (loopback)?",
+                        "options": [
+                                    "a) 255.255.255.255",
+                                    "b) 127.0.0.1",
+                                    "c) 10.0.0.1",
+                                    "d) 192.168.0.1"
+                        ],
+                        "answer": 1,
+                        "explanation": "La opción correcta es la **b**. En el estándar IPv4, el bloque de direcciones comprendido en la subred `127.0.0.0/8` está reservado globalmente para funciones de bucle local (*loopback*). De manera predeterminada, la dirección estándar empleada por los sistemas operativos para realizar diagnósticos de red locales hacia la propia interfaz interna es **`127.0.0.1`**."
+            },
+            {
+                        "text": "61. Antes de controlar remotamente el equipo de un usuario se debe:",
+                        "options": [
+                                    "a) Desactivar el cortafuegos",
+                                    "b) Solicitar su autorización e informarle",
+                                    "c) Cerrar todas las aplicaciones",
+                                    "d) Cambiar su contraseña"
+                        ],
+                        "answer": 1,
+                        "explanation": "La opción correcta es la **b**. Por normativas de privacidad y buenas prácticas de soporte técnico corporativo, antes de iniciar una sesión de asistencia remota que permita visualizar u operar en el escritorio de un usuario, es un requisito ético y operativo indispensable **solicitar su autorización explícita e informarle** previamente de la acción."
+            },
+            {
+                        "text": "62. ¿Qué datos utiliza un Switch para reenviar el tráfico en una red local?",
+                        "options": [
+                                    "a) Direcciones MAC de destino.",
+                                    "b) Direcciones IP de destino.",
+                                    "c) Números de puerto de origen.",
+                                    "d) Direcciones de red lógicas."
+                        ],
+                        "answer": 0,
+                        "explanation": "La opción correcta es la **a**. Un conmutador o Switch es un dispositivo activo que opera estrictamente en la Capa 2 (Enlace de Datos) del modelo OSI. Para tomar decisiones de conmutación y reenvío de tramas por sus puertos físicos, consulta su tabla interna de direcciones consultando las **direcciones MAC de destino** físicas grabadas en las tarjetas de red."
+            },
+            {
+                        "text": "63. En la arquitectura actual de Internet, ¿cuál es el protocolo que se encarga del direccionamiento y enrutamiento global de paquetes?",
+                        "options": [
+                                    "a) DNS",
+                                    "b) HTTP",
+                                    "c) IP",
+                                    "d) TCP"
+                        ],
+                        "answer": 2,
+                        "explanation": "La opción correcta es la **c**. El protocolo **IP** (*Internet Protocol*), perteneciente a la capa de red del modelo TCP/IP, es el encargado fundamental de proporcionar el direccionamiento lógico global y el encaminamiento (*routing*) de los datagramas a través de redes interconectadas heterogéneas hasta su destino final."
+            },
+            {
+                        "text": "64. ¿Cuál de los siguientes conectores no se utiliza para la transmisión de señal de video a un monitor?",
+                        "options": [
+                                    "a) HDMI",
+                                    "b) DVI",
+                                    "c) USB C",
+                                    "d) S/PDIF"
+                        ],
+                        "answer": 3,
+                        "explanation": "La opción correcta es la **d**. El conector **S/PDIF** (*Sony/Philips Digital Interconnect Format*) es una interfaz de transferencia exclusiva para señales de audio digital (ya sea mediante cable coaxial o fibra óptica Toslink), por lo que no transporta vídeo. Por el contrario, HDMI, DVI y USB-C (con soporte de modos alternativos DisplayPort) son interfaces de vídeo y audio consolidadas."
+            },
+            {
+                        "text": "65. Para que una tabla de contenido se actualice automáticamente los títulos deben utilizar:",
+                        "options": [
+                                    "a) Estilos jerárquicos de encabezado",
+                                    "b) Tablas dinámicas",
+                                    "c) Saltos de página configurados",
+                                    "d) Marcadores dinámicos"
+                        ],
+                        "answer": 0,
+                        "explanation": "La opción correcta es la **a**. Los procesadores de texto estructuran las tablas de contenido o índices automáticos buscando y rastreando los párrafos a los que se les han aplicado **estilos jerárquicos de encabezado predefinidos** (como Título 1, Título 2, etc.), extrayendo de ahí la estructura y los números de página."
+            },
+            {
+                        "text": "66. ¿Cuál es el principal motivo técnico por el que se está migrando del protocolo IPv4 al protocolo IPv6?",
+                        "options": [
+                                    "a) Que IPv4 no permite la transmisión de vídeo en alta definición",
+                                    "b) La falta de compatibilidad con las redes Wi-Fi modernas",
+                                    "c) Que IPv4 está limitado a conexiones exclusivamente por satélite",
+                                    "d) El agotamiento de las direcciones de red de 32 bits"
+                        ],
+                        "answer": 3,
+                        "explanation": "La opción correcta es la **d**. El motivo técnico fundacional e insalvable que impulsó la transición hacia IPv6 es **el agotamiento inminente de las direcciones de red de 32 bits** disponibles bajo el esquema de direccionamiento IPv4, cuyo espacio disponible de aproximadamente 4.300 millones de direcciones IP se quedó corto frente a la expansión masiva de Internet y dispositivos conectados."
+            },
+            {
+                        "text": "67. ¿Qué funcionalidad aportan las macros en una hoja de cálculo?",
+                        "options": [
+                                    "a) Optimizar las fórmulas complejas de forma automática",
+                                    "b) Reducir el tamaño de los archivos generados",
+                                    "c) Sustituir los filtros y ordenaciones de datos manuales",
+                                    "d) Automatizar tareas mediante instrucciones programadas"
+                        ],
+                        "answer": 3,
+                        "explanation": "La opción correcta es la **d**. Las macros son rutinas de código escritas en lenguajes de programación integrados (como LibreOffice Basic o VBA) cuya finalidad principal consiste en **automatizar secuencias de tareas repetitivas y operaciones complejas** dentro de la hoja de cálculo mediante instrucciones programadas."
+            },
+            {
+                        "text": "68. En Linux, necesitas cambiar el nombre de la carpeta /home/usuario/archivo_viejo a /home/usuario/archivo_nuevo. ¿qué comando puedes utilizar para este fin?",
+                        "options": [
+                                    "a) rename-dir",
+                                    "b) rn",
+                                    "c) chfolder",
+                                    "d) mv"
+                        ],
+                        "answer": 3,
+                        "explanation": "La opción correcta es la **d**. En sistemas operativos Linux y Unix, el comando **`mv`** (*move*), empleado originalmente para mover ficheros y directorios de ruta, sirve al mismo tiempo de manera estándar para **renombrar archivos y carpetas** especificando el nombre de origen y el nuevo nombre de destino en la misma ruta."
+            },
+            {
+                        "text": "69. Tras un corte de energía brusco en un equipo Windows 11, el sistema de archivos requiere una comprobación de coherencia estructural. ¿Qué comando estándar se utiliza para diagnosticar y reparar el sistema de archivos?",
+                        "options": [
+                                    "a) fsck",
+                                    "b) chkdsk",
+                                    "c) fdisk",
+                                    "d) sfc"
+                        ],
+                        "answer": 1,
+                        "explanation": "La opción correcta es la **b**. El comando nativo de Windows **`chkdsk`** (*Check Disk*) se encarga de examinar la tabla de asignación y la integridad estructural de volúmenes en sistemas de archivos NTFS o FAT/exFAT, diagnosticando y reparando de forma automatizada sectores defectuosos lógicos y errores de metadatos del disco tras apagones bruscos."
+            },
+            {
+                        "text": "70. ¿Cuál de las siguientes afirmaciones sobre los SSD es correcta?",
+                        "options": [
+                                    "a) Su vida útil puede verse afectada por el número de ciclos de escritura.",
+                                    "b) Son más lentos que los HDD en el acceso aleatorio a datos.",
+                                    "c) Utilizan platos magnéticos para almacenar la información.",
+                                    "d) Al no tener partes móviles, eliminan completamente la posibilidad de fallo."
+                        ],
+                        "answer": 0,
+                        "explanation": "La opción correcta es la **a**. Las celdas de memoria flash de tipo NAND empleadas en los discos SSD sufren un desgaste físico paulatino debido al voltaje requerido durante las operaciones de borrado y regrabación, por lo que **su vida útil estimada se ve directamente afectada por el volumen acumulado de ciclos de escritura** (parámetro conocido como TBW)."
+            },
+            {
+                        "text": "71. Una aplicación web funciona correctamente en Chrome pero presenta errores en Firefox. ¿Cuál es la causa más probable?",
+                        "options": [
+                                    "a) Diferencias en la resolución DNS de los nombres de dominio",
+                                    "b) Diferencias en la implementación de estándares web o en el motor JavaScript utilizado por cada navegador",
+                                    "c) Distintas versiones del protocolo HTTP utilizadas por los navegadores",
+                                    "d) Diferencias de implementación en la estructura TCP/IP empleada por cada navegador"
+                        ],
+                        "answer": 1,
+                        "explanation": "La opción correcta es la **b**. Cuando una aplicación web muestra incompatibilidades de renderizado o errores de ejecución condicionados a un navegador específico, la causa principal suele radicar en **divergencias menores en la implementación de estándares web de renderizado o en las versiones del motor de ejecución de JavaScript** de cada navegador."
+            },
+            {
+                        "text": "72. ¿Cuál es la función de una Autoridad de Certificación?",
+                        "options": [
+                                    "a) Cifrar documentos",
+                                    "b) Emitir y gestionar certificados digitales",
+                                    "c) Gestionar Active Directory",
+                                    "d) Almacenar copias de seguridad"
+                        ],
+                        "answer": 1,
+                        "explanation": "La opción correcta es la **b**. Una Autoridad de Certificación (CA - *Certificate Authority*) actúa como un tercero de confianza en la infraestructura de clave pública (PKI), cuya misión fundamental consiste en **emitir, firmar, revocar y gestionar la validez de los certificados digitales** de identidad vinculados a usuarios, servidores u organizaciones."
+            },
+            {
+                        "text": "73. ¿Qué característica del formato DOCX lo diferencia de los formatos tradicionales utilizados por versiones antiguas de Microsoft Word (DOC)?",
+                        "options": [
+                                    "a) Utiliza el formato vectorial como el predeterminado para los gráficos",
+                                    "b) Basa la gestión documental en metadatos almacenados externamente al archivo",
+                                    "c) Incorpora mecanismos de cifrado integrados",
+                                    "d) Utiliza una estructura basada en XML comprimido"
+                        ],
+                        "answer": 3,
+                        "explanation": "La opción correcta es la **d**. El formato `.docx` introducido por Microsoft se basa en el estándar abierto Office Open XML, lo que significa que a diferencia de los antiguos ficheros binarios `.doc`, el archivo es en realidad un **paquete comprimido en formato ZIP que contiene una estructura estructurada de ficheros basados en texto XML** para textos, estilos y relaciones."
+            },
+            {
+                        "text": "74. ¿Qué diferencia funcional existe entre las herramientas Escenarios y Solver de una hoja de cálculo?",
+                        "options": [
+                                    "a) Escenarios busca automáticamente una solución óptima y Solver permite almacenar diferentes hipótesis de cálculo.",
+                                    "b) Escenarios funciona exclusivamente con gráficos y Solver puede funcionar con gráficos o con fórmulas",
+                                    "c) Escenarios permite comparar diferentes conjuntos de datos, mientras que Solver optimiza resultados con restricciones",
+                                    "d) Escenarios permite analizar hipótesis predefinidas y Solver únicamente recalcula fórmulas complejas sin modificar variables"
+                        ],
+                        "answer": 2,
+                        "explanation": "La opción correcta es la **c**. La herramienta de **Escenarios** está orientada al análisis \"what-if\" permitiendo conmutar y comparar de forma ordenada distintos conjuntos fijos de valores de entrada en un modelo. Por el contrario, **Solver** es una herramienta de optimización matemática avanzada diseñada para **calcular y hallar un valor óptimo (máximo, mínimo o exacto) para una celda objetivo modificando variables bajo restricciones** específicas."
+            },
+            {
+                        "text": "75. ¿Qué tipo de memoria intermedia y de alta velocidad se sitúa entre la CPU y la memoria principal para acelerar el acceso a los datos más usados?",
+                        "options": [
+                                    "a) Memoria ROM",
+                                    "b) Memoria Virtual",
+                                    "c) Memoria Caché",
+                                    "d) Memoria Flash"
+                        ],
+                        "answer": 2,
+                        "explanation": "La opción correcta es la **c**. La **memoria caché** (organizada típicamente en niveles L1, L2 y L3) es un tipo de memoria volátil estática (SRAM) extremadamente rápida ubicada físicamente muy próxima o integrada dentro del propio procesador, concebida para almacenar copias de los datos e instrucciones de uso más frecuente de la memoria principal y reducir latencias."
+            },
+            {
+                        "text": "76. En un sistema de archivos NTFS, si copias un archivo de una carpeta a otra ¿qué ocurre con los permisos NTFS del archivo resultante?",
+                        "options": [
+                                    "a) Mantiene los permisos de origen, pero añade los de la carpeta de destino.",
+                                    "b) Conserva sus permisos originales intactos.",
+                                    "c) Pierde todos los permisos y se bloquea por seguridad.",
+                                    "d) Hereda los permisos de la nueva carpeta de destino."
+                        ],
+                        "answer": 3,
+                        "explanation": "La opción correcta es la **d**. En NTFS, la regla general de movimiento frente a copias establece que **si se copia un archivo** a una carpeta de destino diferente, el nuevo archivo generado **hereda automáticamente los permisos NTFS asociados a la nueva carpeta de destino** (a diferencia de la acción de *mover* dentro de la misma partición, que preserva los permisos originales explícitos)."
+            },
+            {
+                        "text": "77. ¿Qué protocolo se encarga específicamente del envío (salida) de mensajes de correo electrónico entre servidores de correo?",
+                        "options": [
+                                    "a) FTP",
+                                    "b) IMAP",
+                                    "c) SMTP",
+                                    "d) POP3"
+                        ],
+                        "answer": 2,
+                        "explanation": "La opción correcta es la **c**. El protocolo **SMTP** (*Simple Mail Transfer Protocol*) es el protocolo estándar de la capa de aplicación de Internet encargado específicamente del **transporte y envío de mensajes de correo electrónico entre servidores de correo** (así como de la entrega inicial desde el cliente al servidor saliente)."
+            },
+            {
+                        "text": "78. ¿Cuál es la función principal de JavaScript en aplicaciones web modernas?",
+                        "options": [
+                                    "a) Sustituir completamente al servidor",
+                                    "b) Gestionar la presentación visual",
+                                    "c) Definir la estructura visual del contenido web",
+                                    "d) Implementar lógica e interacción en el cliente"
+                        ],
+                        "answer": 3,
+                        "explanation": "La opción correcta es la **d**. En la arquitectura moderna de desarrollo web, JavaScript actúa como el lenguaje de programación estándar ejecutado del lado del cliente (en el navegador del usuario), cuya función principal es **dotar de dinamismo, interactividad y lógica de procesamiento en tiempo real** a las páginas web junto con HTML y CSS."
+            },
+            {
+                        "text": "79. Un administrador necesita almacenar las máquinas virtuales de un centro de datos con miles de operaciones de entrada/salida por segundo (IOPS) y latencia mínima. ¿Qué solución resulta más adecuada?",
+                        "options": [
+                                    "a) Un único disco HDD de gran capacidad.",
+                                    "b) Un lector Blu-ray conectado por USB.",
+                                    "c) Un NAS doméstico conectado por Wi-Fi.",
+                                    "d) Una SAN basada en Fibre Channel o iSCSI."
+                        ],
+                        "answer": 3,
+                        "explanation": "La opción correcta es la **d**. Para entornos virtualizados exigentes que demandan rendimiento masivo en base a miles de operaciones de E/S por segundo (IOPS) concurrentes y latencias ultrabajas, la infraestructura de almacenamiento adecuada es una red de área de almacenamiento dedicada (**SAN basada en Fibre Channel o bloques iSCSI**)."
+            },
+            {
+                        "text": "80. Cual de estos comandos en LINUX permite ver los registros DNS de una web determinada:",
+                        "options": [
+                                    "a) dir",
+                                    "b) nsl",
+                                    "c) dig",
+                                    "d) tracert"
+                        ],
+                        "answer": 2,
+                        "explanation": "La opción correcta es la **c**. El comando **`dig`** (*Domain Information Groper*) es una herramienta de diagnóstico en sistemas Linux muy potente y flexible empleada de forma habitual por administradores de sistemas para realizar consultas exhaustivas a servidores de nombres DNS y verificar registros de recursos (A, MX, CNAME, TXT, etc.)."
+            },
+            {
+                        "text": "81. ¿Cuál es la principal ventaja de utilizar la estrategia AGDLP (Cuentas, Grupos Globales, Grupos del Dominio Local, Permisos) en Active Directory?",
+                        "options": [
+                                    "a) Elimina la necesidad de crear contraseñas para los usuarios del dominio.",
+                                    "b) Permite asignar permisos directamente a cada cuenta de usuario individual.",
+                                    "c) Simplifica la administración al asignar permisos a grupos y no a usuarios.",
+                                    "d) Reduce la velocidad de autenticación de los usuarios en la red."
+                        ],
+                        "answer": 2,
+                        "explanation": "La opción correcta es la **c**. La estrategia recomendada AGDLP en Active Directory optimiza la gestión corporativa de recursos al **simplificar drásticamente la administración de permisos**, permitiendo organizar cuentas de usuario en grupos globales, anidar estos en grupos de dominio local y asignar los permisos de acceso sobre los recursos a dichos grupos en lugar de otorgar permisos individuales."
+            },
+            {
+                        "text": "82. En una dirección IPv6, ¿qué nombre recibe la primera mitad (64 bits) de la dirección habitualmente suministrada por el proveedor?",
+                        "options": [
+                                    "a) Prefijo de red o enrutamiento",
+                                    "b) Dirección MAC virtual",
+                                    "c) Máscara de subred decimal",
+                                    "d) Identificador de interfaz (Interface ID)"
+                        ],
+                        "answer": 0,
+                        "explanation": "La opción correcta es la **a**. En el direccionamiento IPv6 estándar de 128 bits, los primeros 64 bits (la primera mitad de la dirección) se corresponden con el **prefijo de red o de enrutamiento**, el cual es asignado habitualmente por el proveedor de servicios de internet (ISP) o administrador de red para identificar el segmento lógico de la infraestructura."
+            },
+            {
+                        "text": "83. ¿Qué problema de red soluciona directamente el protocolo Spanning Tree (STP) en un entorno con varios Switches conectados entre sí?",
+                        "options": [
+                                    "a) Evita que se dupliquen las direcciones IP de los usuarios.",
+                                    "b) Elimina los bucles lógicos que hacen que los datos giren al infinito.",
+                                    "c) Aumenta la potencia de la señal Wi-Fi en oficinas grandes.",
+                                    "d) Permite descargar archivos de internet de forma más segura."
+                        ],
+                        "answer": 1,
+                        "explanation": "La opción correcta es la **b**. Para garantizar redundancia física en infraestructuras de conmutación de Capa 2 se suelen desplegar múltiples caminos entre switches; sin embargo, esto genera bucles de retransmisión de tramas de difusión. El protocolo **STP** (*Spanning Tree Protocol*) se encarga de detectar y **eliminar lógicamente dichos bucles de red** bloqueando de manera dinámica los puertos redundantes necesarios."
+            },
+            {
+                        "text": "84. En las especificaciones de un módulo de memoria RAM (por ejemplo, CL16), ¿qué indica exactamente el parámetro \"CAS Latency\" (CL)?",
+                        "options": [
+                                    "a) El tiempo en milisegundos que tarda en borrarse un bloque entero.",
+                                    "b) El ancho de banda en Gb por segundo.",
+                                    "c) La frecuencia máxima permitida de reloj.",
+                                    "d) El número exacto de ciclos de reloj que transcurren entre que el controlador solicita una columna de datos y la RAM comienza a entregarlos."
+                        ],
+                        "answer": 3,
+                        "explanation": "La opción correcta es la **d**. La latencia CAS (*Column Access Stance Latency* o CL) es un parámetro temporal crítico de la memoria RAM que mide **el número exacto de ciclos de reloj que transcurren** desde que el controlador de memoria envía formalmente una orden para leer una columna de datos específica hasta que el módulo de memoria efectivamente comienza a entregar dichos datos por el bus."
+            }
+                ];
+
+        let idx = 0, hits = 0, misses = 0, selected = null, answered = false;
+
+        function render() {
+            if (questions.length === 0) return;
+            const q = questions[idx];
+            document.getElementById('q-counter').innerText = `Pregunta ${idx + 1} de ${questions.length}`;
+            document.getElementById('progress').style.width = `${((idx + 1) / questions.length) * 100}%`;
+            document.getElementById('question-text').innerText = q.text;
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+            q.options.forEach((opt, i) => {
+                const div = document.createElement('div');
+                div.className = 'w-full p-4 border-2 border-gray-200 rounded cursor-pointer hover:bg-gray-50 transition-all text-left';
+                div.innerText = opt;
+                div.onclick = () => { 
+                    if(!answered) { 
+                        selected = i; 
+                        document.querySelectorAll('#options-container div').forEach(el => el.classList.remove('selected')); 
+                        div.classList.add('selected'); 
+                    } 
+                };
+                container.appendChild(div);
+            });
+            document.getElementById('feedback').classList.add('hidden');
+            document.getElementById('action-btn').innerText = 'Comprobar';
+            answered = false; selected = null;
+        }
+
+        function handleBtn() {
+            if (!answered) {
+                if (selected === null) { alert('Selecciona una opción'); return; }
+                answered = true;
+                const q = questions[idx];
+                const options = document.querySelectorAll('#options-container div');
+                options[q.answer].classList.add('bg-correct');
+                if (selected !== q.answer) { options[selected].classList.add('bg-incorrect'); }
+                const feedback = document.getElementById('feedback');
+                feedback.className = `mt-6 p-4 rounded border-l-4 ${selected === q.answer ? 'bg-green-100 border-green-500' : 'bg-red-100 border-red-500'}`;
+                feedback.innerHTML = `<strong>${selected === q.answer ? '¡Correcto!' : 'Incorrecto.'}</strong><br>${q.explanation}`;
+                feedback.classList.remove('hidden');
+                if (selected === q.answer) hits++; else misses++;
+                document.getElementById('hits').innerText = hits; document.getElementById('misses').innerText = misses;
+                document.getElementById('action-btn').innerText = idx === questions.length - 1 ? 'Finalizar' : 'Siguiente';
+            } else {
+                if (idx < questions.length - 1) { 
+                    idx++; 
+                    render(); 
+                } else { 
+                    const porcentaje = Math.round((hits / questions.length) * 100);
+                    document.getElementById('quiz-container').innerHTML = `
+                        <div class="text-center py-10">
+                            <h2 class="text-3xl font-bold mb-4">Test Finalizado</h2>
+                            <p class="text-lg mb-2">Aciertos: ${hits} de ${questions.length}</p>
+                            <p class="text-2xl font-bold text-blue-600 mb-6">Porcentaje: ${porcentaje}%</p>
+                            <button onclick="location.reload()" class="mt-2 w-full bg-green-600 text-white py-3 rounded font-bold hover:bg-green-700">Reiniciar</button>
+                        </div>`; 
+                }
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', render);
+    </script>
+</body>
+</html>

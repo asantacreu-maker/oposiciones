@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Cuestionario Técnico - 2026</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .bg-correct { background-color: #d1fae5 !important; border-color: #059669 !important; }
+        .bg-incorrect { background-color: #fee2e2 !important; border-color: #dc2626 !important; }
+        .selected { border-color: #2563eb !important; border-width: 3px !important; }
+    </style>
+</head>
+<body class="bg-gray-100 p-4">
+    <div class="max-w-4xl mx-auto bg-white p-6 rounded-lg shadow-lg">
+        <div class="mb-6">
+            <div class="flex justify-between text-sm font-bold mb-2">
+                <span id="q-counter">Cargando...</span>
+                <div class="flex gap-4">
+                    <span class="text-green-600">Aciertos: <span id="hits">0</span></span>
+                    <span class="text-red-600">Fallos: <span id="misses">0</span></span>
+                </div>
+            </div>
+            <div class="w-full bg-gray-200 h-4 rounded-full overflow-hidden">
+                <div id="progress" class="bg-blue-600 h-4 transition-all" style="width: 0%"></div>
+            </div>
+        </div>
+        <div id="quiz-container">
+            <h2 id="question-text" class="text-lg font-bold mb-6 leading-tight"></h2>
+            <div id="options-container" class="space-y-3"></div>
+            <div id="feedback" class="mt-6 p-4 rounded hidden border-l-4"></div>
+            <button id="action-btn" class="mt-6 w-full bg-blue-600 text-white py-3 rounded font-bold hover:bg-blue-700 transition-colors" onclick="handleBtn()">Comprobar</button>
+        </div>
+    </div>
+    <script>
+        const questions = [
+			{"text": "1. ¿Qué mayoría es necesaria para aprobar una ley orgánica?", "options": ["A) Mayoría cualificada de tres quintos", "B) Mayoría simple", "C) Mayoría absoluta", "D) Mayoría cualificada de dos tercios"], "answer": 2, "explanation": "El artículo 81.2 de la Constitución Española establece que la aprobación, modificación o derogación de las leyes orgánicas exigirá mayoría absoluta del Congreso en una votación final sobre el conjunto del proyecto."},
+			{"text": "2. ¿Qué rango normativo tienen los Estatutos de Autonomía?", "options": ["A) Ley Ordinaria", "B) Ley Orgánica", "C) Real Decreto", "D) Real Decreto-Ley"], "answer": 1, "explanation": "Son aprobados mediante ley orgánica."},
+			{"text": "4. Según la Ley 39/2015, de 1 de octubre, del Procedimiento Administrativo Común de las Administraciones Públicas, las notificaciones:", "options": ["A) Se practicaran por medios electrónicos, especialmente cheques", "B) Se practicarán preferentemente por medios no electronicos", "C) Deberán ser cursadas dentro del plazo de diez días a partir de la fecha en que el acto haya sido dictado", "D) Deberán contener un resumen de la resolución"], "answer": 2, "explanation": "Art. 40.2: diez días desde la fecha del acto."},
+			{"text": "5. Según la Ley 9/2017, los contratos de desarrollo de software a medida se consideran:", "options": ["A) Contratos mixtos", "B) Contratos de suministro", "C) Contratos tecnológicos", "D) Contratos de servicios"], "answer": 3, "explanation": "Son contratos de servicios (Art. 17)."},
+			{"text": "6. ¿Cuál de los siguientes conceptos es fundamental en la ciberseguridad?", "options": ["A) Latencia", "B) Encriptación", "C) Interoperabilidad", "D) Velocidad de las transacciones"], "answer": 1, "explanation": "La encriptación garantiza la confidencialidad."},
+			{"text": "8. ¿Qué es la codificación de fuente de Huffman?", "options": ["A) Un método para representar datos de manera eficiente", "B) Un método para aumentar la velocidad de transmisión", "C) Un método para reducir la interferencia", "D) Un método para detectar y corregir errores"], "answer": 0, "explanation": "Es un algoritmo de compresión sin pérdida."},
+			{"text": "9. ¿Qué técnica de compresión utiliza el algoritmo LZW?", "options": ["A) diferencial", "B) con pérdida", "C) sin pérdida", "D) predictiva"], "answer": 2, "explanation": "Es un método de compresión sin pérdida."},
+			{"text": "10. ¿Qué tipo de algoritmo se llama a sí mismo durante su ejecución?", "options": ["A) Algoritmo iterativo", "B) Algoritmo secuencial", "C) Algoritmo recursivo", "D) Algoritmo paralelo"], "answer": 2, "explanation": "Un algoritmo recursivo se llama a sí mismo."},
+			{"text": "11. ¿Qué resultado da esta operación: (1101011 XOR 0110001) AND 0111011?", "options": ["A) 0111010", "B) 1011010", "C) 0011011", "D) 0011010"], "answer": 3, "explanation": "El resultado final es 0011010."},
+			{"text": "12. ¿Qué mide la entropía en Teoría de la Información?", "options": ["A) La velocidad de transmisión", "B) La energía necesaria", "C) La calidad del mensaje", "D) La incertidumbre de una fuente"], "answer": 3, "explanation": "Cuantifica el grado de incertidumbre."},
+			{"text": "13. ¿Qué resultado da esta operación: NOT (1001001101 XOR 0010111011)?", "options": ["A) 0100001001", "B) 1001001101", "C) 0110110010", "D) 1011110110"], "answer": 0, "explanation": "Tras XOR y NOT, el resultado es 0100001001."},
+			{"text": "14. ¿Cuál de las interfaces ofrece el mayor ancho de banda interno?", "options": ["A) SATA III", "B) USB 3.2 Gen 2x2", "C) PCI", "D) PCIe Gen5"], "answer": 3, "explanation": "PCIe Gen5 ofrece el mayor ancho de banda."},
+			{"text": "15. ¿Qué tecnología de SSD permite mayor velocidad?", "options": ["A) PLP", "B) SLC NAND", "C) TLC NAND", "D) QLC NAND"], "answer": 1, "explanation": "SLC es la tecnología más rápida."},
+			{"text": "16. ¿Qué es la memoria caché L1?", "options": ["A) Memoria temporal de alto rendimiento en el procesador", "B) Almacenamiento del SO", "C) Memoria ROM BIOS", "D) Memoria RAM ranura 1"], "answer": 0, "explanation": "Es la memoria más rápida y cercana al procesador."},
+			{"text": "17. ¿Qué significa DDR en el contexto de la memoria RAM?", "options": ["A) Dynamic Digital Register", "B) Double Data Rate", "C) Data Delivery Rate", "D) Data-Driven Reliability"], "answer": 1, "explanation": "Double Data Rate."},
+			{"text": "18. ¿Cuál seria una característica de una estructura de datos basada en una Pila?", "options": ["A) FIFO", "B) LIFO", "C) Filas y columnas", "D) Clave-valor"], "answer": 1, "explanation": "Sigue el principio LIFO (Last In, First Out)."},
+			{"text": "19. ¿Cuál de los siguientes NO es formato comprimido?", "options": ["A) RAR", "B) TAR", "C) ZAR", "D) ZIP"], "answer": 2, "explanation": "ZAR no es un estándar reconocido."},
+			{"text": "20. ¿Cuál es un algoritmo de búsqueda en grafos?", "options": ["A) Quicksort", "B) DFS", "C) Burbuja", "D) Mergesort"], "answer": 1, "explanation": "DFS (Depth-First Search) es para grafos."},
+			{"text": "21. ¿Como se denomina en una red de ordenadores el elemento que permite conectar varios dispositivos dentro de la misma red permitiendo la comunicación entre ellos?Elemento que conecta dispositivos en la misma red:", "options": ["A) Switch", "B) Puente", "C) Modem", "D) Firewall"], "answer": 0, "explanation": "El switch conecta dispositivos en una red LAN."},
+			{"text": "22. ¿En que nivel del modelo OSI (Open Systems Interconnection) trabaja el protocolo SMTP (Simple Mail Transfer Protocol)?", "options": ["A) Enlace", "B) Red", "C) Sesión", "D) Aplicación"], "answer": 3, "explanation": "Capa de aplicación (nivel 7)."},
+			{"text": "23. ¿Cuál de los siguientes servicios es proporcionado por la capa de aplicación?:", "options": ["A) ARP", "B) FTP", "C) ICMP", "D) IPv4"], "answer": 1, "explanation": "FTP opera en la capa de aplicación."},
+			{"text": "24. Indique que función realiza el kernel de un sistema operativo:", "options": ["A) Gestion de procesos", "B) Control de ancho de banda", "C) Interfaz grafica", "D) Actualizaciones"], "answer": 0, "explanation": "Gestiona el hardware y los procesos."},
+			{"text": "25. ¿Qué función principal tienen los semáforos en los sistemas operativos?", "options": ["A) Integridad datos", "B) Enrutamiento", "C) Prioridad procesos", "D) Acceso sincronizado a recursos"], "answer": 3, "explanation": "Gestionan acceso sincronizado a recursos."},
+			{"text": "26. ¿Cuál de los siguientes términos no corresponde a una distribución de Linux?", "options": ["A) Mojave", "B) Fedora", "C) Ubuntu", "D) Debian"], "answer": 0, "explanation": "Mojave es una versión de macOS."},
+			{"text": "27. ¿Que herramienta se puede usar en sistemas Windows para comprobar y corregir errores en el sistema de ficheros?", "options": ["A) chkdsk", "B) defrag", "C) ren", "D) rmdir"], "answer": 0, "explanation": "chkdsk analiza y repara errores."},
+			{"text": "28. ¿Qué herramienta de cifrado de discos ofrece Windows de manera nativa?", "options": ["A) BitLocker", "B) FileVault", "C) DiskSecure", "D) TrueCrypt"], "answer": 0, "explanation": "BitLocker es la herramienta nativa."},
+			{"text": "29. ¿Cuál de los siguientes elementos NO se almacena en el directorio SYSVOL de un controlador de dominio Windows?", "options": ["A) Plantillas ADM", "B) Bases de datos usuarios", "C) GPO", "D) Scripts"], "answer": 1, "explanation": "La BD de usuarios reside en NTDS.DIT."},
+			{"text": "30. ¿Qué servicio en un servidor Linux permite compartir archivos con equipos Windows para que estos puedan acceder a ellos de manera nativa?", "options": ["A) NFS", "B) FTP", "C) SMB", "D) SSH"], "answer": 2, "explanation": "SMB (Samba) permite compatibilidad."},
+			{"text": "31. Indique que característica presentan los lenguajes orientados a objetos:", "options": ["A) Herencia", "B) Agregación", "C) Visualización", "D) Persistencia"], "answer": 0, "explanation": "La herencia es un pilar de la POO."},
+			{"text": "32. ¿Cuál es la principal función de un bloque try-catch en programación?", "options": ["A) Optimizar", "B) Ejecución sin errores", "C) Capturar excepciones", "D) Asincronía"], "answer": 2, "explanation": "Gestiona errores durante la ejecución."},
+			{"text": "33. En el contexto de la programación orientada a aspectos, ¿qué es un punto de corte (join point)?", "options": ["A) Error", "B) Herramienta depuración", "C) Paso parámetros", "D) Punto específico de ejecución"], "answer": 3, "explanation": "Punto de ejecución donde aplicar lógica."},
+			{"text": "34. En la programación orientada a objetos, el polimorfismo permite:", "options": ["A) Ocultar información", "B) Métodos mismo nombre distinto comportamiento", "C) Herencia", "D) Acceso métodos privados"], "answer": 1, "explanation": "Mismo nombre, diferente comportamiento."},
+			{"text": "35. ¿Como se denomina el proceso de traducción de un programa en código fuente a un programa que puede ser ejecutado en una computadora?", "options": ["A) Compilación", "B) Depuración", "C) Ejecución", "D) Optimización"], "answer": 0, "explanation": "La compilación traduce código fuente."},
+			{"text": "36. ¿Cuál es la duración típica de un Sprint en Scrum?", "options": ["A) 2 meses", "B) 2-4 semanas", "C) 1 semana", "D) 1 día"], "answer": 1, "explanation": "Habitualmente de 2 a 4 semanas."},
+			{"text": "37. ¿Qué es un pipeline en DevOps?", "options": ["A) Flujo automatizado desarrollo/despliegue", "B) Integración continua", "C) Entrega continua", "D) Pruebas automáticas"], "answer": 0, "explanation": "Conjunto automatizado de procesos."},
+			{"text": "38. ¿Cual de las siguientes opciones se corresponde con un modelo de ciclo de vida software?", "options": ["A) Modelo NIS2", "B) Modelo en cascada", "C) Modelo Java", "D) Modelo ATT&CK"], "answer": 1, "explanation": "Modelo clásico de ciclo de vida."},
+			{"text": "39. Indique que se entiende por DevSecOps:", "options": ["A) Integrar seguridad en desarrollo y operaciones", "B) Desarrollo rápido", "C) Director seguridad", "D) Equipo pruebas"], "answer": 0, "explanation": "Seguridad integrada en todo el proceso."},
+			{"text": "40. ¿Qué herramienta es ampliamente utilizada para la integración y despliegue continuo CI/CD?", "options": ["A) Oracle Forms", "B) Word", "C) Github Actions", "D) Acrobat"], "answer": 2, "explanation": "GitHub Actions automatiza flujos CI/CD."},
+			{"text": "41. ¿Qué herramienta es esencial para la visualización y análisis de datos y crear dashboards personalizados y alertas?", "options": ["A) Prometheus", "B) Kibana", "C) Grafana", "D) ELK"], "answer": 2, "explanation": "Grafana para dashboards y monitoreo."},
+			{"text": "42. ¿Cuál de las siguientes afirmaciones sobre la seguridad de las bases de datos en la nube es correcta?", "options": ["A) Inmunes", "B) Responsabilidad proveedor", "C) Más seguras", "D) Responsabilidad compartida usuario/proveedor"], "answer": 3, "explanation": "Es un modelo de responsabilidad compartida."},
+			{"text": "43. Un sistema de gestión de bases de datos que organiza los datos en tablas que permiten establecer relaciones entre ellas, se denomina:", "options": ["A) NoSQL", "B) OO", "C) Relacionales", "D) Lineales"], "answer": 2, "explanation": "Las BD relacionales usan tablas vinculadas."},
+			{"text": "44. ¿Qué componente de un sistema de gestión de bases de datos se encarga de interactuar con el hardware y gestionar el almacentamiento físico de los datos?", "options": ["A) Motor BD", "B) Interfaz Usuario", "C) Lenguaje consulta", "D) Transacciones"], "answer": 0, "explanation": "El motor gestiona el almacenamiento físico."},
+			{"text": "45. ¿Cuál es la principal característica de un sistema de gestión de bases de datos orientado a objetos?", "options": ["A) Tablas", "B) Herencia y encapsulamiento", "C) Red", "D) Punteros"], "answer": 1, "explanation": "Soportan herencia y encapsulamiento."},
+			{"text": "46. ¿Cuál es el propósito de utilizar un driver JDBC de tipo 4?", "options": ["A) Seguridad extra", "B) Conexión directa protocolo nativo", "C) Traducción ODBC", "D) Emulación"], "answer": 1, "explanation": "Comunica directamente con protocolo nativo."},
+			{"text": "47. El proceso mediante el cual se organiza y almacena la información para facilitar su acceso y recuperación se conoce como:", "options": ["A) Escalabilidad", "B) Mapeo", "C) Consistencia", "D) Indexación"], "answer": 3, "explanation": "La indexación acelera la recuperación."},
+			{"text": "48. ¿Qué es un algoritmo de motor búsqueda?", "options": ["A) Hardware", "B) Conjunto reglas relevancia", "C) Programa solo RRSS", "D) Formato datos"], "answer": 1, "explanation": "Reglas que ordenan los resultados."},
+			{"text": "49. ¿Cuál de las siguientes situaciones indica una violación de la Segunda Forma Normal (2FN)?", "options": ["A) Clave compuesta", "B) Atributos multivaluados", "C) Dependencia parcial de clave primaria", "D) Clave externa"], "answer": 2, "explanation": "Prohíbe dependencias parciales."},
+			{"text": "50. ¿Cuál de las siguientes instrucciones SQL se utiliza para seleccionar datos de una base de datos?", "options": ["A) INSERT", "B) SELECT", "C) UPDATE", "D) DELETE"], "answer": 1, "explanation": "SELECT extrae datos."},
+			{"text": "51. En el contexto del Open Document Format (ODF) indique la respuesta correcta:", "options": ["A) Ciberseguridad", "B) Estándar documentos oficina", "C) Propietario Microsoft", "D) Windows 11 default"], "answer": 1, "explanation": "Estándar para interoperabilidad."},
+			{"text": "52. Entre las funciones que debe tener una herramienta ITSM se encuentran:", "options": ["A) Informes, despliegue, antivirus", "B) Automatización, Informes, Accesos", "C) Incidencias, Solicitudes, Base conocimiento", "D) Incidencias, Repositorio, Entorno"], "answer": 2, "explanation": "Gestión de servicios: incidencias y solicitudes."},
+			{"text": "53. Entre las funciones que debe tener una herramienta de gestión de activo se encuentran:", "options": ["A) Ciclo vida y licencias", "B) Inventario y editor", "C) Licencias y codificación", "D) Inventario y ciberseguridad"], "answer": 0, "explanation": "Incluye ciclo de vida y licencias."},
+			{"text": "54. ¿Qué puerto TCP/IP utiliza por defecto VNC para establecer una conexión?", "options": ["A) 23", "B) 8080", "C) 5900", "D) 443"], "answer": 2, "explanation": "VNC usa el puerto 5900 por defecto."},
+			{"text": "55. ¿Qué norma internacional guía las buenas prácticas de ITSM?", "options": ["A) ISO 9001", "B) ISO 14001", "C) ISO 20000", "D) ISO 27001"], "answer": 2, "explanation": "ISO 20000 es la norma para ITSM."},
+			{"text": "56. ¿Que es un hipervisor?", "options": ["A) Almacenamiento", "B) BD", "C) Software maquinas virtuales", "D) Bus"], "answer": 2, "explanation": "Gestiona máquinas virtuales."},
+			{"text": "57. Indique la opcion correcta sobre el concepto de Cloud computing:", "options": ["A) Compra equipos", "B) Entrega servicios por internet", "C) Almacenamiento local", "D) Cifrado"], "answer": 1, "explanation": "Servicios entregados vía Internet."},
+			{"text": "58. ¿Qué es Platform as a Service (PaaS)?", "options": ["A) Software servicio", "B) Hardware dedicado", "C) Entorno desarrollo/ejecución", "D) Almacenamiento"], "answer": 2, "explanation": "Plataforma para desarrollar y ejecutar."},
+			{"text": "59. ¿Qué tipo de copia de seguridad incluye todos los datos seleccionados, independientemente de si han cambiado desde la última copia de seguridad?", "options": ["A) Incremental", "B) Diferencial", "C) Completa", "D) Parcial"], "answer": 2, "explanation": "Copia completa respalda todo."},
+			{"text": "60. ¿Qué es una estrategia de copia de seguridad en espejo?", "options": ["A) Una vez", "B) Tiempo real exacta", "C) Mensual", "D) Disco externo"], "answer": 1, "explanation": "Copia idéntica en tiempo real."},
+			{"text": "61. El algoritmo conocido como Spanning Tree Algorithm se usa para:", "options": ["A) Evitar bucles", "B) Optimizar caminos routers", "C) Cambio configuraciones", "D) Token bus"], "answer": 0, "explanation": "Previene bucles en capa 2."},
+			{"text": "62. ¿Qué es una VPN?", "options": ["A) Red pública gratuita", "B) Cluster video", "C) Tarjeta externa", "D) Conexión segura cifrada"], "answer": 3, "explanation": "Túnel cifrado y seguro."},
+			{"text": "63. ¿Qué institución emite certificados digitales en España?", "options": ["A) AEAT", "B) FNMT", "C) Ministerio Educación", "D) Ayuntamientos"], "answer": 1, "explanation": "FNMT-RCM emite los certificados."},
+			{"text": "64. De los estándares del IEEE siguientes, ¿Cuál se corresponde con la tecnología WLAN?", "options": ["A) 802.11", "B) 802.5", "C) 802.8", "D) 802.3"], "answer": 0, "explanation": "802.11 define redes inalámbricas."},
+			{"text": "65. ¿Qué protocolo se utiliza para resolver direcciones IP a direcciones MAC?", "options": ["A) ARP", "B) DNS", "C) DHCP", "D) ICMP"], "answer": 0, "explanation": "ARP resuelve la IP a dirección MAC."},
+			{"text": "66. ¿Qué significa XML?", "options": ["A) External Markup Language", "B) Extensible Markup Language", "C) Extra Markup Language", "D) Extended Markup Language"], "answer": 1, "explanation": "Extensible Markup Language."},
+			{"text": "67. ¿Qué protocolo se utiliza para la gestión de dispositivos de red?", "options": ["A) HTTP", "B) SNMP", "C) SMTP", "D) FTP"], "answer": 1, "explanation": "SNMP es estándar para gestión."},
+			{"text": "68. ¿Qué tipo de ciberamenaza aprovecha el uso de contraseñas cortas y sencillas?", "options": ["A) DoS", "B) Phishing", "C) MitM", "D) Fuerza bruta"], "answer": 3, "explanation": "Fuerza bruta intenta combinaciones."},
+			{"text": "70. ¿Cuál es el propósito del protocolo DHCP en una red?", "options": ["A) DNS", "B) Asignar IP dinámicamente", "C) FTP", "D) Monitorear"], "answer": 1, "explanation": "Asigna IPs automáticamente."},
+			{"text": "71. ¿Cuál de los siguientes es un ejemplo de un motor de persistencia en Java?", "options": ["A) Hibernate", "B) Spring", "C) Tomcat", "D) XQuery"], "answer": 0, "explanation": "Hibernate es un ORM común."},
+			{"text": "72. ¿Cuál es la función de un Hub USB?", "options": ["A) Inalámbrico", "B) Velocidad", "C) Ampliar número puertos", "D) Protección"], "answer": 2, "explanation": "Multiplica el número de puertos."},
+			{"text": "73. Un PC tiene una tarjeta gráfica integrada. ¿Qué ocurre si se conecta una segunda tarjeta gráfica dedicada en la placa base?", "options": ["A) Conflicto", "B) Inhabilita iGPU", "C) Funcionan independientes", "D) Funcionan conjunto"], "answer": 2, "explanation": "Funcionan de forma independiente."},
+			{"text": "74. ¿Cuál es la característica principal de una fuente de alimentación modular?", "options": ["A) Desconectar cables no necesarios", "B) Aumentar potencia", "C) Intercambiar conectores", "D) Control energía"], "answer": 0, "explanation": "Permite quitar cables innecesarios."},
+			{"text": "75. ¿Cuál de las afirmaciones sobre la herramienta Sysprep es FALSA?", "options": ["A) Eliminar SID", "B) Exclusivo Windows", "C) Configuración inicial", "D) Crea imagen automáticamente"], "answer": 3, "explanation": "No crea archivos de imagen .wim."},
+			{"text": "76. ¿Qué función realiza el atajo de teclado Windows+L?", "options": ["A) Aplicaciones", "B) Bloquea equipo", "C) Bajo consumo", "D) Lupa"], "answer": 1, "explanation": "Bloquea el equipo instantáneamente."},
+			{"text": "79. Hay un usuario en otra ubicación, que no tiene conectividad en su portátil, se ha ofrecido a hacer las pruebas que le digamos para intentar solucionar el problema:", "options": ["A) Docking Station", "B) Cable de red", "C) Claves admin", "D) Abrir incidencia"], "answer": 1, "explanation": "Revisar el cable es fundamental."},
+			{"text": "80. Decide volver a comprobar conectividad con el portátil. Indique que opción puede utilizar para dicha comprobacion sabiendo que no existe un firewall configurado:", "options": ["A) perfmon", "B) navegador", "C) tracert", "D) ipconfig"], "answer": 2, "explanation": "tracert identifica la ruta de red."},
+			{"text": "81. Comprueba que el equipo responde y por tanto se dispone a configurarlo. ¿Que herramienta podria utilizar para conectarse al equipo remoto y abrir una sesión?", "options": ["A) VNC", "B) LDAP", "C) SMTP", "D) VLAN"], "answer": 0, "explanation": "VNC permite control remoto."},
+			{"text": "82. Al conectarse al equipo comprueba que el sistema operativo se encuentra desactualizado. ¿Que tecnología de gestión centralizada de parches para sistemas operativos de Microsoft podría utilizar su organización?", "options": ["A) RRAS", "B) WSUS", "C) AD DS", "D) ADAC"], "answer": 1, "explanation": "WSUS gestiona actualizaciones."},
+			{"text": "83. La política de asignación de direcciones IP de su Organización establece que los dispositivos siempre deben tener la misma IP de su rango de red. Indique la respuesta correcta:", "options": ["A) No posible", "B) Reserva DHCP", "C) Segunda tarjeta", "D) Host"], "answer": 1, "explanation": "Se hace reserva en el servidor DHCP."},
+			{"text": "84. El equipo portátil forma parte de un dominio Active Directory. ¿Con que comando podría comprobar que resuelve correctamente el nombre de su Controlador de Dominio?", "options": ["A) ipconfig", "B) net use", "C) pathping", "D) nslookup"], "answer": 3, "explanation": "nslookup consulta el servidor DNS."},
+			{"text": "85. Para asegurarse que el equipo queda adecuadamente configurado, decide comprobar las políticas de configuración (GPO) que han sido aplicadas al equipo/usuario. Indique que comando podría utilizar para obtener esta informacion:", "options": ["A) gpresult /R", "B) gpupdate /R", "C) ipconfig /R", "D) tracert /R"], "answer": 0, "explanation": "gpresult /R muestra las GPOs aplicadas."},
+			{"text": "86. Los puntos de acceso WIFI usan tecnología Power Over Ethernet + (PoE+). De los siguientes IEEE, indique cuál de ellos hace referencia a dicha tecnología:", "options": ["A) 802.3af", "B) 802.1ac", "C) 802.11g", "D) 802.3at"], "answer": 3, "explanation": "802.3at is la norma para PoE+."},
+			{"text": "87. ¿Qué solución del CCN-CERT hay que implementar para proporcionar protección contra código dañino de tipo ransomware a los equipos del organismo?", "options": ["A) LUCÍA", "B) MICROCLAUDIA", "C) ELENA", "D) MARTA"], "answer": 1, "explanation": "MicroCLAUDIA protege contra ransomware."},
+			{"text": "88. Hemos detectado un problema en el funcionamiento de varios equipos. ¿Qué tipo de mantenimiento se le realizada a los equipos cuando se detecta un problema de funcionamiento del sistema informático?", "options": ["A) Perfectivo", "B) Adaptativo", "C) Correctivo", "D) Preventivo"], "answer": 2, "explanation": "El mantenimiento correctivo repara fallos."},
+			{"text": "89. Te piden asesoramiento sobre un método útil para realizar backups de forma eficiente y garantizar que siempre esté disponible una copia de seguridad cuando se necesite. Se recomienda la estrategia del método 3-2-1, ¿Qué significa la regla del 3-2-1?", "options": ["A) 3 copias, 2 sitios, 1 completo", "B) 3 copias, 2 soportes, 1 fuera sede", "C) 3 completas, 2 días, 1 incremental", "D) 3 completas, 2 incrementales, 1 diferencial"], "answer": 1, "explanation": "3 copias, 2 soportes, 1 externa."},
+			{"text": "90. Se necesita comprobar los certificados instalados en el equipo local de un usuario. ¿Cuál de los siguientes comandos, desde en la ventana “Ejecutar”, le ofrecerá esta información?", "options": ["A) certmgrs.msc", "B) certmac.msc", "C) certlocal.msc", "D) certlm.msc"], "answer": 3, "explanation": "certlm.msc gestiona certificados locales."},
+			{"text": "91. Los ordenadores portátiles de los usuarios están encriptados sus discos duros con Bitlocker para una mayor seguridad en caso de perdida o robo, ¿Qué chip es necesario que tengan integrado los ordenadores para activar BitLocker?", "options": ["A) TPM", "B) NFC", "C) HSM", "D) EEPROM"], "answer": 0, "explanation": "TPM almacena claves de cifrado."},
+			{"text": "93. Para mantener los datos seguros en la conexión por VPN el cliente usa IPsec, ¿qué protocolos admite Ipsec?", "options": ["A) AH y ESP", "B) L2TP y PPTP", "C) TLS y DTLS", "D) SSTP y OpenVPN"], "answer": 0, "explanation": "IPsec utiliza los protocolos AH y ESP."}
+		        ];
+        let idx = 0, hits = 0, misses = 0, selected = null, answered = false;
+
+        function render() {
+            const q = questions[idx];
+            document.getElementById('q-counter').innerText = `Pregunta ${idx + 1} de ${questions.length}`;
+            document.getElementById('progress').style.width = `${((idx + 1) / questions.length) * 100}%`;
+            document.getElementById('question-text').innerText = q.text;
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+            q.options.forEach((opt, i) => {
+                const div = document.createElement('div');
+                div.className = 'w-full p-4 border-2 border-gray-200 rounded cursor-pointer hover:bg-gray-50 transition-all text-left';
+                div.innerText = opt;
+                div.onclick = () => { if(!answered) { selected = i; document.querySelectorAll('#options-container div').forEach(el => el.classList.remove('selected')); div.classList.add('selected'); } };
+                container.appendChild(div);
+            });
+            document.getElementById('feedback').classList.add('hidden');
+            document.getElementById('action-btn').innerText = 'Comprobar';
+            answered = false; selected = null;
+        }
+
+        function handleBtn() {
+            if (!answered) {
+                if (selected === null) { alert('Selecciona una opción'); return; }
+                answered = true;
+                const q = questions[idx];
+                const options = document.querySelectorAll('#options-container div');
+                options[q.answer].classList.add('bg-correct');
+                if (selected !== q.answer) { options[selected].classList.add('bg-incorrect'); }
+                const feedback = document.getElementById('feedback');
+                feedback.className = `mt-6 p-4 rounded border-l-4 ${selected === q.answer ? 'bg-green-100 border-green-500' : 'bg-red-100 border-red-500'}`;
+                feedback.innerHTML = `<strong>${selected === q.answer ? '¡Correcto!' : 'Incorrecto.'}</strong><br>${q.explanation}`;
+                feedback.classList.remove('hidden');
+                if (selected === q.answer) hits++; else misses++;
+                document.getElementById('hits').innerText = hits; document.getElementById('misses').innerText = misses;
+                document.getElementById('action-btn').innerText = idx === questions.length - 1 ? 'Finalizar' : 'Siguiente';
+            } else {
+                if (idx < questions.length - 1) { 
+                    idx++; 
+                    render(); 
+                } else { 
+                    const porcentaje = Math.round((hits / questions.length) * 100);
+                    document.getElementById('quiz-container').innerHTML = `
+                        <div class="text-center py-10">
+                            <h2 class="text-3xl font-bold mb-4">Test Finalizado</h2>
+                            <p class="text-lg mb-2">Aciertos: ${hits} de ${questions.length}</p>
+                            <p class="text-2xl font-bold text-blue-600 mb-6">Porcentaje: ${porcentaje}%</p>
+                            <button onclick="location.reload()" class="mt-2 w-full bg-green-600 text-white py-3 rounded font-bold hover:bg-green-700">Reiniciar</button>
+                        </div>`; 
+                }
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', render);
+    </script>
+</body>
+</html>

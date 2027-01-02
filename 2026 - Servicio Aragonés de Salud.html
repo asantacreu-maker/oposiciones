@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Técnico Interactivo - Aragón 2026</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            color: #333;
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+        h1 {
+            color: #2c3e50;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 10px;
+            font-size: 24px;
+        }
+        .progress-bar {
+            background-color: #e0e0e0;
+            border-radius: 4px;
+            height: 10px;
+            width: 100%;
+            margin-bottom: 25px;
+        }
+        .progress {
+            background-color: #3498db;
+            height: 100%;
+            border-radius: 4px;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+        .question-card {
+            margin-bottom: 25px;
+        }
+        .question-text {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #2c3e50;
+        }
+        .options-list {
+            list-style: none;
+            padding: 0;
+        }
+        .option-item {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            padding: 12px 15px;
+            margin-bottom: 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .option-item:hover {
+            background: #e9ecef;
+            border-color: #ced4da;
+        }
+        .option-item.selected {
+            background: #d1ecf1;
+            border-color: #bee5eb;
+            color: #0c5460;
+            font-weight: bold;
+        }
+        .option-item.correct {
+            background-color: #d4edda !important;
+            border-color: #c3e6cb !important;
+            color: #155724 !important;
+            font-weight: bold;
+        }
+        .option-item.incorrect {
+            background-color: #f8d7da !important;
+            border-color: #f5c6cb !important;
+            color: #721c24 !important;
+        }
+        .explanation-box {
+            margin-top: 15px;
+            padding: 15px;
+            background-color: #e2e3e5;
+            border-left: 5px solid #6c757d;
+            border-radius: 4px;
+            display: none;
+        }
+        .explanation-box.show {
+            display: block;
+        }
+        .explanation-title {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        .actions {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .btn-primary {
+            background-color: #3498db;
+            color: white;
+        }
+        .btn-primary:hover { background-color: #2980b9; }
+        .btn-success {
+            background-color: #2ecc71;
+            color: white;
+        }
+        .btn-success:hover { background-color: #27ae60; }
+        .btn-secondary {
+            background-color: #95a5a6;
+            color: white;
+        }
+        .btn-secondary:hover { background-color: #7f8c8d; }
+        button:disabled {
+            background-color: #bdc3c7;
+            cursor: not-allowed;
+        }
+        .results-card {
+            text-align: center;
+            padding: 20px;
+        }
+        .stat-box {
+            font-size: 20px;
+            margin: 15px 0;
+            padding: 10px;
+            border-radius: 6px;
+        }
+        .success { background-color: #d4edda; color: #155724; }
+        .danger { background-color: #f8d7da; color: #721c24; }
+        .info { background-color: #e2e3e5; color: #383d41; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Servicio Aragonés de Salud - Técnico Especialista en Sistemas</h1>
+    <div class="progress-bar">
+        <div class="progress" id="progress"></div>
+    </div>
+
+    <div id="quiz-space"></div>
+
+    <div class="actions">
+        <button id="btn-prev" class="btn-secondary" onclick="prevQuestion()" disabled>Anterior</button>
+        <button id="btn-action" class="btn-primary" onclick="handleAction()" disabled>Siguiente</button>
+    </div>
+</div>
+
+<script>
+    const questions = [
+{ id: 5, text: "Según el artículo 17 de la Ley 55/2003 del Estatuto Marco del Personal Estatutario de los Servicios de Salud, el personal estatutario de los servicios de salud ostenta el derecho colectivo (señale la respuesta CORRECTA):", answers: { a: "A la formación continuada adecuada a la función desempeñada y al reconocimiento de su cualificación profesional en relación a dichas funciones", b: "Al descanso necesario, mediante la limitación de la jornada, las vacaciones periódicas retribuidas y permisos en los términos que se establezcan", c: "A la huelga, garantizándose en todo caso el mantenimiento de los servicios que resulten esenciales para la atención sanitaria a la población", d: "A la movilidad voluntaria, promoción interna y desarrollo profesional, en la forma en que prevean las disposiciones en cada caso aplicables" }, correct: "c", reason: "El artículo 17 de la Ley 55/2003 detalla los derechos colectivos. El derecho a la huelga (opción C) es taxativamente un derecho colectivo, mientras que el resto de las opciones mostradas pertenecen a la categoría de derechos individuales (artículo 16)." },
+{ id: 6, text: "Según el artículo 50 de la Ley 55/2003 de 16 de diciembre, del Estatuto Marco del personal estatutario de los servicios de salud, siempre que la duración de la jornada exceda de seis horas continuadas, deberá establecerse un período de descanso durante la misma de duración:", answers: { a: "No inferior a 30 minutos", b: "No inferior a 15 minutos", c: "No inferior a 20 minutos", d: "Ninguna de las anteriores es correcta" }, correct: "c", reason: "El artículo 50.1 del Estatuto Marco determina de manera explícita que cuando la jornada diaria exceda de seis horas continuadas, el periodo de descanso no será inferior a 20 minutos." },
+{ id: 8, text: "Según el artículo 18.4 de la Constitución Española, ¿cuál es la finalidad del uso de la informática por parte de los poderes públicos?", answers: { a: "Facilitar el acceso universal a la información administrativa", b: "Garantizar el honor y la intimidad personal y familiar de los ciudadanos y el pleno ejercicio de sus derechos", c: "Garantizar la seguridad del Estado y el orden público", d: "Promover la modernización tecnológica de las Administraciones Públicas" }, correct: "b", reason: "El artículo 18.4 de la Constitución Española establece de forma explícita que la ley limitará el uso de la informática para garantizar el honor y la intimidad personal y familiar de los ciudadanos y el pleno ejercicio de sus derechos." },
+{ id: 14, text: "Según la Ley 55/2003 del Estatuto Marco del Personal Estatutario de los Servicios de Salud, ¿quién puede imponer sanciones por faltas muy graves al personal estatutario?", answers: { a: "El Director del centro sanitario", b: "El Consejo Interterritorial del Sistema Nacional de Salud", c: "El órgano competente de la Comunidad Autónoma", d: "El Ministerio de Sanidad" }, correct: "c", reason: "De acuerdo con el régimen disciplinario previsto en el Estatuto Marco, la imposición de sanciones por faltas muy graves corresponde siempre al órgano competente de la respectiva Comunidad Autónoma donde preste servicios el expedientado." },
+{ id: 17, text: "¿Qué comando PowerShell permite mostrar los arrendamientos DHCP activos?", answers: { a: "Get-Service", b: "Start-Process", c: "Set-NetFirewallRule", d: "Get-DhcpServerv4Lease" }, correct: "d", reason: "El cmdlet 'Get-DhcpServerv4Lease' recupera la información de las concesiones o arrendamientos de direcciones IPv4 activos de un servidor DHCP determinado de Microsoft Windows Server." },
+{ id: 18, text: "¿Cuál es la característica principal que diferencia la clonación sector a sector de la clonación a nivel de archivo?", answers: { a: "La clonación sector a sector requiere un sistema operativo previo", b: "La clonación sector a sector copia todos los sectores del disco, incluidos los vacíos", c: "La clonación sector a sector omite el MBR (Registro Maestro de Arranque)", d: "La clonación sector a sector solo clona particiones FAT32" }, correct: "b", reason: "La clonación sector a sector (o copia bit a bit) replica de forma exacta cada unidad física elemental de almacenamiento del origen al destino, sin interpretar el sistema de archivos subyacente, copiando tanto los datos como los bloques marcados como vacíos." },
+{ id: 19, text: "¿Qué dispositivo extiende la señal sin segmentar la red?", answers: { a: "Switch", b: "Router", c: "Repetidor", d: "Firewall" }, correct: "c", reason: "Un repetidor físico trabaja en la Capa 1 del modelo OSI y se limita a regenerar la señal eléctrica o electromagnética atenuada. Al no analizar cabeceras MAC ni IP, no segmenta dominios de colisión ni de difusión." },
+{ id: 20, text: "Indica cuál de los siguientes componentes NO forma parte de la estructura hardware de un ordenador:", answers: { a: "Módulo de alineación lógica (LAM)", b: "Procesador (CPU)", c: "Unidad de almacenamiento (HDD/SSD)", d: "Memoria RAM" }, correct: "a", reason: "El 'Módulo de alineación lógica (LAM)' es un término ficticio. La CPU, el almacenamiento secundario y la memoria RAM constituyen pilares físicos reales de la arquitectura clásica de Von Neumann." },
+{ id: 21, text: "¿Cómo funciona el flujo de permisos en el modelo AGDLP para asignar derechos a usuarios?", answers: { a: "Se asignan permisos a nivel de archivos sin Grupos Globales ni Grupos Locales", b: "Los permisos se asignan de manera aleatoria entre Grupos Globales y Grupos Locales", c: "Los usuarios tienen permisos directos en Grupos Globales", d: "Los usuarios se añaden a Grupos Globales, que a su vez se añaden a Grupos Locales de Dominio con permisos asignados" }, correct: "d", reason: "El estándar AGDLP responde a las siglas: Accounts (A) se anidan en Global groups (G), estos en Domain Local groups (DL), a los cuales se les conceden de forma explícita los Permissions (P) sobre el recurso." },
+{ id: 24, text: "Según la Norma de Seguridad de las TIC (CCN-STIC-400), ¿es necesario que un incidente de seguridad implique la materialización de un daño?", answers: { a: "Solo si el daño es de tipo económico para la organización", b: "Sí, un incidente solo se considera como tal cuando se produce un daño tangible", c: "No, una situación con una probabilidad significativa de que el daño se materialice ya puede ser un incidente", d: "Depende de si el incidente es causado por un atacante interno o externo" }, correct: "c", reason: "Los esquemas del Centro Criptológico Nacional (CCN) contemplan que un evento que amenace potencialmente los activos informáticos o que presente un alto riesgo inminente de causar una quiebra de la seguridad se clasifica y trata de inmediato como un incidente, sin requerir la consumación física del daño." },
+{ id: 26, text: "¿Qué característica permite crear instantáneas del sistema antes de cambios críticos en un Sistema Operativo Windows?", answers: { a: "Restaurar archivos anteriores", b: "Historial de archivos", c: "Restaurar sistema (puntos de restauración)", d: "Windows Backup básico" }, correct: "c", reason: "La herramienta integrada 'Restaurar sistema' utiliza el servicio Volume Shadow Copy (VSS) para capturar el estado operativo de los archivos del sistema y registros antes de instalaciones o modificaciones potencialmente inestables." },
+{ id: 27, text: "¿Qué avance diferencia a los NVMe con conexión M.2 frente a las unidades SSD SATA tradicionales?", answers: { a: "Pueden conectarse externamente sin adaptadores", b: "Funcionan en modo PCI Express, alcanzando velocidades hasta seis veces superiores", c: "No requieren placa base compatible", d: "No necesitan alimentación eléctrica" }, correct: "b", reason: "Los SSD basados en el protocolo NVMe interactúan directamente a través de las líneas del bus PCI Express de la placa base, superando drásticamente el cuello de botella de 600 MB/s que impone la interfaz SATA de legado." },
+{ id: 28, text: "En una red WiFi, ¿qué mecanismo se utiliza para evitar las colisiones entre dispositivos al transmitir?", answers: { a: "CSMA/CA", b: "CSMA/CD", c: "Token Ring", d: "Ipsec" }, correct: "a", reason: "Debido a la imposibilidad de escuchar el medio inalámbrico mientras se transmite, las especificaciones IEEE 802.11 implementan CSMA/CA (Carrier Sense Multiple Access with Collision Avoidance), a diferencia del cableado Ethernet de cobre que usaba CSMA/CD." },
+{ id: 29, text: "¿Qué ventaja ofrece VDI (Virtual Desktop Infrastructure) en entornos corporativos?", answers: { a: "Cada usuario administra su propio sistema", b: "Gestión centralizada y despliegue homogéneo", c: "Elimina necesidad de servidores", d: "Reduce requisitos de seguridad" }, correct: "b", reason: "La infraestructura de escritorios virtuales (VDI) hospeda los sistemas operativos en servidores de forma centralizada, lo que facilita de forma masiva las tareas de aprovisionamiento, parcheado uniforme, copias de seguridad y gobernanza TI." },
+{ id: 31, text: "De las siguientes tecnologías, ¿cuál está asociada de manera nativa a Internet Information Server?", answers: { a: ".NET", b: "Python", c: "Java", d: "PHP" }, correct: "a", reason: "Internet Information Services (IIS) es el servidor web extensible propietario de Microsoft diseñado para integrarse de forma nativa e íntima con el framework de ejecución .NET y tecnologías ASP.NET." },
+{ id: 32, text: "¿Qué tipo de Sistema Operativo permite varios usuarios simultáneamente?", answers: { a: "Monousuario", b: "Tiempo real", c: "Multiusuario", d: "Embebido" }, correct: "c", reason: "Los sistemas operativos multiusuario implementan la asignación de recursos y aislamiento de memoria necesarios para dar servicio y procesar peticiones de múltiples cuentas de usuario concurrentes." },
+{ id: 33, text: "¿Cuál es el último paso en el proceso de gestión de incidentes, donde se documentan los detalles y se analizan las lecciones aprendidas?", answers: { a: "Recuperación", b: "Recapitulación", c: "Mitigación", d: "Contención" }, correct: "b", reason: "La fase final posterior al cierre del incidente involucra un ejercicio de revisión posterior (o recapitulación / lecciones aprendidas) que evita la reincidencia del vector de ataque o fallo informático." },
+{ id: 34, text: "¿Qué formato utilizan los sistemas PACS para almacenar y visualizar imágenes médicas?", answers: { a: "PDF", b: "JPG", c: "DICOM", d: "PNG" }, correct: "c", reason: "DICOM (Digital Imaging and Communications in Medicine) es el estándar médico internacional unificado para el almacenamiento, transmisión e impresión de capturas radiológicas e imágenes de diagnóstico clínico." },
+{ id: 35, text: "En el contexto de la virtualización, ¿a qué se refiere la terminología de 'huéspedes' (guests)?", answers: { a: "A los usuarios finales que se conectan remotamente para usar las aplicaciones", b: "A las numerosas máquinas virtuales que utilizan los recursos del hardware anfitrión", c: "Al sistema operativo principal sobre el que se instala un hipervisor de Tipo 2", d: "Al hardware físico o servidor donde se ejecuta el hipervisor" }, correct: "b", reason: "En un entorno de virtualización, el sistema operativo o máquina que se ejecuta sobre las abstracciones lógicas del hipervisor se denomina genéricamente 'sistema huésped' (guest OS), mientras que el servidor de cómputo físico es el 'anfitrión' (host)." },
+{ id: 36, text: "¿De qué manera la virtualización facilita la 'recuperación ante desastres'?", answers: { a: "Elimina la posibilidad de errores de software o virus en los sistemas", b: "Crea automáticamente múltiples copias físicas idénticas de cada servidor", c: "Hace que el hardware físico sea inmune a fallos eléctricos o físicos", d: "Permite opciones como la conmutación por error, reduciendo el tiempo de reparación" }, correct: "d", reason: "Al desacoplar el sistema operativo del hardware subyacente y encapsular las cargas en archivos planos de disco virtual, se automatizan estrategias de replicación activa, instantáneas estables y conmutaciones rápidas de clúster (failover)." },
+{ id: 38, text: "Según la norma EIA/TIA 568-B, en el cableado estructurado, ¿qué color se corresponde con el primer pin del conector RJ45?", answers: { a: "Blanco-naranja", b: "Blanco-verde", c: "Blanco-azul", d: "Ninguna de las anteriores es correcta" }, correct: "a", reason: "La especificación de asignación de pines T568B prescribe de forma estricta que el pin número 1 del conector debe ir crimpado al hilo de color Blanco-Naranja (el pin 2 corresponde al Naranja sólido)." },
+{ id: 39, text: "¿Cuál es una característica distintiva clave de un antivirus corporativo en comparación con uno doméstico?", answers: { a: "Requiere actualizaciones manuales por parte de cada usuario", b: "Se enfoca principalmente en la eliminación de virus después de la infección", c: "Ofrece protección únicamente para ordenadores de escritorio", d: "Permite la gestión de la seguridad de todos los dispositivos desde un único panel de control" }, correct: "d", reason: "El rasgo medular de un software antimalware empresarial es el despliegue de una consola centralizada de administración que otorga a los administradores de sistemas visibilidad, despliegue automatizado de firmas y políticas globales." },
+{ id: 40, text: "¿Qué ocurre si se sobreponen permisos contradictorios entre permisos NTFS y de compartición?", answers: { a: "Se aplica el permiso más restrictivo", b: "Se aplica el permiso más permisivo.", c: "El sistema devuelve error", d: "No se aplica ningún permiso" }, correct: "a", reason: "En la arquitectura de archivos de Windows, cuando un usuario hace acceso de forma remota a un recurso compartido, el subsistema evalúa los permisos eficaces de red y locales de forma combinada, prevaleciendo siempre la restricción más estricta de ambas." },
+{ id: 42, text: "¿Qué es la virtualización?", answers: { a: "Una tecnología que sustituye por completo el hardware físico por software independiente", b: "Una técnica que permite ejecutar un único sistema operativo por máquina para mejorar la seguridad", c: "Un método para aumentar la capacidad del hardware mediante la instalación de componentes adicionales", d: "Ninguna de las anteriores es correcta" }, correct: "d", reason: "Ninguna de las definiciones de la A a la C describe correctamente el concepto básico de la virtualización, el cual consiste en crear una capa de abstracción de software sobre el hardware físico de cómputo para permitir la ejecución de múltiples sistemas operativos independientes y simultáneos." },
+{ id: 43, text: "En la gestión unificada de usuarios indica cuál NO es un servicio de directorio:", answers: { a: "Active Directory (AD)", b: "Protocolo Ligero de Acceso a Directorios (LDAP)", c: "Microsoft Entra ID", d: "Coreldentity Directory Service (CIDS)" }, correct: "d", reason: "El concepto 'Coreldentity Directory Service (CIDS)' es una denominación ficticia. Active Directory, LDAP y Entra ID (antiguo Azure AD) son soluciones reales y estandarizadas en la industria informática." },
+{ id: 44, text: "¿Qué rango se utiliza para autoconfiguración sin DHCP (APIPA)?", answers: { a: "169.254.0.0/16", b: "127.0.0.0/8", c: "10.0.0.0/24", d: "224.0.0.0/4" }, correct: "a", reason: "La IANA tiene reservado explícitamente el bloque de direcciones IPv4 de enlace local 169.254.0.0/16 para el mecanismo APIPA, el cual asigna una IP automática si el cliente no halla un servidor DHCP." },
+{ id: 45, text: "¿Cuál de las siguientes características del servicio de directorio virtual (VDS) en la gestión unificada de usuarios es FALSA?", answers: { a: "Simplifica los procesos de alta, baja y modificación de permisos para los usuarios, eliminando la duplicidad de cuentas y las inconsistencias", b: "Permite que los usuarios accedan a múltiples servicios utilizando una única identidad y un solo conjunto de credenciales", c: "Proporciona una administración más sencilla y un control de acceso centralizado, lo que facilita la gestión de usuarios, la asignación de permisos y la aplicación de políticas de seguridad en todos los sistemas", d: "Disminuye la seguridad al centralizar la supervisión y el control de acceso, y al permitir la implementación de políticas de seguridad más robustas en un entorno unificado" }, correct: "d", reason: "La opción D es falsa puesto que la centralización de identidades a través de soluciones VDS robustece ostensiblemente el vector de seguridad corporativo, reduciendo drásticamente las brechas asociadas a cuentas huérfanas y credenciales débiles." },
+{ id: 46, text: "¿Qué herramienta NO permite la clonación de equipos en entornos educativos y empresariales mediante arranque por red (PXE)?", answers: { a: "Clonezilla", b: "AOMEI Backupper", c: "Drive Image XML", d: "Macrium Reflect" }, correct: "c", reason: "Drive Image XML es una herramienta básica de backup que trabaja directamente en caliente sobre la API de Windows mediante Volume Shadow Services, careciendo de arquitecturas de servidor de despliegue automatizado masivo bajo PXE/TFTP en red, a diferencia de Clonezilla Server o suites corporativas avanzadas." },
+{ id: 47, text: "Dentro de la gestión de incidentes, ¿qué fase se enfoca en impedir que un incidente se extienda a otros recursos de la organización?", answers: { a: "Recuperación", b: "Contención", c: "Identificación", d: "Mitigación" }, correct: "b", reason: "La fase de contención (Containment) persigue el aislamiento inmediato de los sistemas o segmentos de red comprometidos para evitar el movimiento lateral del atacante o la propagación del malware en la red." },
+{ id: 49, text: "¿Cuál de las siguientes afirmaciones sobre las soluciones de Gestión de Identidades y Accesos (IAM) es FALSA?", answers: { a: "Sustituyen a los directorios corporativos como Active Directory o LDAP, actuando como repositorio único que almacena y autentica directamente a todos los usuarios", b: "Permiten integrar múltiples repositorios de identidad (AD, LDAP y aplicaciones SaaS) para unificar el ciclo de vida de usuarios y credenciales", c: "Permiten asignar roles, perfiles y políticas basándose tanto en atributos del usuario (departamento, puesto) como en reglas automáticas definidas por la organización", d: "Incluyen funciones de inicio de sesión único (SSO) que permiten que un mismo usuario utilice una identidad única para acceder a múltiples aplicaciones internas y en la nube" }, correct: "a", reason: "La opción A es falsa por cuanto las soluciones IAM modernas no eliminan la existencia de bases de datos base como AD o directorios LDAP locales, sino que se posicionan encima de ellos como una capa federada de abstracción y gobierno." },
+{ id: 50, text: "¿Qué tipo de soporte de almacenamiento ha ganado popularidad por su bajo coste para grandes volúmenes de datos y su resistencia al ransomware, ya que no puede ser modificado una vez grabado?", answers: { a: "Almacenamiento en la nube (Cloud)", b: "Dispositivos NAS (Network Attached Storage)", c: "Discos ópticos (Blu-ray)", d: "Discos duros externos (HDD)" }, correct: "c", reason: "Los soportes ópticos que disponen de características físicas o lógicas de tipo WORM (Write Once, Read Many) como los discos ópticos masivos impiden físicamente la alteración ulterior del bloque, configurando una protección matemática contra el cifrado malicioso del ransomware." },
+{ id: 51, text: "¿Qué ventaja proporciona utilizar un entorno de arranque \"Live\" en las operaciones de clonación?", answers: { a: "Permite clonar con el sistema de archivos en uso", b: "Reduce la necesidad de controladores SATA/PCI", c: "Garantiza que los discos origen y destino no estén montados, evitando corrupciones", d: "Permite clonar discos cifrados sin contraseña" }, correct: "c", reason: "Un entorno 'Live' (como un pendrive de Clonezilla o Linux alternativo) arranca de forma aislada en la memoria RAM, manteniendo el disco duro interno del equipo de origen desmontado y en estado inactivo, garantizando así la coherencia exacta del sistema de archivos clonado." },
+{ id: 52, text: "¿Qué efecto tiene activar \"No permitir la opción para anular la herencia\" en una OU?", answers: { a: "Permite editar libremente la herencia", b: "Impide que las GPO heredadas sean anuladas en esa OU y sus subcontenedores", c: "Bloquea la creación de nuevas directivas", d: "No tiene efecto" }, correct: "b", reason: "La opción 'Exigido' (Enforced / No permitir la opción para anular la herencia) hace que las directivas asociadas a los niveles jerárquicos superiores se apliquen obligatoriamente a los contenedores hijos, invalidando cualquier bloqueo de herencia configurado aguas abajo." },
+{ id: 53, text: "¿Qué mecanismo de Windows Defender controla la ejecución de software mediante reputación?", answers: { a: "Firewall de Windows", b: "SmartScreen", c: "Protección ransomware", d: "Device Guard" }, correct: "b", reason: "Windows Defender SmartScreen confronta los hashes y firmas de las aplicaciones descargadas contra una base de datos en la nube de Microsoft para bloquear ejecutables maliciosos o sin reputación corporativa contrastada." },
+{ id: 54, text: "¿Cuál de los siguientes tipos de cable está aceptado oficialmente y es el recomendado para su uso en el cableado vertical (backbone)?", answers: { a: "Cable de fibra óptica multimodo", b: "Cable UTP categoría 3 de alta densidad", c: "Cable coaxial de distribución troncal", d: "Cable STP híbrido de par compensado" }, correct: "a", reason: "Para los troncales de edificios o interconexión de armarios (backbone), el estándar internacional de telecomunicaciones prescribe preferentemente fibra óptica (multimodo o monomodo) gracias a sus anchos de banda masivos y su inmunidad total ante ruidos de inducción electromagnética." },
+{ id: 55, text: "En un Sistema Operativo Windows, ¿qué herramienta permite supervisar rendimiento en tiempo real?", answers: { a: "Visor de eventos", b: "Monitor de rendimiento (perfmon)", c: "Administrador de tareas", d: "Administrador de dispositivos" }, correct: "b", reason: "El Monitor de rendimiento ('perfmon.exe') permite la captura pormenorizada de contadores de rendimiento a nivel de kernel (CPU, IOPS, RAM) en tiempo real, superando en profundidad analítica al Administrador de Tareas genérico." },
+{ id: 56, text: "¿Qué función tiene DFS en un entorno Windows?", answers: { a: "Servidor de impresión", b: "Firewall de archivos", c: "Proporcionar rutas lógicas a recursos distribuidos en diferentes servidores", d: "Optimizar la velocidad de encriptación de los archivos que circulan por la red" }, correct: "c", reason: "DFS (Distributed File System) unifica carpetas compartidas físicamente alojadas en distintos servidores de la red bajo una única infraestructura jerárquica virtual o ruta de espacio de nombres lógica uniforme." },
+{ id: 58, text: "En Windows Server, ¿qué es la prioridad de orden en la aplicación de políticas de grupo?", answers: { a: "El orden en que se procesan múltiples GPO enlazadas a un mismo contenedor", b: "El intervalo de actualización del sistema", c: "La cantidad de usuarios en el dominio y su fecha de creación", d: "El tipo de sistema operativo" }, correct: "a", reason: "Cuando se enlazan múltiples objetos de directiva (GPO) en una misma Unidad Organizativa, el sistema operativo evalúa un orden numérico de precedencia para discernir qué directivas prevalecen y sobrescriben valores conflictivos." },
+{ id: 59, text: "¿Cuál es la función más amplia que se le atribuye al antivirus corporativo?", answers: { a: "Garantizar la seguridad integral de los datos y la infraestructura tecnológica", b: "Educar a los usuarios sobre prácticas seguras de navegación", c: "Garantizar la máxima velocidad de rendimiento de los dispositivos", d: "Sustituir la necesidad de un equipo de TI especializado" }, correct: "a", reason: "Frente a las alternativas de consumo, el endpoint antimalware corporativo moderno se integra con sistemas EDR/XDR enfocados a blindar la integridad global de la infraestructura frente a ataques complejos persistentes." },
+{ id: 60, text: "¿Cuál de las siguientes modificaciones de archivo NO es de un certificado electrónico X.509?", answers: { a: "PFX", b: "ODT", c: "CER", d: "P12" }, correct: "b", reason: ".ODT responde a las siglas OpenDocument Text (documentos de texto formateado libre de suites de ofimática como LibreOffice). .CER, .PFX y .P12 son formatos criptográficos nativos para albergar claves públicas y privadas." },
+{ id: 61, text: "¿Qué IP pertenece al rango privado clase C?", answers: { a: "172.15.10.1", b: "192.168.0.22", c: "10.200.4.3", d: "224.0.0.7" }, correct: "b", reason: "El estándar RFC 1918 delimita que las direcciones privadas asignadas a la Clase C comprenden taxativamente el rango continuo desde 192.168.0.0 hasta 192.168.255.255." },
+{ id: 66, text: "¿Qué niveles de aplicación tienen las directivas de grupo en un dominio?", answers: { a: "Archivo, carpeta y disco", b: "Usuario, administrador y equipo", c: "Sitio, dominio y unidad organizativa", d: "Aplicación, sistema y hardware" }, correct: "c", reason: "Las Directivas de Grupo (GPO) de Active Directory se enlazan formalmente siguiendo el orden jerárquico 'LSDOU': Local, Sitio (Site), Dominio (Domain) y Unidad Organizativa (OU)." },
+{ id: 67, text: "¿Es posible instalar el rol de WSUS en un equipo independiente del servidor de base de datos?", answers: { a: "No, deben estar siempre en el mismo equipo", b: "Solo si el servidor es un controlador de dominio", c: "Sí, pero únicamente en Windows Server Essentials", d: "Sí, WSUS puede instalarse en un servidor y la base de datos en otro" }, correct: "d", reason: "Windows Server Update Services admite configuraciones de despliegue donde el rol del servidor front-end WSUS se aloja en una máquina y el motor de base de datos (como una instancia remota de Microsoft SQL Server) se ejecuta en un servidor de bases de datos dedicado." },
+{ id: 68, text: "En un Sistema Operativo, ¿cuál de los siguientes elementos forma parte del sistema de archivos?", answers: { a: "Gestor de interrupciones", b: "Árbol de directorios", c: "Planificador de procesos", d: "Intérprete de comandos" }, correct: "b", reason: "El árbol de directorios representa la estructura lógica de indexación y organización de punteros que el sistema de archivos emplea para presentar la información al usuario. El resto pertenecen al núcleo de gestión de hilos/hardware." },
+{ id: 69, text: "¿Cuál de las siguientes NO es un tipo de copia de seguridad?", answers: { a: "Copia completa", b: "Copia parcial", c: "Copia diferencial", d: "Copia incremental" }, correct: "b", reason: "Dentro de los esquemas estándares formalizados de backup y directivas de almacenamiento se tipifican las copias Completas, Incrementales y Diferenciales. El término 'Copia parcial' no responde a un tipo estandarizado por software de respaldo." },
+{ id: 70, text: "¿Cuál de los siguientes dispositivos es un periférico de entrada?", answers: { a: "Impresora", b: "Monitor", c: "Escáner", d: "Altavoces" }, correct: "c", reason: "Un escáner captura imágenes o documentos físicos convirtiéndolos en cadenas de datos digitales que se envían procesadas hacia la CPU, actuando como un periférico puro de entrada." },
+{ id: 71, text: "¿Qué combinación de teclas se usa para cambiar un texto a mayúsculas o minúsculas en el programa Word 2016 de forma automática?", answers: { a: "Ctrl+SHIFT+W", b: "SHIFT+F3", c: "Ctrl+ALT+R", d: "Ctrl+M" }, correct: "b", reason: "En Microsoft Word, la pulsación combinada de las teclas Shift + F3 alterna cíclicamente el bloque de texto previamente seleccionado entre mayúsculas completas, minúsculas completas o formato tipo oración." },
+{ id: 74, text: "¿Qué tecnología permite publicar solo aplicaciones (no escritorios)?", answers: { a: "RDS RemoteApp", b: "Hyper-V Manager", c: "Wake-on-LAN", d: "DHCP Snooping" }, correct: "a", reason: "RemoteApp es una característica de los Servicios de Escritorio Remoto (RDS) de Microsoft que permite presentar aplicaciones virtuales de forma transparente a los usuarios en sus terminales locales, sin cargar la interfaz de un escritorio de servidor completo." },
+{ id: 76, text: "¿Cuál es el propósito de una zona de búsqueda inversa en DNS?", answers: { a: "Traducir una dirección IP a un nombre de dominio", b: "Traducir un nombre de dominio a una dirección IP", c: "Mejorar la seguridad del DNS", d: "Asociar el sufijo del correo electrónico al dominio" }, correct: "a", reason: "Las zonas de búsqueda inversa resuelven cadenas de direcciones de red (por ejemplo, mediante registros PTR en el contenedor in-addr.arpa) apuntando directamente hacia el nombre de dominio canónico cualificado (FQDN)." },
+{ id: 78, text: "En qué pestaña de la barra de menú de Microsoft PowerPoint 2016 se encuentra la opción \"Agrupar objetos\"?", answers: { a: "Inicio", b: "Animaciones", c: "Diseño", d: "Transiciones" }, correct: "a", reason: "En PowerPoint 2016, la funcionalidad avanzada para agrupar formas geométricas o imágenes vectoriales se sitúa de forma nativa dentro de la sección 'Organizar' de la pestaña principal de 'Inicio' o en Herramientas de Dibujo." },
+{ id: 79, text: "Señale la afirmación INCORRECTA en relación a Unidades Organizativas (OU) del Directorio Activo:", answers: { a: "Los recursos del dominio se organizan en Unidades Organizativas (OU, Organizational Units)", b: "Sólo pueden contener objetos del dominio al que están asociados", c: "Contienen agrupaciones lógicas de recursos, como archivos, impresoras, cuentas, aplicaciones y otros recursos del dominio", d: "Los objetos pueden moverse de una OU a otra, y también pueden copiarse, ya que cada objeto no es único y su existencia es dependiente de la OU a la que pertenezca" }, correct: "d", reason: "La opción D es falsa por cuanto cada entidad u objeto dentro del esquema de un Active Directory posee un identificador global único (GUID). Los objetos se pueden mover de contenedor, pero no clonarse o copiarse de forma simple manteniendo una existencia dependiente de la OU." },
+{ id: 80, text: "Indique cuál de los siguientes productos NO es un servidor de aplicaciones:", answers: { a: "JBoss Enterprise Application Platform de Red Hat", b: "WebLogic de Oracle", c: "NetBeans de Apache", d: "WebSphere de IBM" }, correct: "c", reason: "NetBeans de Apache es un Entorno de Desarrollo Integrado (IDE) utilizado para la escritura e ingeniería de código fuente, no un servidor donde se despliegan soluciones en producción (como sí lo son JBoss, WebLogic o WebSphere)." },
+{ id: 81, text: "¿Cuál de las siguientes opciones describe a una Máquina Virtual (VM)?", answers: { a: "Una capa de software que se instala directamente sobre el hardware para crear particiones", b: "Un tipo de software que reemplaza la necesidad de un hipervisor para gestionar recursos", c: "Un archivo de datos único que contiene una copia de seguridad de un sistema operativo", d: "Un entorno informático aislado con su propia CPU, SO, memoria y almacenamiento virtuales" }, correct: "d", reason: "Una máquina virtual (VM) es un contenedor de software lógicamente aislado del resto del hardware del host físico que emula de forma completa los recursos físicos de una arquitectura informática." },
+{ id: 82, text: "Indique el algoritmo criptográfico de clave pública utilizado actualmente en los certificados electrónicos emitidos por la FNMT-RCM:", answers: { a: "M3U", b: "TIFF", c: "RTF", d: "RSA" }, correct: "d", reason: "RSA (Rivest-Shamir-Adleman) es el algoritmo criptográfico asimétrico estándar de clave pública empleado por la Fábrica Nacional de Moneda y Timbre para firmar digitalmente certificados de identidad." },
+{ id: 85, text: "¿Qué es una regla implícita en un firewall?", answers: { a: "Regla de Deny all que bloquea todo considerado peligroso", b: "Regla que se aplica automáticamente cuando no hay reglas explícitas que permitan o bloqueen tráfico", c: "Regla que permite todo el tráfico", d: "Regla dinámica que se ajusta automáticamente" }, correct: "b", reason: "Las reglas implícitas son directivas inherentes a la lógica interna de los firewalls. La más común es la regla de denegación implícita ('implicit deny') al final de la cadena de filtrado, que bloquea por defecto todo tráfico no permitido explícitamente." },
+{ id: 86, text: "¿Qué elemento debe ser clonado para que un sistema Windows mantenga su capacidad de arranque en un entorno legacy BIOS?", answers: { a: "Archivo hiberfil.sys", b: "Master Boot Record", c: "Registro del sistema", d: "Caché L2" }, correct: "b", reason: "En arquitecturas antiguas heredadas basadas en BIOS, el código ejecutable primario de arranque reside en el primer sector físico del disco (sector 0), conocido como MBR (Master Boot Record). Si no se incluye en la clonación, el disco de destino no iniciará." },
+{ id: 87, text: "En relación a los Sitios de un Directorio Activo, indique la afirmación INCORRECTA:", answers: { a: "Un sitio es una agrupación de equipos que están conectados físicamente por conexiones rápidas y de alta fiabilidad", b: "Un sitio es una subred TCP/IP", c: "Los sitios son equivalentes a las estructuras lógicas de dominio: existe relación entre la estructura física de la red y la lógica del dominio", d: "Debe tener asociado, al menos, un controlador de dominio en cada sitio" }, correct: "c", reason: "La opción C es falsa puesto que en Active Directory los Sitios representan estrictamente la topología física de la red (subredes), siendo totalmente independientes y desacoplados de la estructura lógica de dominios, árboles o bosques." },
+{ id: 88, text: "¿Cuál de las siguientes distancias máximas es la admitida para el cableado vertical según la norma TIA/EIA-568?", answers: { a: "90 metros para cobre y 150 metros para fibra multimodo", b: "100 metros para cobre y 300 metros para fibra monomodo", c: "100 metros para cobre y 2.000 metros para fibra óptica monomodo", d: "250 metros para cobre y 1.500 metros para fibra multimodo" }, correct: "c", reason: "El estándar prescribe que las secciones troncales de par trenzado de cobre no deben exceder los 100 metros, mientras que las tiradas de fibra óptica monomodo pueden extenderse de forma estandarizada hasta los 2.000 metros en la infraestructura del backbone de campus." },
+{ id: 89, text: "En el contexto de la continuidad del negocio, ¿qué define el RPO (Recovery Point Objective)?", answers: { a: "El tiempo máximo en el que un servicio debe estar recuperado tras un incidente", b: "El tiempo total que un proceso de negocio puede estar inactivo antes de un desastre", c: "El periodo máximo de tiempo en el que una empresa puede asumir la pérdida de datos", d: "El nivel mínimo de servicio que se considera aceptable tras la recuperación" }, correct: "c", reason: "El RPO (Objetivo de Punto de Recuperación) cuantifica el volumen de datos que la organización se puede permitir perder medido en el tiempo. Dictamina la frecuencia con la que se deben realizar las copias de seguridad." },
+{ id: 90, text: "¿Qué característica distingue la frecuencia de 5 GHz en redes WiFi respecto a 2.4 GHz?", answers: { a: "Mayor interferencia", b: "Mayor alcance", c: "Mayor ancho de banda y menor interferencia", d: "Menor velocidad" }, correct: "c", reason: "La banda de 5 GHz ofrece más canales de transmisión que no se solapan entre sí, lo que reduce drásticamente las interferencias, y proporciona tasas de transferencia de datos significativamente más veloces, sacrificando parte del alcance físico." },
+{ id: 91, text: "En un Sistema Operativo, ¿qué papel tiene un Device Driver?", answers: { a: "Opera E/S sin kernel", b: "Abstrae el hardware proporcionando interfaz estándar", c: "Actúa como proceso de usuario gestionando memoria", d: "Da acceso directo a hardware" }, correct: "b", reason: "Un controlador de dispositivo (driver) es un módulo de software de bajo nivel que se conecta al núcleo del sistema operativo para abstraer las particularidades físicas de un hardware determinado, ofreciendo una API uniforme estandarizada." },
+{ id: 92, text: "¿Qué son las Herramientas Ofimáticas?", answers: { a: "Son un software que integra funciones de administración de sistemas, permitiendo gestionar cuentas de usuario, permisos y políticas de seguridad dentro de una organización junto con la edición de documentos", b: "Son un conjunto de técnicas, aplicaciones y programas informáticos que se utilizan en funciones de oficina para optimizar, automatizar y mejorar los procedimientos y tareas relacionados", c: "Son plataformas de software orientadas a la edición colaborativa en la nube, cuya función principal es gestionar el versionado automático de documentos, sin incluir aplicaciones de creación local como procesadores de texto o bases de datos", d: "Son un conjunto compuesto por aplicaciones destinadas al tratamiento de textos y hojas de cálculo, quedando excluidas las herramientas de presentación, bases de datos, gestión de correo y formularios" }, correct: "b", reason: "Definición canónica de la ofimática: conjunto de herramientas y aplicaciones informáticas cuya finalidad funcional es mecanizar, optimizar y automatizar los flujos de tareas administrativas y de gestión de datos cotidianos de una oficina." },
+{ id: 93, text: "¿Qué dispositivo actúa como puerta de enlace hacia otras redes?", answers: { a: "Switch", b: "Router", c: "Repetidor", d: "Hub" }, correct: "b", reason: "El router opera en la Capa 3 del modelo OSI y es el encargado de interconectar subredes IP distintas, determinando la mejor ruta y actuando como la puerta de enlace predeterminada ('default gateway') hacia el exterior." },
+{ id: 94, text: "En la definición de \"servicio electrónico de confianza\" del Reglamento (UE) 910/2014 sobre identificación electrónica y servicios de confianza, indique la afirmación INCORRECTA:", answers: { a: "Consiste en la preservación de firmas, sellos o certificados electrónicos relativos a estos servicios", b: "Consiste en la creación, verificación y validación de firmas electrónicas, sellos electrónicos o sellos de tiempo electrónicos, servicios de entrega electrónica certificada y certificados relativos a estos servicios", c: "Consiste en la creación, verificación y validación de certificados para la autenticación de sitios web", d: "Es un servicio electrónico prestado obligatoriamente a cambio de una remuneración" }, correct: "d", reason: "La opción D es la incorrecta dado que el Reglamento eIDAS no impone que un servicio de confianza deba ser prestado obligatoriamente a título oneroso o remunerado; existen servicios públicos e internos que son gratuitos para los usuarios." },
+{ id: 96, text: "Señale cuál es el nombre actual del servidor de aplicaciones antes conocido como Jboss:", answers: { a: "WebSphere", b: "WildFly", c: "Glassfish", d: "Zope" }, correct: "b", reason: "Red Hat renombró el proyecto de la comunidad de código abierto JBoss Application Server bajo la marca denominativa de 'WildFly'. Las versiones comerciales con soporte empresarial se denominan JBoss EAP." },
+{ id: 97, text: "¿Qué es un ESSID?", answers: { a: "Un identificador de una red WiFi", b: "Un tipo de antena", c: "Un protocolo de encriptación", d: "Un dispositivo de red" }, correct: "a", reason: "El ESSID (Extended Service Set Identifier) constituye el nombre de texto alfanumérico legible por humanos que identifica de manera global a una red local inalámbrica Wi-Fi compuesta por uno o varios puntos de acceso." },
+{ id: 98, text: "¿Qué es un firewall basado en estado?", answers: { a: "Firewall basado en software antivirus", b: "Firewall que no bloquea ningún tráfico", c: "Firewall que solo filtra por dirección IP", d: "Firewall que supervisa el estado de las conexiones además de las reglas de filtrado" }, correct: "d", reason: "Un cortafuegos de inspección de estado (stateful firewall) hace un seguimiento dinámico de las conexiones activas en una tabla interna, permitiendo el paso automático de paquetes de respuesta legítimos de una sesión ya abierta." },
+{ id: 99, text: "En un sistema de cableado estructurado, ¿cuál de los siguientes elementos NO pertenece al cableado horizontal?", answers: { a: "Rosetas de usuario", b: "Cables de latiguillo", c: "Enlaces entre distribuidores de telecomunicaciones", d: "Patch cords de área de trabajo" }, correct: "c", reason: "Los enlaces físicos que interconectan los diferentes distribuidores de telecomunicaciones entre plantas o edificios constituyen el cableado vertical o de backbone, quedando fuera de la definición de cableado horizontal (planta)." },
+{ id: 100, text: "¿Qué información se almacena en la base de datos de WSUS?", answers: { a: "Solo las actualizaciones descargadas", b: "Metadatos de actualizaciones, estado de instalación y configuración de clientes", c: "Sólo informes de inventario", d: "Configuraciones del firewall del servidor" }, correct: "b", reason: "La base de datos relacional de un servidor WSUS (SUSDB) almacena toda la lógica operativa: metadatos exhaustivos de los parches, clasificaciones, aprobaciones de los administradores y registros detallados de cumplimiento de cada equipo cliente." },
+{ id: 101, text: "¿Qué es el protocolo RADIUS?", answers: { a: "Protocolo de transferencia de archivos", b: "Tipo de red inalámbrica", c: "Protocolo de encriptación de redes", d: "Protocolo de autenticación y autorización para acceso seguro a redes" }, correct: "d", reason: "RADIUS (Remote Authentication Dial-In User Service) es un protocolo de red AAA que centraliza las funciones de autenticación, autorización y contabilidad para validar las credenciales de usuarios que intentan acceder a la red." },
+{ id: 102, text: "¿Cuál es el propósito principal de los roles de aplicación en la gestión unificada de identidades?", answers: { a: "Garantizar que los usuarios pueden cambiar libremente entre áreas organizativas sin modificar", b: "Asignar autorizaciones específicas dentro de cada aplicación según los recursos que debe usar el usuario", c: "Proporcionar acceso global y sin restricciones a todos los recursos del entorno corporativo", d: "Asignar permisos automáticamente a las aplicaciones según el historial de acceso del usuario" }, correct: "b", reason: "Bajo la arquitectura RBAC (Role-Based Access Control), los roles de aplicación traducen la identidad del usuario autenticado en un conjunto acotado de permisos internos de lectura, escritura o administración dentro del software." },
+{ id: 103, text: "¿Qué es un servidor WINS?", answers: { a: "Un servidor web", b: "Un software antivirus", c: "Un servidor para resolver nombres NetBIOS a direcciones IP", d: "Un servidor DHCP" }, correct: "c", reason: "WINS (Windows Internet Name Service) es el servicio de resolución dinámico de legado desarrollado por Microsoft para mapear nombres de red NetBIOS a direcciones IP en arquitecturas de red Windows de versiones antiguas." },
+{ id: 104, text: "En relación a los Controladores de dominio de un Directorio Activo, señale la afirmación INCORRECTA:", answers: { a: "Un controlador de dominio es un equipo que almacena una copia del directorio del dominio (base de datos local del dominio)", b: "Puede haber varios controladores de dominio, pero solo uno de ellos tendrá una copia completa del directorio", c: "Establecer varios controladores de dominio dentro de un dominio permite tener tolerancia a fallos", d: "Los controladores de dominio administran todas las facetas de las interacciones de los usuarios en un dominio (localización de objetos o validación de un intento de inicio de sesión)" }, correct: "b", reason: "La afirmación B es manifiestamente incorrecta dado que Active Directory utiliza un modelo de replicación multiprimario, lo que significa que todos los controladores de dominio del mismo entorno albergan una copia completa, editable y sincronizada de la base de datos (NTDS.dit)." },
+{ id: 106, text: "¿Qué tipo de cortafuegos utiliza el concepto de inspección basada en el estado para analizar el tráfico?", answers: { a: "Firewall proxy", b: "Firewall stateful", c: "Firewall hardware", d: "Firewall de filtrado de paquetes simple" }, correct: "b", reason: "Los cortafuegos de tipo 'stateful' (basados en estado) inspeccionan el contexto de los paquetes examinando las tablas de estado de conexión para validar si un flujo de datos entrante pertenece a una conexión de salida legítima." },
+{ id: 107, text: "En la arquitectura de seguridad de la Historia Clínica Electrónica, ¿qué propiedad garantiza la combinación de autenticación fuerte y autorización basada en roles (RBAC)?", answers: { a: "Que los usuarios puedan acceder sin registrar actividad", b: "Que solo los profesionales con función asistencial adecuada accedan a la información necesaria", c: "Que los pacientes puedan editar directamente su historial", d: "Que los sistemas no necesiten auditar accesos" }, correct: "b", reason: "El modelo RBAC acoplado a identidades validadas con autenticación robusta restringe de forma geométrica el acceso a los historiales clínicos de los pacientes, asegurando el cumplimiento legal de confidencialidad médica según el perfil del usuario." },
+{ id: 109, text: "¿Qué rango corresponde a redes privadas clase B?", answers: { a: "10.0.0.0/8", b: "172.16.0.0 - 172.31.255.255", c: "192.0.2.0/24", d: "192.168.0.0/16" }, correct: "b", reason: "La norma internacional de direccionamiento RFC 1918 estipula de forma estricta que las redes privadas asignadas a la Clase B corresponden al espacio comprendido entre 172.16.0.0 y 172.31.255.255." }
+        ];
+
+    let currentIdx = 0;
+    let userAnswers = new Array(questions.length).fill(null);
+    let lockedQuestions = new Array(questions.length).fill(false);
+
+    function displayQuestion() {
+        const quizSpace = document.getElementById("quiz-space");
+        const q = questions[currentIdx];
+        
+        let html = `
+            <div class="question-card">
+                <div class="question-text">Pregunta ${currentIdx + 1}: ${q.text}</div>
+                <ul class="options-list">
+        `;
+        
+        for (let key in q.answers) {
+            let itemClass = "option-item";
+            if (lockedQuestions[currentIdx]) {
+                if (key === q.correct) itemClass += " correct";
+                else if (userAnswers[currentIdx] === key) itemClass += " incorrect";
+            } else if (userAnswers[currentIdx] === key) {
+                itemClass += " selected";
+            }
+            
+            html += `
+                <li class="${itemClass}" onclick="selectOption('${key}')">
+                    <strong>${key.toUpperCase()}:</strong> ${q.answers[key]}
+                </li>
+            `;
+        }
+        
+        html += `
+                </ul>
+                <div class="explanation-box ${lockedQuestions[currentIdx] ? 'show' : ''}">
+                    <div class="explanation-title">Explicación:</div>
+                    <div>${q.reason}</div>
+                </div>
+            </div>
+        `;
+        
+        quizSpace.innerHTML = html;
+        updateControls();
+    }
+
+    function selectOption(key) {
+        if (lockedQuestions[currentIdx]) return;
+        userAnswers[currentIdx] = key;
+        displayQuestion();
+    }
+
+    function updateControls() {
+        const btnPrev = document.getElementById("btn-prev");
+        const btnAction = document.getElementById("btn-action");
+        const progress = document.getElementById("progress");
+        
+        btnPrev.disabled = (currentIdx === 0);
+        
+        // Calcular porcentaje progreso
+        let pct = ((currentIdx) / questions.length) * 100;
+        progress.style.width = pct + "%";
+        
+        if (userAnswers[currentIdx] === null) {
+            btnAction.disabled = true;
+            btnAction.innerText = "Siguiente";
+            btnAction.className = "btn-primary";
+        } else {
+            btnAction.disabled = false;
+            if (!lockedQuestions[currentIdx]) {
+                btnAction.innerText = "Corregir";
+                btnAction.className = "btn-success";
+            } else {
+                if (currentIdx === questions.length - 1) {
+                    btnAction.innerText = "Finalizar";
+                    btnAction.className = "btn-primary";
+                } else {
+                    btnAction.innerText = "Siguiente";
+                    btnAction.className = "btn-primary";
+                }
+            }
+        }
+    }
+
+    function handleAction() {
+        if (!lockedQuestions[currentIdx]) {
+            lockedQuestions[currentIdx] = true;
+            displayQuestion();
+        } else {
+            if (currentIdx < questions.length - 1) {
+                currentIdx++;
+                displayQuestion();
+            } else {
+                showResults();
+            }
+        }
+    }
+
+    function prevQuestion() {
+        if (currentIdx > 0) {
+            currentIdx--;
+            displayQuestion();
+        }
+    }
+
+    function showResults() {
+        const container = document.querySelector(".container");
+        let correctCount = 0;
+        let incorrectCount = 0;
+        
+        questions.forEach((q, idx) => {
+            if (userAnswers[idx] === q.correct) correctCount++;
+            else incorrectCount++;
+        });
+        
+        let successPct = ((correctCount / questions.length) * 100).toFixed(2);
+        
+        container.innerHTML = `
+            <h1>Resultados del Cuestionario</h1>
+            <div class="results-card">
+                <p style="font-size: 18px;">Has completado el cuestionario de preparación.</p>
+                <div class="stat-box success">Respuestas Correctas: <strong>${correctCount}</strong></div>
+                <div class="stat-box danger">Respuestas Incorrectas: <strong>${incorrectCount}</strong></div>
+                <div class="stat-box info">Porcentaje de Aciertos: <strong>${successPct}%</strong></div>
+                <br>
+                <button class="btn-primary" onclick="window.location.reload()">Reiniciar Test</button>
+            </div>
+        `;
+    }
+
+    // Inicializar primera pregunta
+    displayQuestion();
+</script>
+
+</body>
+</html>

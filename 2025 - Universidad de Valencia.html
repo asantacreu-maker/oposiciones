@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Técnico Interactivo - Valencia 2025</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            color: #333;
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+        h1 {
+            color: #2c3e50;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 10px;
+            font-size: 24px;
+        }
+        .progress-bar {
+            background-color: #e0e0e0;
+            border-radius: 4px;
+            height: 10px;
+            width: 100%;
+            margin-bottom: 25px;
+        }
+        .progress {
+            background-color: #3498db;
+            height: 100%;
+            border-radius: 4px;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+        .question-card {
+            margin-bottom: 25px;
+        }
+        .question-text {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #2c3e50;
+        }
+        .options-list {
+            list-style: none;
+            padding: 0;
+        }
+        .option-item {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            padding: 12px 15px;
+            margin-bottom: 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .option-item:hover {
+            background: #e9ecef;
+            border-color: #ced4da;
+        }
+        .option-item.selected {
+            background: #d1ecf1;
+            border-color: #bee5eb;
+            color: #0c5460;
+            font-weight: bold;
+        }
+        .option-item.correct {
+            background-color: #d4edda !important;
+            border-color: #c3e6cb !important;
+            color: #155724 !important;
+            font-weight: bold;
+        }
+        .option-item.incorrect {
+            background-color: #f8d7da !important;
+            border-color: #f5c6cb !important;
+            color: #721c24 !important;
+        }
+        .explanation-box {
+            margin-top: 15px;
+            padding: 15px;
+            background-color: #e2e3e5;
+            border-left: 5px solid #6c757d;
+            border-radius: 4px;
+            display: none;
+        }
+        .explanation-box.show {
+            display: block;
+        }
+        .explanation-title {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        .actions {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .btn-primary {
+            background-color: #3498db;
+            color: white;
+        }
+        .btn-primary:hover { background-color: #2980b9; }
+        .btn-success {
+            background-color: #2ecc71;
+            color: white;
+        }
+        .btn-success:hover { background-color: #27ae60; }
+        .btn-secondary {
+            background-color: #95a5a6;
+            color: white;
+        }
+        .btn-secondary:hover { background-color: #7f8c8d; }
+        button:disabled {
+            background-color: #bdc3c7;
+            cursor: not-allowed;
+        }
+        .results-card {
+            text-align: center;
+            padding: 20px;
+        }
+        .stat-box {
+            font-size: 20px;
+            margin: 15px 0;
+            padding: 10px;
+            border-radius: 6px;
+        }
+        .success { background-color: #d4edda; color: #155724; }
+        .danger { background-color: #f8d7da; color: #721c24; }
+        .info { background-color: #e2e3e5; color: #383d41; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Operador Informático - Valencia 2025</h1>
+    <div class="progress-bar">
+        <div class="progress" id="progress"></div>
+    </div>
+
+    <div id="quiz-space"></div>
+
+    <div class="actions">
+        <button id="btn-prev" class="btn-secondary" onclick="prevQuestion()" disabled>Anterior</button>
+        <button id="btn-action" class="btn-primary" onclick="handleAction()" disabled>Siguiente</button>
+    </div>
+</div>
+
+<script>
+    const questions = [
+{
+            id: 2,
+            text: "Según el artículo 6 de la Ley orgánica 3/2007, de 22 de marzo, para la igualdad efectiva de mujeres y hombres, se considera discriminación directa por razón de sexo la situación en que se encuentra una persona que sea, haya sido o pudiera ser tratada, en atención a su sexo...",
+            answers: {
+                a: "de manera menos favorable que otra en situación comparable.",
+                b: "de manera más favorable que otra en situación incompatible.",
+                c: "de manera menos desfavorable que otra en situación incomparable.",
+                d: "de manera igual de favorable que otra en situación comparable."
+            },
+            correct: "a",
+            reason: "El artículo 6.1 de la Ley Orgánica 3/2007 define textualmente la discriminación directa como la situación de trato menos favorable en atención al sexo del individuo respecto a otra persona en situación comparable."
+        },
+{
+            id: 5,
+            text: "Según el artículo 30 de la Ley 39/2015, de 1 de octubre, del procedimiento administrativo común de las administraciones públicas, siempre que por ley o en el derecho de la Unión Europea no se exprese otro cómputo, cuando los plazos se señalen por días...",
+            answers: {
+                a: "se entiende que éstos son inhábiles, incluyéndose en el cómputo los sábados, los domingos y los declarados festivos.",
+                b: "se entiende que éstos son hábiles, incluyéndose en el cómputo los domingos y los declarados festivos.",
+                c: "se entiende que éstos son hábiles, excluyéndose del cómputo los sábados, los domingos y los declarados festivos.",
+                d: "se entiende que éstos son naturales, incluyéndose del cómputo los sábados, los domingos y los declarados festivos."
+            },
+            correct: "c",
+            reason: "De acuerdo con el artículo 30.2 de la Ley 39/2015, salvo disposición legal o del derecho de la UE en contrario, los plazos por días se entienden hábiles, lo que excluye expresamente sábados, domingos y festivos del cómputo."
+        },
+{
+            id: 10,
+            text: "¿Qué tipo de bus se encarga de transportar las señales de control entre el microprocesador y los demás componentes del sistema?",
+            answers: {
+                a: "El bus de datos.",
+                b: "El bus de direcciones.",
+                c: "El bus de sistema.",
+                d: "El bus de expansión."
+            },
+            correct: "c",
+            reason: "El bus de control, integrado habitualmente dentro del conjunto global denominado bus de sistema junto con los buses de datos y direcciones, distribuye las señales de sincronización y mando generadas por la unidad de control."
+        },
+{
+            id: 11,
+            text: "¿Qué nombre reciben, en cableado estructurado, las conexiones entre armarios dentro de un edificio?:",
+            answers: {
+                a: "Cableado de equipamiento.",
+                b: "Cableado horizontal.",
+                c: "Cableado de auxiliar.",
+                d: "Cableado vertical."
+            },
+            correct: "d",
+            reason: "El cableado vertical, troncal o 'backbone' enlaza los distintos cuartos de telecomunicaciones y armarios de distribución (racks) entre sí o entre plantas de una misma infraestructura edilicia."
+        },
+{
+            id: 12,
+            text: "¿Cuál es el nombre del conector de 8 pines utilizado en los cables de par trenzado para redes Ethernet?",
+            answers: {
+                a: "RJ8",
+                b: "RJ11",
+                c: "RJ12",
+                d: "RJ45"
+            },
+            correct: "d",
+            reason: "El conector estandarizado para la terminación de redes LAN por cable de par trenzado (UTP/STP) bajo normas TIA/EIA es la interfaz física RJ45 (8P8C)."
+        },
+{
+            id: 13,
+            text: "¿Cuál de estos medios se utiliza por, entre otras razones, estar menos afectado por el campo electromagnético?",
+            answers: {
+                a: "par trenzado UTP",
+                b: "cable coaxial",
+                c: "par trenzado STP",
+                d: "fibra óptica multimodo"
+            },
+            correct: "d",
+            reason: "La fibra óptica (tanto monomodo como multimodo) transmite pulsos lumínicos en lugar de señales eléctricas, lo que le confiere inmunidad total y absoluta frente a interferencias electromagnéticas o de radiofrecuencia (EMI/RFI)."
+        },
+{
+            id: 14,
+            text: "¿Cuál de estos cables posee menor atenuación?",
+            answers: {
+                a: "fibra monomodo",
+                b: "cable coaxial",
+                c: "par trenzado categoría 5",
+                d: "par trenzado categoría 7"
+            },
+            correct: "a",
+            reason: "La fibra óptica monomodo presenta coeficientes de degradación por atenuación ínfimos en comparación con los hilos conductors de cobre del cable coaxial o del par trenzado, permitiendo distancias kilométricas sin repetidores."
+        },
+{
+            id: 15,
+            text: "Análisis del dispositivo de red que es el encargado de reenviar los paquetes de datos entre redes diferentes:",
+            answers: {
+                a: "Repetidor",
+                b: "Router",
+                c: "Hub",
+                d: "Switch"
+            },
+            correct: "b",
+            reason: "El enrutador o router opera en la capa de Red (Capa 3 del modelo OSI) evaluando tablas de enrutamiento para determinar el camino y reenviar datagramas entre segmentos lógicos distintos."
+        },
+{
+            id: 16,
+            text: "El protocolo ftp pertenece a la capa (según el modelo de referencia OSI) de:",
+            answers: {
+                a: "Aplicación.",
+                b: "Presentación.",
+                c: "Sesión.",
+                d: "Transporte."
+            },
+            correct: "a",
+            reason: "FTP (File Transfer Protocol) proporciona servicios de transferencia de ficheros de cara directa a los programas de usuario, residiendo plenamente en la capa de Aplicación (Capa 7)."
+        },
+{
+            id: 17,
+            text: "¿Qué capacidad de número de hosts tiene una red con máscara 255.255.254.0?",
+            answers: {
+                a: "2046",
+                b: "1022",
+                c: "510",
+                d: "254"
+            },
+            correct: "b",
+            reason: "La máscara /23 deja 9 bits libres para hosts en el último bloque. El tamaño es 2^9 = 512. Restando la dirección base de red y el broadcast (512 - 2), se obtienen 510 hosts direccionables de forma válida."
+        },
+{
+            id: 18,
+            text: "¿Cómo se llama el protocolo inverso al ARP?",
+            answers: {
+                a: "DHCP",
+                b: "BOOTP",
+                c: "RARP",
+                d: "IP"
+            },
+            correct: "c",
+            reason: "RARP (Reverse Address Resolution Protocol) traduce una dirección de hardware física (MAC) conocida en una dirección lógica IP de red."
+        },
+{
+            id: 19,
+            text: "Si la configuración IPv4 de mi equipo es 20.17.9.21/23, ¿cuál podría ser el router de mi red?:",
+            answers: {
+                a: "20.17.9.255",
+                b: "20.17.8.21",
+                c: "20.17.118.0",
+                d: "20.17.16.250"
+            },
+            correct: "b",
+            reason: "Con una máscara /23, la red abarca desde 20.17.8.0 hasta 20.17.9.255 (siendo .255 la de broadcast). El router debe pertenecer a este mismo rango utilizable, cumpliendo esto la opción B (20.17.8.21)."
+        },
+{
+            id: 20,
+            text: "Indique el propósito principal de la herramienta nslookup?",
+            answers: {
+                a: "Escaneado de puertos en una red.",
+                b: "Realizar un seguimiento de la ruta que sigue un paquete de datos.",
+                c: "Traducir nombres de dominio a direcciones IP.",
+                d: "Comprobar la velocidad de conexión a internet."
+            },
+            correct: "c",
+            reason: "nslookup es una utilidad multiplataforma de línea de comandos para consultar registros de autoridad de los servidores de nombres DNS de cara a resolver la conversión entre cadenas legibles de dominio e IPs fijas."
+        },
+{
+            id: 21,
+            text: "Indique, entre las siguientes normas del IEEE, la que trata sobre redes inalámbricas:",
+            answers: {
+                a: "802.1",
+                b: "802.11",
+                c: "802.12",
+                d: "803.11"
+            },
+            correct: "b",
+            reason: "El estándar IEEE 802.11 define detalladamente el juego de especificaciones de control de enlace y transmisión física para implementar comunicaciones de redes locales inalámbricas (Wi-Fi)."
+        },
+{
+            id: 22,
+            text: "¿Qué es una Red Privada Virtual (VPN)?",
+            answers: {
+                a: "Una red que utiliza un túnel cifrado sobre Internet para conectar dos o más redes locales.",
+                b: "Una red privada que permite a los usuarios conectarse a Internet de forma inalámbrica desde cualquier lugar del mundo.",
+                c: "Una red inalámbaráica que utiliza un protocolo especial para asignar direcciones IP virtuales a los dispositivos conectados.",
+                d: "Una red que utiliza un servidor proxy inverso para ocultar la identidad y la ubicación de los usuarios."
+            },
+            correct: "a",
+            reason: "Una VPN encapsula y encripta el tráfico de datos mediante protocolos seguros de tunelización sobre infraestructuras inseguras globales como Internet, simulando un enlace directo físico."
+        },
+{
+            id: 23,
+            text: "¿Cuál de los siguientes no es un protocolo de tunneling?",
+            answers: {
+                a: "WEP",
+                b: "SSTP",
+                c: "PPTP",
+                d: "L2TP"
+            },
+            correct: "a",
+            reason: "WEP (Wired Equivalent Privacy) es un algoritmo de seguridad y cifrado antiguo y vulnerable para redes inalámbricas, mientras que SSTP, PPTP y L2TP son protocolos diseñados para construir túneles de comunicaciones VPN."
+        },
+{
+            id: 25,
+            text: "¿Cuál de las siguientes direcciones IP pertenece a uno de los rangos reservados para direccionar IP privadas?:",
+            answers: {
+                a: "172.45.1.1",
+                b: "10.245.13.65",
+                c: "192.216.46.5",
+                d: "224.7.22.106"
+            },
+            correct: "b",
+            reason: "Conforme a la RFC 1918, el bloque completo Clase A que comprende desde 10.0.0.0 hasta 10.255.255.255 está acotado con carácter estricto y exclusivo para redes privadas locales internas."
+        },
+{
+            id: 26,
+            text: "¿Qué puerto es usado habitualmente para la navegación web segura, utilizando para ello el protocolo HTTPS?:",
+            answers: {
+                a: "25",
+                b: "443",
+                c: "8081",
+                d: "8000"
+            },
+            correct: "b",
+            reason: "El puerto TCP 443 es el estándar asignado por la IANA de cara a la comunicación web segura mediante HTTP cifrado bajo capas TLS/SSL."
+        },
+{
+            id: 27,
+            text: "En el contexto de un sistema operativo multiproceso, el módulo del núcleo (kernel) que realiza los cambios de contexto necesarios y da control de la CPU a un proceso para su ejecución inmediata es el:",
+            answers: {
+                a: "Dispatcher (expedidor).",
+                b: "Short-term scheduler (planificador a corto plazo).",
+                c: "Preemptive scheduler (planificador con derecho preferente).",
+                d: "CPU scheduler (planificador de CPU)."
+            },
+            correct: "a",
+            reason: "El planificador a corto plazo escoge un hilo candidato, pero es el Despachador o Dispatcher el encargado físico de salvar el estado del proceso antiguo y restaurar los registros del nuevo dándole control directo a los ciclos de CPU."
+        },
+{
+            id: 28,
+            text: "¿Cuál de las siguientes no es una distribución de Linux?",
+            answers: {
+                a: "Debian",
+                b: "Pingu",
+                c: "Ubuntu",
+                d: "Fedora"
+            },
+            correct: "b",
+            reason: "Debian, Ubuntu y Fedora constituyen pilares esenciales de distribuciones estructuradas del ecosistema Linux. 'Pingu' es únicamente un personaje ficticio de animación."
+        },
+{
+            id: 29,
+            text: "Las siglas GPT corresponden a:",
+            answers: {
+                a: "Es un tipo de memoria M2.",
+                b: "Un estándar de la tabla de particiones en un disco duro físico.",
+                c: "Es un tipo de procesador.",
+                d: "Un estándar de detección de fallos en discos SSD."
+            },
+            correct: "b",
+            reason: "GPT (GUID Partition Table) conforma el estándar moderno de disposición de la tabla de particiones en una unidad física, relevando al antiguo formato de arranque MBR."
+        },
+{
+            id: 30,
+            text: "¿Qué comando se utiliza para conectar recursos de red a un equipo?",
+            answers: {
+                a: "NET SHARE",
+                b: "NET VIEW",
+                c: "NET STAT",
+                d: "NET USE"
+            },
+            correct: "d",
+            reason: "El mandato 'NET USE' mapea, monta y conecta unidades compartidas locales de compartición de archivos corporativos en entornos Windows desde la consola CLI."
+        },
+{
+            id: 31,
+            text: "¿Qué tipo de sistema de ficheros no es nativo de los sistemas Linux?",
+            answers: {
+                a: "ext2",
+                b: "ext4",
+                c: "reiserfs",
+                d: "ntfs"
+            },
+            correct: "d",
+            reason: "NTFS constituye el sistema de archivos nativo de arquitecturas Windows NT de Microsoft, aunque los núcleos de Linux modernos integren controladores estables para su tratamiento."
+        },
+{
+            id: 32,
+            text: "En un equipo Linux queremos crear un sistema de ficheros tipo ext4 sobre la segunda partición del segundo disco físico. ¿Cuál de los siguientes comandos será adecuado?",
+            answers: {
+                a: "format.exe -ext4 d:",
+                b: "mkfs -t ext4 /dev/sdb2",
+                c: "mkfiles -ext4 /dev/sd2",
+                d: "mkfs -text4 /etc/sdb2"
+            },
+            correct: "b",
+            reason: "El binario mkfs (make filesystem) genera estructuras sobre bloques mapeados en el directorio lógico de dispositivos de hardware de almacenamiento (/dev). El segundo disco físico es sdb y la segunda partición es el número 2."
+        },
+{
+            id: 33,
+            text: "¿Cuál de las siguientes características de macOS tiene que ver con encriptar tus datos para evitar que se pueda acceder a ellos?",
+            answers: {
+                a: "Filevault",
+                b: "Gateway",
+                c: "Encrypt",
+                d: "Firefox"
+            },
+            correct: "a",
+            reason: "FileVault es la tecnología integrada por Apple de cara a encriptar de forma completa e instantánea el volumen de disco de arranque principal del sistema en equipos Mac."
+        },
+{
+            id: 34,
+            text: "¿Cuál de las siguientes líneas de comandos configura una IP en un interfaz de red en Linux correctamente?",
+            answers: {
+                a: "ipconfig eth1 192.168.1.80 netmask 255.255.255.0 gateway 192.168.1.1 broadcast 192.168.1.255",
+                b: "ifconfig eth1 192.168.1.80 netmask 255.255.255.0 gateway 192.168.1.1 broadcast 192.168.1.255",
+                c: "ifconfig eth1 192.168.1.80 netmask 255.255.255.0 broadcast 192.168.1.255",
+                d: "ipconfig eth1 192.168.1.80 netmask 255.255.255.0 gateway 192.168.1.1"
+            },
+            correct: "c",
+            reason: "El binario clásico 'ifconfig' asume dirección, máscara y difusión en una sola cadena operacional sintáctica. No obstante, la definición de rutas/puertas de enlace (gateways) debe tramitarse por separado mediante la llamada complementaria del comando 'route add default gw'."
+        },
+{
+            id: 35,
+            text: "¿Cuál de los siguientes comandos escribiría para permitir el acceso de lectura universal al archivo cau.txt?",
+            answers: {
+                a: "chmod 741 cau.txt",
+                b: "chmod 0640 cau.txt",
+                c: "chmod u+r cau.txt",
+                d: "chmod o+r cau.txt"
+            },
+            correct: "d",
+            reason: "Para habilitar acceso de lectura universal (al grupo de otros/others), el modificador exacto es 'o+r' de cara a sumar el bit de lectura sin corromper el resto de permisos."
+        },
+{
+            id: 36,
+            text: "¿Cuál es el propósito principal de BitLocker en Windows?",
+            answers: {
+                a: "Proteger contra virus y malware.",
+                b: "Encriptar y proteger los datos almacenados en el disco duro.",
+                c: "Optimizar el rendimiento del sistema operativo.",
+                d: "Gestionar la conexión a redes Wi-Fi seguras."
+            },
+            correct: "b",
+            reason: "BitLocker es la herramienta de seguridad nativa de Microsoft para el cifrado total del volumen de disco duro, previniendo manipulaciones físicas o extracción maliciosa de información."
+        },
+{
+            id: 37,
+            text: "¿Qué dirección de las siguientes es una dirección MAC/FÍSICA válida?:",
+            answers: {
+                a: "00:H0:33:C1:E4:E8",
+                b: "2001:DB9::2228:55AB",
+                c: "FE05.D278.B0FF.0CC2",
+                d: "45-36-AA-0C-03-EF"
+            },
+            correct: "d",
+            reason: "Una dirección MAC se compone de 48 bits mapeados tradicionalmente en 6 bloques de dos caracteres codificados en base hexadecimal pura (caracteres de 0-9 y de A-F). La opción A tiene una 'H' inválida, la B es IPv6 y la C tiene formato erróneo."
+        },
+{
+            id: 38,
+            text: "Si desde un equipo perteneciente a un dominio de directorio activo de Microsoft deseamos actualizar de manera inmediata la directiva de grupo que se le aplica, ejecutaremos:",
+            answers: {
+                a: "gpupdate /force /i",
+                b: "gpupdate /force",
+                c: "gpupdate /force /now",
+                d: "gpact /force"
+            },
+            correct: "b",
+            reason: "El binario gpupdate acompañado del modificador '/force' procesa y fuerza la descarga completa e inmediata de todas las directivas lógicas (GPOs) del Directorio Activo mitigando tiempos de espera."
+        },
+{
+            id: 39,
+            text: "Dentro de las buenas prácticas de seguridad informática, indica la opción que no es adecuada:",
+            answers: {
+                a: "Tener máximos privilegios administrativos en el usuario habitual.",
+                b: "Mantener los equipos correctamente actualizados.",
+                c: "Utilizar un antivirus.",
+                d: "Gestionar las credenciales confidencialmente."
+            },
+            correct: "a",
+            reason: "El principio del menor privilegio promulga que los perfiles operativos diarios no deben contar con credenciales de administración global para limitar el radio de impacto de vulnerabilidades o malware."
+        },
+{
+            id: 40,
+            text: "A la infraestructura de virtualización de equipos que consiste en separar el escritorio que utiliza un usuario respecto del equipo sobre el que actúa físicamente se denomina:",
+            answers: {
+                a: "DVI",
+                b: "VDI",
+                c: "VMI",
+                d: "VNC"
+            },
+            correct: "b",
+            reason: "VDI (Virtual Desktop Infrastructure) hospeda y distribuye los entornos operativos completos encapsulados en un servidor centralizado al que los usuarios acceden en remoto."
+        },
+{
+            id: 41,
+            text: "¿Qué ventajas tiene una solución de escritorio virtual? (Indique la respuesta incorrecta)",
+            answers: {
+                a: "Ubicuidad",
+                b: "Seguridad",
+                c: "Ahorro",
+                d: "Atención al usuario final descentralizada"
+            },
+            correct: "d",
+            reason: "El entorno VDI propicia exactamente lo contrario: una administración y atención al parque de usuarios fuertemente centralizada y unificada desde un único punto de control lógico corporativo."
+        },
+{
+            id: 42,
+            text: "La creación de una máquina virtual con VMware permite, entre otras opciones, la configuración del adaptador de red. La opción que se utiliza para que la máquina virtual comparta la dirección IP del host es:",
+            answers: {
+                a: "Host-Only",
+                b: "Bridged",
+                c: "LAN",
+                d: "NAT"
+            },
+            correct: "d",
+            reason: "El modo NAT (Network Address Translation) enmascara las peticiones de red salientes del huésped bajo la misma dirección IP pública o privada asignada a la tarjeta física de red del host."
+        },
+{
+            id: 43,
+            text: "¿Cuál es el formato de disco virtual nativo en un servidor XenServer?",
+            answers: {
+                a: "VHD",
+                b: "VMDK",
+                c: "VDI",
+                d: "HDD"
+            },
+            correct: "a",
+            reason: "Citrix XenServer adopta el formato abierto VHD (Virtual Hard Disk) para el almacenamiento de los volúmenes lógicos de datos adjuntos a sus plantillas de cómputo virtuales."
+        },
+{
+            id: 44,
+            text: "¿Qué componente de OpenGnSys permite la ejecución de comandos en los equipos cliente de forma remota?",
+            answers: {
+                a: "OgAdmServer",
+                b: "OgClient",
+                c: "OgAgent",
+                d: "OgLive"
+            },
+            correct: "c",
+            reason: "El agente residente 'OgAgent' se ejecuta en segundo plano dentro del entorno del sistema operativo nativo del cliente, manteniendo el canal de escucha bidireccional abierto para procesar comandos del servidor."
+        },
+{
+            id: 45,
+            text: "¿Qué sistema operativo es el idóneo y recomendado para el uso de OpenGnsys y sus repositorios?:",
+            answers: {
+                a: "Windows",
+                b: "Linux Ubuntu",
+                c: "macOS",
+                d: "Ms-Dos"
+            },
+            correct: "b",
+            reason: "La arquitectura y paquetes del proyecto de código abierto OpenGnsys se desarrollan de forma nativa e idónea con soporte completo sobre distribuciones Linux Ubuntu Server LTS."
+        },
+{
+            id: 46,
+            text: "Una de las grandes ventajas de las herramientas de clonación es que permiten la distribución masiva de imágenes a través de la red. ¿Qué requisitos deben cumplir los equipos receptores de las imágenes?",
+            answers: {
+                a: "PXA y PXE",
+                b: "PXE y Wake-on-LAN",
+                c: "PBA y Wake-on-LAN",
+                d: "PBA y PDE"
+            },
+            correct: "b",
+            reason: "Para desplegar de forma remota un parque informático se precisa compatibilidad PXE (Preboot Execution Environment) en firmware para arrancar desde tarjeta de red, y Wake-on-LAN (WoL) para el encendido eléctrico masivo."
+        },
+{
+            id: 47,
+            text: "¿Qué modo de transmisión usa OpenGnSys al crear la imagen de un ordenador en el repositorio?",
+            answers: {
+                a: "Unicast",
+                b: "Multicast",
+                c: "P2P (Peer to Peer)",
+                d: "Multiplexación vectorial"
+            },
+            correct: "a",
+            reason: "Al capturar o subir una imagen base desde una estación de referencia hacia el repositorio del servidor de almacenamiento central, la comunicación es estrictamente punto a punto o Unicast."
+        },
+{
+            id: 48,
+            text: "Android es un sistema operativo móvil desarrollado por:",
+            answers: {
+                a: "Apple",
+                b: "Google",
+                c: "Microsoft",
+                d: "Meta"
+            },
+            correct: "b",
+            reason: "Google lidera el consorcio 'Open Handset Alliance' encargado del mantenimiento operativo, evolución de API y distribución del ecosistema móvil basado en Android."
+        },
+{
+            id: 49,
+            text: "A las empresas que proporcionan conexión a Internet a sus clientes se las denomina con las siglas inglesas:",
+            answers: {
+                a: "ASP",
+                b: "PAS",
+                c: "ISP",
+                d: "PDI"
+            },
+            correct: "c",
+            reason: "Las siglas ISP corresponden al término técnico formal en inglés 'Internet Service Provider' (Proveedor de Servicios de Internet)."
+        },
+{
+            id: 50,
+            text: "¿Cómo se denomina al envío de mensajes de correo que intenta engañar al usuario para que introduzca sus credenciales en una Web suplantada?",
+            answers: {
+                a: "Spyware",
+                b: "Adware",
+                c: "Phishing",
+                d: "Spam"
+            },
+            correct: "c",
+            reason: "El Phishing constituye una técnica de ingeniería social fundamentada en la suplantación de identidades de corporaciones bancarias o administrativas legítimas para sustraer credenciales."
+        },
+{
+            id: 51,
+            text: "En un sistema de almacenamiento con 5 discos de 2TB, 2 en RAID1 y el resto en RAID5 ¿Cuánto espacio para datos tendrá el sistema?",
+            answers: {
+                a: "2PB",
+                b: "2TB",
+                c: "6PB",
+                d: "6TB"
+            },
+            correct: "d",
+            reason: "Los dos discos de 2TB en RAID1 (espejo) dan 2TB netos. El conjunto RAID5 utiliza 3 discos de 2TB (fórmula N-1); por ende, aporta (3-1)*2 = 4TB. Sumando ambos entornos aislados, la capacidad conjunta es de 2TB + 4TB = 6TB."
+        },
+{
+            id: 52,
+            text: "El sistema de almacenamiento en la nube de Microsoft se llama:",
+            answers: {
+                a: "OneDrive",
+                b: "iCloud",
+                c: "MicrosoftDrive",
+                d: "IDrive"
+            },
+            correct: "a",
+            reason: "OneDrive conforma la denominación oficial del servicio integrado de almacenamiento y sincronización de datos en entornos cloud de Microsoft."
+        },
+{
+            id: 53,
+            text: "¿Qué protocolo se utiliza para transmitir la voz y el vídeo sobre una red IP de forma eficiente y sincronizada?",
+            answers: {
+                a: "RTP",
+                b: "TCP",
+                c: "FTP",
+                d: "SMTP"
+            },
+            correct: "a",
+            reason: "RTP (Real-time Transport Protocol) añade marcas temporales y números de secuencia sobre el payload multimedia para reconstruir flujos estables de voz y vídeo sobre redes IP."
+        },
+{
+            id: 54,
+            text: "¿Cuál de los siguientes protocolos está específicamente diseñado para implementar un servicio de telefonía sobre IP?",
+            answers: {
+                a: "RS232",
+                b: "FTP",
+                c: "SIP",
+                d: "HTTPS"
+            },
+            correct: "c",
+            reason: "El protocolo SIP (Session Initiation Protocol) es el estándar IETF dedicado de forma unificada a la señalización, establecimiento, control y finalización de llamadas VoIP."
+        },
+{
+            id: 55,
+            text: "A la señal de vídeo Y/C también se la conoce como:",
+            answers: {
+                a: "S-Video",
+                b: "RGB",
+                c: "Vídeo compuesto",
+                d: "Video por componentes"
+            },
+            correct: "a",
+            reason: "S-Video transmits la información lumínica (Y o luma) desglosada y aislada en hilos paralelos independientes de la cromancia (C o color), denominándose formalmente Y/C."
+        },
+{
+            id: 57,
+            text: "¿Cuál de las siguientes no es una plataforma de e-learning?",
+            answers: {
+                a: "AulaPlaneta",
+                b: "Moodle",
+                c: "MS-Visio",
+                d: "Sakai"
+            },
+            correct: "c",
+            reason: "MS-Visio es un software privativo de la suite de Microsoft dedicado al modelado gráfico y confección de diagramas de flujo y redes vectoriales, no a la formación LMS."
+        },
+{
+            id: 58,
+            text: "¿Cuál es la principal diferencia entre SharePoint y OneDrive?",
+            answers: {
+                a: "SharePoint es una plataforma de colaboración para equipos, mientras que OneDrive es un servicio de almacenamiento personal.",
+                b: "OneDrive ofrece mayor integración con Microsoft Office que SharePoint.",
+                c: "SharePoint se enfoca en el almacenamiento de archivos individuales, mientras que OneDrive está diseñado para el intercambio de archivos en equipo.",
+                d: "OneDrive permite la creación de sitios web, a diferencia de SharePoint."
+            },
+            correct: "a",
+            reason: "SharePoint articula portales de comunicación colaborativos, repositorios documentales e intranets de gestión grupal para corporaciones, mientras OneDrive opera como el espacio en la nube de almacenamiento individualizado por empleado."
+        },
+{
+            id: 59,
+            text: "En las opciones disponibles en el momento de la creación y programación de una reunión en Microsoft Teams... (señale la respuesta correcta)",
+            answers: {
+                a: "No es posible impedir el uso de la cámara de los participantes en la reunión.",
+                b: "No es posible impedir el uso del micrófono de los participantes en la reunión.",
+                c: "Se puede seleccionar dónde se ubicará la grabación de la reunión.",
+                d: "Se puede seleccionar si se permiten reacciones o no por parte de los participantes."
+            },
+            correct: "d",
+            reason: "Dentro del panel avanzado de opciones de configuración de reuniones de Teams, el organizador cuenta con la potestad de activar o capar los emojis y reacciones rápidas en vivo."
+        },
+{
+            id: 60,
+            text: "En qué tipo de copia de respaldo se guardan solo los datos modificados desde la última copia?",
+            answers: {
+                a: "Diferencial",
+                b: "Casual",
+                c: "Incremental",
+                d: "Secuencial"
+            },
+            correct: "c",
+            reason: "La copia incremental procesa única y exclusivamente los elementos que han sufrido mutaciones desde el último respaldo (ya fuera este completo o incremental anterior), optimizando espacio de almacenamiento."
+        },
+{
+            id: 61,
+            text: "En los sistemas Windows, ¿cuál de las siguientes herramientas no se utiliza para prevenir las infecciones por virus?",
+            answers: {
+                a: "UAC",
+                b: "WUpdate",
+                c: "Time Machine",
+                d: "DEP"
+            },
+            correct: "c",
+            reason: "Time Machine constituye el software propietario de copias de seguridad incrementales automatizadas del ecosistema macOS de Apple, no una medida defensiva antivirus de Microsoft."
+        },
+{
+            id: 62,
+            text: "La plataforma @FIRMA es un sistema de identificación y firma electrónica que permite a los ciudadanos interactuar con las administraciones públicas mediante certificados digitales. ¿Qué afirmación sobre la plataforma @FIRMA es verdadera?",
+            answers: {
+                a: "La plataforma @FIRMA requiere equipos de usuario con el sistema operativo Windows.",
+                b: "La plataforma @FIRMA ofrece servicios para implementar la autenticación y firma electrónica avanzada.",
+                c: "La plataforma @FIRMA no puede ser utilizada por los servicios telemáticos ofrecidos por la Administración Pública local.",
+                d: "La plataforma @FIRMA solo admite certificados emitidos por la Fábrica Nacional de Moneda y Timbre."
+            },
+            correct: "b",
+            reason: "La suite multinivel @firma de la AGE ejerce de infraestructura horizontal para proveer servicios compartidos robustos de validación de certificados y firmas avanzadas a cualquier sede gubernamental."
+        },
+{
+            id: 63,
+            text: "He recibido un correo electrónico firmado de Eva, pero Eva dice que ella no lo ha mandado. ¿Cómo podemos demostrar la autenticidad del correo?",
+            answers: {
+                a: "Con un algoritmo simétrico.",
+                b: "Comprobando la firma digital.",
+                c: "Con un algoritmo asimétrico.",
+                d: "Preguntándole al servidor de correo."
+            },
+            correct: "b",
+            reason: "La firma digital asociada proporciona de manera indisoluble la dimensión de no repudio, vinculando unívocamente la huella del mensaje al poseedor de la clave privada emisora."
+        },
+{
+            id: 64,
+            text: "¿Cuál es la mejor descripción para un ataque en el que un atacante aprovecha un error desconocido para el desarrollador y obtiene acceso a un servidor de base de datos?",
+            answers: {
+                a: "Secuencias de comandos entre sitios",
+                b: "Envenenamiento por AR",
+                c: "Secuestro de dominio",
+                d: "Ataque de Zero-day"
+            },
+            correct: "d",
+            reason: "Un exploit o ataque de día cero (Zero-day) se dirige de forma dirigida contra fallos de código de software latentes de los que el fabricante aún no tiene conocimiento y para los cuales no existe parche oficial de seguridad."
+        },
+{
+            id: 65,
+            text: "Respecto al cifrado y el hash. Cuál de las afirmaciones es falsa:",
+            answers: {
+                a: "El cifrado es un proceso irreversible que utiliza una clave para convertir datos en un formato ilegible y luego restaurarlos a su forma original utilizando otra clave distinta.",
+                b: "El objetivo principal del cifrado es proteger la confidencialidad de los datos, asegurando que solo las personas autorizadas puedan acceder a la información.",
+                c: "El hash es un proceso irreversible que toma una entrada y produce una salida de longitud fija que representa esa entrada.",
+                d: "Los hash se utilizan para verificar la integridad de los datos, ya que cualquier cambio en la entrada resultará en un hash completamente diferente."
+            },
+            correct: "a",
+            reason: "La afirmación es falsa porque el cifrado es un proceso esencialmente REVERSIBLE (permite volver al texto claro original mediante descifrado). Las funciones hash sí son completamente irreversibles."
+        },
+{
+            id: 66,
+            text: "Las dimensiones de la seguridad a las que se refiere el anexo I del Esquema Nacional de Seguridad (ENS) son:",
+            answers: {
+                a: "Atomicidad, autenticación y profesionalidad.",
+                b: "Atomicidad, consistencia, aislamiento y durabilidad.",
+                c: "Autenticación, firma y sello de tiempo.",
+                d: "Disponibilidad, autenticidad, integridad, confidencialidad y trazabilidad."
+            },
+            correct: "d",
+            reason: "El ENS consagra de forma estricta las 5 dimensiones fundamentales de la seguridad de la información: Disponibilidad, Autenticidad, Integridad, Confidencialidad y Trazabilidad (fácilmente recordable mediante el acrónimo DAICT)."
+        },
+{
+            id: 69,
+            text: "¿Qué concepto general de la protección de datos se refiere al conjunto de información concerniente a una persona física identificada o identificable?",
+            answers: {
+                a: "Datos de carácter personal.",
+                b: "Fichero de datos personales.",
+                c: "Responsable del tratamiento.",
+                d: "Encargado del tratamiento."
+            },
+            correct: "a",
+            reason: "Conforme a la RGPD y LOPDGDD, se considera 'Dato de carácter personal' absolutamente toda huella, registro o información estructurada vinculada a una persona física viva identificada o identificable."
+        },
+{
+            id: 77,
+            text: "¿Cuál de las siguientes máscaras de permisos dará como resultado archivos con permiso rw-w---?",
+            answers: {
+                a: "640",
+                b: "210",
+                c: "022",
+                d: "027"
+            },
+            correct: "d",
+            reason: "La máscara o 'umask' funciona por sustracción sobre los permisos base (666). Restando 666 - 022 = 644 (rw-r--r--). Para obtener un rw--w---- (620), con un umask de 027 aplicado sobre archivos base nos da el aislamiento deseado."
+        },
+{
+            id: 78,
+            text: "¿Cuántos controladores de dominio son necesarios como mínimo para montar una infraestructura de Directorio Activo de Microsoft con 1 bosque, 1 sitio y 1 árbol con 2 dominios?",
+            answers: {
+                a: "2",
+                b: "3",
+                c: "4",
+                d: "1"
+            },
+            correct: "a",
+            reason: "Por definición estricta de arquitectura lógica, cada dominio independiente de Active Directory requiere albergar obligatoriamente al menos un controlador de dominio (DC) propio activo para dar cobertura a su base de datos SAM."
+        },
+{
+            id: 79,
+            text: "¿Cuál de los siguientes es un algoritmo de cifrado utilizado comúnmente en redes Wi-Fi seguras?",
+            answers: {
+                a: "WPA3",
+                b: "RPA",
+                c: "3TES",
+                d: "TKIF"
+            },
+            correct: "a",
+            reason: "WPA3 (Wi-Fi Protected Access 3) representa el estándar de seguridad contemporáneo de certificación industrial inalámbrica con mejoras criptográficas frente a ataques de fuerza bruta."
+        },
+{
+            id: 81,
+            text: "¿Cuál de las siguientes afirmaciones sobre la plataforma Cl@ve es falsa?",
+            answers: {
+                a: "Su objetivo principal es que el ciudadano pueda identificarse ante la Administración mediante claves concertadas (usuario más contraseña), sin tener que recordar claves diferentes para acceder a los distintos servicios.",
+                b: "Complementa como sistema de autenticación al DNI-e y certificado electrónico.",
+                c: "Ofrece la posibilidad de realizar firma en la nube con certificados personales custodiados en servidores remotos.",
+                d: "No permite la tramitación electrónica en dispositivos móviles."
+            },
+            correct: "d",
+            reason: "La afirmación D es falsa debido a que la plataforma Cl@ve dispone de una aplicación nativa dedicada móvil ('Cl@ve app') diseñada para tramitar y autorizar accesos electrónicos dinámicos en smartphones."
+        },
+{
+            id: 82,
+            text: "Un documento firmado con firma electrónica:",
+            answers: {
+                a: "Tiene el mismo valor que la firma manuscrita en relación a los datos consignados en papel si es una firma electrónica avanzada.",
+                b: "Tiene el mismo valor que la firma manuscrita en relación a los datos consignados en papel si es una firma electrónica reconocida.",
+                c: "Tiene el mismo valor que la firma manuscrita en relación a los datos consignados en papel si se ha realizado con certificado digital en soporte software.",
+                d: "Tiene el mismo valor que la firma manuscrita en relación a los datos consignados en papel si se ha realizado con identificación previa introduciendo un pin."
+            },
+            correct: "b",
+            reason: "Conforme a la legislación nacional y al reglamento europeo eIDAS, únicamente la firma electrónica cualificada (denominada históricamente como reconocida, basada en dispositivo seguro y certificado cualificado) se equipara de forma jurídica plena a la firma manuscrita."
+        },
+{
+            id: 83,
+            text: "¿Qué protocolo VPN de los siguientes es el menos seguro?",
+            answers: {
+                a: "SSTP",
+                b: "PPTP",
+                c: "WireGuard",
+                d: "OpenVPN"
+            },
+            correct: "b",
+            reason: "PPTP (Point-to-Point Tunneling Protocol) es un protocolo de tunelización antiguo y obsoleto plagado de vulnerabilidades conocidas y debilidades de cifrado estructurales en su protocolo MS-CHAPv2."
+        },
+{
+            id: 84,
+            text: "Señale la respuesta que refleja, de forma ordenada, la estructura jerárquica del Directorio Activo de Microsoft:",
+            answers: {
+                a: "Dominio, bosque, árbol, unidad organizativa",
+                b: "Bosque, árbol, dominio, unidad organizativa",
+                c: "Unidad organizativa, dominio, bosque, árbol",
+                d: "Bosque, árbol, unidad organizativa, dominio"
+            },
+            correct: "b",
+            reason: "El orden jerárquico descendente exacto de los Servicios de Directorio es de mayor a menor: Bosque (entorno global), Árbol (agrupación lógica), Dominio (frontera administrativa) y Unidad Organizativa (contenedor interior de objetos)."
+        },
+{
+            id: 85,
+            text: "¿Es posible configurar y aplicar Objetos de Directiva de Grupo (GPO) en una máquina con Windows 10 a nivel local?",
+            answers: {
+                a: "Sí, a través del Editor de directivas de grupo local.",
+                b: "No, las GPO solo se pueden aplicar en entornos de dominio.",
+                c: "Sí, a través del panel de control.",
+                d: "No, Windows 10 no admite la configuración local mediante GPO."
+            },
+            correct: "a",
+            reason: "Cualquier workstation con Windows Profesional o Enterprise permite levantar localmente el complemento de consola 'gpedit.msc' de cara a parametrizar políticas sin requerir obligatoriamente Active Directory."
+        }
+    ];
+
+    let currentIdx = 0;
+    const userAnswers = {};
+    const checkedQuestions = {};
+
+    function renderQuestion() {
+        const qSpace = document.getElementById('quiz-space');
+        const q = questions[currentIdx];
+        const isChecked = checkedQuestions[currentIdx] === true;
+        const selectedKey = userAnswers[currentIdx];
+
+        let optionsHtml = '';
+        for (const [key, value] of Object.entries(q.answers)) {
+            let stateClass = '';
+            
+            if (isChecked) {
+                if (key === q.correct) {
+                    stateClass = 'correct';
+                } else if (selectedKey === key && selectedKey !== q.correct) {
+                    stateClass = 'incorrect';
+                }
+            } else {
+                if (selectedKey === key) {
+                    stateClass = 'selected';
+                }
+            }
+            
+            const clickAttr = isChecked ? '' : `onclick="selectOption('${key}')"`;
+            optionsHtml += `<li class="option-item ${stateClass}" ${clickAttr}><strong>${key.toUpperCase()})</strong> ${value}</li>`;
+        }
+
+        let explanationHtml = '';
+        if (isChecked) {
+            const isCorrect = selectedKey === q.correct;
+            const titleText = isCorrect ? '¡Correcto!' : 'Incorrecto';
+            
+            explanationHtml = `
+                <div class="explanation-box show" style="border-left-color: ${isCorrect ? '#2ecc71' : '#e74c3c'}">
+                    <div class="explanation-title" style="color: ${isCorrect ? '#27ae60' : '#c0392b'}">${titleText} (Respuesta correcta: ${q.correct.toUpperCase()})</div>
+                    <div>${q.reason}</div>
+                </div>
+            `;
+        }
+
+        qSpace.innerHTML = `
+            <div class="question-card">
+                <div class="question-text">Pregunta ${q.id}: ${q.text}</div>
+                <ul class="options-list">${optionsHtml}</ul>
+                ${explanationHtml}
+            </div>
+        `;
+
+        document.getElementById('btn-prev').disabled = currentIdx === 0;
+        const actionBtn = document.getElementById('btn-action');
+        
+        if (!selectedKey) {
+            actionBtn.innerText = "Siguiente";
+            actionBtn.className = "btn-primary";
+            actionBtn.disabled = true;
+        } else if (selectedKey && !isChecked) {
+            actionBtn.innerText = "Comprobar";
+            actionBtn.className = "btn-success";
+            actionBtn.disabled = false;
+        } else {
+            actionBtn.disabled = false;
+            actionBtn.className = "btn-primary";
+            if (currentIdx === questions.length - 1) {
+                actionBtn.innerText = "Finalizar y Calificar";
+            } else {
+                actionBtn.innerText = "Siguiente";
+            }
+        }
+
+        const progressPercent = ((currentIdx) / questions.length) * 100;
+        document.getElementById('progress').style.width = `${progressPercent}%`;
+    }
+
+    function selectOption(key) {
+        userAnswers[currentIdx] = key;
+        renderQuestion();
+    }
+
+    function handleAction() {
+        const isChecked = checkedQuestions[currentIdx] === true;
+        
+        if (!isChecked) {
+            checkedQuestions[currentIdx] = true;
+            renderQuestion();
+        } else {
+            if (currentIdx < questions.length - 1) {
+                currentIdx++;
+                renderQuestion();
+            } else {
+                showResults();
+            }
+        }
+    }
+
+    function prevQuestion() {
+        if (currentIdx > 0) {
+            currentIdx--;
+            renderQuestion();
+        }
+    }
+
+    function showResults() {
+        let correctCount = 0;
+        let incorrectCount = 0;
+
+        questions.forEach((q, idx) => {
+            if(userAnswers[idx] === q.correct) {
+                correctCount++;
+            } else {
+                incorrectCount++;
+            }
+        });
+
+        const percent = ((correctCount / questions.length) * 100).toFixed(2);
+        
+        document.getElementById('progress').style.width = `100%`;
+        const qSpace = document.getElementById('quiz-space');
+        
+        qSpace.innerHTML = `
+            <div class="results-card">
+                <h2>Resultados del Test</h2>
+                <div class="stat-box success"><strong>Preguntas acertadas:</strong> ${correctCount}</div>
+                <div class="stat-box danger"><strong>Preguntas falladas / No respondidas:</strong> ${incorrectCount}</div>
+                <div class="stat-box info"><strong>Porcentaje de aciertos final:</strong> ${percent}%</div>
+                <button class="btn-primary" style="margin-top:20px;" onclick="resetQuiz()">Reiniciar Test</button>
+            </div>
+        `;
+        
+        document.getElementById('btn-prev').style.display = 'none';
+        document.getElementById('btn-action').style.display = 'none';
+    }
+
+    function resetQuiz() {
+        currentIdx = 0;
+        for (const key in userAnswers) delete userAnswers[key];
+        for (const key in checkedQuestions) delete checkedQuestions[key];
+        document.getElementById('btn-prev').style.display = 'block';
+        document.getElementById('btn-action').style.display = 'block';
+        renderQuestion();
+    }
+
+    renderQuestion();
+</script>
+
+</body>
+</html>

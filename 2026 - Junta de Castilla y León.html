@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Técnico Interactivo - TSI</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            color: #333;
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+        h1 {
+            color: #2c3e50;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 10px;
+            font-size: 24px;
+        }
+        .progress-bar {
+            background-color: #e0e0e0;
+            border-radius: 4px;
+            height: 10px;
+            width: 100%;
+            margin-bottom: 25px;
+        }
+        .progress {
+            background-color: #3498db;
+            height: 100%;
+            border-radius: 4px;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+        .question-card {
+            margin-bottom: 25px;
+        }
+        .question-text {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #2c3e50;
+        }
+        .code-block {
+            background-color: #272822;
+            color: #f8f8f2;
+            padding: 15px;
+            border-radius: 5px;
+            font-family: 'Courier New', Courier, monospace;
+            overflow-x: auto;
+            margin-bottom: 15px;
+            white-space: pre-wrap;
+        }
+        .options-list {
+            list-style: none;
+            padding: 0;
+        }
+        .option-item {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            padding: 12px 15px;
+            margin-bottom: 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .option-item:hover {
+            background: #e9ecef;
+            border-color: #ced4da;
+        }
+        .option-item.selected {
+            background: #d1ecf1;
+            border-color: #bee5eb;
+            color: #0c5460;
+            font-weight: bold;
+        }
+        .option-item.correct {
+            background-color: #d4edda !important;
+            border-color: #c3e6cb !important;
+            color: #155724 !important;
+            font-weight: bold;
+        }
+        .option-item.incorrect {
+            background-color: #f8d7da !important;
+            border-color: #f5c6cb !important;
+            color: #721c24 !important;
+        }
+        .explanation-box {
+            margin-top: 15px;
+            padding: 15px;
+            background-color: #e2e3e5;
+            border-left: 5px solid #6c757d;
+            border-radius: 4px;
+            display: none;
+        }
+        .explanation-box.show {
+            display: block;
+        }
+        .explanation-title {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        .actions {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .btn-primary {
+            background-color: #3498db;
+            color: white;
+        }
+        .btn-primary:hover { background-color: #2980b9; }
+        .btn-success {
+            background-color: #2ecc71;
+            color: white;
+        }
+        .btn-success:hover { background-color: #27ae60; }
+        .btn-secondary {
+            background-color: #95a5a6;
+            color: white;
+        }
+        .btn-secondary:hover { background-color: #7f8c8d; }
+        button:disabled {
+            background-color: #bdc3c7;
+            cursor: not-allowed;
+        }
+        .results-card {
+            text-align: center;
+            padding: 20px;
+        }
+        .stat-box {
+            font-size: 20px;
+            margin: 15px 0;
+            padding: 10px;
+            border-radius: 6px;
+        }
+        .success { background-color: #d4edda; color: #155724; }
+        .danger { background-color: #f8d7da; color: #721c24; }
+        .info { background-color: #e2e3e5; color: #383d41; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Test Técnico - TSI (Castilla y León 2026)</h1>
+    <div class="progress-bar">
+        <div class="progress" id="progress"></div>
+    </div>
+
+    <div id="quiz-space">
+        </div>
+
+    <div class="actions">
+        <button id="btn-prev" class="btn-secondary" onclick="prevQuestion()" disabled>Anterior</button>
+        <button id="btn-action" class="btn-primary" onclick="handleAction()" disabled>Siguiente</button>
+    </div>
+</div>
+
+<script>
+    const questions = [
+{ id: 18, text: `¿Cuál es el procedimiento que permite restablecer la relación de confianza fallida entre una estación de trabajo y el dominio principal?`, answers: { a: `Cambiar la pertenencia del equipo a un Grupo de Trabajo, reiniciar y volver a unirlo al Dominio.`, b: `Ejecutar ipconfig/registerdns seguido de gpupdate /force.`, c: `powershell -Command "Sync-ADComputer Trust-Identity $env:COMPUTERNAME".`, d: `Realizar un "Reset Account" sobre el objeto de usuario en el controlador de dominio.` }, correct: `a`, reason: `Cuando se rompe el canal seguro (Secure Channel) o password de máquina entre el equipo local y el Active Directory, el procedimiento estándar tradicional, efectivo e infalible para forzar la recreación del secreto es sacar el equipo a un Workgroup local, reiniciar, y volver a meterlo en el dominio.` },
+{ id: 20, text: `Los centros de proceso de datos utilizan diferentes sistemas de refrigeración. Uno de estos sistemas es el denominado por Inmersión, que consiste en:`, answers: { a: `Separar el aire caliente del frío, se bombea aire frío hacia los equipamientos y luego se recoge caliente y se expulsa al exterior.`, b: `Funciona con grandes contenedores de agua fría que se bombea a través de tuberías que pasan entre los rack o bastidores y todos los dispositivos del CPD.`, c: `Sumergir los equipos en un fluido dieléctrico que sea capaz de evacuar el calor de los chips de los equipos.`, d: `Sumergir la mayor cantidad de equipos en agua desionizada que evacue el calor.` }, correct: `c`, reason: `La refrigeración por inmersión líquida introduce directamente el hardware (placas, procesadores) en un líquido dieléctrico (no conductor de electricidad), absorbiendo el calor de forma directa y mucho más eficiente que el aire.` },
+{ id: 21, text: `De acuerdo con las especificaciones del protocolo HTTP y el estándar de formularios HTML, ¿cuál de las siguientes afirmaciones describe correctamente una diferencia objetiva entre los métodos GET y POST en el envío de datos al servidor?`, answers: { a: `El método GET permite incluir un cuerpo de mensaje en la petición HTTP para transportar datos de formulario, mientras que POST restringe el envío de datos exclusivamente a la URL.`, b: `El método POST, al igual que GET, codifica obligatoriamente los datos del formulario en la URL como parte de la cadena de consulta (query string), aunque con mayor capacidad de longitud.`, c: `El método GET transmite los datos del formulario como parte de la URL (query string), mientras que el método POST los incluye en el cuerpo de la petición HTTP.`, d: `El método POST es, por definición, seguro e idempotente, mientras que GET no lo es, lo que justifica su uso exclusivo en operaciones de modificación de datos.` }, correct: `c`, reason: `A nivel de especificación de protocolo, GET envía los pares clave-valor estructurados al final del URI tras el carácter '?', visible en el historial y logs, mientras que POST los sitúa en el 'payload' o cuerpo (body) de la solicitud.` },
+{ id: 22, text: `En un centro de proceso de datos se quiere mejorar la continuidad del servicio eléctrico ante un corte prolongado de suministro. Indique el componente de la infraestructura que permite mantener el suministro eléctrico durante periodos extensos una vez agotada la autonomía del SAI:`, answers: { a: `Un SAI online de doble conversión, porque mantiene estabilizada la alimentación de los equipos durante el funcionamiento normal.`, b: `Un grupo electrógeno, porque proporciona alimentación eléctrica prolongada mediante un motor y alternador.`, c: `Un ATS, porque conmuta automáticamente la carga entre distintas fuentes de alimentación disponibles.`, d: `Una PDU de rack, porque distribuye la energía eléctrica a los equipos del armario.` }, correct: `b`, reason: `Mientras que las baterías de un SAI (UPS) proveen energía inmediata para unos pocos minutos, un grupo electrógeno (generador de combustible fósil) es el único elemento capaz de mantener el CPD operativo de manera indefinida o por horas/días.` },
+{ id: 25, text: `¿Cuál es el número máximo de hosts utilizables en una red con máscara de subred 255.255.255.192?`, answers: { a: `30 hosts`, b: `62 hosts`, c: `126 hosts`, d: `254 hosts` }, correct: `b`, reason: `El último octeto de .192 en binario deja 6 bits para hosts (11000000). El tamaño total del bloque es 2^6 = 64. Restando la dirección de red y el broadcast (64 - 2), nos quedan 62 direcciones asignables a hosts.` },
+{ id: 26, text: `En los procesadores Intel actuales, ¿Cuál de las siguientes memorias caché presenta la mayor velocidad de acceso?`, answers: { a: `L1`, b: `L2`, c: `L3`, d: `L4` }, correct: `a`, reason: `La caché L1 (Nivel 1) es la más pequeña pero está integrada directamente en los núcleos de ejecución internos del procesador, funcionando prácticamente a su misma velocidad de reloj, por lo que su latencia es la menor de todas.` },
+{ id: 27, text: `En la arquitectura Intel Core, ¿En qué consiste la tecnología Hyper-Threading cuando se indica que un núcleo físico ofrece dos hilos de ejecución?`, answers: { a: `Que el procesador duplica su número real de núcleos físicos, aunque el sistema operativo no los muestre ya que comparten las cachés L1 y L2.`, b: `Que los dos hilos por núcleo proporcionan el doble de rendimiento que un único núcleo.`, c: `Que cada núcleo está dividido a su vez en otros dos núcleos físicos con sus propias cachés L1 y L2 independientes.`, d: `Que un único núcleo físico puede ejecutar dos hilos lógicos simultáneamente, reduciendo los tiempos muertos del procesador` }, correct: `d`, reason: `Hyper-Threading duplica los contextos de estado arquitectónico dentro de un núcleo físico para que el planificador del S.O. vea dos núcleos lógicos, permitiendo aprovechar las etapas inactivas de la canalización interna de ejecución.` },
+{ id: 29, text: `En la administración de una zona DNS, se requiere identificar el registro que define los parámetros fundamentales de autoridad de la zona, incluyendo el número de serie (serial), y los valores de sincronización entre servidores primario y secundarios (refresh, retry, expire y minimum TTL). ¿Cuál de los siguientes tipos de registro DNS cumple esta función?`, answers: { a: `NS`, b: `SRV`, c: `TXT`, d: `SOA` }, correct: `d`, reason: `El registro SOA (Start of Authority o Inicio de Autoridad) marca el comienzo de la zona de autoridad y contiene de manera obligatoria la directiva de tiempos y el número de versión (serial) crítico para las transferencias de zona.` },
+{ id: 31, text: `¿Qué comando permite visualizar el uso de Inodos en un sistema operativo Linux para diagnosticar el error "No queda espacio en el dispositivo" cuando todavía hay GB libres?`, answers: { a: `lsblk -f`, b: `df -i`, c: `free -m`, d: `bash -c "Invoke-StorageAudit --ReportType: Inodes Usage"` }, correct: `b`, reason: `En Linux un sistema de archivos puede quedarse sin espacio si agota la tabla de inodos (metadatos de archivos), aunque queden bloques de datos libres. El comando df -i (disk free -inodes) muestra este porcentaje exacto.` },
+{ id: 32, text: `Qué técnica criptográfica se utiliza de forma fundamental para la emisión y verificación de la firma digital de los certificados electrónicos de clave pública (X.509) en una infraestructura de clave pública (PKI)?`, answers: { a: `Criptografía simétrica basada en una única clave compartida.`, b: `Criptografía asimétrica basada en un par de claves pública y privada.`, c: `Funciones hash sin clave criptográfica utilizadas para cifrar certificados.`, d: `Función asimétrica triple DES aplicada a la transmisión de certificados.` }, correct: `b`, reason: `La tecnología PKI descansa sobre criptografía de clave asimétrica (como RSA o ECC). Una Autoridad de Certificación firma digitalmente el certificado con su clave privada, y cualquiera puede verificarlo con la clave pública de la CA.` },
+{ id: 33, text: `Tras ejecutar sfc /scannow, Windows informa: "encontró archivos dañados y no pudo reparar algunos de ellos". ¿Qué comando repara el almacén de componentes para permitir que sfc tenga éxito?`, answers: { a: `chkdsk /f /r /x C:`, b: `DISM /Online /Cleanup-Image /RestoreHealth`, c: `wsreset.exe`, d: `powershell -Command "Repair-SystemFileIntegrity -Online"` }, correct: `b`, reason: `DISM (Deployment Image Servicing and Management) analiza y repara las corrupciones en el almacén local de paquetes secundarios de Windows (%windir%\\WinSxS) descargando archivos limpios de Windows Update si es necesario.` },
+{ id: 34, text: `Un archivo tiene permisos -rw-r--r--. ¿Qué comando otorga permisos de ejecución al propietario en Linux?`, answers: { a: `chown +x backup.sh`, b: `chmod u+x backup.sh`, c: `set-executionpolicy -ExecutionPolicy RemoteSigned`, d: `sudo apt-get install --reinstall execution-binaries-common` }, correct: `b`, reason: `chmod (change mode) altera los permisos. El modificador u+x añade permiso de ejecución (x) específicamente al propietario/usuario (u). chown se usa para cambiar el propietario, no los permisos.` },
+{ id: 35, text: `En el contexto de las tecnologías de virtualización, ¿Cuál es la principal diferencia entre un hipervisor tipo 2 y uno tipo 1?`, answers: { a: `El hipervisor tipo 2 se ejecuta sobre un sistema operativo anfitrión.`, b: `El hipervisor tipo 2 solo soporta máquinas Windows.`, c: `El hipervisor tipo 2 utiliza hardware dedicado para cada VM.`, d: `El hipervisor tipo 2 no permite snapshots` }, correct: `a`, reason: `Los hipervisores Tipo 1 (bare-metal) se ejecutan directamente en el hardware físico. Los de Tipo 2 (hosted, como VirtualBox o VMware Workstation) requieren un sistema operativo base (Windows/Linux) para correr como una aplicación.` },
+{ id: 37, text: `¿Cuál es la definición de bosque dentro de los servicios de dominio de directorio activo de Microsoft?`, answers: { a: `Es un árbol del dominio.`, b: `Conjunto de uno o varios árboles de dominio que forman un espacio de nombres contiguo.`, c: `Conjunto de uno o varios árboles de dominio que no forman un espacio de nombres contiguo.`, d: `Conjunto de varios árboles de dominio que forman un espacio de nombres contiguo.` }, correct: `c`, reason: `Un Bosque es la estructura lógica de nivel superior en Active Directory y agrupa árboles cuyos espacios de nombres de dominio no son contiguos (ej. empresaA.es y empresaB.com), compartiendo un esquema y catálogo global común.` },
+{ id: 38, text: `¿Cuál es la principal diferencia entre DVI-I y DVI-D?`, answers: { a: `DVI-I soporta solo señal analógica`, b: `DVI-D soporta señal analógica y digital`, c: `DVI-I soporta señal digital y analógica`, d: `DVI-D transmite señal de vídeo y audio, mientras que DVI-I solo vídeo` }, correct: `c`, reason: `La 'I' procede de 'Integrated' (integra señal digital y analógica VGA a través de pines cruzados adicionales). La 'D' procede de 'Digital' y restringe su salida exclusivamente a flujos digitales de datos.` },
+{ id: 39, text: `Al consultar la información contenida en los ficheros, ¿Cuál de las siguientes características corresponde al método Hash para localizar un registro?`, answers: { a: `Ordena todo el fichero antes de cada búsqueda.`, b: `Recorre secuencialmente el fichero hasta hallar la clave.`, c: `Utiliza exclusivamente índices secundarios.`, d: `Aplica una función sobre la clave para obtener la posición del registro.` }, correct: `d`, reason: `El direccionamiento disperso o hashing procesa la clave criptográfica o numérica mediante un algoritmo matemático (función hash) que devuelve de forma matemática directa e inmediata la dirección o bloque físico de memoria del registro.` },
+{ id: 40, text: `¿Cuál de los siguientes organismos tiene competencias en la gestión de ciberincidentes que afecten a los sistemas de información de la Administración Pública?`, answers: { a: `INCIBE (Instituto Nacional de Ciberseguridad)`, b: `CCN CERT (Centro Criptológico Nacional-Computer Emergency Response Team)`, c: `CNI (Centro Nacional de Inteligencia).`, d: `DGDI (Dirección General de Delitos Informáticos)` }, correct: `b`, reason: `El CCN-CERT es la Capacidad de Respuesta a Incidentes de Seguridad de la Información del Centro Criptológico Nacional, y su competencia por Ley cubre el sector público, organismos públicos y empresas estratégicas estatales.` },
+{ id: 41, text: `Un técnico de sistemas ejecuta un archivo sospechoso dentro de un entorno aislado para observar su comportamiento sin afectar al sistema principal. ¿Qué técnica de análisis está utilizando?`, answers: { a: `Firewalling.`, b: `Hashing.`, c: `Packet filtering.`, d: `Sandboxing.` }, correct: `d`, reason: `El 'Sandboxing' consiste en ejecutar código en un contenedor o entorno virtual aislado y seguro para monitorizar su comportamiento de manera estanca sin comprometer al host principal.` },
+{ id: 43, text: `De las tecnologías mencionadas a continuación, ¿Cuál NO corresponde a una tecnología de máquinas virtuales?`, answers: { a: `VMware ESXi`, b: `Microsoft Hyper‑V`, c: `Virtual Kubernetes`, d: `VMware Workstation` }, correct: `c`, reason: `Kubernetes es un orquestador de contenedores (virtualización a nivel de sistema operativo), no un hipervisor de máquinas virtuales. Las demás opciones sí son hipervisores nativos o alojados.` },
+{ id: 44, text: `En la interacción entre un cliente de correo y su servidor de correo, ¿Cuál es la función del protocolo smtp?`, answers: { a: `Es el protocolo estándar para el correo saliente desde el cliente de correo.`, b: `Es el protocolo estándar para el correo entrante en el cliente de correo.`, c: `Es el protocolo estándar para el correo entrante en el servidor de correo.`, d: `Es el protocolo estándar para el correo saliente y entrante desde el cliente de correo.` }, correct: `a`, reason: `SMTP (Simple Mail Transfer Protocol) se diseñó puramente para la transferencia y salida de correspondencia electrónica. Para recibir o leer el correo en el cliente local de escritorio se usan POP3 o IMAP.` },
+{ id: 45, text: `En esencia, un sistema de archivos es solo una forma en la que un sistema operativo organiza y realiza un seguimiento de todos los datos que almacena. Uno de estos sistemas es ReFS (Resilient File System). Elija la afirmación correcta:`, answers: { a: `Es el sistema de archivos diseñado para la protección y confiabilidad de datos, no está diseñado para el almacenamiento diario de consumidores o unidades flash USB.`, b: `Es un sistema de archivos Linux ampliamente utilizado. Es compatible con archivos y particiones de gran tamaño, utiliza el registro para una recuperación más rápida después de los bloqueos y es conocido por su confiabilidad y escalabilidad.`, c: `Sistemas de archivos más simples, es la versión más compatible, lo que significa que funciona en casi cualquier lugar. Sus limitaciones incluyen un tamaño máximo de archivo de 4GB.`, d: `ReFS es el sistema de archivos recomendado por Microsoft para la partición de arranque (C:) en Windows Server debido a su mayor velocidad de lectura.` }, correct: `a`, reason: `ReFS prioriza la resiliencia contra la corrupción de metadatos mediante flujos de integridad. Sin embargo, Microsoft no permite usarlo en unidades extraíbles estándar ni como volumen de arranque del sistema operativo Windows.` },
+{ id: 46, text: `En el contexto de enrutamiento entre dominios sin clases (CIDR), un administrador de red decide segmentar un bloque de direcciones utilizando el prefijo /17. ¿Cuál es la máscara de subred que debe configurarse en los hosts de dicha red?`, answers: { a: `255.255.255.128`, b: `255.255.0.0`, c: `255.255.192.0`, d: `255.255.128.0` }, correct: `d`, reason: `Un prefijo de red /17 significa que tiene 17 bits encendidos a 1. Dos octetos completos dan 16 bits (255.255.). El tercer octeto tiene 1 bit encendido (10000000 = 128) y el cuarto octeto queda a 0. Máscara: 255.255.128.0.` },
+{ id: 48, text: `En el ámbito de la ciberseguridad. ¿Qué tipo de técnica de detección se utiliza como complemento a las firmas para anticiparse a nuevas amenazas?`, answers: { a: `Detección por packet injection.`, b: `Detección por sandboxing.`, c: `Detección por bloqueo web.`, d: `Detección heurística` }, correct: `d`, reason: `La detección heurística analiza patrones generales de comportamiento de código o estructuras lógicas para deducir de forma proactiva si un archivo es malicioso, sin necesidad de disponer de un patrón de firma de virus idéntico.` },
+{ id: 49, text: `En una organización con numerosos equipos Windows, se quiere centralizar la descarga, aprobación y distribución de actualizaciones de Microsoft para evitar que cada equipo las descargue directamente desde Internet. Indique el servicio que permite cumplir con dicho requerimiento de centralización y ahorro de ancho de banda:`, answers: { a: `WSUS, porque permite aprobar y distribuir actualizaciones de Microsoft de forma centralizada.`, b: `WDS, porque permite desplegar imágenes de sistema operativo a través de la red.`, c: `GPO, porque permite aplicar configuraciones y políticas a equipos unidos al dominio.`, d: `BranchCache, porque permite almacenar en caché contenido descargado en sedes remotas.` }, correct: `a`, reason: `WSUS (Windows Server Update Services) es el rol nativo de Windows Server diseñado expresamente para la administración local de parches de Microsoft, permitiendo un único punto de descarga web para toda la organización corporativa.` },
+{ id: 50, text: `En un sistema operativo con memoria virtual por paginación, se produce una excepción cuando un proceso intenta acceder a una dirección cuya página no está en RAM pero sí en el espacio virtual. ¿Cómo se denomina técnicamente este evento?`, answers: { a: `Trap de segmentación; consulta la tabla de descriptores de segmento (GDT).`, b: `Fallo de página (Page Fault); consulta la tabla de páginas (Page Table).`, c: `Interrupción de E/S por desbordamiento; consulta el registro de control CR3.`, d: `Error de bus (Bus Error); consulta la caché de traducción de direcciones (TLB).` }, correct: `b`, reason: `Un Page Fault es una interrupción hardware generada por la MMU cuando la entrada de la tabla de páginas del proceso indica que el bit de validez/presencia es 0, obligando al sistema operativo a cargar dicho bloque desde el almacenamiento secundario (swap/archivo de paginación) a la RAM.` },
+{ id: 51, text: `En una arquitectura cliente/servidor, cómo se denomina la capa intermedia encargada de procesar las reglas de negocio y actuar como puente entre la interfaz y los datos`, answers: { a: `Capa de presentación.`, b: `Capa de aplicación o lógica de negocio.`, c: `Capa de datos o persistencia.`, d: `Capa de transporte o sesión (Modelo OSI).` }, correct: `b`, reason: `En el modelo clásico de arquitectura en 3 capas, la capa intermedia procesa las operaciones de cómputo y lógica operacional de negocio, aislando la interfaz visual (Capa de Presentación) de los motores de bases de datos (Capa de Datos).` },
+{ id: 52, text: `¿Qué formato de archivo de certificado electrónico contiene la clave privada asociada al certificado?`, answers: { a: `.cer`, b: `.crt`, c: `.pfx`, d: `.p7b` }, correct: `c`, reason: `El formato estándar criptográfico PKCS#12 (extensiones .pfx o .p12) está diseñado con protección por contraseña para almacenar en un contenedor seguro tanto la clave pública, la cadena de confianza y de forma indispensable la clave privada.` },
+{ id: 55, text: `¿Qué protocolo de la capa de transporte es el más utilizado para aplicaciones en tiempo real que requieren baja latencia, como VoIP, videoconferencias o streaming?`, answers: { a: `TCP (Transmission Control Protocol)`, b: `NNTP (Network Name Transfer Protocol)`, c: `UDP (User Datagram Protocol)`, d: `VTP (Video Transfer Protocol)` }, correct: `c`, reason: `UDP prescinde del establecimiento de conexión, control de flujo y retransmisión de paquetes erróneos. Al eliminar este overhead, es idóneo para datos multimedia en tiempo real donde la velocidad es prioritaria frente a pérdidas menores de información.` },
+{ id: 56, text: `¿Cuál es una de las principales características de la tecnología HyperTransport?`, answers: { a: `Alta latencia y bajo ancho de banda`, b: `Comunicación unidireccional`, c: `Alto ancho de banda y baja latencia`, d: `Uso exclusivo en redes inalámbricas` }, correct: `c`, reason: `HyperTransport es un enlace bidireccional serie/paralelo de alta velocidad para circuitos integrados a nivel de placa base, impulsado originalmente por AMD, con el fin de intercomunicar procesadores y chipsets con latencias ultra-bajas.` },
+{ id: 58, text: `¿Cuáles son los niveles de permisos de accesos de delegados en Outlook 365?`, answers: { a: `Lector, Revisor, Autor y Editor.`, b: `Lector, Editor y Autor.`, c: `Autor, Editor y Supervisor.`, d: `Revisor, Autor y Editor.` }, correct: `d`, reason: `En la configuración corporativa del buzón de Exchange/Outlook, las opciones del modelo formal para delegar control sobre carpetas, calendarios o buzón son Revisor (solo lee), Autor (lee y crea elementos propios) o Editor (lee, crea y modifica cualquier elemento).` },
+{ id: 59, text: `Cuando se trata de diseñar sistemas escalables, existen dos enfoques principales: la escalabilidad vertical y la escalabilidad horizontal. ¿Cuál de las siguientes alternativas describe una diferencia esencial entre estas dos estrategias para aumentar la capacidad del sistema?`, answers: { a: `La escalabilidad vertical añade más máquinas al sistema, mientras que la horizontal incrementa recursos internos y/o externos en una sola máquina.`, b: `La escalabilidad vertical mejora un único servidor añadiendo recursos internos, mientras que la horizontal añade nuevos nodos que reparten la carga.`, c: `La escalabilidad horizontal se limita por el hardware de un único servidor, mientras que la vertical puede crecer indefinidamente.`, d: `La escalabilidad horizontal se implementa en sistemas industriales, mientras que la escalabilidad vertical es característica de las arquitecturas aplicadas a la IA.` }, correct: `b`, reason: `Escalar verticalmente (scale up) implies repotenciar la CPU/RAM de un servidor web. Escalar horizontalmente (scale out) distribuye la arquitectura de procesamiento incorporando múltiples nodos autónomos redundantes detrás de un balanceador.` },
+{ id: 60, text: `¿Qué comando inicia Microsoft Outlook en Modo Seguro omitiendo la carga de complementos?`, answers: { a: `outlook.exe /resetnavpane`, b: `outlook.exe /safe`, c: `outlook.exe /cleanprofile`, d: `powershell -Command "Start-Process Outlook -ArgumentList '--SafeMode:Enabled'"` }, correct: `b`, reason: `El modificador nativo de la línea de comandos de Office para forzar un arranque limpio de contingencia diagnóstica aislando complementos COM de terceros corrompidos es /safe.` },
+{ id: 61, text: `Estando en la shell principal. ¿Cómo se finaliza la sesión de trabajo en el sistema operativo UNIX?`, answers: { a: `Con el comando “Kill /user”.`, b: `Utilizando el comando SESION OFF.`, c: `Pulsando las teclas CONTROL + D.`, d: `Pulsando las teclas ALT+F4.` }, correct: `c`, reason: `En terminales UNIX, el atajo de teclado Ctrl+D envía el carácter especial EOF (End of File) a la entrada estándar de la shell de comandos activa, indicándole que cierre el flujo de ejecución y finalice la sesión del usuario.` },
+{ id: 64, text: `Es necesario instalar una unidad de almacenamiento local en un equipo que soporte velocidades de transferencia superiores a 2.500 MB/s. ¿Cuál de las opciones de almacenamiento resulta ser la alternativa más económica capaz de alcanzar o superar dicho rendimiento?`, answers: { a: `HDD de 10000 RPM con interface SAS.`, b: `SSD SATA III.`, c: `SSD NVMe.`, d: `HDD de 10000 RPM con interface SCSI.` }, correct: `c`, reason: `Los discos NVMe basados en el bus de alta velocidad PCI Express superan con holgura los 2500 MB/s de lectura/escritura a un coste por GB de nivel comercial. Las unidades SATA III están limitadas físicamente por bus a unos 550-600 MB/s.` },
+{ id: 65, text: `Entre las soluciones que ofrece el CCN CERT, ¿cuál está específicamente diseñada para proporcionar protección frente a ransomware en los equipos de un organismo?`, answers: { a: `LUCIA`, b: `MicroCLAUDIA`, c: `MacroELENA`, d: `MARTA` }, correct: `b`, reason: `MicroCLAUDIA es un sistema de protección y alerta temprana en formato agente ligero provisto por el CCN-CERT para entornos corporativos de la Administración Pública, enfocado de manera directa en neutralizar variantes críticas de ransomware.` },
+{ id: 66, text: `¿Qué bus de comunicación se utiliza habitualmente para conectar tarjetas gráficas modernas a la placa base?`, answers: { a: `SATA2`, b: `PCI Express`, c: `DVI`, d: `AGP` }, correct: `b`, reason: `PCI Express (PCIe) es la arquitectura de bus serie punto a punto omnipresente en placas base contemporáneas que provee las líneas de ancho de banda masivo dedicadas requeridas por las tarjetas de procesamiento gráfico (GPU).` },
+{ id: 67, text: `En la infraestructura de red de un centro de proceso de datos se desea separar lógicamente el tráfico de administración, servidores y copias de seguridad utilizando la misma electrónica de red física. Para lograr dicha segmentación lógica se debe implementar:`, answers: { a: `VLAN, porque permite dividir una red física en varias redes lógicas independientes a nivel de capa 2.`, b: `Subnetting, porque permite dividir una red IP en varias subredes independientes mediante máquinas de red.`, c: `DMZ, porque permite separar una zona de red expuesta o de servicios publicados respecto a la red interna.`, d: `Spanning Tree Protocol (STP), porque evita bucles de capa 2 bloqueando enlaces redundantes en la topología` }, correct: `a`, reason: `Las redes de área local virtuales (VLAN) operan aislando dominios de difusión dentro de conmutadores físicos de Capa 2, permitiendo multiplexar y separar tráficos independientes sobre un mismo cableado troncal físico de forma segura.` },
+{ id: 68, text: `Qué protocolo se utiliza en redes Wi-Fi para evitar colisiones entre dispositivos al transmitir datos?`, answers: { a: `CSMA/CD (Carrier Sense Multiple Access with Collision Detection)`, b: `CSMA/CA (Carrier Sense Multiple Access with Collision Avoidance)`, c: `Token Ring`, d: `Wifi Full Duplex` }, correct: `b`, reason: `En medios inalámbricos el hardware de radio no puede escuchar interferencias de forma simultánea mientras transmite en la misma frecuencia; por ello usa CSMA/CA (Evitación de colisiones), a diferencia del entorno Ethernet por cable que emplea CSMA/CD (Detección).` },
+{ id: 69, text: `En un sistema de criptografía asimétrica orientado a confidencialidad, indique la opción correcta respecto a la custodia de las claves criptográficas:`, answers: { a: `La clave pública es exclusiva del emisor.`, b: `La clave pública es exclusiva del receptor.`, c: `La clave privada pertenece únicamente al emisor.`, d: `La clave privada pertenece únicamente al receptor.` }, correct: `d`, reason: `Para garantizar confidencialidad (cifrar un mensaje secreto), el emisor cifra usando la clave pública del destinatario (que es accesible a todos). De este modo, únicamente el legítimo poseedor de la clave privada simétrica ligada (el receptor) podrá descifrarlo.` },
+{ id: 71, text: `¿En qué arquitecturas están disponibles Windows 10 y Windows 11?`, answers: { a: `Windows 10 de 32 bits y 64 bits y Windows 11 de 32 Y 64 bits.`, b: `Windows 10 de 32 bits y Windows 11 de 32 Y 64 bits.`, c: `Windows 10 de 32 bits y 64 bits y Windows 11 de 64 bits.`, d: `Windows 10 de 32 bits and 64 bits y Windows 11 de 32 bits.` }, correct: `c`, reason: `Microsoft mantuvo el soporte nativo para arquitecturas heredadas de 32 bits (x86) durante el ciclo de vida de Windows 10. Con el lanzamiento de Windows 11, se eliminó de raíz esta variante, requiriendo procesadores exclusivos de 64 bits.` },
+{ id: 72, text: `Cuál es el sistema informático compuesto por un conjunto de nodos de procesamiento comunicados y coordinados mediante una red que permite el intercambio de mensajes entre los mismos.`, answers: { a: `Sistema centralizado`, b: `Sistema distribuido.`, c: `Middleware.`, d: `NOS (sistema operativo de red)` }, correct: `b`, reason: `Un sistema distribuido expone una infraestructura donde múltiples ordenadores autónomos enlazados físicamente operan coordinando tareas mediante paso de mensajes de red de forma transparente, actuando como un único sistema de cara al usuario.` },
+{ id: 73, text: `¿Qué es el planificador de procesos en un sistema operativo?`, answers: { a: `Es la parte del sistema operativo que se encarga de seleccionar a qué proceso se asigna el recurso procesador.`, b: `Es la parte del procesador que se ocupa de gestionar el sistema de paginado.`, c: `Es la parte del reloj del procesador que asigna los tiempos de ejecución de los hilos.`, d: `Es la parte del sistema operativo que gestiona los espacios de memoria.` }, correct: `a`, reason: `El planificador (scheduler) del núcleo del S.O. decide, en base a algoritmos preconcebidos (Round Robin, prioridades, etc.), qué proceso en estado 'Listo' pasa al estado de 'Ejecución' ocupando ciclos de ráfaga de CPU.` },
+{ id: 75, text: `¿Cuál de las siguientes afirmaciones describe correctamente una diferencia entre NAS y SAN?`, answers: { a: `NAS trabaja a nivel de bloques y SAN a nivel de archivos.`, b: `NAS utiliza una red dedicada de alta velocidad, mientras que SAN usa la red Ethernet existente.`, c: `NAS presenta los datos como archivos compartidos, mientras que SAN los presenta como bloques de almacenamiento.`, d: `NAS tiene mayor rendimiento y menor latencia que SAN en aplicaciones críticas.` }, correct: `c`, reason: `Un dispositivo NAS se conecta a la red de área local habitual comunicándose mediante protocolos de red de compartición de ficheros (NFS/SMB). Una red SAN provee almacenamiento en bloque nativo de bajo nivel simulando discos físicos locales a través de infraestructuras Fibre Channel o iSCSI.` },
+{ id: 76, text: `La cual de las siguientes opciones corresponde a un bus que utilizan los discos NVMe SSD?`, answers: { a: `Bus SATA III.`, b: `Bus SSD.`, c: `Bus PCI Express.`, d: `Bus UFS.` }, correct: `c`, reason: `Las unidades de memoria de estado sólido optimizadas bajo la especificación lógica NVMe (Non-Volatile Memory Express) se conectan directamente a las pistas del bus serie de alto rendimiento PCI Express, superando el cuello de botella físico de las controladoras SATA tradicionales.` },
+{ id: 77, text: `¿Qué es ODBC (Open Database Connectivity)?`, answers: { a: `Es una interfaz de nivel de llamada que permite que las aplicaciones tengan acceso a los datos de cualquier base de datos con en la que haya un controlador ODBC.`, b: `Es una interfaz de nivel lógico que permite que las aplicaciones tengan acceso a los datos de cualquier base de datos con en la que haya un controlador ODBC.`, c: `Es una interfaz de nivel de red que permite que las aplicaciones tengan acceso a los datos de cualquier base de datos con en la que haya un controlador ODBC.`, d: `Es una interfaz de nivel de autenticación que permite que las aplicaciones tengan acceso a los datos de cualquier base de datos con en la que haya un controlador ODBC.` }, correct: `a`, reason: `Definición técnica de SQL Access Group: ODBC es una API estándar (interfaz a nivel de llamada CLI) que abstrae las peticiones de manipulación de datos independientemente del motor SGBD (SQL Server, Oracle, MySQL) subyacente gracias a su arquitectura de controladores específicos.` },
+{ id: 78, text: `Según el marco de buenas prácticas del ITIL v3. ¿Cuáles son las fines etapas del ciclo del servicio:`, answers: { a: `Estrategia de servicio, Diseño de servicio, Implementación de servicio, Operación de servicio y Auditoría del Servicio.`, b: `Planificación del servicio, Diseño del servicio, Transición del servicio, Operaciones del servicio y Evaluación del servicio.`, c: `Estrategia de servicio, Diseño de servicio, Transición del servicio, Operaciones de servicio y Mejora continua de servicio.`, d: `Estrategia del negocio, Diseño del sistema, Desarrollo del servicio, Operación del servicio y Optimización del Servicio` }, correct: `c`, reason: `El núcleo fundamental de ITIL v3 se estructura rígidamente en base a estas 5 publicaciones de referencia técnica que componen el ciclo de vida modular del servicio tecnológico: Service Strategy, Service Design, Service Transition, Service Operation y Continual Service Improvement.` },
+{ id: 79, text: `En la computación en la nube. ¿Qué modelo requiere menos gestión técnica por parte del usuario?`, answers: { a: `IaaS`, b: `PaaS`, c: `SaaS`, d: `RaaS` }, correct: `c`, reason: `En el Software como Servicio (SaaS), el cliente consume la aplicación final vía web o API. El proveedor gestiona absolutamente todo el stack: hardware, virtualización, sistema operativo, middleware, tiempos de ejecución y datos de la app.` },
+{ id: 80, text: `Cuál de las siguientes opciones corresponde a una estructura organizativa reconocida por ITIL v3 del Centro de Servicio al Usuario?`, answers: { a: `Centro de Servicio al Usuario jerárquico.`, b: `Centro de Servicio al Usuario descentralizado por procesos.`, c: `Centro de Servicio al Usuario virtual.`, d: `Centro de Servicio al Usuario basado en gestión de cambios.` }, correct: `c`, reason: `ITIL v3 contempla estructuras organizativas operacionales del Service Desk para amoldarse a la empresa. Entre ellas se citan el Service Desk Local, Centralizado, Virtual (apoyado en telecomunicaciones sin ubicación física única) y 'Follow the Sun'.` },
+{ id: 82, text: `En un entorno de dominio, los usuarios se conectan a una nueva instancia de Microsoft SQL Server mediante Autenticación de Windows. De repente, las conexiones remotas empiezan a fallar mostrando el error “No se puede generar el contexto SSPI”, aunque la autenticación nativa funciona. ¿Cuál es una causa?`, answers: { a: `Falta registrar correctamente el Nombre Principal de Servicio (SPN) en Active Directory, lo que impide que Kerberos identifique la instancia de SQL Server.`, b: `El cortafuegos perimetral está bloqueando el tráfico UDP, impidiendo que SQL Server valide el token.`, c: `La instancia de SQL Server se ha instalado utilizando una cuenta de Servicio de Red local.`, d: `El protocolo Canalizaciones con nombre (Named Pipes) está deshabilitado.` }, correct: `a`, reason: `Para que la autenticación integrada Kerberos funcione en entornos de dominio, la cuenta de servicio que corre el motor de base de datos debe tener registrado un SPN inequívoco en el Active Directory. Si falta o está duplicado, se produce un fallo criptográfico SSPI.` },
+{ id: 85, text: `¿Qué comando debe ejecutarse localmente para obtener un resumen de los objetos de directiva de grupo (GPO) aplicados y filtrados?`, answers: { a: `netdom query fsmo`, b: `dcdiag /test:Connectivity`, c: `powershell -Command "Get-ActiveDirectoryPolicyResult"`, d: `gpresult /r` }, correct: `d`, reason: `El comando gpresult con el parámetro /r muestra en consola el Conjunto Resultante de Directivas (RSoP) detallando las GPO que se han aplicado formalmente al equipo y al usuario de la sesión, así como los filtros de seguridad de Active Directory.` },
+{ id: 86, text: `¿Cuál de las siguientes opciones describe el concept de autoescalado en computación en la nube?`, answers: { a: `La capacidad de un sistema para ser administrado manualmente por un equipo técnico según las necesidades.`, b: `La capacidad de un sistema para ajustar automáticamente su capacidad en función de la demanda, sin intervención directa.`, c: `La capacidad de intercambiar la gestión entre entornos locales y en la nube.`, d: `La capacidad de ejecutar aplicaciones sin necesidad de conexión a internet.` }, correct: `b`, reason: `El autoescalado (Autoscaling) monitoriza métricas dinámicas de carga (como el uso medio de CPU o tráfico de red) y aprovisiona de forma automática nuevas instancias de servidores a través de la infraestructura cloud para mantener la estabilidad del sistema.` },
+{ id: 88, text: `En el contexto del nivel de enlace de datos (Capa 2) del modelo OSI, ¿cuál describe la función de la PDU trama y su relación con el control de errores?`, answers: { a: `La trama es una unidad puramente lógica que no contiene información de direccionamiento físico.`, b: `La trama encapsula el paquete de la capa de red añadiendo una cabecera y una cola; esta última contiene generalmente una secuencia de verificación de trama (CRC).`, c: `La unidad fundamental de la capa de enlace se denomina segmento y su función principal es fragmentar los datos.`, d: `El nivel de enlace transforma los bits en tramas para implementar exclusivamente el cifrado de extremo a extremo.` }, correct: `b`, reason: `En la Capa 2 (Enlace), los datos se estructuran como tramas. La cola o trailer de la trama contiene obligatoriamente un campo FCS (Frame Check Sequence) que computa un código de redundancia cíclica (CRC) para validar que los bits no mutaron en el cable.` }
+        ];
+
+    let currentIdx = 0;
+    const userAnswers = {};
+    const checkedQuestions = {};
+
+    function renderQuestion() {
+        const qSpace = document.getElementById('quiz-space');
+        const q = questions[currentIdx];
+        const isChecked = checkedQuestions[currentIdx] === true;
+        const selectedKey = userAnswers[currentIdx];
+        
+        let codeHtml = '';
+        if(q.isXml) {
+            codeHtml = `<div class="code-block">${escapeHtml(q.code)}</div>`;
+        }
+
+        const questionText = q.text_query ? q.text_query : q.text;
+
+        let optionsHtml = '';
+        for (const [key, value] of Object.entries(q.answers)) {
+            let stateClass = '';
+            
+            if (isChecked) {
+                if (key === q.correct) {
+                    stateClass = 'correct';
+                } else if (selectedKey === key && selectedKey !== q.correct) {
+                    stateClass = 'incorrect';
+                }
+            } else {
+                if (selectedKey === key) {
+                    stateClass = 'selected';
+                }
+            }
+            
+            const clickAttr = isChecked ? '' : `onclick="selectOption('${key}')"`;
+            optionsHtml += `<li class="option-item ${stateClass}" ${clickAttr}><strong>${key.toUpperCase()})</strong> ${value}</li>`;
+        }
+
+        let explanationHtml = '';
+        if (isChecked) {
+            const isCorrect = selectedKey === q.correct;
+            const titleText = isCorrect ? '¡Correcto!' : 'Incorrecto';
+            
+            explanationHtml = `
+                <div class="explanation-box show" style="border-left-color: ${isCorrect ? '#2ecc71' : '#e74c3c'}">
+                    <div class="explanation-title" style="color: ${isCorrect ? '#27ae60' : '#c0392b'}">${titleText} (Respuesta correcta: ${q.correct.toUpperCase()})</div>
+                    <div>${q.reason}</div>
+                </div>
+            `;
+        }
+
+        // CAMBIO AQUÍ: Se usa (currentIdx + 1) para la numeración secuencial
+        qSpace.innerHTML = `
+            <div class="question-card">
+                <div class="question-text">Pregunta ${currentIdx + 1}: ${questionText}</div>
+                ${codeHtml}
+                <ul class="options-list">${optionsHtml}</ul>
+                ${explanationHtml}
+            </div>
+        `;
+
+        document.getElementById('btn-prev').disabled = currentIdx === 0;
+        const actionBtn = document.getElementById('btn-action');
+        
+        if (!selectedKey) {
+            actionBtn.innerText = "Siguiente";
+            actionBtn.className = "btn-primary";
+            actionBtn.disabled = true;
+        } else if (selectedKey && !isChecked) {
+            actionBtn.innerText = "Comprobar";
+            actionBtn.className = "btn-success";
+            actionBtn.disabled = false;
+        } else {
+            actionBtn.disabled = false;
+            actionBtn.className = "btn-primary";
+            if (currentIdx === questions.length - 1) {
+                actionBtn.innerText = "Finalizar y Calificar";
+            } else {
+                actionBtn.innerText = "Siguiente";
+            }
+        }
+
+        const progressPercent = ((currentIdx) / questions.length) * 100;
+        document.getElementById('progress').style.width = `${progressPercent}%`;
+    }
+
+    function selectOption(key) {
+        userAnswers[currentIdx] = key;
+        renderQuestion();
+    }
+
+    function handleAction() {
+        const isChecked = checkedQuestions[currentIdx] === true;
+        
+        if (!isChecked) {
+            checkedQuestions[currentIdx] = true;
+            renderQuestion();
+        } else {
+            if (currentIdx < questions.length - 1) {
+                currentIdx++;
+                renderQuestion();
+            } else {
+                showResults();
+            }
+        }
+    }
+
+    function prevQuestion() {
+        if (currentIdx > 0) {
+            currentIdx--;
+            renderQuestion();
+        }
+    }
+
+    function showResults() {
+        let correctCount = 0;
+        let incorrectCount = 0;
+
+        questions.forEach((q, idx) => {
+            if(userAnswers[idx] === q.correct) {
+                correctCount++;
+            } else {
+                incorrectCount++;
+            }
+        });
+
+        const percent = ((correctCount / questions.length) * 100).toFixed(2);
+        
+        document.getElementById('progress').style.width = `100%`;
+        const qSpace = document.getElementById('quiz-space');
+        
+        qSpace.innerHTML = `
+            <div class="results-card">
+                <h2>Resultados del Test</h2>
+                <div class="stat-box success"><strong>Preguntas acertadas:</strong> ${correctCount}</div>
+                <div class="stat-box danger"><strong>Preguntas falladas / No respondidas:</strong> ${incorrectCount}</div>
+                <div class="stat-box info"><strong>Porcentaje de aciertos final:</strong> ${percent}%</div>
+                <button class="btn-primary" style="margin-top:20px;" onclick="resetQuiz()">Reiniciar Test</button>
+            </div>
+        `;
+        
+        document.getElementById('btn-prev').style.display = 'none';
+        document.getElementById('btn-action').style.display = 'none';
+    }
+
+    function resetQuiz() {
+        currentIdx = 0;
+        for (const key in userAnswers) delete userAnswers[key];
+        for (const key in checkedQuestions) delete checkedQuestions[key];
+        document.getElementById('btn-prev').style.display = 'block';
+        document.getElementById('btn-action').style.display = 'block';
+        renderQuestion();
+    }
+
+    function escapeHtml(text) {
+        return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    renderQuestion();
+</script>
+
+</body>
+</html>

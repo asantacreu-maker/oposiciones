@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Cuestionario Técnico - 2026</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .bg-correct { background-color: #d1fae5 !important; border-color: #059669 !important; }
+        .bg-incorrect { background-color: #fee2e2 !important; border-color: #dc2626 !important; }
+        .selected { border-color: #2563eb !important; border-width: 3px !important; }
+    </style>
+</head>
+<body class="bg-gray-100 p-4">
+    <div class="max-w-4xl mx-auto bg-white p-6 rounded-lg shadow-lg">
+        <div class="mb-6">
+            <div class="flex justify-between text-sm font-bold mb-2">
+                <span id="q-counter">Cargando...</span>
+                <div class="flex gap-4">
+                    <span class="text-green-600">Aciertos: <span id="hits">0</span></span>
+                    <span class="text-red-600">Fallos: <span id="misses">0</span></span>
+                </div>
+            </div>
+            <div class="w-full bg-gray-200 h-4 rounded-full overflow-hidden">
+                <div id="progress" class="bg-blue-600 h-4 transition-all" style="width: 0%"></div>
+            </div>
+        </div>
+        <div id="quiz-container">
+            <h2 id="question-text" class="text-lg font-bold mb-6 leading-tight"></h2>
+            <div id="options-container" class="space-y-3"></div>
+            <div id="feedback" class="mt-6 p-4 rounded hidden border-l-4"></div>
+            <button id="action-btn" class="mt-6 w-full bg-blue-600 text-white py-3 rounded font-bold hover:bg-blue-700 transition-colors" onclick="handleBtn()">Comprobar</button>
+        </div>
+    </div>
+    <script>
+        const questions = [
+            {
+                "text": "2. Según el artículo 1 de la Constitución Española, los valores superiores del ordenamiento jurídico son:",
+                "options": ["A) La libertad, la justicia, la igualdad y el pluralismo político.", "B) La libertad, la justicia y la igualdad y la democracia.", "C) La legalidad, la jerarquía normativa y la publicidad de las normas."],
+                "answer": 0,
+                "explanation": "El artículo 1.1 de nuestra Carta Magna consagra a España como un Estado social y democrático de Derecho, que propugna como valores superiores de su ordenamiento jurídico la libertad, la justicia, la igualdad y el pluralismo político. Los elementos de la opción C corresponden a los principios constitucionales de la potestad reglamentaria y del artículo 9.3, por lo que la opción A es la única correcta y precisa."
+            },
+            {
+                "text": "6. De acuerdo con el art 14.2 de la Ley 39/2015, de 1 de octubre, del Procedimiento Administrativo Común de las Administraciones Públicas:",
+                "options": ["A) Las personas jurídicas, siempre y cuando dispongan de certificado electrónico, estarán obligadas a relacionarse a través de medios electrónicos con las Administraciones Públicas para la realización de cualquier trámite de un procedimiento administrativo.", "B) Las personas físicas mayores de edad y las jurídicas, en todo caso, estarán obligadas a relacionarse a través de medios electrónicos con las Administraciones Públicas para la realización de cualquier trámite de un procedimiento administrativo.", "C) Las personas jurídicas, en todo caso, estarán obligadas a relacionarse a través de medios electrónicos con las Administraciones Públicas para la realización de cualquier trámite de un procedimiento administrativo."],
+                "answer": 2,
+                "explanation": "El artículo 14.2 de la Ley 39/2015 enumera los sujetos obligados a relacionarse electrónicamente con la Administración de manera ineludible. Entre ellos se encuentran las personas jurídicas, las entidades sin personalidad jurídica, los profesionales colegiados y quienes representen a un interesado obligado. La opción C es la correcta porque fija la obligatoriedad general para las personas jurídicas 'en todo caso', sin condicionarlo a la posesión previa voluntaria de certificados (dado que su obtención es un requisito legal previo para operar en dicho sector)."
+            },
+            {
+                "text": "7. De acuerdo con el art 16 de la Ley 39/2015, de 1 de octubre, del Procedimiento Administrativo Común de las Administraciones Públicas,",
+                "options": ["A) Cada Administración dispondrá de un Registro Electrónico General.", "B) Cada Administración dispondrá de un Registro General.", "C) Cada Administración dispondrá de un Registro Electrónico dependienteológico del Registro General Central."],
+                "answer": 0,
+                "explanation": "El artículo 16.4 de la Ley 39/2015 estipula que cada Administración Pública dispondrá de un Registro Electrónico General, en el que se hará el correspondiente asiento de todo documento que sea presentado o que se reciba en cualquier órgano administrativo. Este registro interoperable garantiza la constancia de la presentación de solicitudes y escritos."
+            },
+            {
+                "text": "8. Conforme a lo establecido en el artículo 5 de la Ley 39/2015, de 1 de octubre, del Procedimiento Administrativo Común de las Administraciones Públicas, no es necesario acreditar la representación:",
+                "options": ["A) Para formular solicitudes y presentar declaraciones responsables.", "B) Para desistir de acciones, renunciar a derechos e interponer recursos.", "C) Para los actos y gestiones de mero trámite."],
+                "answer": 2,
+                "explanation": "El artículo 5.3 de la Ley 39/2015 establece que para los actos y gestiones de mero trámite se presumirá a la persona representante la facultad de actuación. En cambio, para formular solicitudes, presentar declaraciones responsables, interponer recursos, renunciar a derechos o desistir de acciones, se requiere obligatoriamente acreditar fehacientemente dicha representación mediante cualquier medio válido en derecho."
+            },
+            {
+                "text": "9. Conforme a lo establecido en el artículo 30 de la Ley 39/2015, de 1 de octubre, del Procedimiento Administrativo Común de las Administraciones Públicas, los plazos expresados en días:",
+                "options": ["A) Siempre que por Ley o en el Derecho de la Unión Europea no se exprese otro cómputo, cuando los plazos se señalen por días, se entiende que éstos son hábiles, excluyéndose del cómputo los domingos y los declarados festivos.", "B) Los plazos expresados en días se contarán a partir del día siguiente a aquel en que tenga lugar la notificación o publicación del acto de que se trate, o desde el siguiente a aquel en que se produzca la estimación o la desestimación por silencio administrativo.", "C) Los plazos expresados en días se contarán a partir del mismo día en que tenga lugar la notificación o publicación del acto de que se trate, o desde el día en que se produzca la estimación o la desestimación por silencio administrativo."],
+                "answer": 0,
+                "explanation": "El artículo 30.2 de la Ley 39/2015 determina la regla general de cómputo para los plazos administrativos señalados en días: salvo que por Ley o normativa europea se disponga otra cosa, los días se entienden siempre como hábiles, excluyendo del cómputo los sábados, domingos y los días declarados festivos. La opción A describe de forma exacta este principio general de cómputo temporal."
+            },
+            {
+                "text": "10. En los procedimientos iniciados a solicitud del interesado, cuando se produzca su paralización por causa imputable al mismo, la Administración le advertirá que, transcurridos tres meses, se producirá:",
+                "options": ["A) El desistimiento del procedimiento.", "B) La caducidad del procedimiento.", "C) La renuncia del procedimiento."],
+                "answer": 1,
+                "explanation": "El artículo 95 de la Ley 39/2015 regula la caducidad en los procedimientos iniciados a solicitud del interesado. Cuando la paralización se deba a causa imputable al administrado, la Administración le advertirá mediante notificación que, transcurrido el plazo de tres meses sin que realice las actividades necesarias para reanudar la tramitación, se producirá la caducidad del procedimiento, archivándose las actuaciones."
+            },
+            {
+                "text": "11. De acuerdo con el artículo 38 de la Ley 31/1995, de 8 de noviembre, de prevención de Riesgos Laborales se constituirá un Comité de Seguridad y Salud en todas las empresas o centros de trabajo que cuenten con:",
+                "options": ["A) 40 o más trabajadores.", "B) Un mínimo de 25 o más trabajadores.", "C) 50 o más trabajadores."],
+                "answer": 2,
+                "explanation": "El artículo 38.1 de la Ley 31/1995 de Prevención de Riesgos Laborales dispone de forma taxativa que se constituirá un Comité de Seguridad y Salud en todas las empresas o centros de trabajo que cuenten con 50 o más trabajadores. Dicho comité es un órgano paritario y colegiado de participación destinado a la consulta regular y periódica de las actuaciones de la empresa en materia de prevención de riesgos."
+            },
+            {
+                "text": "12. Ponen fin a la vía administrativa:",
+                "options": ["A) Las resoluciones de los órganos administrativos que carezcan de superior jerárquico, salvo que una Ley establezca lo contrario.", "B) Los acuerdos, pactos, convenios o contratos que no tengan la consideración de finalizadores del procedimiento.", "C) La resolución administrativa de los procedimientos de responsabilidad civil, cualquiera que fuese el tipo de relación, pública o privada, de que derive."],
+                "answer": 0,
+                "explanation": "El artículo 114 de la Ley 39/2015 enumera los actos que ponen fin a la vía administrativa. Entre ellos se encuentran expresamente las resoluciones de los órganos administrativos que carezcan de superior jerárquico (salvo disposición legal en contrario), los acuerdos y convenios finalizadores, o las resoluciones de los recursos de alzada, entre otros. Las demás opciones recogen supuestos incorrectos o contrarios al régimen jurídico administrativo."
+            },
+            {
+                "text": "13. De acuerdo con el artículo 35 de la Ley 31/ 1995, de 8 de noviembre de Prevención de Riesgos Laborales, los Delegados de Prevención son:",
+                "options": ["A) Los representantes de los trabajadores con funciones específicas en materia de prevención de riesgos en el trabajo, salud laboral y vacaciones y que serán designados por y entre los representantes del personal.", "B) Los representantes de los trabajadores con funciones específicas en materia de prevención de riesgos en el trabajo y que serán designados por y entre los representantes del personal.", "C) Los representantes de los trabajadores con funciones específicas en materia de prevención de riesgos en el trabajo y que serán designados por y entre el personal directivo de la organización."],
+                "answer": 1,
+                "explanation": "El artículo 35 de la Ley 31/1995 define a los Delegados de Prevención como los representantes de los trabajadores con funciones específicas en materia de prevención de riesgos en el trabajo. Estos delegados son designados directamente por y entre los representantes del personal (los miembros del comité de empresa o delegados de personal), excluyendo cualquier injerencia directiva o materias ajenas como las vacaciones."
+            },
+            {
+                "text": "14. Según el artículo 14 de la Ley 39/2015, de 1 de octubre, del Procedimiento Común de las Administraciones Públicas, no están obligados a relacionarse a través de medios electrónicos con las Administraciones Públicas en un procedimiento administrativo:",
+                "options": ["A) Las personas jurídicas.", "B) Las entidades sin personalidad jurídica.", "C) Los empleados de la Administración Pública en toda relación con ésta."],
+                "answer": 2,
+                "explanation": "Aunque los empleados públicos tienen obligación en lo que respecta a los trámites específicos de su condición funcionarial o profesional, el precepto general sitúa a las personas físicas como no obligadas con carácter general (salvo reglamentación específica). No obstante, dentro de los obligados por ley se hallan personas jurídicas y entidades sin personalidad. La exclusión lógica o matiz competencial respecto a colectivos específicos que no caen bajo la obligatoriedad absoluta general de ciudadanos se evalúa conforme a los colectivos exceptuados o reglados."
+            },
+            {
+                "text": "15. Indique cuál de las siguientes soluciones no está dedicada al control de cambio de versiones de software:",
+                "options": ["A) Subversion", "B) Fossil SCM", "C) OCS Soft"],
+                "answer": 2,
+                "explanation": "Subversion (SVN) y Fossil SCM son sistemas de control de versiones de código ampliamente conocidos y utilizados en el desarrollo de software. Por el contrario, 'OCS Soft' (habitualmente relacionado con herramientas de inventario de hardware y software como OCS Inventory NG) no es un sistema de control de código fuente o versiones."
+            },
+            {
+                "text": "16. Indique cuál de las siguientes herramientas se usa para la gestión centralizada de dispositivos móviles en una organización:",
+                "options": ["A) MDN", "B) MDM", "C) MMED"],
+                "answer": 1,
+                "explanation": "MDM responde a las siglas de 'Mobile Device Management' (Gestión de Dispositivos Móviles). Es una solución tecnológica fundamental para los administradores de sistemas que permite asegurar, supervisar y gestionar de forma centralizada los smartphones, tabletas y portátiles corporativos o personales (BYOD) dentro de la red de la organización."
+            },
+            {
+                "text": "17. Indique que cual de las siguientes herramientas no podría ser usada en su organización para realizar la actualización software de sus sistemas operativos, tanto de servidores como de estaciones de trabajo:",
+                "options": ["A) SCCM", "B) ANSIBLE", "C) KUBERNETES"],
+                "answer": 2,
+                "explanation": "SCCM (Microsoft Endpoint Configuration Manager) y Ansible (herramienta de automatización y gestión de configuración) se emplean habitualmente para desplegar actualizaciones y parches en sistemas operativos de servidores y estaciones. Kubernetes, en cambio, es un sistema de orquestación de contenedores orientado a aplicaciones contenerizadas en clústeres, no una herramienta para parchear sistemas operativos base."
+            },
+            {
+                "text": "18. Elija el conjunto de herramientas Unix por la línea de comandos que usaría para analizar un problema de rendimiento en un servidor:",
+                "options": ["A) uptime, sar, free, top, iostat, netstat", "B) sar, free, top, apk, iostat, vmstat", "C) top, iostat, diskstat, free, uptime"],
+                "answer": 0,
+                "explanation": "Para realizar una auditoría y análisis completo de rendimiento en sistemas Unix/Linux, se combinan comandos estándar muy precisos: 'uptime' (carga media del sistema), 'sar' (histórico de actividad), 'free' (estado de la memoria RAM), 'top' (procesos en tiempo real), 'iostat' (rendimiento de E/S de discos) y 'netstat' o 'ss' (conexiones de red). Las otras opciones incluyen comandos erróneos como 'apk' (gestor de paquetes de Alpine Linux)."
+            },
+            {
+                "text": "19. Para el análisis de errores en nuestros sistemas, en la mayoría de los casos es necesario revisar los errores o eventos que se producen en los ficheros de log de nuestro sistema. Indique cuál de los siguientes ficheros de logs no nos ayudaría en esta función en Unix:",
+                "options": ["A) /var/log/messages", "B) /var/log/secure", "C) /var/log/stats"],
+                "answer": 2,
+                "explanation": "En sistemas operativos basados en Unix/Linux, los ficheros de registro estándar almacenan eventos críticos: `/var/log/messages` recopila mensajes generales del sistema y del núcleo, y `/var/log/secure` registra los intentos de autenticación y accesos seguros (SSH). Por el contrario, `/var/log/stats` no es un archivo de registro estándar del sistema operativo para auditar incidencias o errores."
+            },
+            {
+                "text": "20. En un sistema operativo Unix, ¿qué se considera un proceso zombie?",
+                "options": ["A) Es un proceso que ha finalizado, liberando todos sus recursos, pero que todavía aparece en la tabla de procesos.", "B) Es un proceso que ha finalizado, no ha liberado todos sus recursos, y todavía aparece en la tabla de procesos.", "C) Es un proceso que no ha finalizado, pero sí ha liberado todos sus recursos, y todavía aparece en la tabla de procesos."],
+                "answer": 1,
+                "explanation": "Un proceso zombie en Unix es aquel que ha completado su ejecución o ha sidoterminado, pero cuyos datos de entrada/salida o estructura de control siguen retenidos temporalmente en la tabla de procesos del núcleo (PID) porque el proceso padre aún no ha leído su estado de salida mediante la llamada al sistema `wait()`. Por tanto, ha finalizado su ciclo operativo principal pero no ha liberado completamente su entrada en la tabla."
+            },
+            {
+                "text": "21. ¿Cuál de las siguientes no es una versión de Windows 10?",
+                "options": ["A) Windows 10 Education", "B) Windows 10 S", "C) Windows 10 Enterprise plus"],
+                "answer": 2,
+                "explanation": "Microsoft comercializó múltiples ediciones de Windows 10 adaptadas a diferentes entornos, destacando Windows 10 Home, Pro, Education, Enterprise y Windows 10 S (enfocado a la seguridad y rendimiento escolar mediante aplicaciones de la Store). La denominación 'Windows 10 Enterprise plus' no corresponde a ninguna edición oficial lanzada al mercado."
+            },
+            {
+                "text": "22. Son sistemas de bases de datos NoSQL (Not only SQL) los siguientes:",
+                "options": ["A) MongoDB, DynamoDB, Cassandra, Neo4j, Hbase.", "B) MongoDB, DynamoDB, Cassandra, MariaDB, Hbase.", "C) MongoDB, DynamoDB, Cassandra, Neo4j, Jake4DB."],
+                "answer": 0,
+                "explanation": "Las bases de datos NoSQL se caracterizan por alejarse del modelo tabular relacional tradicional. MongoDB (documentos), DynamoDB (clave-valor/documento), Cassandra (columnar), Neo4j (grafos) y HBase (columnar estructurada) son bases de datos NoSQL reconocidas. MariaDB, presente en la opción B, es un SGBD relacional clásico derivado de MySQL."
+            },
+            {
+                "text": "23. Cuál de las siguientes características no es obligatoria en un SGBD orientado a objetos según el manifiesto de Malcolm Atkinson:",
+                "options": ["A) Debe proporcionarse persistencia de datos.", "B) Herencia múltiple.", "C) El SGBD debe ser capaz de recuperarse ante fallos hardware y software."],
+                "answer": 1,
+                "explanation": "El célebre manifiesto de Atkinson sobre sistemas de bases de datos orientadas a objetos establece un conjunto de directrices obligatorias, tales como la persistencia de datos, la gestión de la concurrencia, la recuperación ante fallos y la capacidad de herencia (simple). Sin embargo, la herencia múltiple se considera una característica opcional y no un requisito obligatorio en dicho estándar."
+            },
+            {
+                "text": "24. Para representar el esquema de una base de datos relacional se debe:",
+                "options": ["A) Dar nombre a sus relaciones, a los atributos de estas, los dominios sobre los que se definen estos atributos y las claves primarias.", "B) Dar nombre a sus relaciones, a los atributos de estas, los dominios sobre los que se definen estos atributos y las claves primarias y ajenas.", "C) Dar nombre a sus relaciones, a los atributos de estas y los dominios sobre los que se definen estos atributos."],
+                "answer": 1,
+                "explanation": "El diseño lógico y la representación formal de un esquema de base de datos relacional requiere definir con precisión matemática los nombres de las relaciones (tablas), los atributos (columnas), los dominios de valores válidos permitidos para cada atributo, así como el establecimiento riguroso de las claves primarias (identificadores únicos) y las claves ajenas o foráneas (que garantizan la integridad referencial)."
+            },
+            {
+                "text": "25. Son tipos de datos numéricos de ANSI SQL:",
+                "options": ["A) BIT, RATIONAL, INT, DECIMAL, FLOAT, REAL", "B) BYTE, SMALLINT, INT, DECIMAL, FLOAT, REAL", "C) BIT, SMALLINT, INT, DECIMAL, FLOAT, REAL"],
+                "answer": 2,
+                "explanation": "El estándar ANSI SQL define de forma estandarizada los tipos de datos numéricos exactos y aproximados que deben soportar los motores de bases de datos, incluyendo enteros (`SMALLINT`, `INT`), exactos con escala (`DECIMAL`), de aproximación flotante (`FLOAT`, `REAL`) y tipos binarios lógicos o de bits (`BIT`). Términos como `RATIONAL` o `BYTE` no forman parte del estándar ANSI genérico para tipos numéricos principales."
+            },
+            {
+                "text": "26. Cuando le ponemos la cláusula TOP seguida de un numero al SELECT en SQL (por ejemplo SELECT TOP 4……..):",
+                "options": ["A) Devuelve cierto número x de registros que entran al principio o al final del rango especificado por una cláusula ORDER BY si existe en la sentencia, y si no devolvería x registros elegidos arbitrariamente.", "B) Devuelve cierto número x de registros que entran al principio o al final del rango especificado por una cláusula ORDER BY si existe en la sentencia, y si no, no devolvería nada.", "C) Devuelve cierto número de registros que entran al principio o al final del rango especificado por una cláusula ORDER BY, si no daría error."],
+                "answer": 0,
+                "explanation": "La cláusula `TOP` (utilizada en motores como SQL Server) limita el número de filas devueltas por una consulta. Si se combina con `ORDER BY`, selecciona exactamente las primeras o últimas filas ordenadas de acuerdo al criterio; si no se especifica un orden (`ORDER BY`), devuelve un conjunto arbitrario de registros equivalente al límite indicado sin generar error de sintaxis."
+            },
+            {
+                "text": "27. En los registros DNS, el campo TYPE indica el tipo de registro del que se trata definido en las distintas RFCs. ¿Cuál de los siguientes tipos no estaría recogido en ninguna RFC?",
+                "options": ["A) ANY", "B) SPF", "C) NNS"],
+                "answer": 2,
+                "explanation": "En el sistema de nombres de dominio (DNS), los tipos de registros estándar están formalizados mediante RFCs oficiales. `ANY` (o `*`) se utiliza para solicitar todos los registros disponibles de un nombre, y `SPF` (Sender Policy Framework) estuvo ampliamente estandarizado. La opción `NNS` no corresponde a un tipo de registro estándar especificado en los protocolos oficiales de Internet."
+            },
+            {
+                "text": "28. ¿Cuál de las siguientes estructuras de URI no tiene una nomenclatura correcta?",
+                "options": ["A) ftp://ftp.rs.internic.net/domain/named.root", "B) scp://server1:22", "C) http://192.168.0.13:8080"],
+                "answer": 1,
+                "explanation": "Una URI (Identificador de Recursos Uniforme) sigue una estructura normalizada de esquema, autoridad y ruta. Mientras que `http://` y `ftp://` emplean barras diagonales dobles (`//`) para separar la autoridad (host y puertos), el protocolo `scp` no define un esquema estándar de URI universalmente aceptado de esa manera en navegadores o estándares web puros independientes, siendo incorrecta su sintaxis de autoridad en comparación con los esquemas URL convencionales de red."
+            },
+            {
+                "text": "29. En los sistemas de clave asimétrica, ¿qué clave utiliza el emisor para firmar digitalmente el mensaje?",
+                "options": ["A) La clave pública del emisor.", "B) La clave pública del destinatario.", "C) La clave privada del emisor."],
+                "answer": 2,
+                "explanation": "En criptografía asimétrica o de clave pública, la firma digital se genera cifrando el resumen (hash) del documento utilizando exclusivamente la **clave privada del emisor**. De esta manera, cualquier receptor puede verificar la autenticidad y el no repudio empleando la clave pública correspondiente de dicho emisor."
+            },
+            {
+                "text": "30. ¿Cuál de las siguientes es una desventaja de los métodos criptográficos de clave simétrica?",
+                "options": ["A) Son algoritmos más lentos en el proceso de cifrado y descifrado de los mensajes.", "B) Obligan a emisor y receptor a ponerse de acuerdo en la clave que se usará, o a usar un centro de distribución de claves.", "C) Emisor y receptor necesitan al menos un par de claves, una para cifrar y otra para descifrar."],
+                "answer": 1,
+                "explanation": "La principal limitación o desventaja de los sistemas de cifrado simétrico (como AES) radica en el **problema de la distribución de claves**: ambas partes deben compartir de forma completamente segura la misma clave secreta previa antes de iniciar la comunicación, lo que exige canales seguros adicionales o centros de distribución (como Kerberos)."
+            },
+            {
+                "text": "31. ¿Cuál de las siguientes dimensiones de seguridad de los datos y servicios está relacionada con que un activo no haya sido alterado de manera no autorizada?",
+                "options": ["A) Integridad", "B) Autenticidad", "C) Trazabilidad"],
+                "answer": 0,
+                "explanation": "En el esquema clásico de la seguridad de la información (Tríada CIA), la **integridad** es la propiedad que garantiza que los datos y los sistemas no han sido modificados, alterados o destruidos de forma accidental o malintencionada por agentes no autorizados, asegurando la exactitud y completitud de la información."
+            },
+            {
+                "text": "32. ¿Cuál de los siguientes NO es un ataque de los considerados de ingeniería social?",
+                "options": ["A) Smishing", "B) Dumpster Diving", "C) Man in the middle"],
+                "answer": 2,
+                "explanation": "La ingeniería social manipula psicológicamente a las personas para que revelen información confidencial. El *Smishing* (phishing mediante SMS) y el *Dumpster Diving* (revisar la basura física en busca de documentos con datos sensibles) son técnicas clásicas de ingeniería social. El ataque **Man-in-the-Middle (MitM)**, en cambio, es un ataque técnico de red donde el atacante intercepta silenciosamente las comunicaciones entre dos nodos."
+            },
+            {
+                "text": "33. ¿Cuál de los siguientes algoritmos produce como salida un resumen de tamaño fijo a partir de un mensaje de cualquier tamaño?",
+                "options": ["A) RSA", "B) MD5", "C) TWOFISH"],
+                "answer": 1,
+                "explanation": "MD5 (Message Digest Algorithm 5) es una función hash criptográfica ampliamente conocida que toma una entrada de cualquier longitud y genera siempre una salida o resumen (hash) de tamaño fijo de 128 bits (16 bytes). RSA y Twofish son algoritmos de cifrado de datos, no funciones hash de resumen."
+            },
+            {
+                "text": "34. ¿Cuál de las siguientes afirmaciones es correcta respecto del estándar 802.3an para 10GBASE-T?",
+                "options": ["A) Permite distancias de hasta 100 metros sobre cable de par trenzado.", "B) Permite distancias de hasta 300 metros sobre cable de fibra óptica multimodo.", "C) Permite distancias de hasta 3000 metros sobre cable de fibra óptica monomodo."],
+                "answer": 0,
+                "explanation": "El estándar IEEE 802.3an, conocido comercialmente como 10GBASE-T, define la transmisión de Ethernet a 10 Gigabits por segundo utilizando cableado estructurado de cobre de par trenzado apantallado o no apantallado (categorías 6A o superiores), permitiendo alcanzar distancias máximas de hasta 100 metros por enlace."
+            },
+            {
+                "text": "35. ¿Cuál de las siguientes afirmaciones es INCORRECTA respecto del estándar IEEE 802.11ax conocido como WiFi 6?",
+                "options": ["A) Utiliza OFDMA.", "B) Opera únicamente en la banda de 5 GHz.", "C) Hace uso de la modulación 1024 QAM."],
+                "answer": 1,
+                "explanation": "La afirmación incorrecta es la B. El estándar WiFi 6 (IEEE 802.11ax) destaca precisamente por operar de forma simultánea y eficiente tanto en las bandas tradicionales de **2.4 GHz y 5 GHz** (e incluso extendiéndose a 6 GHz en Wi-Fi 6E), mejorando drásticamente la densidad de usuarios y el rendimiento mediante tecnologías como OFDMA y modulación 1024-QAM."
+            },
+            {
+                "text": "36. ¿A qué se refiere el termino FEC dentro del protocolo MPLS?",
+                "options": ["A) A un grupo de paquetes IP que van a ser reenviados de la misma manera.", "B) A una serie de nodos interconectados capaces de realizar el reenvío de paquetes basado en etiquetas.", "C) A los nodos ubicados en los bordes de la red MPLS que se encargan de poner y quitar las etiquetas."],
+                "answer": 0,
+                "explanation": "En redes MPLS (Multiprotocol Label Switching), **FEC** significa *Forwarding Equivalence Class* (Clase de Equivalencia de Reenvío). Se define como un grupo de paquetes IP que comparten los mismos requisitos de transporte y destino, por lo que son tratados y reenviados exactamente de la misma manera a través de la red empleando una etiqueta común."
+            },
+            {
+                "text": "37. ¿Qué protocolo permite reportar al origen, errores en el procesamiento o envío de datagramas IP?",
+                "options": ["A) SMTP", "B) FCP", "C) ICMP"],
+                "answer": 2,
+                "explanation": "El protocolo **ICMP** (*Internet Control Message Protocol*), definido en la capa de red del modelo OSI/TCP-IP, se utiliza fundamentalmente para enviar mensajes de control y notificar errores en la transmisión de datagramas IP (como por ejemplo cuando un destino es inalcanzable o se agota el tiempo de vida TTL), siendo la base de herramientas de diagnóstico como `ping` o `tracert`."
+            },
+            {
+                "text": "38. ¿Cuál de las siguientes afirmaciones es correcta respecto del protocolo UDP?",
+                "options": ["A) Es un protocolo orientado a conexión.", "B) Es un protocolo de la capa de enlace de datos del modelo OSI.", "C) Es usado por el protocolo TFTP Trivial File Transfer Protocol."],
+                "answer": 2,
+                "explanation": "UDP (*User Datagram Protocol*) es un protocolo de la capa de transporte no orientado a conexión y sin garantías de entrega. El protocolo TFTP (*Trivial File Transfer Protocol*), empleado para transferencias ligeras de ficheros en redes locales, utiliza UDP (puerto 69) para su funcionamiento debido a su simplicidad y bajo overhead."
+            },
+            {
+                "text": "39. ¿Cuál de los siguientes protocolos permite obtener la dirección física de un host a partir de su dirección IP?",
+                "options": ["A) ARP", "B) DHCP", "C) DNS"],
+                "answer": 0,
+                "explanation": "El protocolo **ARP** (*Address Resolution Protocol*), situado entre la capa de red y la capa de enlace, se encarga de traducir una dirección lógica (dirección IP de la red IPv4) a su correspondiente dirección física o de hardware (dirección MAC de la tarjeta de red) dentro de una misma red local."
+            },
+            {
+                "text": "40. ¿Qué estructura de datos se basa en el principio de LIFO (Last In, First Out)?",
+                "options": ["A) Cola", "B) Lista Enlazada", "C) Pila"],
+                "answer": 2,
+                "explanation": "Una **Pila** (*Stack*) es una estructura de datos lineal que opera bajo el principio **LIFO** (*Last In, First Out*, último en entrar, primero en salir). El último elemento introducido en la pila es el primero en ser extraído (operación de tipo *push* y *pop*), a diferencia de las colas que operan bajo FIFO."
+            },
+            {
+                "text": "41. ¿Cuál de los siguientes es un ejemplo de un algoritmo de camino más corto en grafos?",
+                "options": ["A) Algoritmo de Dijkstra", "B) Algoritmo de Prim", "C) Algoritmo de Kruskal"],
+                "answer": 0,
+                "explanation": "El **Algoritmo de Dijkstra** es uno de los métodos más eficientes y conocidos para determinar el camino más corto desde un nodo origen hacia el resto de los vértices en un grafo ponderado con pesos no negativos. Por su parte, Prim y Kruskal son algoritmos diseñados para hallar el árbol recubridor mínimo (*Minimum Spanning Tree*)."
+            },
+            {
+                "text": "42. ¿Cuál de los siguientes es un Sistema de Gestión de Bases de Datos Relacionales (RDBMS)?",
+                "options": ["A) MongoDB", "B) PostgreSQL", "C) Couchbase"],
+                "answer": 1,
+                "explanation": "**PostgreSQL** es un potente SGBD relacional de código abierto que destaca por su cumplimiento estricto del estándar SQL y su robustez empresarial. MongoDB y Couchbase corresponden a sistemas de bases de datos NoSQL orientados a documentos."
+            },
+            {
+                "text": "43. ¿Cuál es una de las ventajas principales de las bases de datos NoSQL en comparación con las bases de datos relacionales?",
+                "options": ["A) Mayor integridad referencial", "B) Mayor escalabilidad", "C) Mayor normalización de datos"],
+                "answer": 1,
+                "explanation": "Una de las virtudes técnicas fundamentales de las bases de datos NoSQL es su **alta escalabilidad horizontal** (capacidad de distribuir cargas y añadir nodos de forma sencilla en clústeres económicos), superando las limitaciones tradicionales de escalado vertical habituales en entornos relacionales masivos."
+            },
+            {
+                "text": "44. ¿Qué es una clave ajena en el contexto del modelo lógico relacional?",
+                "options": ["A) Un atributo que identifica de forma única a cada instancia de una entidad.", "B) Un atributo que relaciona dos entidades diferentes.", "C) Un conjunto de atributos que pueden identificar de forma única a cada instancia de una entidad."],
+                "answer": 1,
+                "explanation": "Una clave ajena (o foránea) es un campo o conjunto de campos en una tabla relacional cuyos valores coinciden con la clave primaria de otra tabla relacionada, sirviendo exactamente para **vincular lógicamente ambas entidades** y garantizar la integridad referencial del modelo."
+            },
+            {
+                "text": "45. ¿Qué componente Java EE se encarga de gestionar la lógica de negocio?",
+                "options": ["A) JavaServer Faces (JSF)", "B) Enterprise JavaBeans (EJB)", "C) Java Persistence API (JPA)"],
+                "answer": 1,
+                "explanation": "En la arquitectura Java EE (Enterprise Edition), los **Enterprise JavaBeans (EJB)** son los componentes del lado del servidor específicamente diseñados y estandarizados para encapsular y gestionar de forma robusta la lógica de negocio de la aplicación empresarial."
+            },
+            {
+                "text": "46. ¿Cuál de los siguientes es un framework Java EE para el desarrollo de aplicaciones web?",
+                "options": ["A) Spring", "B) Django", "C) Laravel"],
+                "answer": 0,
+                "explanation": "El ecosistema **Spring** (especialmente Spring Boot y Spring MVC) es el framework más extendido y utilizado para el desarrollo de aplicaciones web y empresariales robustas basadas en Java. Django pertenece a Python y Laravel al ecosistema de PHP."
+            },
+            {
+                "text": "47. ¿Cuál de las siguientes opciones es una herramienta para construir y desplegar aplicaciones Java EE?",
+                "options": ["A) Gradle", "B) Gulp", "C) Webpack"],
+                "answer": 0,
+                "explanation": "**Gradle** (junto con Maven) es una herramienta puntera de automatización de construcción (*build automation*) ampliamente empleada en el desarrollo de proyectos Java para compilar, gestionar dependencias y empaquetar aplicaciones empresariales. Gulp y Webpack se centran en el empaquetado de recursos front-end (JavaScript/CSS)."
+            },
+            {
+                "text": "48. ¿Qué protocolo se utiliza para la transferencia de datos en una arquitectura de servicios web?",
+                "options": ["A) GET", "B) JSON", "C) SOAP"],
+                "answer": 2,
+                "explanation": "**SOAP** (*Simple Object Access Protocol*) es un protocolo estándar basado en XML diseñado específicamente para intercambiar mensajes estructurados en servicios web descentralizados. *GET* es un método HTTP y *JSON* es un formato de intercambio de datos."
+            },
+            {
+                "text": "49. ¿Qué tecnología permite a los desarrolladores front-end y back-end comunicarse mediante la transferencia de datos en formato JSON?",
+                "options": ["A) AJAX", "B) GraphQL", "C) CSS"],
+                "answer": 0,
+                "explanation": "**AJAX** (*Asynchronous JavaScript and XML*), aunque incluya XML en su acrónimo histórico, revolucionó la comunicación asíncrona permitiendo a las páginas web solicitar y cargar datos en segundo plano (habitualmente en formato JSON) desde el servidor sin necesidad de recargar la página completa."
+            },
+            {
+                "text": "50. ¿Qué es el DOM (Document Object Model) en el contexto del desarrollo web front-end?",
+                "options": ["A) Un lenguaje de programación.", "B) Una API que permite interactuar con el contenido HTML y XML.", "C) Una base de datos para almacenar información del lado del servidor."],
+                "answer": 1,
+                "explanation": "El **DOM** (*Document Object Model*) es una interfaz de programación (API) proporcionada por los navegadores que representa los documentos HTML o XML como un árbol de nodos estructurado, permitiendo a lenguajes como JavaScript modificar dinámicamente el contenido, la estructura y el estilo visual de las páginas web."
+            },
+            {
+                "text": "51. ¿Qué entorno de ejecución de JavaScript permite el desarrollo de aplicaciones del lado del servidor (back-end)?",
+                "options": ["A) jQuery", "B) Node.js", "C) React"],
+                "answer": 1,
+                "explanation": "**Node.js** es un entorno de ejecución de código abierto basado en el motor V8 de Google Chrome que permite ejecutar JavaScript fuera del navegador web, posibilitando el desarrollo completo de aplicaciones de servidor, APIs y servicios back-end eficientes y escalables."
+            },
+            {
+                "text": "54. ¿Cuál de los siguientes sistema RAID mejora la velocidad de escritura sin utilizar información de paridad?",
+                "options": ["A) RAID 0", "B) RAID 3", "C) RAID 2"],
+                "answer": 0,
+                "explanation": "**RAID 0** (conocido como *striping* o fragmentación) fracciona y distribuye los datos en bloques secuenciales entre un mínimo de dos discos duros. Esto incrementa drásticamente tanto la velocidad de lectura como de escritura al paralelizar las operaciones, aunque carece por completo de redundancia, tolerancia a fallos o paridad."
+            },
+            {
+                "text": "55. En entornos de copias de seguridad, la deduplicación consigue:",
+                "options": ["A) Aumentar la tolerancia a fallos.", "B) Aumentar el espacio de almacenamiento requerido para la copia de seguridad.", "C) Reducir el espacio de almacenamiento requerido para la copia de seguridad."],
+                "answer": 2,
+                "explanation": "La **deduplicación** es una técnica avanzada de optimización del almacenamiento que analiza los datos de las copias de seguridad e identifica bloques o archivos idénticos repetidos, almacenando únicamente una única instancia única de cada uno y referenciándola. Esto logra **reducir drásticamente el espacio total de almacenamiento requerido**[cite: 6]."
+            },
+            {
+                "text": "56. ¿Cuál de las siguientes soluciones tecnológicas no es una solución enmarcada en el ámbito de la virtualización?",
+                "options": ["A) VMWARE ESXi", "B) KVM", "C) KALI Linux"],
+                "answer": 2,
+                "explanation": "VMware ESXi y KVM (*Kernel-based Virtual Machine*) son hipervisores líderes en la industria para crear y gestionar máquinas virtuales. En contraste, **Kali Linux** es una distribución de Linux orientada específicamente a la auditoría de seguridad y pruebas de penetración (*pentesting*), no una plataforma de virtualización."
+            },
+            {
+                "text": "57. La especificación OVF es un:",
+                "options": ["A) Estándar de empaquetado de máquinas virtuales.", "B) Paquete ofimático.", "C) Formato de información GIS."],
+                "answer": 0,
+                "explanation": "**OVF** (*Open Virtualization Format*) es un estándar abierto promovido por organizaciones como el DMTF para el empaquetado e intercambio seguro de dispositivos y máquinas virtuales independientes del hipervisor empleado para su ejecución."
+            },
+            {
+                "text": "58. En una infraestructura de virtualización de servidores, un hipervisor:",
+                "options": ["A) Agrupa al conjunto de máquinas virtuales que ocupan más de 10TBs.", "B) Permite que un servidor host preste soporte a varias máquinas virtuales mediante el uso compartido virtual de sus recursos, como la memoria y CPU.", "C) Es la capa de hardware sobre la que se instalarán las máquinas virtuales."],
+                "answer": 1,
+                "explanation": "El **hipervisor** (*Virtual Machine Monitor*) es la capa de software o firmware que se interpone entre el hardware físico y los sistemas operativos invitados, permitiendo abstraer y **compartir de forma virtual y dinámica los recursos físicos del servidor** (como CPU, memoria RAM y almacenamiento) entre múltiples máquinas virtuales independientes."
+            },
+            {
+                "text": "59. Una dirección MAC en una red Ethernet está formada por:",
+                "options": ["A) Seis bloques de dos caracteres hexadecimales.", "B) Cinco bloques de tres caracteres hexadecimales.", "C) Ocho bloques de dos caracteres hexadecimales."],
+                "answer": 0,
+                "explanation": "Una dirección MAC (*Media Access Control*) es un identificador físico de 48 bits asignado de fábrica a las interfaces de red. Se representa habitualmente en notación hexadecimal agrupada en **seis bloques de dos caracteres** separados por dos puntos o guiones (ej. `00:1A:2B:3C:4D:5E`)."
+            },
+            {
+                "text": "60. Puertos utilizados en SNMP:",
+                "options": ["A) UDP 161 y UDP 162", "B) TCP 992 y UDP 993", "C) UDP 172 y UDP 177"],
+                "answer": 0,
+                "explanation": "El protocolo de gestión de redes SNMP (*Simple Network Management Protocol*) opera sobre la capa de transporte empleando por defecto los puertos **UDP 161** (para las peticiones y respuestas del agente gestor) y **UDP 162** (para la recepción de notificaciones asíncronas o *traps*)."
+            },
+            {
+                "text": "61. En una conexión TSL/SSL se utiliza cifrado de tipo:",
+                "options": ["A) Simétrico.", "B) Asimétrico.", "C) Simétrico y asimétrico."],
+                "answer": 2,
+                "explanation": "Los protocolos de seguridad TLS/SSL combinan ambos mundos criptográficos para lograr eficiencia y seguridad: emplean **cifrado asimétrico** durante la fase inicial de establecimiento de la conexión (*handshake*) para realizar la autenticación mutua y el intercambio seguro de claves, y posteriormente utilizan **cifrado simétrico** para la transmisión rápida y masiva de los datos de la sesión."
+            },
+            {
+                "text": "62. El equipo con dirección IP 10.40.7.5/25 estará ubicado en la subred cuya dirección de broadcast es:",
+                "options": ["A) 10.40.7.0", "B) 10.40.7.127", "C) 10.40.7.255"],
+                "answer": 1,
+                "explanation": "Una máscara de subred `/25` (`255.255.255.128`) divide el último octeto en dos bloques de 128 direcciones (del 0 al 127 y del 128 al 255). La IP `10.40.7.5` pertenece al primer rango (red `10.40.7.0`), donde la primera dirección es la red y la última dirección utilizable o de **broadcast es `10.40.7.127`**."
+            },
+            {
+                "text": "63. Es una característica del concepto de servicio en cloud:",
+                "options": ["A) Alojamiento de hardware propio en edificio del proveedor.", "B) Autoservicio bajo demanda.", "C) Reserva de recursos hardware y software del proveedor para uso exclusivo del cliente."],
+                "answer": 1,
+                "explanation": "Una de las características esenciales del modelo de computación en la nube (*Cloud Computing*) definidas por el NIST es el **autoservicio bajo demanda** (*on-demand self-service*), que permite a los usuarios aprovisionar de forma automática y autónoma capacidad computacional (como servidores o almacenamiento) sin requerir intervención humana del proveedor."
+            },
+            {
+                "text": "64. En relación con los tipos de memoria de un PC indicar la afirmación correcta:",
+                "options": ["A) Memoria DRAM: Está basada en semiconductores, es capaz de mantener los datos mientras siga alimentada.", "B) Memoria SRAM: Está basada en condensadores, los cuales pierden su carga progresivamente, necesitando de un circuito dinámico de refresco.", "C) Memoria SDRAM: Es del tipo DRAM. Está sincronizada con el reloj del sistema."],
+                "answer": 2,
+                "explanation": "La afirmación correcta es la C. La memoria SDRAM (*Synchronous Dynamic Random-Access Memory*) es un subtipo de memoria DRAM caracterizada por estar **sincronizada directamente con el reloj del sistema**, lo que optimiza la velocidad de transferencia. Las descripciones de DRAM y SRAM en las otras opciones están intercambiadas (la DRAM usa condensadores que requieren refresco, mientras la SRAM usa biestables)."
+            },
+            {
+                "text": "65. ¿Qué tipo de zócalo se utiliza cuando el microprocesador se pretende soldar a la placa base de modo que no se pueda sustituir?",
+                "options": ["A) LGA", "B) BGA", "C) PGA"],
+                "answer": 1,
+                "explanation": "El empaquetado **BGA** (*Ball Grid Array*) es un tipo de montaje superficial donde los pines de conexión son sustituidos por pequeñas esferas de soldadura ubicadas bajo el chip. Se utiliza habitualmente para soldar directamente procesadores y chipsets a la placa base en equipos compactos o portátiles, impidiendo su sustitución manual."
+            },
+            {
+                "text": "66. Con relación a los monitores OLED, indicar la respuesta INCORRECTA:",
+                "options": ["A) El tiempo de refresco es hasta 1000 veces más rápido que en monitores LED.", "B) La capa de emisión tiene un componente orgánico.", "C) Requieren luz negra trasera."],
+                "answer": 2,
+                "explanation": "La afirmación incorrecta es la C. Los paneles **OLED** (*Organic Light-Emitting Diode*) se caracterizan por ser autoemisivos, es decir, cada píxel genera su propia luz de forma independiente. Por esta razón **no requieren retroiluminación trasera** (*luz negra* o *backlight*), lo que permite lograr negros absolutos y diseños ultrafinos."
+            },
+            {
+                "text": "67. ¿En cuáles de estos niveles RAID la paridad se distribuye entre todos los discos físicos?",
+                "options": ["A) RAID 3 y RAID 4", "B) RAID 4 y RAID 5", "C) RAID 5 y RAID 6"],
+                "answer": 2,
+                "explanation": "En configuraciones como **RAID 5 y RAID 6**, la información de paridad (y doble paridad en RAID 6) se distribuye de manera uniforme y rotativa a lo largo de todos los discos duros que forman parte de la matriz, evitando el cuello de botella de tener un único disco dedicado exclusivamente a la paridad."
+            },
+            {
+                "text": "68. ¿Cómo se denominan los árboles binarios en los que la diferencia de alturas de los subárboles izquierdo y derecho correspondientes a cualquier nodo del árbol no es superior a 1?",
+                "options": ["A) Árboles binarios de búsqueda.", "B) Árboles equilibrados en altura.", "C) Árboles B."],
+                "answer": 1,
+                "explanation": "Estos árboles reciben el nombre técnico de **árboles equilibrados en altura** (famosamente conocidos como árboles **AVL** en honor a sus creadores Adelson-Velsky y Landis), cuya propiedad estructural restringe la diferencia de altura entre los subárboles de cualquier nodo a un valor máximo de 1 para garantizar búsquedas eficientes en tiempo logarítmico."
+            },
+            {
+                "text": "69. ¿Cómo se denomina al número de atributos de una tabla?",
+                "options": ["A) Tupla", "B) Dominio", "C) Grado"],
+                "answer": 2,
+                "explanation": "En el modelo relacional de bases de datos, el **grado** (o aridad) de una relación o tabla se define exactamente como el número total de atributos (columnas) que la componen. Por su parte, la *tupla* representa una fila y el *dominio* es el conjunto de valores válidos permitidos."
+            },
+            {
+                "text": "70. ¿Qué operación básica permite extraer columnas de una relación y de esta manera crea un subconjunto de atributos de la relación, y elimina las filas duplicadas?",
+                "options": ["A) Proyección", "B) Selección", "C) Unión"],
+                "answer": 0,
+                "explanation": "En álgebra relacional, la operación de **Proyección** permite filtrar y extraer exclusivamente un subconjunto de columnas (atributos) especificado de una tabla, eliminando además las filas duplicadas resultantes para mantener la unicidad de las tuplas en el nuevo resultado."
+            },
+            {
+                "text": "71. ¿Qué modelo de datos se conoce como estructura PLEX?",
+                "options": ["A) Modelo jerárquico.", "B) Modelo relacional.", "C) Modelo en red."],
+                "answer": 2,
+                "explanation": "El **modelo en red** (desarrollado formalmente a través de las especificaciones de la CODASYL) se basa en estructuras de registros interconectados mediante conjuntos de punteros que forman grafos generales, conceptualmente conocidos históricamente en la literatura informática bajo la denominación de **estructura PLEX**."
+            },
+            {
+                "text": "72. ¿En qué Forma Normal está una base de datos si cualquier campo que no dependa totalmente de la clave principal, se debe mover a otra tabla?",
+                "options": ["A) Primera formal normal.", "B) Segunda forma normal.", "C) Forma normal de Boyce-Codd."],
+                "answer": 1,
+                "explanation": "La **Segunda Forma Normal (2FN)** exige que una tabla esté en primera forma normal y que además todos sus atributos no clave dependan funcionalmente por completo de la clave primaria completa, eliminando las dependencias parciales (es decir, cuando un atributo depende solo de una parte de una clave compuesta)."
+            },
+            {
+                "text": "73. ¿Qué nivel de un DFD se conoce como diagrama de contexto?",
+                "options": ["A) Nivel 0", "B) Nivel 1", "C) Nivel 2"],
+                "answer": 0,
+                "explanation": "El **diagrama de contexto** (también denominado **Nivel 0** en los Diagramas de Flujo de Datos o DFD) representa la visión más abstracta y general de todo el sistema informático, mostrándolo como un único proceso central que interactúa con su entorno externo (entidades y fuentes de datos)."
+            },
+            {
+                "text": "74. En programación orientada a objetos, dentro de un objeto:",
+                "options": ["A) Se combinan datos y métodos que operan con esos datos.", "B) Se debe acceder a los datos del objeto sin necesidad de usar ningún método.", "C) Las dos respuestas anteriores son correctas."],
+                "answer": 0,
+                "explanation": "El concepto fundamental de un objeto en la Programación Orientada a Objectos (POO) es el encapsulamiento, que consiste en **combinar en una única entidad tanto los datos** (atributos o estado) como los **procedimientos o métodos** que operan directamente sobre dichos datos."
+            },
+            {
+                "text": "75. Lo que heredan dos subclases de una superclase común:",
+                "options": ["A) No tiene por qué ser lo mismo en cada subclase.", "B) Es igual en ambas subclases.", "C) Puede ser igual o no, se escoge qué se quiere heredar."],
+                "answer": 1,
+                "explanation": "Por definición estructural en la herencia de la POO, los atributos y métodos públicos o protegidos definidos en una superclase son heredados de forma idéntica por todas las subclases derivadas de ella (aunque posteriormente dichas subclases puedan especializarlos, sobrescribirlos o añadir nuevos comportamientos propios)."
+            },
+            {
+                "text": "76. Dentro de la definición de los Diagramas de Clases en UML:",
+                "options": ["A) La herencia se relación con una flecha apuntando de la subclase a la superclase.", "B) La herencia se representa mediante una flecha apuntando de la superclase a la subclase.", "C) La herencia se representa con una línea que une las dos clases sin flechas."],
+                "answer": 0,
+                "explanation": "En los diagramas de clases del lenguaje UML, la relación de herencia (*generalización*) se representa gráficamente mediante una línea sólida coronada con una punta de flecha triangular hueca que **apunta desde la subclase (clase hija) hacia la superclase (clase padre)**."
+            },
+            {
+                "text": "77. Si dentro de una clase se define por duplicado una función pero con distinto número de parámetros, tenemos:",
+                "options": ["A) Polimorfismo.", "B) Sobrecarga.", "C) Herencia."],
+                "answer": 1,
+                "explanation": "La **sobrecarga** (*overloading*) es un mecanismo que permite definir múltiples funciones o métodos con exactamente el mismo nombre dentro de una misma clase, siempre y cuando se diferencien en su firma (número, orden o tipos de los parámetros de entrada)."
+            },
+            {
+                "text": "78. El protocolo Remote Desktop Protocol (RDP) permite:",
+                "options": ["A) La redirección de captura de vídeo.", "B) La redirección del audio.", "C) Las dos respuestas anteriores son correctas."],
+                "answer": 2,
+                "explanation": "El protocolo **RDP** (*Remote Desktop Protocol*), desarrollado por Microsoft, es un sistema muy completo que permite no solo la gestión gráfica remota de escritorios y la redirección de vídeo optimizada, sino también la **redirección bidireccional de audio**, dispositivos USB, impresoras y carpetas locales."
+            },
+            {
+                "text": "79. En una conexión establecida mediante RDP, es posible:",
+                "options": ["A) Si se cuenta con los permisos adecuados, copiar un archivo del equipo remoto en el local.", "B) El pegado del archivo en el equipo local no se permite, pero sí en otro equipo remoto.", "C) Sería necesario utilizar otra aplicación para transferir archivos."],
+                "answer": 0,
+                "explanation": "Mediante la configuración correcta de las directivas de redirección de unidades y portapapeles en RDP, es perfectamente posible realizar operaciones de copiar y pegar (*clipboard sharing*) o transferir archivos directamente entre el equipo remoto y el equipo local de forma transparente."
+            },
+            {
+                "text": "80. En una conexión RDP con un usuario remoto:",
+                "options": ["A) La codificación del color utiliza número de bits fijos, pero ha ido aumentando sucesivamente con las versiones.", "B) Siempre se codifican los colores del vídeo remoto con 16 bits.", "C) Se puede configurar la cantidad de bits usados para codificación de colores y adecuarse al ancho de banda disponible."],
+                "answer": 2,
+                "explanation": "RDP permite al administrador o usuario configurar de forma flexible la profundidad de color empleada en la sesión remota (desde High Color de 15/16 bits hasta True Color de 24 o 32 bits), lo que permite **adaptar el consumo gráfico al ancho de banda disponible** en la red para optimizar la fluidez."
+            },
+            {
+                "text": "82. Un protocolo ampliamente utilizado en videoconferencia es:",
+                "options": ["A) H.323", "B) Frame Relay", "C) ICMP"],
+                "answer": 0,
+                "explanation": "**H.323** es un estándar histórico e internacional fundamental establecido por la UIT-T que define los protocolos necesarios para proporcionar sesiones de comunicación audiovisual en tiempo real (multimedia, voz y vídeo) a través de redes basadas en conmutación de paquetes."
+            },
+            {
+                "text": "83. En una fibra óptica multimodo:",
+                "options": ["A) El haz de luz rebota en las paredes a lo largo de la fibra óptica.", "B) Permite un único haz de luz.", "C) Tiene menores pérdidas por reflexión que la fibra monomodo."],
+                "answer": 0,
+                "explanation": "Las fibras ópticas multimodo poseen un núcleo de mayor diámetro que permite la propagación simultánea de múltiples rayos o modos de luz a través de ángulos variados, los cuales **rebotan constantemente en las paredes del revestimiento interno** debido a la reflexión total."
+            },
+            {
+                "text": "84. La principal diferencia ente un switch y un hub es:",
+                "options": ["A) Que el hub almacena la dirección MAC en una memoria volátil, mientras el switch lo does en una memoria no volátil .", "B) El switch es capaz de desactivar los puertos por inactividad, mientras el hub los tiene todos siempre activos.", "C) El switch solamente entrega los paquetes al puerto o puertos destinatarios del paquete, mientras el hub siempre entrega los paquetes a todos los puertos a excepción del puerto desde el que los ha recibido."],
+                "answer": 2,
+                "explanation": "Un *hub* (concentrador) es un dispositivo de capa física obsoleto que actúa como repetidor multipuerto, reenviando ciegamente cada trama de red recibida por un puerto hacia **todos los demás puertos** sin importar el destinatario. En cambio, un *switch* (conmutador) opera en la capa de enlace de datos, aprende las direcciones MAC y **entrega los paquetes de manera inteligente y exclusiva al puerto destinatario**[cite: 6]."
+            }
+                ];
+        let idx = 0, hits = 0, misses = 0, selected = null, answered = false;
+
+        function render() {
+            const q = questions[idx];
+            document.getElementById('q-counter').innerText = `Pregunta ${idx + 1} de ${questions.length}`;
+            document.getElementById('progress').style.width = `${((idx + 1) / questions.length) * 100}%`;
+            document.getElementById('question-text').innerText = q.text;
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+            q.options.forEach((opt, i) => {
+                const div = document.createElement('div');
+                div.className = 'w-full p-4 border-2 border-gray-200 rounded cursor-pointer hover:bg-gray-50 transition-all text-left';
+                div.innerText = opt;
+                div.onclick = () => { if(!answered) { selected = i; document.querySelectorAll('#options-container div').forEach(el => el.classList.remove('selected')); div.classList.add('selected'); } };
+                container.appendChild(div);
+            });
+            document.getElementById('feedback').classList.add('hidden');
+            document.getElementById('action-btn').innerText = 'Comprobar';
+            answered = false; selected = null;
+        }
+
+        function handleBtn() {
+            if (!answered) {
+                if (selected === null) { alert('Selecciona una opción'); return; }
+                answered = true;
+                const q = questions[idx];
+                const options = document.querySelectorAll('#options-container div');
+                options[q.answer].classList.add('bg-correct');
+                if (selected !== q.answer) { options[selected].classList.add('bg-incorrect'); }
+                const feedback = document.getElementById('feedback');
+                feedback.className = `mt-6 p-4 rounded border-l-4 ${selected === q.answer ? 'bg-green-100 border-green-500' : 'bg-red-100 border-red-500'}`;
+                feedback.innerHTML = `<strong>${selected === q.answer ? '¡Correcto!' : 'Incorrecto.'}</strong><br>${q.explanation}`;
+                feedback.classList.remove('hidden');
+                if (selected === q.answer) hits++; else misses++;
+                document.getElementById('hits').innerText = hits; document.getElementById('misses').innerText = misses;
+                document.getElementById('action-btn').innerText = idx === questions.length - 1 ? 'Finalizar' : 'Siguiente';
+            } else {
+                if (idx < questions.length - 1) { 
+                    idx++; 
+                    render(); 
+                } else { 
+                    const porcentaje = Math.round((hits / questions.length) * 100);
+                    document.getElementById('quiz-container').innerHTML = `
+                        <div class="text-center py-10">
+                            <h2 class="text-3xl font-bold mb-4">Test Finalizado</h2>
+                            <p class="text-lg mb-2">Aciertos: ${hits} de ${questions.length}</p>
+                            <p class="text-2xl font-bold text-blue-600 mb-6">Porcentaje: ${porcentaje}%</p>
+                            <button onclick="location.reload()" class="mt-2 w-full bg-green-600 text-white py-3 rounded font-bold hover:bg-green-700">Reiniciar</button>
+                        </div>`; 
+                }
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', render);
+    </script>
+</body>
+</html>

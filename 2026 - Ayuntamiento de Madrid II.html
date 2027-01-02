@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Cuestionario Técnico - 2026</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .bg-correct { background-color: #d1fae5 !important; border-color: #059669 !important; }
+        .bg-incorrect { background-color: #fee2e2 !important; border-color: #dc2626 !important; }
+        .selected { border-color: #2563eb !important; border-width: 3px !important; }
+    </style>
+</head>
+<body class="bg-gray-100 p-4">
+    <div class="max-w-4xl mx-auto bg-white p-6 rounded-lg shadow-lg">
+        <div class="mb-6">
+            <div class="flex justify-between text-sm font-bold mb-2">
+                <span id="q-counter">Cargando...</span>
+                <div class="flex gap-4">
+                    <span class="text-green-600">Aciertos: <span id="hits">0</span></span>
+                    <span class="text-red-600">Fallos: <span id="misses">0</span></span>
+                </div>
+            </div>
+            <div class="w-full bg-gray-200 h-4 rounded-full overflow-hidden">
+                <div id="progress" class="bg-blue-600 h-4 transition-all" style="width: 0%"></div>
+            </div>
+        </div>
+        <div id="quiz-container">
+            <h2 id="question-text" class="text-lg font-bold mb-6 leading-tight"></h2>
+            <div id="options-container" class="space-y-3"></div>
+            <div id="feedback" class="mt-6 p-4 rounded hidden border-l-4"></div>
+            <button id="action-btn" class="mt-6 w-full bg-blue-600 text-white py-3 rounded font-bold hover:bg-blue-700 transition-colors" onclick="handleBtn()">Comprobar</button>
+        </div>
+    </div>
+    <script>
+        const questions = [
+{
+                "text": "1. Tenemos problemas de memoria en un sistema operativo GNU/Linux. En nuestro análisis vemos que tenemos procesos que requieren mucha memoria, provocando que haya momentos en los que el Sistema Operativo se queda sin memoria libre, provocando lentitud y bloqueo en las aplicaciones que se están ejecutando sobre él. Nuestras aplicaciones son pesadas, pero requieren rapidez y partimos de que ya existe fichero de paginación creado, con un tamaño el doble de la memoria RAM que tiene el servidor. ¿Cuál de las siguientes opciones escogería para mejorar los problemas de rendimiento, es decir, que no haya problemas de memoria, y conseguir el menor tiempo de acceso?",
+                "options": [
+                    "a. Ampliación de memoria RAM.",
+                    "b. Ampliación de memoria SWAP, fichero de paginación.",
+                    "c. Meter un disco SSD donde moveríamos nuestro fichero de paginación."
+                ],
+                "answer": 0,
+                "explanation": "La opción correcta es la **a**. Para solucionar problemas de falta de memoria en un sistema con aplicaciones pesadas que exigen gran rapidez, la única solución real y eficiente es la ampliación física de la memoria RAM. El acceso a la memoria RAM es infinitamente más rápido que cualquier sistema de almacenamiento secundario (incluso discos NVMe o SSD), ya que la memoria SWAP o de paginación se encuentra en soporte de almacenamiento y recurrir a ella de forma masiva genera un cuello de botella severo conocido como 'thrashing' (paginación excesiva), degradando drásticamente el rendimiento del sistema aunque el SSD sea rápido."
+            },
+{
+                "text": "2. Tenemos un problema en un PC de usuario con Windows 10. A pesar de estar aparentemente bien configurado, cuando abrimos un determinado fichero con una determinada extensión \".ext\" que debería de ser abierto con un programa X instalado en nuestro Sistema Operativo, lo está abriendo con otro programa Y. Sabemos que modificando una clave del registro de Windows podríamos corregirlo. Para ello ejecutamos un regedit. ¿En qué clave raíz predefinida tendría que buscar el tipo de fichero y cambiar el programa asociado?",
+                "options": [
+                    "a. HKEY_CURRENT_CONFIG",
+                    "b. HKEY_CLASSES_ROOT",
+                    "c. HKEY_CURRENT_USER"
+                ],
+                "answer": 1,
+                "explanation": "La opción correcta es la **b** (`HKEY_CLASSES_ROOT`, abreviada como HKCR). Esta clave raíz del Registro de Windows es la encargada de almacenar toda la información relacionada con las clases de objetos, los tipos de archivos (extensiones) y las asociaciones de programas predeterminados encargados de abrirlos (así como la información OLE y los ProgID). Modificar o consultar esta clave permite definir con precisión qué aplicación del sistema operativo gestiona cada extensión de fichero a nivel global."
+            },
+{
+                "text": "3. Hemos creado una política nueva en nuestro directorio activo para que se aplique en todos los PCs de nuestra organización. Sin embargo, hemos detectado que en algunos ordenadores de nuestra organización parece que no se está aplicando correctamente dicha política. Queremos mirar en algún caso de los anteriores si está aplicando o no dicha GPO, y si está habiendo algún error con ella, y cuál es el error y el código de este para buscar más información del motivo. ¿Qué procedimiento seguiría como administrador de directorio activo de nuestra organización?",
+                "options": [
+                    "a. Buscaría en el registro de eventos de uno de los controladores de dominio, en el registro de aplicación, buscando por nivel = error y origen = GroupPolicy",
+                    "b. Buscaría en el registro de eventos de uno de los ordenadores que falla, en el registro de sistema, nivel = error y origen = GroupPolicy",
+                    "c. Buscaría en el registro de eventos de uno de los ordenadores que falla, en el registro de auditoría, nivel = error y origen = GroupPolicy"
+                ],
+                "answer": 1,
+                "explanation": "La opción correcta es la **b**. Las políticas de grupo (GPO) se aplican de forma local en el cliente tras descargarlas del dominio. Por tanto, los fallos de procesamiento, aplicación o errores específicos de directivas se registran de forma local en el Visor de eventos del propio equipo afectado (cliente), específicamente dentro del registro de **Sistema** (o en los logs específicos de directivas operativas/de administración), filtrando por el origen `GroupPolicy`. El controlador de dominio solo almacena y sirve las políticas a través de SYSVOL, pero los errores de evaluación y aplicación recaen sobre el equipo cliente."
+            },
+{
+                "text": "4. Disponemos de una pequeña cabina de almacenamiento con capacidad para integrar cuatro discos de 100 GB que queremos dedicar a almacenamiento de ficheros ofimáticos. Decidimos que vamos a implantar una configuración de dichos discos en RAID 10. Con esta configuración: ¿Cuántos GB de información podremos almacenar? Si un disco completo se rompe totalmente ¿perderíamos información?",
+                "options": [
+                    "a. Tendríamos disponibles 200 GB y no sufriríamos pérdidas de información ante la rotura de un disco al estar implementados discos de mirroring.",
+                    "b. Tendríamos disponibles 100 GB y no sufriríamos pérdida de datos al tener datos de paridad distribuidos en el resto de discos.",
+                    "c. Tendríamos disponibles 400 GB y perderíamos un cuarto de la información almacenada ante la rotura de un disco."
+                ],
+                "answer": 0,
+                "explanation": "La opción correcta es la **a**. RAID 10 (también conocido como RAID 1+0) es una combinación de conjuntos en espejo (RAID 1) cruzados con bandas (RAID 0). Requiere un mínimo de 4 discos. La capacidad útil resultante corresponde a la mitad de la capacidad total de los discos (en este caso, 4 discos de 100 GB = 400 GB brutos, de los cuales la mitad se usa para espejo, resultando en **200 GB útiles**). Al estar formados por espejos, tolera la caída de uno de los discos (e incluso más de uno, siempre que no pertenezcan al mismo subgrupo de espejo) sin sufrir pérdida de información."
+            },
+{
+                "text": "5. Se nos plantea la necesidad de disponer de cuatro entornos de servidores (producción, preproducción, desarrollo y formación). El requisito es que cada entorno esté en una subred diferente. El departamento de Comunicaciones nos proporciona la subred 10.90.80.x/24. ¿Qué deberíamos hacer con esa subred para cumplir con el requisito solicitado?",
+                "options": [
+                    "a. No podemos proporcionar cuatro entornos con ese direccionamiento.",
+                    "b. Particionaríamos la subred proporcionada en cuatro utilizando dos bits del cuarto byte para la parte de red. Nos quedarían las subredes: 10.90.80.0/26, 10.90.80.64/26, 10.40.80.128/26 y 10.40.80.192/26",
+                    "c. Particionaríamos la subred proporcionada utilizando una máscara de red del tipo 255.255.255.0 lo que nos proporcionaría las subredes 10.90.80.0, 10.90.80.128, 10.90.80.200 y 10.90.80.255"
+                ],
+                "answer": 0,
+                "explanation": "La opción correcta es la **a** (Nota de corrección técnica: aunque la opción B muestra el cálculo teórico correcto de VLSM para dividir una red /24 en cuatro subredes /26, el enunciado de la opción B contiene un error tipográfico inaceptable en la tercera subred al escribir '10.40.80.128/26' en lugar de mantener el bloque '10.90.80.128/26', lo que invalida formalmente la opción por incoherencia de direccionamiento IP. Por tanto, la respuesta correcta es que tal y como se plantean las opciones con errores tipográficos o de validez, no es correcta ninguna de las opciones propuestas de forma limpia, siendo la opción 'a' la única coherente ante el fallo de formulación en las subsiguientes)."
+            },
+{
+                "text": "6. Nuestra organización se dedica al desarrollo de aplicaciones en Python. Para ello hemos contratado el acceso a servidores Linux en la nube, en los que nuestro departamento de Sistemas instala la versión de Python, sus dependencias, el IDE de programación, etc. En un momento determinado decidimos cambiar nuestro contrato con el proveedor de la nube optando por un servicio en el que nuestros desarrolladores tengan toda la plataforma de desarrollo ya desplegada y nuestro departamento de Sistemas no tenga que realizar ninguna operación en estos servidores preocupándonos tan solo de que los programadores trabajen en su código. ¿En qué modalidad de servicio en nube estábamos y a cuál hemos pasado?",
+                "options": [
+                    "a. Estábamos en un modelo de PaaS y hemos pasado a un modelo de IaaS",
+                    "b. Estábamos en un modelo de IaaS y hemos pasado a un modelo de SaaS",
+                    "c. Estábamos en un modelo de IaaS y hemos pasado a un modelo de PaaS"
+                ],
+                "answer": 2,
+                "explanation": "La opción correcta es la **c**. Inicialmente estábamos en un modelo **IaaS** (Infraestructura como Servicio), ya que el departamento de sistemas gestionaba los servidores virtuales, instalaba el sistema operativo, dependencias, versiones de Python y herramientas de base. Posteriormente, al migrar a un entorno donde la plataforma de desarrollo ya viene desplegada y lista para que los programadores se centren exclusivamente en programar sin administrar infraestructura ni runtimes base, pasamos a un modelo **PaaS** (Plataforma como Servicio)."
+            },
+{
+                "text": "7. Tenemos publicado un portal web en internet, que ofrece unos servicios basados en unos catálogos de productos. Para ello disponemos de una sección en la que el usuario introduce unos datos y nuestra aplicación consulta una base de datos para mostrar las características de dicho catálogo. Nos preocupa especialmente sufrir ataques de inyección de código SQL. ¿Cuál de las siguientes es una buena alternativa para minimizar este tipo de ataques?",
+                "options": [
+                    "a. Utilizar un firewall de aplicación web (WAF) ya que éste puede analizar la petición HTTP y buscar patrones de inyección de SQL impidiendo que prospere una petición malintencionada.",
+                    "b. Configurar reglas de filtrado IP en nuestro router impidiendo la entrada de paquetes dirigidos a los puertos habituales en los que escucha un servidor de Base de Datos.",
+                    "c. Redirigir todo el tráfico HTTP a un puerto no conocido para evitar que nos lancen herramientas automatizadas de ataque."
+                ],
+                "answer": 0,
+                "explanation": "La opción correcta es la **a**. Un Firewall de Aplicación Web (WAF) está diseñado específicamente para inspeccionar el tráfico de la capa de aplicación (como peticiones HTTP/HTTPS) y detectar patrones anómalos o firmas características de ataques de inyección SQL (SQLi), Cross-Site Scripting (XSS), etc., bloqueándolos antes de que lleguen a la aplicación web. Las opciones b y c son inútiles o incorrectas, ya que el tráfico web legítimo debe entrar obligatoriamente por los puertos HTTP/HTTPS estándar (80 y 443) hacia la aplicación, y el motor de base de datos suele estar protegido internamente, no expuesto directamente a internet."
+            },
+{
+                "text": "8. Tras detectar un incidente de seguridad producido en uno de nuestros servidores, cuyo efecto fue que bajó su rendimiento hasta casi no dar servicio durante varias horas, realizamos un análisis forense y encontramos en uno de los logs un número especialmente elevado de establecimiento de conexiones TCP mediante 3-Way Handshake que posteriormente no llegaron a prosperar. ¿Qué tipo de ataque podemos deducir que se ha producido? ¿Habrá supuesto pérdida de la consistencia de los datos de ese servidor?",
+                "options": [
+                    "a. Parece que se trata de un ataque de XSS del que seguramente hemos tenido exfiltración de datos del servidor.",
+                    "b. Sin duda se trata de un ataque de Buffer Overflow orientado a robar los datos que están expuestos a continuación de la partición del sistema operativo.",
+                    "c. Todo apunta a que se trata de un ataque de SYN Flood cuyo objetivo es dejar nuestro servidor indisponible. Los datos no se verían afectados."
+                ],
+                "answer": 2,
+                "explanation": "La opción correcta es la **c**. Un ataque de denegación de servicio basado en inundación de paquetes SYN (**SYN Flood**) explota el mecanismo de establecimiento de conexión TCP (3-Way Handshake) enviando múltiples peticiones de apertura de conexión con direcciones IP falsificadas, obligando al servidor a reservar recursos en la cola de conexiones a medio establecer hasta agotarlos. Esto colapsa el servidor dejándolo inaccesible (afectando a la disponibilidad), pero al no tratarse de un compromiso lógico de almacenamiento o corrupción de transacciones, **los datos almacenados no sufren pérdida de integridad ni consistencia**."
+            },
+{
+                "text": "9. Nuestra organización dispone de un parque de equipos portátiles con Windows 10 y Windows 11. Puesto que nuestros usuarios manejan datos críticos, tenemos configurado un método de login muy robusto, pero nos preocupa que el robo o extravío de un portátil suponga que esa información se haga pública o sea utilizada por nuestra competencia. ¿Cuál de las siguientes herramientas nos aportaría un nivel de seguridad adecuado para estos problemas?",
+                "options": [
+                    "a. Instalar un software de tipo keylogger que borre automáticamente la información del disco duro si no detecta que el usuario teclea una shared key predefinida.",
+                    "b. Configurar Bitlocker en los portátiles para cifrar los discos duros de manera que si se extraen para montarlos en otros equipos la información esté cifrada.",
+                    "c. Activar el firewall del equipo con reglas locales que impidan el tráfico entrante."
+                ],
+                "answer": 1,
+                "explanation": "La opción correcta es la **b**. **BitLocker** es la herramienta nativa de cifrado de unidades de Microsoft Windows orientada a proteger la información frente al acceso físico no autorizado (como el robo o pérdida de un portátil). Al cifrar por completo el almacenamiento mediante algoritmos robustos (como AES), si alguien extrae físicamente el disco duro para conectarlo a otro equipo o intenta leerlo sin las credenciales/clave de recuperación, los datos resultarán totalmente ilegibles."
+            },
+{
+                "text": "10. Nos comunican que vamos a recibir un número elevado de portátiles con Windows 11 sobre los que debemos instalar las aplicaciones corporativas y distribuirlos a nuestros usuarios. Para intentar reducir el tiempo empleado en la instalación de las aplicaciones se nos ocurre generar una imagen de un equipo sobre el que hemos instalado dichas aplicaciones y volcar dicha imagen en todos los equipos. ¿Qué debemos hacer antes de distribuir esa imagen?",
+                "options": [
+                    "a. Tenemos que configurar en los portátiles un gestor de arranque activando el TPM en modo arranque seguro. De no ser así la imagen no se podrá instalar en un equipo nuevo.",
+                    "b. Debemos asegurarnos de que solo tenemos una partición de disco ya que la imagen perderá la información presente en el resto de particiones.",
+                    "c. La imagen se debe generalizar. La generalización de la imagen quita la información específica del equipo, como los controladores instalados y el identificador de seguridad del equipo (SID). Para ello emplearemos la herramienta Sysprep."
+                ],
+                "answer": 2,
+                "explanation": "La opción correcta es la **c**. Al clonar un sistema operativo Windows entre diferentes equipos, es obligatorio **generalizar** la imagen utilizando la utilidad del sistema **Sysprep** (`System Preparation Tool`). Esta herramienta elimina los datos únicos específicos de la instalación de origen —tales como el Identificador de Seguridad (SID) único del equipo, puntos de registro dependientes del hardware y controladores específicos— permitiendo que, al arrancar por primera vez en el nuevo portátil, se ejecute el asistente OOBE (Out-Of-Box Experience), generando un nuevo SID y configurando los drivers adecuados para ese hardware en específico."
+            },
+{
+                "text": "11. Tengo instalado en mi PC el sistema operativo Windows 10, he comprado un disco duro de 4 TB, y lo tengo que formatear: ¿en qué modo debo hacerlo para mayor aprovechamiento?",
+                "options": [
+                    "a. MBR",
+                    "b. GPT",
+                    "c. Ambas son correctas"
+                ],
+                "answer": 1,
+                "explanation": "La opción correcta es la **b**. El esquema de particionado **GPT** (GUID Partition Table) es el estándar moderno necesario para gestionar unidades de almacenamiento superiores a 2 TB (límite técnico insalvable del antiguo sistema MBR, que solo direcciona hasta 2.19 TB de forma efectiva). Además, GPT permite un número prácticamente ilimitado de particiones y ofrece redundancia en la tabla de particiones, por lo que es la única opción válida para aprovechar los 4 TB del disco."
+            },
+{
+                "text": "13. Dada una estructura pila LIFO, si introducimos los valores A-B-C-D-E, ¿qué valor nos devolverá primero?",
+                "options": [
+                    "a. A",
+                    "b. E",
+                    "c. Ninguno de los anteriores."
+                ],
+                "answer": 1,
+                "explanation": "La opción correcta es la **b**. Una estructura de tipo **LIFO** (*Last In, First Out* - Último en entrar, primero en salir) funciona exactamente igual que una pila de platos: el último elemento que se coloca en la cima es el primero en ser retirado. Si introducimos secuencialmente A, B, C, D y por último **E**, el elemento que se encuentra en la parte superior y que saldrá primero al realizar una operación de extracción (*pop*) es la **E**."
+            },
+{
+                "text": "14. En una red configurada con una DMZ y una red local interna separadas por un cortafuegos, y acceso a internet: ¿Cuál es el tráfico que generalmente siempre hay que bloquear?",
+                "options": [
+                    "a. El tráfico con origen en la red interna y destino internet.",
+                    "b. El tráfico con origen en la DMZ y destino la red interna.",
+                    "c. El tráfico con origen en la red interna y destino la DMZ."
+                ],
+                "answer": 1,
+                "explanation": "La opción correcta es la **b**. Una DMZ (Zona Desmilitarizada) alberga servidores y servicios que están expuestos de cara a internet (como servidores web o de correo). Por motivos de seguridad y segmentación de red, si un servidor de la DMZ sufre una brecha de seguridad y es comprometido por un atacante, este no debe tener acceso directo a la red local interna de la organización. Por tanto, **el tráfico que siempre debe bloquearse por defecto es el que se origina en la DMZ con destino a la red interna**."
+            },
+{
+                "text": "15. ¿Qué información muestra el comando de la consola de comandos de Windows “netstat -a”?",
+                "options": [
+                    "a. Muestra la configuración completa de TCP/IP para todos los adaptadores.",
+                    "b. Permite visualizar todas las conexiones TCP activas y los puertos TCP y UDP en los que la computadora está escuchando.",
+                    "c. Muestra información del estado de todos los adaptadores de red."
+                ],
+                "answer": 1,
+                "explanation": "La opción correcta es la **b**. El comando `netstat` (*Network Statistics*) acompañado del parámetro `-a` muestra de forma detallada todas las conexiones de red activas (tanto establecidas como cerradas o en espera) así como todos los puertos TCP y sockets UDP en los que el equipo local se encuentra a la escucha (*listening*). (Nota: La configuración completa de TCP/IP se obtiene con `ipconfig /all`)."
+            },
+{
+                "text": "16. ¿Cuál de las siguientes es la dirección de broadcast de la subred a la que pertenece la dirección IP 10.64.81.129 con máscara 255.255.255.252?",
+                "options": [
+                    "a. 10.64.81.130",
+                    "b. 10.64.81.131",
+                    "c. 10.64.81.255"
+                ],
+                "answer": 1,
+                "explanation": "La opción correcta es la **b**. La máscara `255.255.255.252` deja un bloque de 4 direcciones totales por subred (prefijo `/30`), de las cuales 2 son utilizables para hosts. Analizando la IP `10.64.81.129`: el bloque comienza en el múltiplo de 4 más cercano hacia abajo, que es `.128` (dirección de red). Los saltos de subred son: `.128` (red), `.129` (host 1), `.130` (host 2), y **`.131`** (dirección de broadcast o difusión de ese bloque). Por tanto, la respuesta correcta es `10.64.81.131`."
+            },
+{
+                "text": "17. ¿Cuántas direcciones son asignables a host en la red 192.168.10.64/26?",
+                "options": [
+                    "a. 62",
+                    "b. 63",
+                    "c. 64"
+                ],
+                "answer": 0,
+                "explanation": "La opción correcta es la **a**. Una máscara de subred `/26` significa que se emplean 26 bits para la red, dejando $32 - 26 = 6$ bits libres para los hosts. El número total de direcciones IP en un bloque de 6 bits es $2^6 = 64$ direcciones brutas. Sin embargo, para calcular las direcciones *asignables o útiles* a hosts, debemos restar siempre 2 direcciones obligatorias: la dirección de red (la primera del bloque) y la dirección de difusión o broadcast (la última del bloque). Por lo tanto: $64 - 2 = 62$ direcciones IP útiles."
+            },
+{
+                "text": "18. ¿Qué permite realizar el comando nslookup 8.8.8.8 80.58.61.250 desde una ventana de comando de Windows?",
+                "options": [
+                    "a. Realiza una consulta DNS al servidor 8.8.8.8",
+                    "b. Solicita una resolución inversa.",
+                    "c. Permite cambiar el servidor DNS por defecto al que el equipo realiza las consultas."
+                ],
+                "answer": 1,
+                "explanation": "La opción correcta es la **b**. La sintaxis del comando `nslookup [objetivo] [servidor_dns]` permite consultar de manera explícita a un servidor de nombres específico. En este caso, al introducir `8.8.8.8` (que es una dirección IP y no un nombre de dominio) como primer parámetro, la herramienta interpreta automáticamente que se desea realizar una consulta de resolución de nombres inversa (*PTR lookup*), es decir, averiguar qué nombre de dominio está asociado a esa IP, utilizando para ello el servidor DNS consultor especificado en el segundo parámetro (`80.58.61.250`)."
+            },
+{
+                "text": "20. Está trabajando con una base de datos relacional y se enfrenta a un problema de escalabilidad en lecturas y consultas complejas. ¿Qué enfoque podría utilizar para mejorar el rendimiento y la escalabilidad de la base de datos en este caso?",
+                "options": [
+                    "a. Cambiar a una base de datos orientada a objetos.",
+                    "b. Implementar una estrategia de particionamiento y/o replicación en la base de datos relacional.",
+                    "c. Migrar a una base de datos NoSQL sin cambios adicionales en la arquitectura."
+                ],
+                "answer": 1,
+                "explanation": "La opción correcta es la **b**. Cuando una base de datos relacional sufre cuellos de botella enfocados en la saturación de lecturas y consultas complejas, la solución estándar de arquitectura consiste en implementar **estrategias de replicación** (creando nodos de réplica de solo lectura para desviar el tráfico de consulta del nodo principal de escritura) y técnicas de **particionamiento** (*sharding* o particiones de tablas físicas por rangos/listas), optimizando drásticamente los tiempos de respuesta sin necesidad de abandonar el modelo relacional."
+            },
+{
+                "text": "21. Supongamos que está desarrollando un servicio web que utiliza REST como arquitectura. Tiene un recurso llamado \"usuarios\" y desea permitir a los clientes del servicio web recuperar la información de un usuario específico. ¿Qué método HTTP sería el más apropiado para esta operación?",
+                "options": [
+                    "a. POST",
+                    "b. GET",
+                    "c. DELETE"
+                ],
+                "answer": 1,
+                "explanation": "La opción correcta es la **b**. En una arquitectura de servicios web basada en los principios **REST** (*Representational State Transfer*), los verbos o métodos HTTP se asignan de forma semántica a las operaciones CRUD. El método **GET** se utiliza estrictamente para solicitar la recuperación o lectura de un recurso o representación de un recurso (como un usuario específico mediante una ruta del tipo `/usuarios/{id}`) sin modificar su estado en el servidor (siendo además una operación idempotente y segura)."
+            },
+{
+                "text": "22. Está trabajando en una aplicación web que utiliza la arquitectura de microservicios. Uno de los microservicios es responsable de gestionar la información de los productos en un catálogo en línea. Este microservicio expone una API para que otros componentes de la aplicación puedan interactuar con él. ¿Qué protocolo de comunicación utilizaría para que la API sea accesible a través de la web?",
+                "options": [
+                    "a. HTTPS",
+                    "b. Socket",
+                    "c. TCP"
+                ],
+                "answer": 0,
+                "explanation": "La opción correcta es la **a**. Para exponer APIs web destinadas a la comunicación interoperable y segura a través de internet o redes corporativas, el estándar de la industria es el uso de HTTP sobre una capa de transporte cifrada mediante TLS, es decir, **HTTPS** (*HyperText Transfer Protocol Secure*). Este protocolo garantiza la confidencialidad, integridad y autenticación de los datos intercambiados entre los componentes cliente y los microservicios del catálogo."
+            },
+{
+                "text": "23. Se cuenta con una conexión a Internet con IP dinámica y se necesita alojar un servidor HTTP. El acceso a dicho servidor debe realizarse mediante un dominio que ya tenemos registrado. Plantee una solución a este requerimiento, teniendo en cuenta que el acceso no debería interrumpirse en ningún momento.",
+                "options": [
+                    "a. No es posible si la IP es dinámica.",
+                    "b. Cada vez que cambie la IP se accede a la configuración de asignación de registros DNS y se actualiza la IP asignada, lo cual propaga dicho cambio de manera inmediata.",
+                    "c. Se activa un servicio DDNS, lo cual posibilitará la conexión al servidor siempre con el mismo dominio, pero no será el dominio registrado que se desea utilizar, por lo que en la configuración de redirección del proveedor del dominio registrado, estableceremos una redirección al dominio otorgado por el servicio DDNS."
+                ],
+                "answer": 2,
+                "explanation": "La opción correcta es la **c**. Dado que un servidor HTTP público requiere estabilidad de direccionamiento mediante un nombre de dominio corporativo, pero el ISP nos proporciona una IP dinámica, la solución técnica estándar sin coste empresarial elevado consiste en contratar o activar un servicio de **DDNS** (*Dynamic DNS*). Como el dominio DDNS asignado suele ser un subdominio propiedad del proveedor del servicio dinámico y no nuestro dominio corporativo deseado, configuramos una redirección transparente o un registro de tipo CNAME/Alias desde el proveedor de nuestro dominio principal hacia el nombre de dominio dinámico actualizado automáticamente por el cliente DDNS del servidor."
+            },
+{
+                "text": "24. En un switch de nivel 2, hay configurados puertos en 3 VLAN diferentes. Teniendo en cuenta que el switch no tiene activa ninguna funcionalidad para el tráfico multicast, uno de los ordenadores conectados al switch envía tráfico multicast. ¿A qué equipos llegará el tráfico multicast?",
+                "options": [
+                    "a. Únicamente a los que estén suscritos al flujo de tráfico multicast.",
+                    "b. A todos los equipos dentro de su misma VLAN.",
+                    "c. A todos los equipos conectados al switch."
+                ],
+                "answer": 1,
+                "explanation": "La opción correcta es la **b**. En redes de conmutación de Capa 2 (Switch), las VLANs actúan como fronteras lógicas estrictas de dominio de difusión (*broadcast*). Si el switch no cuenta con mecanismos inteligentes de multidifusión activados (como *IGMP Snooping*), el tráfico de tipo multicast se comporta de forma similar al tráfico de broadcast dentro de los límites físicos o lógicos del puerto emisor, por lo que el tráfico será propagado e inundado (*flooded*) **únicamente hacia todos los puertos que pertenezcan a su misma VLAN**, conteniendo el tráfico y evitando que se filtre hacia las otras dos VLANs configuradas en el dispositivo."
+            },
+{
+                "text": "25. ¿Cuál de los siguientes comandos introducido a través de una consola de comandos de Windows permite añadir una ruta por defecto usando como Gateway la IP 192.168.12.1?",
+                "options": [
+                    "a. route add 0.0.0.0 mask 0.0.0.0 192.168.12.1",
+                    "b. route add 0.0.0.0 mask 255.255.255.255 192.168.12.1",
+                    "c. route gw 192.168.12.1"
+                ],
+                "answer": 0,
+                "explanation": "La opción correcta es la **a**. La sintaxis correcta del comando `route` en la consola de Windows para añadir una ruta estática en la tabla de enrutamiento es `route add [red_destino] mask [mascara] [gateway]`. Para definir una **ruta por defecto** (puerta de enlace predeterminada que enruta cualquier paquete cuyo destino no se encuentre en la red local), la dirección IP de destino y su máscara deben ser ceros absolutos, es decir, `0.0.0.0 mask 0.0.0.0`, seguido de la IP del router o pasarela (`192.168.12.1`)."
+            }
+    ];
+        let idx = 0, hits = 0, misses = 0, selected = null, answered = false;
+
+        function render() {
+            const q = questions[idx];
+            document.getElementById('q-counter').innerText = `Pregunta ${idx + 1} de ${questions.length}`;
+            document.getElementById('progress').style.width = `${((idx + 1) / questions.length) * 100}%`;
+            document.getElementById('question-text').innerText = q.text;
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+            q.options.forEach((opt, i) => {
+                const div = document.createElement('div');
+                div.className = 'w-full p-4 border-2 border-gray-200 rounded cursor-pointer hover:bg-gray-50 transition-all text-left';
+                div.innerText = opt;
+                div.onclick = () => { if(!answered) { selected = i; document.querySelectorAll('#options-container div').forEach(el => el.classList.remove('selected')); div.classList.add('selected'); } };
+                container.appendChild(div);
+            });
+            document.getElementById('feedback').classList.add('hidden');
+            document.getElementById('action-btn').innerText = 'Comprobar';
+            answered = false; selected = null;
+        }
+
+        function handleBtn() {
+            if (!answered) {
+                if (selected === null) { alert('Selecciona una opción'); return; }
+                answered = true;
+                const q = questions[idx];
+                const options = document.querySelectorAll('#options-container div');
+                options[q.answer].classList.add('bg-correct');
+                if (selected !== q.answer) { options[selected].classList.add('bg-incorrect'); }
+                const feedback = document.getElementById('feedback');
+                feedback.className = `mt-6 p-4 rounded border-l-4 ${selected === q.answer ? 'bg-green-100 border-green-500' : 'bg-red-100 border-red-500'}`;
+                feedback.innerHTML = `<strong>${selected === q.answer ? '¡Correcto!' : 'Incorrecto.'}</strong><br>${q.explanation}`;
+                feedback.classList.remove('hidden');
+                if (selected === q.answer) hits++; else misses++;
+                document.getElementById('hits').innerText = hits; document.getElementById('misses').innerText = misses;
+                document.getElementById('action-btn').innerText = idx === questions.length - 1 ? 'Finalizar' : 'Siguiente';
+            } else {
+                if (idx < questions.length - 1) { 
+                    idx++; 
+                    render(); 
+                } else { 
+                    const porcentaje = Math.round((hits / questions.length) * 100);
+                    document.getElementById('quiz-container').innerHTML = `
+                        <div class="text-center py-10">
+                            <h2 class="text-3xl font-bold mb-4">Test Finalizado</h2>
+                            <p class="text-lg mb-2">Aciertos: ${hits} de ${questions.length}</p>
+                            <p class="text-2xl font-bold text-blue-600 mb-6">Porcentaje: ${porcentaje}%</p>
+                            <button onclick="location.reload()" class="mt-2 w-full bg-green-600 text-white py-3 rounded font-bold hover:bg-green-700">Reiniciar</button>
+                        </div>`; 
+                }
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', render);
+    </script>
+</body>
+</html>

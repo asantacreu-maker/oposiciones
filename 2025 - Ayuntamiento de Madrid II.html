@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Cuestionario TAI 2025 - Acceso Libre</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .bg-correct { background-color: #d1fae5 !important; border-color: #059669 !important; }
+        .bg-incorrect { background-color: #fee2e2 !important; border-color: #dc2626 !important; }
+        .selected { border-color: #2563eb !important; border-width: 3px !important; }
+    </style>
+</head>
+<body class="bg-gray-100 p-4">
+    <div class="max-w-4xl mx-auto bg-white p-6 rounded-lg shadow-lg">
+        <div class="mb-6">
+            <div class="flex justify-between text-sm font-bold mb-2">
+                <span id="q-counter">Cargando...</span>
+                <div class="flex gap-4">
+                    <span class="text-green-600">Aciertos: <span id="hits">0</span></span>
+                    <span class="text-red-600">Fallos: <span id="misses">0</span></span>
+                </div>
+            </div>
+            <div class="w-full bg-gray-200 h-4 rounded-full overflow-hidden">
+                <div id="progress" class="bg-blue-600 h-4 transition-all" style="width: 0%"></div>
+            </div>
+        </div>
+        <div id="quiz-container">
+            <h2 id="question-text" class="text-lg font-bold mb-6 leading-tight"></h2>
+            <div id="options-container" class="space-y-3"></div>
+            <div id="feedback" class="mt-6 p-4 rounded hidden border-l-4"></div>
+            <button id="action-btn" class="mt-6 w-full bg-blue-600 text-white py-3 rounded font-bold hover:bg-blue-700 transition-colors" onclick="handleBtn()">Comprobar</button>
+        </div>
+    </div>
+    <script>
+        const questions = [
+            { "text": "2. Según la normativa actual, ¿qué se considera como 'fecha y hora oficial' de presentación de un documento en un registro electrónico?", "options": ["a. La fecha y hora en que el documento fue cargado en el sistema.", "b. La fecha y hora en que se genera el justificante de registro electrónico.", "c. La fecha y hora del servidor del registro electrónico en el momento de la presentación telemática."], "answer": 2, "explanation": "La fecha y hora oficial es la que queda constancia en el servidor del registro electrónico en el momento exacto en que se realiza la presentación telemática, garantizando la integridad temporal." },
+            { "text": "3. La digitalización de documentos es un proceso imprescindible que consiste en convertir información analógica en digital, ¿cuál de los siguientes no es un formato de archivo digital?", "options": ["a. PDF-A.", "b. TIFF.", "c. MPEJ-14."], "answer": 2, "explanation": "MPEJ-14 no existe como estándar reconocido de formato de archivo; el PDF-A es el estándar para preservación a largo plazo y TIFF es común en digitalización de imágenes." },
+            { "text": "4. Y si un ciudadano quisiera adjuntar en su solicitud de registro un vídeo, ¿cuál de los siguientes formatos no sería válido?", "options": ["a. AV1.", "b. H.264.", "c. WMVD2."], "answer": 2, "explanation": "WMVD2 no es un estándar de codificación de vídeo reconocido. AV1 y H.264 son codecs ampliamente aceptados y compatibles con los estándares de vídeo actuales." },
+            { "text": "5. Uno de los sistemas operativos utilizados en la implantación física de nuestra solución sería Linux, ¿cuál de las siguientes funciones del kernel no le correspondería?", "options": ["a. Gestión de interfaces gráficas.", "b. Gestión de dispositivos.", "c. Gestión de llamadas al sistema."], "answer": 0, "explanation": "El kernel de Linux se encarga del manejo del hardware (gestión de dispositivos) y de la interfaz entre el software y el hardware (llamadas al sistema). Las interfaces gráficas (como GNOME o KDE) corren en el espacio de usuario, no en el núcleo." },
+            { "text": "6. De las siguientes características, ¿Cuál diría que un sistema Windows destaca sobre uno Linux?", "options": ["a. Personalización.", "b. Usabilidad.", "c. Flexibilidad."], "answer": 1, "explanation": "Windows se diseña con un enfoque centrado en la facilidad de uso y la estandarización para el usuario final, lo que le otorga una usabilidad superior percibida en entornos de oficina frente a la curva de aprendizaje de Linux." },
+            { "text": "7. De cara a almacenar los documentos incluidos en los asientos registrales en el nuevo sistema de información, ¿Cuál de los siguientes tipos de bases de datos sería el óptimo?", "options": ["a. SGBD relacional.", "b. SGBD documental.", "c. SGBD orientado a objetos."], "answer": 1, "explanation": "Para la gestión de documentos, donde el contenido tiene una estructura jerárquica y el acceso al documento completo es frecuente, un SGBD documental (tipo NoSQL) ofrece mayor flexibilidad y rendimiento que un relacional tradicional." },
+            { "text": "8. ¿Cuál de los siguientes es un estándar para la interconexión con bases de datos?", "options": ["a. XQuery", "b. GraphQL.", "c. ODBC."], "answer": 2, "explanation": "ODBC (Open Database Connectivity) es el estándar universal y ampliamente reconocido que permite a las aplicaciones acceder a diversos sistemas de bases de datos de forma independiente al lenguaje o SGBD utilizado." },
+            { "text": "10. Entre los lenguajes para el desarrollo del frontal web del Registro Electrónico del Ayuntamiento se encuentra HTML, CSS y JavaScript. ¿Qué significan las siglas CSS?", "options": ["a. Cascading Sheets Style.", "b. Cascading Style Sheets.", "c. Cascading Sheet Style."], "answer": 1, "explanation": "CSS significa 'Cascading Style Sheets' (Hojas de Estilo en Cascada), el lenguaje utilizado para definir la presentación y apariencia visual de los documentos HTML." },
+            { "text": "11. Para una carga más rápida de la página web se puede hacer uso de la técnica de renderización del HTML en el servidor y enviarlo al cliente. ¿Cómo se denomina esta técnica?", "options": ["a. Server Side Rendering (SSR).", "b. Client Side Rendering (CSR).", "c. Ninguna de las anteriores, puesto que las páginas web se renderizan en los clientes web."], "answer": 0, "explanation": "Server Side Rendering (SSR) consiste en generar el HTML completo en el servidor para cada petición, mejorando el tiempo de carga inicial y el SEO, a diferencia del CSR donde el cliente hace el trabajo." },
+            { "text": "12. Para el desarrollo del sistema se puede hacer uso de arquitectura Java EE, con lenguaje de programación Java. ¿Cuál de las siguientes es una característica del lenguaje?", "options": ["a. Operadores sobrecargables.", "b. Soporte para programación genérica.", "c. Punteros explícitos."], "answer": 1, "explanation": "Java admite programación genérica desde la versión 5.0, permitiendo tipos parametrizados para mejorar la reutilización de código. Java no permite punteros explícitos ni sobrecarga de operadores para mantener su seguridad." },
+            { "text": "15. ¿Cuál es la última versión oficial de las WCAG a aplicar en nuestro sistema?", "options": ["a. WCAG 2.1 2018.", "b. WCAG 2.2 2023.", "c. WCAG 3.0 (en borrador)."], "answer": 1, "explanation": "Las WCAG 2.2, publicadas en 2023, constituyen la versión oficial más reciente, introduciendo nuevos criterios de éxito enfocados en la navegación, el foco visible y los controles accesibles para usuarios con diversas discapacidades." },
+            { "text": "16. ¿Qué se entiende por 'hypercall' o 'hiperllamada' en un entorno virtualizado?", "options": ["a. Es un mecanismo que permite a una máquina virtual comunicarse directamente con el hipervisor.", "b. Es una petición que hace una aplicación al Sistema Operativo.", "c. Es un acceso, de una máquina virtual, al hardware fisico."], "answer": 0, "explanation": "Una hypercall es la interfaz de programación entre un sistema operativo invitado (en una VM) y el hipervisor, permitiendo que la VM solicite servicios de gestión de recursos al hipervisor de forma controlada." },
+            { "text": "17. Respecto de la virtualización de un sistema, ¿cuál de las siguientes entradas es falsa?", "options": ["a. Un hipervisor de tipo 1 se denomina a veces hipervisor nativo o bare-metal o hosted.", "b. Los hipervisores bare-metal se instalan y ejecutan directamente en el hardware físico de un ordenador.", "c. Los hipervisores de tipo 2, hipervisor alojado, se ejecutan como aplicaciones a través del sistema operativo de la máquina física."], "answer": 0, "explanation": "Es falsa porque un hipervisor Tipo 1 es 'bare-metal' (nativo), mientras que el 'hosted' se refiere específicamente a los hipervisores Tipo 2." },
+            { "text": "18. Además de por cable, los usuarios del Ayuntamiento podrán acceder a la red interna vía Wifi, haciendo uso del estándar IEEE 802.11, ¿cuál de los siguientes es un sistema de expansión del espectro?", "options": ["a. DMSS.", "b. DSSS.", "c. OFSS."], "answer": 1, "explanation": "DSSS (Direct Sequence Spread Spectrum) es una técnica de modulación utilizada en transmisiones inalámbricas (como en los estándares 802.11) para ensanchar la señal en un rango de frecuencias más amplio." },
+            { "text": "19. Seguramente nuestra red cableada haga uso de cable de par trenzado. ¿Cuál de los siguientes tipos puede ser utilizado?", "options": ["a. FTP Foiled Twisted Pair.", "b. SBTP Screened and Brided Twisted Pair.", "c. BTP Brided Twisted Pair."], "answer": 0, "explanation": "FTP (Foiled Twisted Pair) es un tipo común de cableado de red con blindaje global, a diferencia de los otros términos que no corresponden a la nomenclatura estándar de cableado estructurado." },
+            { "text": "20. ¿Qué algoritmo de cifrado, de los siguientes, es fundamental para implementar WPA2?", "options": ["a. TKIP.", "b. AES.", "c. WEP."], "answer": 1, "explanation": "El protocolo WPA2 utiliza obligatoriamente el estándar AES (Advanced Encryption Standard) para cifrar los datos, lo que proporciona una seguridad robusta frente a los protocolos anteriores como WEP o TKIP." },
+            { "text": "21. ¿Cuál de los siguientes protocolos no es un protocolo de administración de red?", "options": ["a. DNS.", "b. ICMP.", "c. RMON."], "answer": 1, "explanation": "ICMP (Internet Control Message Protocol) se utiliza principalmente para el diagnóstico y reporte de errores en redes (como el 'ping'), pero no es un protocolo de administración propiamente dicho como lo son DNS o RMON." },
+            { "text": "22. ¿Qué tipos de VLAN pueden ser implantadas?", "options": ["a. VLAN basadas en puertos y/o VLAN marcadas.", "b. VLAN basadas en puertos y/o VLAN etiquetadas.", "c. VLAN basadas en puertos y/o VLAN gestionadas."], "answer": 1, "explanation": "Las VLAN se clasifican principalmente según cómo se identifican los frames: por el puerto físico al que está conectado el dispositivo (basadas en puerto) o mediante una etiqueta (tag) en la cabecera (etiquetadas, 802.1Q)." },
+            { "text": "23. Para la monitorización del nuevo sistema de información se necesita de herramientas. ¿Cuál de las siguientes no lo es?", "options": ["a. MonSis.", "b. SolarWinds.", "c. Nagios."], "answer": 0, "explanation": "MonSis no es una herramienta de monitorización de redes reconocida en el mercado TI, mientras que Nagios y SolarWinds son estándares líderes en gestión y supervisión de infraestructuras." },
+            { "text": "24. El nuevo sistema de Registro Electrónico podría ser desplegado en la nube. ¿Cuál de las siguientes características aplicaría a un sistema en la nube?", "options": ["a. Privacidad total garantizada.", "b. Dependencia del proveedor.", "c. Latencia mínima garantizada."], "answer": 1, "explanation": "El despliegue en la nube conlleva inherentemente una dependencia del proveedor (vendor lock-in), ya que la infraestructura, servicios y APIs están bajo su control y políticas." },
+            { "text": "25. Respecto de este servicio en la nube, ¿Qué opción sería posible?", "options": ["a. Servicio de nube híbrida, en la que se pueden combinar nubes públicas y privadas.", "b. Servicio de nube privada, ofrecida al público en general.", "c. Servicio de nube pública, restringida a algunos usuarios."], "answer": 0, "explanation": "El modelo de nube híbrida permite a las organizaciones combinar la agilidad y escalabilidad de las nubes públicas con el control y la seguridad de las infraestructuras privadas." },
+            { "text": "26. ¿Cuál de los siguientes no es un sistema de control de tráfico de red a utilizar en nuestro sistema?", "options": ["a. QoS (Calidad de Servicio).", "b. Balanceador de carga.", "c. Cableado, conectores y racks."], "answer": 2, "explanation": "El cableado, los conectores y los racks forman parte de la infraestructura física pasiva, no son mecanismos lógicos de control de tráfico como lo son los sistemas de QoS o balanceadores." },
+            { "text": "27. En el ENS (Esquema Nacional de Seguridad), ¿qué dimensiones de seguridad debe garantizar nuestro sistema de información?", "options": ["a. Autenticación, Confidencialidad, Integridad, Responsabilidad y Disponibilidad.", "b. Autenticación, Confidencialidad, Integridad, Responsabilidad y Trazabilidad.", "c. Autenticación, Confidencialidad, Integridad, Disponibilidad y Trazabilidad."], "answer": 2, "explanation": "El ENS establece como dimensiones esenciales de seguridad: confidencialidad, integridad, disponibilidad, autenticidad y trazabilidad de la información." },
+            { "text": "28. ¿Qué afirmación sobre el DNI electrónico es falsa?", "options": ["a. Contiene certificados cualificados de clave pública y privada RSA.", "b. Se han asignado las funciones de certificación a entidades ajenas a la Dirección General de la Policía.", "c. Permite las operaciones de autenticación, cifrado y firma."], "answer": 1, "explanation": "La función de certificación del DNI electrónico es competencia exclusiva de la Dirección General de la Policía (DGP), por lo que es falso que se haya asignado a entidades externas." },
+            { "text": "29. ¿Cuál de las siguientes capas del modelo TCP/IP es responsable de proporcionar una comunicación fiable y orientada a la conexión entre aplicaciones?", "options": ["a. Capa de Enlace de Datos.", "b. Capa de Red (Internet).", "c. Capa de Transporte."], "answer": 2, "explanation": "La capa de transporte (específicamente mediante protocolos como TCP) es la encargada de gestionar la fiabilidad, el orden y el control de flujo de la comunicación entre procesos en los nodos extremos." }
+                ];
+
+        let idx = 0, hits = 0, misses = 0, selected = null, answered = false;
+
+        function render() {
+            const q = questions[idx];
+            document.getElementById('q-counter').innerText = `Pregunta ${idx + 1} de ${questions.length}`;
+            document.getElementById('progress').style.width = `${((idx)/questions.length)*100}%`;
+            document.getElementById('question-text').innerText = q.text;
+            
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+            q.options.forEach((opt, i) => {
+                const div = document.createElement('div');
+                div.id = 'opt-' + i;
+                div.className = 'w-full p-4 border-2 border-gray-200 rounded cursor-pointer hover:bg-gray-50 transition-all text-left break-words';
+                div.innerText = opt;
+                div.onclick = () => { 
+                    if(!answered) { 
+                        selected = i; 
+                        document.querySelectorAll('#options-container div').forEach(el => el.classList.remove('selected')); 
+                        div.classList.add('selected'); 
+                    }
+                };
+                container.appendChild(div);
+            });
+            document.getElementById('feedback').classList.add('hidden');
+            document.getElementById('action-btn').innerText = 'Comprobar';
+            answered = false; selected = null;
+        }
+
+        function handleBtn() {
+            if (!answered) {
+                if (selected === null) { alert('Selecciona una opción'); return; }
+                answered = true;
+                const q = questions[idx];
+                document.getElementById('opt-' + q.answer).classList.add('bg-correct');
+                if (selected !== q.answer) { document.getElementById('opt-' + selected).classList.add('bg-incorrect'); }
+                const feedback = document.getElementById('feedback');
+                feedback.classList.remove('hidden');
+                feedback.className = (selected === q.answer) ? 'mt-6 p-4 rounded bg-correct border-l-4 border-green-600' : 'mt-6 p-4 rounded bg-incorrect border-l-4 border-red-600';
+                feedback.innerHTML = `<strong>${selected === q.answer ? '¡Correcto!' : 'Incorrecto.'}</strong><br>${q.explanation}`;
+                if (selected === q.answer) hits++; else misses++;
+                document.getElementById('hits').innerText = hits; document.getElementById('misses').innerText = misses;
+                document.getElementById('action-btn').innerText = idx === questions.length - 1 ? 'Finalizar' : 'Siguiente';
+            } else {
+                if (idx < questions.length - 1) {
+                    idx++;
+                    render();
+                } else {
+                    const porcentaje = ((hits / questions.length) * 100).toFixed(2);
+                    document.getElementById('quiz-container').innerHTML = `
+                        <div class="text-center py-10">
+                            <h2 class="text-3xl font-bold mb-4">Test Finalizado</h2>
+                            <p class="text-lg">Has obtenido <strong>${hits}</strong> aciertos de ${questions.length} preguntas.</p>
+                            <p class="text-2xl font-bold text-blue-600 my-4">Puntuación: ${porcentaje}%</p>
+                            <button onclick="location.reload()" class="mt-6 w-full bg-green-600 text-white py-3 rounded font-bold hover:bg-green-700 transition-colors">
+                                Reiniciar Test
+                            </button>
+                        </div>
+                    `;
+                }
+            }
+        }
+        render();
+    </script>
+</body>
+</html>

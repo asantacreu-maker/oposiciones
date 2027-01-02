@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cuestionario Interactivo - OEP 2024 (Depurado)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .selected {
+            border-color: #3b82f6 !important;
+            background-color: #eff6ff !important;
+        }
+        .bg-correct {
+            background-color: #bbf7d0 !important;
+            border-color: #22c55e !important;
+        }
+        .bg-incorrect {
+            background-color: #fecaca !important;
+            border-color: #ef4444 !important;
+        }
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen py-8">
+    <div class="max-w-3xl mx-auto px-4">
+        <div id="quiz-container" class="bg-white rounded-xl shadow-lg p-6 md:p-8">
+            <div class="flex flex-wrap justify-between items-center gap-2 mb-4">
+                <span id="q-counter" class="text-sm font-medium text-gray-500">Pregunta 1 de 57</span>
+                <div class="flex gap-4 text-sm">
+                    <span class="text-gray-700">Total: <strong>57</strong></span>
+                    <span class="text-green-600">Aciertos: <strong id="hits">0</strong></span>
+                    <span class="text-red-600">Fallos: <strong id="misses">0</strong></span>
+                </div>
+            </div>
+
+            <div class="w-full bg-gray-200 rounded-full h-2.5 mb-6">
+                <div id="progress" class="bg-blue-600 h-2.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+
+            <h2 id="question-text" class="text-xl font-semibold text-gray-800 mb-6 leading-relaxed whitespace-pre-line"></h2>
+
+            <div id="options-container" class="space-y-3 mb-6"></div>
+
+            <div id="feedback" class="hidden mt-6 p-4 rounded border-l-4"></div>
+
+            <button id="action-btn" onclick="handleBtn()"
+                class="mt-6 w-full bg-blue-600 text-white py-3 rounded-lg font-bold hover:bg-blue-700 transition-colors">
+                Comprobar
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+        {
+                "id": "1",
+                "num": 1,
+                "pregunta": "1. ¿Cuál de las siguientes NO es una función típica del núcleo (kernel) de un sistema operativo? •",
+                "opciones": [
+                        "a) Gestionar la comunicación entre procesos (IPC). •",
+                        "b) Administrar la memoria principal y la memoria virtual. •",
+                        "c) Proporcionar una interfaz gráfica de usuario (GUI) por defecto. •",
+                        "d) Manejar las interrupciones del hardware."
+                ],
+                "correcta": "c",
+                "explicacion": "El núcleo (kernel) de un sistema operativo se encarga de las funciones de bajo nivel estrechamente acopladas al hardware y a la gestión de recursos: comunicación entre procesos (IPC), planificación de CPU, administración de memoria física y virtual, sistemas de archivos y manejo de interrupciones. Proporcionar una interfaz gráfica de usuario (GUI) por defecto no es función del kernel, sino de capas de espacio de usuario o entornos de escritorio que se ejecutan sobre él."
+        },
+        {
+                "id": "2",
+                "num": 2,
+                "pregunta": "2. En un sistema de archivos Linux con permisos tradicionales (rwx), si un archivo tiene permisos -rw-r-----. y el usuario propietario pertenece al grupo propietario, ¿qué puede hacer un usuario que NO es el propietario pero SI pertenece al grupo? •",
+                "opciones": [
+                        "a) Leer y escribir el archivo. •",
+                        "b) Solo leer el archivo. •",
+                        "c) Leer, escribir y ejecutar el archivo. •",
+                        "d) No tiene ningún permiso sobre el archivo."
+                ],
+                "correcta": "b",
+                "explicacion": "En la notación -rw-r-----., el primer grupo de tres caracteres (rw-) corresponde al propietario, el segundo (r--) al grupo propietario y el tercero (---) al resto de usuarios. Un usuario que no sea el propietario pero sí pertenezca al grupo solo tiene permiso de lectura (r) sobre el archivo, sin poder modificarlo ni ejecutarlo."
+        },
+        {
+                "id": "7",
+                "num": 7,
+                "pregunta": "7. ¿Qué sucede cuando se implementa un sistema de autenticación centralizada con RADIUS y un usuario intenta acceder a una red WiFi empresarial? •",
+                "opciones": [
+                        "a) El punto de acceso envía las credenciales del usuario al servidor RADIUS, que valida la identidad y devuelve una respuesta de aceptación o rechazo. •",
+                        "b) El punto de acceso almacena localmente las credenciales del usuario. •",
+                        "c) El usuario debe autenticarse primero en un servidor web antes de conectarse al WiFi. •",
+                        "d) El punto de acceso no envía las credenciales, solo el MAC address del dispositivo."
+                ],
+                "correcta": "a",
+                "explicacion": "En autenticación centralizada sobre redes inalámbricas empresariales (habitualmente 802.1X / RADIUS), el punto de acceso actúa como autenticador intermediario: reenvía las credenciales o intercambio EAP del usuario al servidor RADIUS, que verifica la identidad frente al directorio/backend y devuelve una respuesta de aceptación (Access-Accept) o rechazo (Access-Reject)."
+        },
+        {
+                "id": "8",
+                "num": 8,
+                "pregunta": "8. ¿Qué diferencia fundamental existe entre un hipervisor de tipo 1 y un hipervisor de tipo 2? •",
+                "opciones": [
+                        "a) El tipo 1 se ejecuta sobre un sistema operativo anfitrión; el tipo 2 se ejecuta directamente sobre el hardware. •",
+                        "b) El tipo 1 se ejecuta directamente sobre el hardware y el tipo 2 se ejecuta sobre un sistema operativo anfitrión. •",
+                        "c) El tipo 1 solo funciona en Windows y el tipo 2 solo en Linux. •",
+                        "d) No hay diferencias, son términos sinónimos."
+                ],
+                "correcta": "b",
+                "explicacion": "La diferencia estructural entre ambos tipos de hipervisor radica en su ubicación respecto al hardware: un hipervisor de tipo 1 (bare-metal) se ejecuta directamente sobre el hardware físico del servidor, mientras que un hipervisor de tipo 2 (hosted) corre como una aplicación sobre un sistema operativo anfitrión ya instalado."
+        },
+        {
+                "id": "11",
+                "num": 11,
+                "pregunta": "11. ¿Cuál es el protocolo estándar de la pila TCP/IP utilizado para la resolución de direcciones IP a direcciones físicas (MAC) en una red de área local (LAN)? •",
+                "opciones": [
+                        "a) DNS •",
+                        "b) DHCP •",
+                        "c) ARP •",
+                        "d) ICMP"
+                ],
+                "correcta": "c",
+                "explicacion": "ARP (Address Resolution Protocol) es el protocolo de la pila TCP/IP encargado de resolver una dirección IPv4 conocida dentro de una red local (LAN) en su correspondiente dirección física o MAC. DNS resuelve nombres a IP, DHCP asigna configuración IP de forma dinámica y ICMP se utiliza para diagnóstico y control de errores."
+        },
+        {
+                "id": "12",
+                "num": 12,
+                "pregunta": "12. ¿Qué es una ruta por defecto (default route / gateway) en la tabla de enrutamiento? •",
+                "opciones": [
+                        "a) La ruta con la métrica más alta, usada solo en caso de fallo. •",
+                        "b) La ruta utilizada para reenviar el tráfico cuyo destino no coincide con ninguna otra entrada más específica de la tabla. •",
+                        "c) Una ruta que solo aplica a tráfico multicast. •",
+                        "d) Una entrada obligatoria en todos los switches de capa 2."
+                ],
+                "correcta": "b",
+                "explicacion": "La ruta por defecto (default route o gateway, habitualmente 0.0.0.0/0 en IPv4) es la entrada de último recurso en la tabla de enrutamiento: se emplea para reenviar los paquetes cuyo destino no coincide con ninguna otra ruta más específica."
+        },
+        {
+                "id": "13",
+                "num": 13,
+                "pregunta": "13. ¿Qué comando se utiliza en Linux para añadir una ruta estática de forma temporal (no persistente tras reinicio)? •",
+                "opciones": [
+                        "a) route add / ip route add •",
+                        "b) netstat -r •",
+                        "c) traceroute •",
+                        "d) ifconfig -a"
+                ],
+                "correcta": "a",
+                "explicacion": "Tanto route add como ip route add (en la pila moderna iproute2) permiten añadir rutas estáticas en la tabla de enrutamiento en caliente de forma temporal, por lo que se pierden tras reiniciar el equipo salvo que se persistan en la configuración de red."
+        },
+        {
+                "id": "14",
+                "num": 14,
+                "pregunta": "14. ¿Dónde se debe configurar una ruta estática en Linux para que sea persistente tras reiniciar el sistema? •",
+                "opciones": [
+                        "a) En el archivo /etc/passwd •",
+                        "b) En un archivo de configuración de red persistente (p. ej. /etc/netplan/, /etc/sysconfig/network-scripts/ o /etc/network/interfaces según la distribución) •",
+                        "c) En el archivo /etc/hosts •",
+                        "d) En el archivo /etc/fstab"
+                ],
+                "correcta": "b",
+                "explicacion": "Para que una ruta estática en Linux sobreviva a un reinicio, debe definirse en los archivos o perfiles de configuración de red persistente de la distribución (por ejemplo, /etc/netplan/, /etc/network/interfaces o los perfiles de NetworkManager/nmconnection). /etc/passwd, /etc/hosts y /etc/fstab cumplen funciones completamente distintas."
+        },
+        {
+                "id": "15",
+                "num": 15,
+                "pregunta": "15. ¿Cuál es la topología de red en la que todos los equipos se conectan a un único punto central? •",
+                "opciones": [
+                        "a) Bus •",
+                        "b) Anillo •",
+                        "c) Estrella •",
+                        "d) Malla"
+                ],
+                "correcta": "c",
+                "explicacion": "En la topología en estrella, todos los nodos o estaciones se conectan mediante enlaces punto a punto a un dispositivo central (como un switch), lo que facilita la detección de fallos en un enlace individual sin tumbar el resto del segmento."
+        },
+        {
+                "id": "16",
+                "num": 16,
+                "pregunta": "16. ¿Qué protocolo evita bucles en una red local con enlaces redundantes entre switches? •",
+                "opciones": [
+                        "a) STP •",
+                        "b) ARP •",
+                        "c) DHCP •",
+                        "d) ICMP"
+                ],
+                "correcta": "a",
+                "explicacion": "STP (Spanning Tree Protocol, IEEE 802.1D y evoluciones como RSTP/MSTP) previene bucles de capa 2 en topologías con enlaces redundantes entre switches bloqueando selectivamente puertos redundantes para mantener un árbol libre de ciclos."
+        },
+        {
+                "id": "17",
+                "num": 17,
+                "pregunta": "17. ¿Cuál es la tecnología que se utiliza para interconectar varias sedes remotas de una entidad, a través de internet, de forma segura? •",
+                "opciones": [
+                        "a) VLAN •",
+                        "b) VPN •",
+                        "c) STP •",
+                        "d) NAT estático"
+                ],
+                "correcta": "b",
+                "explicacion": "Una VPN (Virtual Private Network) permite interconectar sedes remotas o usuarios a través de redes públicas como Internet mediante túneles cifrados y autenticados, preservando la confidencialidad, integridad y origen del tráfico."
+        },
+        {
+                "id": "18",
+                "num": 18,
+                "pregunta": "18. ¿Qué elemento de red permite conectar una LAN a una WAN? •",
+                "opciones": [
+                        "a) Switch •",
+                        "b) Router •",
+                        "c) Access Point •",
+                        "d) Hub"
+                ],
+                "correcta": "b",
+                "explicacion": "El router (encaminador) es el dispositivo de capa 3 encargado de interconectar redes distintas —como una LAN y una WAN— y tomar decisiones de reenvío basadas en direcciones IP y tablas de encaminamiento."
+        },
+        {
+                "id": "19",
+                "num": 19,
+                "pregunta": "19. ¿Cuál es la principal finalidad para segmentar una red en subredes más pequeñas? •",
+                "opciones": [
+                        "a) Aumentar el dominio de colisión. •",
+                        "b) Reducir los elementos físicos de la red. •",
+                        "c) Eliminar la necesidad de direccionamiento IP. •",
+                        "d) Mejorar el rendimiento y la seguridad reduciendo el tráfico de difusión."
+                ],
+                "correcta": "d",
+                "explicacion": "Segmentar una red en subredes más pequeñas reduce el tamaño de los dominios de broadcast, disminuye el tráfico de difusión irrelevante, mejora el rendimiento y permite aplicar controles de acceso y segmentación de seguridad más granulares."
+        },
+        {
+                "id": "20",
+                "num": 20,
+                "pregunta": "20. ¿Qué máscara de subred corresponderá para realizar una segmentación que pretende crear 4 subredes a partir de una red /24? •",
+                "opciones": [
+                        "a) /25 •",
+                        "b) /26 •",
+                        "c) /27 •",
+                        "d) /28"
+                ],
+                "correcta": "b",
+                "explicacion": "Para obtener al menos 4 subredes a partir de una red /24 se necesitan 2 bits de subred (2^2 = 4). Sumando esos 2 bits a la máscara original (24 + 2 = 26), la máscara resultante es /26, que proporciona 64 direcciones por subred (62 utilizables para hosts)."
+        },
+        {
+                "id": "21",
+                "num": 21,
+                "pregunta": "21. ¿Qué es un sistema tipo \"syslog\"? •",
+                "opciones": [
+                        "a) Un protocolo de enrutamiento. •",
+                        "b) Un sistema de cifrado de contraseñas. •",
+                        "c) Un protocolo para el envío y centralización de mensajes de registro. •",
+                        "d) Un tipo de firewall."
+                ],
+                "correcta": "c",
+                "explicacion": "Syslog es un protocolo y arquitectura estándar para el envío, recolección y centralización de mensajes de registro (logs) generados por sistemas operativos, dispositivos de red y aplicaciones hacia uno o varios servidores de registro."
+        },
+        {
+                "id": "22",
+                "num": 22,
+                "pregunta": "22. ¿Qué protocolo permite sincronizar la hora entre los dispositivos de una red, algo importante para correlacionar logs? •",
+                "opciones": [
+                        "a) ARP •",
+                        "b) DNS •",
+                        "c) DHCP •",
+                        "d) NTP"
+                ],
+                "correcta": "d",
+                "explicacion": "NTP (Network Time Protocol) sincroniza los relojes de los equipos y dispositivos de red frente a fuentes de tiempo fiables, lo cual es imprescindible para correlacionar eventos y auditorías de seguridad entre distintos sistemas."
+        },
+        {
+                "id": "23",
+                "num": 23,
+                "pregunta": "23. ¿Cuál es el estándar IEEE que define las redes inalámbricas de área local (wifi)? •",
+                "opciones": [
+                        "a) 802.3 •",
+                        "b) 802.11 •",
+                        "c) 802.15 •",
+                        "d) 802.1Q"
+                ],
+                "correcta": "b",
+                "explicacion": "El estándar IEEE 802.11 define las redes inalámbricas de área local (WLAN / Wi-Fi). IEEE 802.3 corresponde a Ethernet cableada, 802.15 a WPAN (como Bluetooth) y 802.1Q al etiquetado de VLAN en tramas Ethernet."
+        },
+        {
+                "id": "24",
+                "num": 24,
+                "pregunta": "24. ¿Qué es un SSID? •",
+                "opciones": [
+                        "a) Un tipo de cifrado. •",
+                        "b) Un protocolo de autenticación. •",
+                        "c) Un nombre que identifica a una red inalámbrica. •",
+                        "d) La dirección MAC del punto de acceso."
+                ],
+                "correcta": "c",
+                "explicacion": "El SSID (Service Set Identifier) es el nombre legible que identifica a una red inalámbrica WLAN emitida por uno o varios puntos de acceso para que los clientes reconozcan y seleccionen la red a la que desean conectarse."
+        },
+        {
+                "id": "25",
+                "num": 25,
+                "pregunta": "25. ¿Qué capa del modelo OSI es la encargada de llevar a cabo el direccionamiento lógico y el enrutamiento? •",
+                "opciones": [
+                        "a) Capa 2 - Enlace de datos •",
+                        "b) Capa 3 - Red •",
+                        "c) Capa 4 - Transporte •",
+                        "d) Capa 7 - Aplicación"
+                ],
+                "correcta": "b",
+                "explicacion": "La capa 3 (Red) del modelo OSI es responsable del direccionamiento lógico global (por ejemplo, IP) y del enrutamiento de paquetes entre redes distintas hasta su destino final."
+        },
+        {
+                "id": "26",
+                "num": 26,
+                "pregunta": "26. ¿Cuántas capas tiene el modelo TCP/IP en su descripción clásica? •",
+                "opciones": [
+                        "a) 3 •",
+                        "b) 4 •",
+                        "c) 6 •",
+                        "d) 7"
+                ],
+                "correcta": "b",
+                "explicacion": "En su descripción clásica, el modelo TCP/IP se estructura en 4 capas: Acceso a la red (enlace/física), Internet, Transporte y Aplicación (sin perjuicio de modelos docentes que desglosan en 5 capas)."
+        },
+        {
+                "id": "27",
+                "num": 27,
+                "pregunta": "27. En el protocolo HTTP, el código de estado 404 devuelto por un servidor web indica que: •",
+                "opciones": [
+                        "a) La petición se ha procesado correctamente. •",
+                        "b) El servidor ha sufrido un error interno al procesar la petición. •",
+                        "c) El recurso solicitado no se ha encontrado en el servidor. •",
+                        "d) El recurso solicitado se ha movido de forma permanente a otra URL."
+                ],
+                "correcta": "c",
+                "explicacion": "El código de estado HTTP 404 (Not Found) indica que el servidor no ha podido encontrar el recurso correspondiente a la URI solicitada, ya sea porque no existe, fue eliminado o la ruta es incorrecta."
+        },
+        {
+                "id": "28",
+                "num": 28,
+                "pregunta": "28. ¿Cuál de los siguientes métodos HTTP se considera idempotente, es decir, que realizar la misma petición varias veces produce el mismo efecto que realizarla una sola vez? •",
+                "opciones": [
+                        "a) PUT •",
+                        "b) POST •",
+                        "c) PATCH •",
+                        "d) CONNECT"
+                ],
+                "correcta": "a",
+                "explicacion": "Un método HTTP es idempotente cuando repetir la misma petición una o varias veces deja el recurso en el mismo estado que ejecutarla una sola vez. PUT (y también GET, HEAD, DELETE) es idempotente, a diferencia de POST o PATCH en términos generales."
+        },
+        {
+                "id": "29",
+                "num": 29,
+                "pregunta": "29. En un servicio web basado en el protocolo SOAP, los mensajes intercambiados entre cliente y servidor utilizan el formato: •",
+                "opciones": [
+                        "a) JSON •",
+                        "b) XML •",
+                        "c) YAML •",
+                        "d) CSV"
+                ],
+                "correcta": "b",
+                "explicacion": "SOAP (Simple Object Access Protocol) es un protocolo de mensajería para servicios web que utiliza XML como formato estructurado para sus sobres (Envelope, Header y Body), habitualmente transportados sobre HTTP."
+        },
+        {
+                "id": "30",
+                "num": 30,
+                "pregunta": "30. ¿Cuál es una diferencia fundamental entre Git y Subversion (SVN)? •",
+                "opciones": [
+                        "a) SVN permite trabajar sin conexión con el historial completo del proyecto y Git no. •",
+                        "b) Git necesita conexión con un servidor central para poder confirmar (commit) cambios. •",
+                        "c) SVN no permite gestionar versiones de archivos binarios. •",
+                        "d) Git es un sistema de control de versiones distribuido, mientras que SVN es centralizado."
+                ],
+                "correcta": "d",
+                "explicacion": "Git es un sistema de control de versiones distribuido: cada desarrollador clona el repositorio completo con su historial y puede confirmar (commit) y ramificar en local sin conexión. Subversion (SVN) es centralizado y depende del servidor central para la coordinación global del historial."
+        },
+        {
+                "id": "31",
+                "num": 31,
+                "pregunta": "31. En Git, el comando git clone sirve para: •",
+                "opciones": [
+                        "a) Crear una copia local completa de un repositorio, incluyendo todo su historial de versiones. •",
+                        "b) Descargar únicamente la última versión de los archivos, sin el historial. •",
+                        "c) Enviar los cambios confirmados localmente al repositorio remoto. •",
+                        "d) Crear una nueva rama a partir de la rama actual."
+                ],
+                "correcta": "a",
+                "explicacion": "El comando git clone crea una copia local completa de un repositorio remoto, descargando todos los archivos, ramas y el historial completo de confirmaciones (commits) asociadas."
+        },
+        {
+                "id": "32",
+                "num": 32,
+                "pregunta": "32. ¿Cuál de las siguientes tecnologías se ejecuta en el lado del servidor? •",
+                "opciones": [
+                        "a) Angular •",
+                        "b) CSS •",
+                        "c) Servlets •",
+                        "d) HTML"
+                ],
+                "correcta": "c",
+                "explicacion": "Los Servlets son componentes Java que se ejecutan en el lado del servidor (dentro de un contenedor web como Tomcat o Jetty) para procesar peticiones y generar respuestas dinámicas. Angular, HTML y CSS se interpretan o ejecutan en el navegador del cliente."
+        },
+        {
+                "id": "33",
+                "num": 33,
+                "pregunta": "33. En CSS, la finalidad principal de las media queries es: •",
+                "opciones": [
+                        "a) Validar los datos introducidos en los formularios antes de enviarlos. •",
+                        "b) Comprimir las hojas de estilo para reducir el tiempo de carga. •",
+                        "c) Permitir la comunicación asíncrona entre el navegador y el servidor. •",
+                        "d) Adaptar la presentación de la página a distintos dispositivos y tamaños de pantalla (diseño responsive)."
+                ],
+                "correcta": "d",
+                "explicacion": "Las media queries en CSS permiten aplicar reglas de estilo condicionales según características del dispositivo o viewport (ancho, alto, orientación, resolución), constituyendo la base del diseño web adaptativo o responsive."
+        },
+        {
+                "id": "35",
+                "num": 35,
+                "pregunta": "35. ¿Cuál de las siguientes afirmaciones sobre Angular es correcta? •",
+                "opciones": [
+                        "a) Es un framework para el desarrollo de aplicaciones web front-end, basado en TypeScript. •",
+                        "b) Es un lenguaje de programación interpretado que se ejecuta en el servidor. •",
+                        "c) Es un sistema gestor de bases de datos relacionales. •",
+                        "d) Es un servidor de aplicaciones para desplegar código Java."
+                ],
+                "correcta": "a",
+                "explicacion": "Angular es un framework de desarrollo web front-end (de tipo SPA) mantenido por Google y basado en TypeScript, que se ejecuta en el navegador del cliente tras su compilación/empaquetado."
+        },
+        {
+                "id": "36",
+                "num": 36,
+                "pregunta": "36. En una arquitectura web de tres capas (presentación, negocio y datos), la lógica de negocio de la aplicación reside en: •",
+                "opciones": [
+                        "a) La capa de presentación, ejecutándose en el navegador del usuario. •",
+                        "b) La capa de datos, dentro del sistema gestor de bases de datos. •",
+                        "c) La capa intermedia, habitualmente en un servidor de aplicaciones. •",
+                        "d) El sistema operativo del equipo cliente."
+                ],
+                "correcta": "c",
+                "explicacion": "En una arquitectura web de tres capas, la capa intermedia (de negocio o aplicación) concentra las reglas de negocio, validaciones y flujos de proceso —habitualmente en un servidor de aplicaciones—, separándola de la presentación (cliente) y de la persistencia (SGBD)."
+        },
+        {
+                "id": "37",
+                "num": 37,
+                "pregunta": "37. En el modelo cliente-servidor, la comunicación la inicia: •",
+                "opciones": [
+                        "a) Siempre el servidor, que notifica a los clientes disponibles. •",
+                        "b) El cliente, que solicita un servicio al servidor. •",
+                        "c) Ambos simultáneamente, mediante negociación previa. •",
+                        "d) Un tercer componente intermediario, obligatorio en este modelo."
+                ],
+                "correcta": "b",
+                "explicacion": "En el modelo cliente-servidor, la iniciativa de la comunicación parte del cliente, que envía una solicitud a un servidor a la escucha para obtener un recurso o servicio."
+        },
+        {
+                "id": "38",
+                "num": 38,
+                "pregunta": "38. Una característica propia de la arquitectura de microservicios es que: •",
+                "opciones": [
+                        "a) Todos los servicios deben compartir obligatoriamente una única base de datos. •",
+                        "b) La aplicación completa se despliega como un único ejecutable monolítico. •",
+                        "c) Todos los servicios deben estar desarrollados en el mismo lenguaje de programación. •",
+                        "d) Cada servicio puede desarrollarse, desplegarse y escalarse de forma independiente."
+                ],
+                "correcta": "d",
+                "explicacion": "La arquitectura de microservicios descompone una aplicación en servicios pequeños y acoplados de forma laxa, de modo que cada servicio puede desarrollarse, probarse, desplegarse y escalarse de manera independiente."
+        },
+        {
+                "id": "39",
+                "num": 39,
+                "pregunta": "39. En una arquitectura SOA, el componente que actúa como intermediario entre servicios, encargándose del enrutado, la transformación y el intercambio de mensajes, se denomina: •",
+                "opciones": [
+                        "a) Bus de servicios de empresa. •",
+                        "b) Balanceador de carga. •",
+                        "c) Servidor DNS. •",
+                        "d) Cortafuegos de aplicación."
+                ],
+                "correcta": "a",
+                "explicacion": "En arquitecturas SOA (Service-Oriented Architecture), el Enterprise Service Bus (ESB o bus de servicios de empresa) actúa como middleware de integración encargado del enrutado, mediación, transformación de formatos y orquestación de mensajes entre servicios."
+        },
+        {
+                "id": "41",
+                "num": 41,
+                "pregunta": "41. ¿Qué principio de la seguridad informática garantiza que los datos solo sean accesibles para personas o sistemas autorizados? •",
+                "opciones": [
+                        "a) Disponibilidad •",
+                        "b) Confidencialidad •",
+                        "c) Integridad •",
+                        "d) Autenticidad"
+                ],
+                "correcta": "b",
+                "explicacion": "La confidencialidad es el principio de la seguridad de la información que garantiza que los datos solo sean accesibles y revelados a personas, procesos o sistemas debidamente autorizados."
+        },
+        {
+                "id": "42",
+                "num": 42,
+                "pregunta": "42. ¿Qué caracteriza a una autenticación de dos factores (2FA)? •",
+                "opciones": [
+                        "a) Se utilizan dos contraseñas distintas para aumentar la complejidad ante un ataque. •",
+                        "b) Es una medida de seguridad adicional a la contraseña que se utiliza para proteger del acceso no autorizado. •",
+                        "c) Para que funcione correctamente el 2FA es necesario cambiar la contraseña todos los días. •",
+                        "d) Se basa en compartir la contraseña entre dos administradores."
+                ],
+                "correcta": "b",
+                "explicacion": "La autenticación multifactor o de dos factores (2FA) añade al menos un factor de verificación adicional al conocimiento habitual (contraseña) —como algo que se tiene (token/OTP) o algo que se es (biometría)— para dificultar accesos no autorizados."
+        },
+        {
+                "id": "43",
+                "num": 43,
+                "pregunta": "43. ¿Qué principio establece que un usuario debe disponer únicamente de los permisos necesarios para desarrollar su trabajo? •",
+                "opciones": [
+                        "a) Principio de mínimo privilegio. •",
+                        "b) Principio de máxima disponibilidad. •",
+                        "c) Principio de cifrado único. •",
+                        "d) Principio de acceso anónimo."
+                ],
+                "correcta": "a",
+                "explicacion": "El principio de mínimo privilegio exige que cualquier usuario, cuenta de servicio o proceso disponga únicamente de los permisos y accesos estrictamente necesarios para cumplir su función en un momento dado."
+        },
+        {
+                "id": "44",
+                "num": 44,
+                "pregunta": "44. ¿Cuál es el principal objetivo de la integridad de la información? •",
+                "opciones": [
+                        "a) Evitar cualquier acceso a los datos. •",
+                        "b) Garantizar que los datos no sean modificados de forma no autorizada. •",
+                        "c) Mantener los sistemas encendidos permanentemente. •",
+                        "d) Ocultar la existencia de los datos."
+                ],
+                "correcta": "b",
+                "explicacion": "La integridad garantiza la exactitud, completitud y autenticidad de la información, asegurando que los datos no hayan sido alterados, destruidos o manipulados de forma no autorizada ni en reposo ni en tránsito."
+        },
+        {
+                "id": "45",
+                "num": 45,
+                "pregunta": "45. El phishing es: •",
+                "opciones": [
+                        "a) Un algoritmo de cifrado asimétrico. •",
+                        "b) Una técnica de ingeniería social. •",
+                        "c) Una técnica para mejorar el rendimiento de la red. •",
+                        "d) Un tipo de criptografía de curva elíptica."
+                ],
+                "correcta": "b",
+                "explicacion": "El phishing es una técnica de ingeniería social —habitualmente mediante correos, mensajes o sitios fraudulentos que suplantan a entidades legítimas— orientada a engañar a la víctima para que revele credenciales o datos sensibles."
+        },
+        {
+                "id": "46",
+                "num": 46,
+                "pregunta": "46. ¿Cuál es la función principal de un cortafuegos o firewall? •",
+                "opciones": [
+                        "a) Gestionar las copias de seguridad. •",
+                        "b) Filtrar las conexiones entrantes y salientes de una red. •",
+                        "c) Corregir automáticamente vulnerabilidades en el software. •",
+                        "d) Cifrar el disco del ordenador."
+                ],
+                "correcta": "b",
+                "explicacion": "Un cortafuegos o firewall controla y filtra el tráfico de red entrante y saliente conforme a un conjunto de reglas de seguridad (IP, puertos, protocolos, aplicaciones o identidades), actuando como barrera entre segmentos."
+        },
+        {
+                "id": "47",
+                "num": 47,
+                "pregunta": "47. Según el Esquema Nacional de Seguridad (ENS), cada dimensión de seguridad afectada se clasifica en uno de los siguientes niveles: •",
+                "opciones": [
+                        "a) Básico, Intermedio y Avanzado. •",
+                        "b) Bajo, Medio y Alto. •",
+                        "c) Local, Regional y Estatal. •",
+                        "d) Público, Privado y Mixto."
+                ],
+                "correcta": "b",
+                "explicacion": "El Esquema Nacional de Seguridad (ENS) valora el impacto de los incidentes en cinco dimensiones (disponibilidad, autenticidad, integridad, confidencialidad y trazabilidad) y clasifica cada una en tres niveles: Bajo, Medio y Alto."
+        },
+        {
+                "id": "48",
+                "num": 48,
+                "pregunta": "48. ¿Qué norma regula actualmente el Esquema Nacional de Seguridad? •",
+                "opciones": [
+                        "a) Real Decreto 1720/2007. •",
+                        "b) Ley 39/2015. •",
+                        "c) Real Decreto 311/2022. •",
+                        "d) Reglamento (UE) 2016/679 (RGPD)."
+                ],
+                "correcta": "c",
+                "explicacion": "El Esquema Nacional de Seguridad vigente está regulado por el Real Decreto 311/2022, de 3 de mayo (que derogó y sustituyó al anterior Real Decreto 3/2010)."
+        },
+        {
+                "id": "49",
+                "num": 49,
+                "pregunta": "49. ¿Cuál de los siguientes es uno de los principios básicos del Esquema Nacional de Seguridad? •",
+                "opciones": [
+                        "a) Seguridad como proceso integral. •",
+                        "b) Rentabilidad económica máxima. •",
+                        "c) Centralización obligatoria de todos los sistemas. •",
+                        "d) El Esquema Nacional de Seguridad no tiene definidos principios básicos."
+                ],
+                "correcta": "a",
+                "explicacion": "Entre los principios básicos del Esquema Nacional de Seguridad (art. 4 del RD 311/2022) figura la seguridad como proceso integral, junto con la gestión de riesgos, prevención, defensa en profundidad, vigilancia continua y proporcionalidad."
+        },
+        {
+                "id": "50",
+                "num": 50,
+                "pregunta": "50. ¿Qué afirmación es cierta sobre el certificado digital? •",
+                "opciones": [
+                        "a) Es un soporte visual que almacena contraseñas de usuario. •",
+                        "b) Guarda una copia de seguridad de los documentos firmados. •",
+                        "c) Sustituye los algoritmos criptográficos por contraseñas. •",
+                        "d) Permite identificar a su titular de forma inequívoca."
+                ],
+                "correcta": "d",
+                "explicacion": "Un certificado digital vincula criptográficamente una clave pública con la identidad de su titular (persona física, jurídica o entidad), permitiendo verificar su identidad de forma inequívoca y respaldar firmas o cifrado."
+        },
+        {
+                "id": "51",
+                "num": 51,
+                "pregunta": "51. En un esquema de firma digital con cifrado asimétrico, ¿qué clave utiliza el firmante para generar la firma? •",
+                "opciones": [
+                        "a) La clave pública del destinatario. •",
+                        "b) La clave privada del firmante. •",
+                        "c) La clave pública de la Autoridad de Certificación. •",
+                        "d) Una clave privada compartida públicamente."
+                ],
+                "correcta": "b",
+                "explicacion": "En la firma digital asimétrica (PKI), el firmante utiliza su clave privada —que debe mantenerse bajo su control exclusivo— para generar la firma sobre el resumen (hash) del documento, mientras que terceros verifican la firma con su clave pública."
+        },
+        {
+                "id": "52",
+                "num": 52,
+                "pregunta": "52. ¿Qué propiedad proporciona una firma digital válida sobre un documento? •",
+                "opciones": [
+                        "a) Garantiza que nadie pueda leer el documento. •",
+                        "b) Garantiza que el documento se conservará indefinidamente. •",
+                        "c) Comprime automáticamente el documento. •",
+                        "d) Permite asegurar la integridad del documento firmado."
+                ],
+                "correcta": "d",
+                "explicacion": "Una firma digital válida garantiza principalmente la integridad del documento (cualquier alteración invalida la verificación), la autenticidad del firmante y el no repudio en origen; por sí sola no cifra ni oculta el contenido del documento."
+        },
+        {
+                "id": "53",
+                "num": 53,
+                "pregunta": "53. ¿Cuál es la finalidad de una lista de revocación de certificados o CRL? •",
+                "opciones": [
+                        "a) Enumerar los certificados que la Autoridad de Certificación ha revocado. •",
+                        "b) Enumerar únicamente certificados que nunca han sido emitidos. •",
+                        "c) Publicar las claves privadas de certificados caducados. •",
+                        "d) Renovar automáticamente todos los certificados incluidos en ella."
+                ],
+                "correcta": "a",
+                "explicacion": "Una CRL (Certificate Revocation List) es una lista firmada publicada por una Autoridad de Certificación (CA) que recoge los números de serie de los certificados emitidos que han sido revocados antes de su fecha de expiración."
+        },
+        {
+                "id": "54",
+                "num": 54,
+                "pregunta": "54. ¿Qué derecho permite al interesado solicitar que sus datos personales sean eliminados cuando ya no sean necesarios en relación con los fines para los que fueron recogidos? •",
+                "opciones": [
+                        "a) Derecho de oposición. •",
+                        "b) Derecho de limitación del tratamiento. •",
+                        "c) Derecho de supresión o \"derecho al olvido\". •",
+                        "d) Derecho de portabilidad."
+                ],
+                "correcta": "c",
+                "explicacion": "El derecho de supresión o 'derecho al olvido' (art. 17 del RGPD) faculta al interesado para solicitar la eliminación de sus datos personales cuando, entre otros supuestos, ya no sean necesarios para los fines para los que fueron recogidos o tratados."
+        },
+        {
+                "id": "55",
+                "num": 55,
+                "pregunta": "55. ¿A qué organizaciones puede aplicarse el Reglamento general de protección de datos (RGPD)? •",
+                "opciones": [
+                        "a) Únicamente a empresas establecidas en España. •",
+                        "b) Solo a organismos públicos de la Unión Europea. •",
+                        "c) A organizaciones dentro y fuera de la UE que traten datos de personas en la UE en determinadas circunstancias. •",
+                        "d) Exclusivamente a empresas con más de 250 empleados."
+                ],
+                "correcta": "c",
+                "explicacion": "El RGPD tiene un ámbito de aplicación territorial amplio (art. 3): se aplica tanto a responsables/encargados establecidos en la UE como a organizaciones fuera de la UE que ofrezcan bienes/servicios a interesados en la UE o monitoricen su comportamiento dentro de ella."
+        },
+        {
+                "id": "56",
+                "num": 56,
+                "pregunta": "56. En relación con los sublenguajes de SQL (DDL, DML y DCL), señale la afirmación CORRECTA: •",
+                "opciones": [
+                        "a) El DML permite definir y modificar la estructura de las tablas, mientras que el DCL permite gestionar los datos almacenados. •",
+                        "b) El DCL permite modificar los datos mediante operaciones como INSERT, UPDATE y DELETE, mientras que el DML permite gestionar los privilegios de acceso. •",
+                        "c) El DDL permite definir y modificar la estructura de los objetos de una base de datos, mientras que el DML permite gestionar los datos almacenados en dichos objetos. •",
+                        "d) El DDL se emplea para gestionar los privilegios de los usuarios, mientras que el DCL permite definir y modificar la estructura de las tablas."
+                ],
+                "correcta": "c",
+                "explicacion": "En SQL, DDL (Data Definition Language: CREATE, ALTER, DROP) define y modifica la estructura de los objetos de la base de datos; DML (Data Manipulation Language: SELECT, INSERT, UPDATE, DELETE) gestiona los datos; y DCL (GRANT, REVOKE) controla los privilegios."
+        },
+        {
+                "id": "57",
+                "num": 57,
+                "pregunta": "57. Respecto a la sintaxis y semántica de las siguientes consultas SQL, señale la opción CORRECTA: •",
+                "opciones": [
+                        "a) SELECT DEPARTAMENTO, SALARIO FROM EMPLEADOS WHERE SALARIO > 2000; •",
+                        "b) SELECT DEPARTAMENTO, COUNT(*) FROM EMPLEADOS GROUP BY DEPARTAMENTO; •",
+                        "c) SELECT DEPARTAMENTO, COUNT(*) FROM EMPLEADOS GROUP BY DEPARTAMENTO HAVING COUNT(*) > 5; •",
+                        "d) Todas las anteriores son correctas."
+                ],
+                "correcta": "d",
+                "explicacion": "Las tres sentencias mostradas son sintáctica y semánticamente válidas en SQL estándar: proyección con filtro WHERE, agregación con GROUP BY y filtrado de grupos agregados mediante HAVING COUNT(*) > 5."
+        },
+        {
+                "id": "58",
+                "num": 58,
+                "pregunta": "58. En relación con las formas normales 1FN, 2FN y 3FN de una base de datos relacional, señale la afirmación INCORRECTA: •",
+                "opciones": [
+                        "a) Una relación en 1FN puede presentar dependencias funcionales parciales respecto de una clave primaria compuesta. •",
+                        "b) Una relación en 2FN no presenta dependencias funcionales parciales de atributos no clave respecto de una clave primaria compuesta. •",
+                        "c) Una relación en 3FN no presenta dependencias funcionales transitivas de atributos no clave respecto de una clave candidata. •",
+                        "d) Una relación en 3FN debe encontrarse previamente en 2FN, pero puede mantener dependencias funcionales transitivas entre atributos no clave."
+                ],
+                "correcta": "d",
+                "explicacion": "Una relación en 3FN debe estar previamente en 2FN y no puede mantener dependencias transitivas de atributos no clave respecto de ninguna clave candidata. La afirmación D es falsa porque afirma lo contrario."
+        },
+        {
+                "id": "59",
+                "num": 59,
+                "pregunta": "59. En relación con el modelo Entidad-Relación y las restricciones de cardinalidad y participación, señale la afirmación INCORRECTA: •",
+                "opciones": [
+                        "a) La participación total implica que toda ocurrencia de una entidad participa en la relación. •",
+                        "b) En una relación 1:1 con participación parcial, una entidad puede no participar en la relación. •",
+                        "c) En una relación 1:N, una entidad del lado N puede relacionarse con varias entidades del lado 1. •",
+                        "d) En una relación N:M, una entidad puede relacionarse con varias entidades del otro conjunto."
+                ],
+                "correcta": "c",
+                "explicacion": "En una relación 1:N (uno a muchos), cada ocurrencia del lado N se asocia como máximo a una ocurrencia del lado 1, mientras que una ocurrencia del lado 1 puede relacionarse con varias del lado N. La afirmación C invierte la cardinalidad."
+        },
+        {
+                "id": "60",
+                "num": 60,
+                "pregunta": "60. En el desarrollo de aplicaciones que acceden a una base de datos mediante un sistema de gestión de bases de datos (SGBD), señale la afirmación CORRECTA respecto al concepto de transacción: •",
+                "opciones": [
+                        "a) Una transacción permite agrupar varias operaciones sobre la base de datos como una unidad lógica de trabajo. •",
+                        "b) Una transacción impide que diferentes usuarios accedan simultáneamente a los datos. •",
+                        "c) Una transacción requiere que la aplicación gestione directamente el almacenamiento físico de los datos. •",
+                        "d) Una transacción se utiliza para definir la estructura de las tablas."
+                ],
+                "correcta": "a",
+                "explicacion": "Una transacción en un SGBD agrupa un conjunto de operaciones de lectura/escritura como una unidad lógica indivisible que debe cumplir las propiedades ACID (atomicidad, consistencia, aislamiento y durabilidad)."
+        },
+        {
+                "id": "R1",
+                "num": 1,
+                "pregunta": "R1. En relación con los lenguajes procedurales asociados a gestores de bases de datos relacionales, señale la afirmación CORRECTA: •",
+                "opciones": [
+                        "a) T-SQL es el lenguaje procedural asociado principalmente a Oracle, mientras que PL/SQL se utiliza principalmente en SQL Server. •",
+                        "b) T-SQL es una extensión de SQL utilizada por SQL Server, mientras que PL/SQL es la extensión procedural de SQL utilizada por Oracle. •",
+                        "c) T-SQL y PL/SQL son implementaciones del lenguaje SQL estándar destinadas a sustituir las sentencias SQL. •",
+                        "d) PL/SQL permite trabajar con Oracle, pero T-SQL se utiliza exclusivamente para realizar consultas sobre SQL Server."
+                ],
+                "correcta": "b",
+                "explicacion": "T-SQL (Transact-SQL) es la extensión procedural de SQL propia de Microsoft SQL Server (y Sybase), mientras que PL/SQL es el lenguaje procedural integrado en Oracle Database."
+        },
+        {
+                "id": "R2",
+                "num": 2,
+                "pregunta": "R2. En relación con la persistencia de datos y el mapeo objeto-relacional en aplicaciones, señale la afirmación CORRECTA: •",
+                "opciones": [
+                        "a) El mapeo objeto-relacional requiere que cada objeto de la aplicación corresponda necesariamente con una única tabla. •",
+                        "b) El mapeo objeto-relacional permite establecer correspondencias entre las estructuras de una aplicación orientada a objetos y las estructuras de una base de datos relacional. •",
+                        "c) El mapeo objeto-relacional sustituye al sistema gestor de bases de datos en la gestión de los datos persistentes. •",
+                        "d) El mapeo objeto-relacional elimina la necesidad de utilizar SQL cuando una aplicación accede a una base de datos."
+                ],
+                "correcta": "b",
+                "explicacion": "El mapeo objeto-relacional (ORM) establece correspondencias entre entidades/objetos de una aplicación orientada a objetos y las tablas, columnas y relaciones de una base de datos relacional, sin sustituir al SGBD."
+        },
+        {
+                "id": "R3",
+                "num": 3,
+                "pregunta": "R3. En relación con los niveles de aislamiento de las transacciones y los fenómenos de concurrencia en un SGBD, señale la afirmación CORRECTA: •",
+                "opciones": [
+                        "a) El fenómeno de la Lectura Fantasma (Phantom Read) ocurre cuando una transacción lee datos modificados por otra transacción que aún no ha realizado el COMMIT. •",
+                        "b) El nivel de aislamiento READ COMMITTED garantiza que no se produzcan Lecturas No Repetibles (Non-repeatable Reads) ni Lecturas Sucias (Dirty Reads). •",
+                        "c) El nivel de aislamiento REPEATABLE READ impide las Lecturas Sucias y las Lecturas No Repetibles, pero sigue permitiendo el fenómeno de las Lecturas Fantasma. •",
+                        "d) El nivel de aislamiento SERIALIZABLE requiere obligatoriamente que la base de datos ejecute todas las transacciones de forma secuencial en un solo hilo de procesamiento."
+                ],
+                "correcta": "c",
+                "explicacion": "En el estándar SQL de aislamiento de transacciones, REPEATABLE READ previene Dirty Reads y Non-repeatable Reads mediante bloqueos/versionado sobre las filas leídas, pero permite Phantom Reads (aparición de nuevas filas que cumplen el predicado en una segunda lectura)."
+        },
+        {
+                "id": "R4",
+                "num": 4,
+                "pregunta": "R4. En la arquitectura ANSI/SPARC de tres niveles para bases de datos, señale la opción CORRECTA: •",
+                "opciones": [
+                        "a) El nivel interno o físico describe la estructura global de toda la base de datos para la comunidad de usuarios, ocultando los detalles de almacenamiento. •",
+                        "b) El nivel externo describe la vista individual de los datos que tiene un usuario o grupo de usuarios específico. •",
+                        "c) El nivel conceptual describe únicamente la forma en que los datos se almacenan físicamente en los dispositivos de disco (índices, punteros, bloques). •",
+                        "d) El modelo ANSI/SPARC establece que cualquier cambio en la estructura física del almacenamiento obliga a modificar las aplicaciones de los usuarios en el nivel externo."
+                ],
+                "correcta": "b",
+                "explicacion": "En la arquitectura ANSI/SPARC de tres niveles, el nivel externo define las vistas individuales o adaptadas para cada usuario o aplicación; el conceptual representa la estructura lógica global; y el interno describe el almacenamiento físico."
+        },
+        {
+                "id": "R5",
+                "num": 5,
+                "pregunta": "R5. En relación con distintos sistemas gestores de bases de datos y sus características, señale la afirmación CORRECTA: •",
+                "opciones": [
+                        "a) PostgreSQL y MariaDB son SGBD relacionales de código abierto, mientras que SQLite es un SGBD embebido que no requiere un servidor independiente. •",
+                        "b) PostgreSQL y MariaDB son SGBD propietarios, mientras que SQLite requiere un servidor independiente para atender las conexiones. •",
+                        "c) Oracle Database y SQL Server son SGBD de código abierto, mientras que PostgreSQL se distribuye bajo una licencia propietaria. •",
+                        "d) Todas las anteriores son correctas."
+                ],
+                "correcta": "a",
+                "explicacion": "PostgreSQL y MariaDB son sistemas gestores de bases de datos relacionales de código abierto basados en arquitectura cliente-servidor, mientras que SQLite es un motor embebido sin proceso servidor independiente."
+        }
+];
+
+        let idx = 0, hits = 0, misses = 0, selected = null, answered = false;
+
+        function letraAIndice(letra) {
+            return {'a': 0, 'b': 1, 'c': 2, 'd': 3}[letra.toLowerCase()] ?? 0;
+        }
+
+        function render() {
+            if (questions.length === 0) return;
+            const q = questions[idx];
+            document.getElementById('q-counter').innerText = `Pregunta ${idx + 1} de ${questions.length}`;
+            document.getElementById('progress').style.width = `${((idx + 1) / questions.length) * 100}%`;
+
+            document.getElementById('question-text').innerText = q.pregunta;
+
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+
+            q.opciones.forEach((opt, i) => {
+                const div = document.createElement('div');
+                div.className = 'w-full p-4 border-2 border-gray-200 rounded cursor-pointer hover:bg-gray-50 transition-all text-left';
+                div.innerText = opt;
+                div.onclick = () => {
+                    if(!answered) {
+                        selected = i;
+                        document.querySelectorAll('#options-container div').forEach(el => el.classList.remove('selected'));
+                        div.classList.add('selected');
+                    }
+                };
+                container.appendChild(div);
+            });
+            document.getElementById('feedback').classList.add('hidden');
+            document.getElementById('action-btn').innerText = 'Comprobar';
+            answered = false; selected = null;
+        }
+
+        function handleBtn() {
+            if (!answered) {
+                if (selected === null) { alert('Selecciona una opción'); return; }
+                answered = true;
+                const q = questions[idx];
+                const options = document.querySelectorAll('#options-container div');
+
+                const correctIndex = letraAIndice(q.correcta);
+                const correctText = q.opciones[correctIndex] || q.correcta.toUpperCase();
+
+                options[correctIndex].classList.add('bg-correct');
+                if (selected !== correctIndex) {
+                    options[selected].classList.add('bg-incorrect');
+                }
+
+                const feedback = document.getElementById('feedback');
+                feedback.className = `mt-6 p-4 rounded border-l-4 ${selected === correctIndex ? 'bg-green-100 border-green-500' : 'bg-red-100 border-red-500'}`;
+
+                const estado = selected === correctIndex ? '¡Correcto!' : 'Incorrecto.';
+                feedback.innerHTML = `<strong>${estado}</strong><br><strong>Respuesta correcta:</strong> ${correctText}<br><br>${q.explicacion}`;
+                feedback.classList.remove('hidden');
+
+                if (selected === correctIndex) hits++; else misses++;
+                document.getElementById('hits').innerText = hits;
+                document.getElementById('misses').innerText = misses;
+                document.getElementById('action-btn').innerText = idx === questions.length - 1 ? 'Finalizar' : 'Siguiente';
+            } else {
+                if (idx < questions.length - 1) {
+                    idx++;
+                    render();
+                } else {
+                    const porcentaje = Math.round((hits / questions.length) * 100);
+                    const container = document.getElementById('quiz-container');
+
+                    let resultHtml = `
+                        <h2 class="text-2xl font-bold mb-4 text-center">¡Cuestionario finalizado!</h2>
+                        <div class="text-lg text-center space-y-4 my-8 p-6 bg-gray-50 rounded-lg border">
+                            <p>Total de preguntas: <strong class="text-gray-800 text-2xl">${questions.length}</strong></p>
+                            <p>Has acertado: <strong class="text-green-600 text-2xl">${hits}</strong> preguntas.</p>
+                            <p>Has fallado: <strong class="text-red-600 text-2xl">${misses}</strong> preguntas.</p>
+                            <div class="mt-6 pt-6 border-t border-gray-300">
+                                <p>Porcentaje de acierto:</p>
+                                <strong class="text-4xl ${porcentaje >= 50 ? 'text-green-600' : 'text-red-600'}">${porcentaje}%</strong>
+                            </div>
+                        </div>
+                        <button class="mt-6 w-full bg-blue-600 text-white py-3 rounded font-bold hover:bg-blue-700 transition-colors" onclick="location.reload()">Reiniciar Cuestionario</button>
+                    `;
+                    container.innerHTML = resultHtml;
+                }
+            }
+        }
+
+        render();
+    </script>
+</body>
+</html>

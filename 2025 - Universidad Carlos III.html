@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cuestionario Interactivo - Auxiliar Informático UC3M 2025</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            color: #333;
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+        h1 {
+            color: #2c3e50;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 10px;
+            font-size: 24px;
+        }
+        .progress-bar {
+            background-color: #e0e0e0;
+            border-radius: 4px;
+            height: 10px;
+            width: 100%;
+            margin-bottom: 25px;
+        }
+        .progress {
+            background-color: #3498db;
+            height: 100%;
+            border-radius: 4px;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+        .question-card {
+            margin-bottom: 25px;
+        }
+        .question-text {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #2c3e50;
+        }
+        .options-list {
+            list-style: none;
+            padding: 0;
+        }
+        .option-item {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            padding: 12px 15px;
+            margin-bottom: 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .option-item:hover {
+            background: #e9ecef;
+            border-color: #ced4da;
+        }
+        .option-item.selected {
+            background: #d1ecf1;
+            border-color: #bee5eb;
+            color: #0c5460;
+            font-weight: bold;
+        }
+        .option-item.correct {
+            background-color: #d4edda !important;
+            border-color: #c3e6cb !important;
+            color: #155724 !important;
+            font-weight: bold;
+        }
+        .option-item.incorrect {
+            background-color: #f8d7da !important;
+            border-color: #f5c6cb !important;
+            color: #721c24 !important;
+        }
+        .explanation-box {
+            margin-top: 15px;
+            padding: 15px;
+            background-color: #e2e3e5;
+            border-left: 5px solid #6c757d;
+            border-radius: 4px;
+            display: none;
+        }
+        .explanation-box.show {
+            display: block;
+        }
+        .explanation-title {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        .actions {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .btn-primary {
+            background-color: #3498db;
+            color: white;
+        }
+        .btn-primary:hover { background-color: #2980b9; }
+        .btn-success {
+            background-color: #2ecc71;
+            color: white;
+        }
+        .btn-success:hover { background-color: #27ae60; }
+        .btn-secondary {
+            background-color: #95a5a6;
+            color: white;
+        }
+        .btn-secondary:hover { background-color: #7f8c8d; }
+        button:disabled {
+            background-color: #bdc3c7;
+            cursor: not-allowed;
+        }
+        .results-card {
+            text-align: center;
+            padding: 20px;
+        }
+        .stat-box {
+            font-size: 20px;
+            margin: 15px 0;
+            padding: 10px;
+            border-radius: 6px;
+        }
+        .success { background-color: #d4edda; color: #155724; }
+        .danger { background-color: #f8d7da; color: #721c24; }
+        .info { background-color: #e2e3e5; color: #383d41; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Escala Técnica Auxiliar de Informática (C1) - UC3M 2025</h1>
+    <div class="progress-bar">
+        <div class="progress" id="progress"></div>
+    </div>
+
+    <div id="quiz-space"></div>
+
+    <div class="actions">
+        <button id="btn-prev" class="btn-secondary" onclick="prevQuestion()" disabled>Anterior</button>
+        <button id="btn-action" class="btn-primary" onclick="handleAction()" disabled>Siguiente</button>
+    </div>
+</div>
+
+<script>
+    const questions = [
+{ originalId: 1, text: "En la Constitución se recoge que la soberanía nacional reside en:", answers: { a: "El Gobierno.", b: "El Senado.", c: "El pueblo español, del que emanan los poderes del Estado.", d: "El Parlamento." }, correct: "c", reason: "Artículo 1.2 de la Constitución Española de 1978: La soberanía nacional reside en el pueblo español, del que emanan los poderes del Estado." },
+{ originalId: 4, text: "Según el Reglamento 2016/679, la definición de fichero es:", answers: { a: "Todo conjunto estructurado de datos personales, accesibles con arreglo a criterios determinados.", b: "Un documento profesional.", c: "Un registro documental.", d: "Un código informático." }, correct: "a", reason: "Artículo 4.6 del RGPD (Reglamento General de Protección de Datos) define \"fichero\" como todo conjunto estructurado de datos personales, accesibles con arreglo a criterios determinados, ya sea centralizado, descentralizado o repartido de forma funcional o geográfica." },
+{ originalId: 5, text: "A los efectos de la Ley 10/2019 de Transparencia y de Participación de la Comunidad de Madrid se entiende por \"datos abiertos\":", answers: { a: "Aquellos que cualquiera es libre de utilizar, reutilizar y redistribuir, sin necesidad de permisos específicos o licencias, con el único límite, en su caso, del requisito de atribución de su fuente o reconocimiento de su autoría, conforme a la legislación vigente.", b: "Aquellos que cualquiera es libre de utilizar y redistribuir, con la necesidad de obtener los permisos específicos o licencias y con el requisito de atribuir su fuente o reconocer su autoría.", c: "Aquellos que cualquiera es libre de utilizar y redistribuir, una vez ha obtenido permiso específico, sin ningún otro límite.", d: "Ninguna de las respuestas anteriores son correctas." }, correct: "a", reason: "Definición explícita según la normativa de transparencia aplicable para los repositorios de datos públicos abiertos, donde el uso no requiere autorización previa más allá del reconocimiento." },
+{ originalId: 8, text: "¿Qué significa que un procesador tenga arquitectura de 64 bits?", answers: { a: "Puede almacenar 64 archivos simultáneamente.", b: "Tiene 64 núcleos.", c: "Puede procesar datos en bloques de 64 bits.", d: "Tiene 64 GB de caché." }, correct: "c", reason: "La arquitectura de 64 bits determina el tamaño de la palabra nativa del procesador, permitiendo operar con registros internos y buses de datos de 64 bits de ancho." },
+{ originalId: 9, text: "En el ámbito de la comunicación digital, ¿cuál es la función principal del bit de paridad?", answers: { a: "Corregir errores de transmisión automáticamente.", b: "Comprimir los datos.", c: "Detectar errores en la transmisión de datos.", d: "Aumentar la velocidad de transmisión." }, correct: "c", reason: "El bit de paridad es un mecanismo simple de detección de errores (pero no de corrección) que valida la integridad de un bloque de datos transmitido comprobando si el número total de bits con valor 1 es par o impar." },
+{ originalId: 10, text: "¿Qué tipo de archivo es un paquete de aplicación de Android Package Kit (APK)?", answers: { a: "Un archivo de imagen de disco (ISO).", b: "Un archivo ejecutable de Windows.", c: "Un archivo de texto plano con el código fuente.", d: "Un archivo comprimido en formato ZIP." }, correct: "d", reason: "Los archivos APK son en realidad paquetes de archivo comprimidos basados en el formato JAR (Java Archive), que a su vez es una extensión del formato estándar de compresión ZIP." },
+{ originalId: 11, text: "El sistema operativo Android:", answers: { a: "Es un sistema Windows multiusuario.", b: "Es un sistema Linux multiusuario.", c: "Es un sistema iOS multiusuario.", d: "Todas las respuestas anteriores son correctas." }, correct: "b", reason: "Android es una plataforma móvil basada en el núcleo (kernel) de Linux y está diseñado con aislamiento de procesos y permisos multiusuario nativos." },
+{ originalId: 12, text: "En una estructura de datos de tipo árbol binario, ¿qué afirmación es correcta?", answers: { a: "El recorrido preorden procesa antes la raíz que los tres subárboles que cuelgan de la raíz.", b: "El recorrido preorden procesa antes los tres subárboles que la raíz.", c: "El recorrido preorden procesa antes la raíz que los subárboles izquierdo y derecho.", d: "El recorrido preorden procesa antes los subárboles izquierdo y derecho que la raíz." }, correct: "c", reason: "El recorrido en preorden sigue estrictamente la secuencia: Raíz -> Subárbol Izquierdo -> Subárbol Derecho." },
+{ originalId: 13, text: "Señale la afirmación correcta:", answers: { a: "Una pila es una estructura de datos en la que el acceso a los elementos puede realizarse en cualquier orden.", b: "Una cola es una estructura de datos en la que los elementos se insertan y eliminan por la cabeza de la cola.", c: "Una cola es una estructura de datos de tipo LIFO.", d: "Una pila es una estructura de datos de tipo LIFO." }, correct: "d", reason: "Las pilas son estructuras LIFO (Last In, First Out), donde el último elemento en entrar es el primero en salir. Las colas son de tipo FIFO (First In, First Out)." },
+{ originalId: 14, text: "Son algoritmos de ordenación:", answers: { a: "Binsort, Shell, Quicksort, Radixsort", b: "Burbuja, Quinsort, Quicksort, Radixsort", c: "Binsort, ZurSort, Quicksort, Radixsort", d: "Burbuja, Shell, Quicksort, Puresort" }, correct: "a", reason: "Binsort (Bucket sort), Shell sort, Quicksort y Radixsort son algoritmos de ordenación reconocidos en las ciencias de la computación." },
+{ originalId: 15, text: "En sistemas operativos basados en Linux, el comando sudo permite a un usuario ejecutar un comando como otro usuario. ¿Qué archivo de configuración se utiliza para gestionar los permisos de los usuarios que pueden utilizar sudo?", answers: { a: "/etc/sudoers", b: "/etc/groups", c: "/etc/hosts", d: "/etc/profile" }, correct: "a", reason: "El archivo /etc/sudoers define qué usuarios y grupos locales tienen permitido utilizar el comando de elevación de privilegios sudo." },
+{ originalId: 16, text: "Firewall de Windows Defender con seguridad avanzada (WFAS):", answers: { a: "Es un complemento de Microsoft Management Console (MMC) que proporciona funcionalidades de configuración avanzadas. No se puede usar localmente ni tampoco en implementaciones de directiva de grupo (GPO).", b: "Es un complemento de Microsoft Management Console (MMC) que proporciona funcionalidades de configuración avanzadas. Sí se puede usar localmente y no en implementaciones de directiva de grupo (GPO).", c: "Es un complemento de Microsoft Management Console (MMC) que proporciona funcionalidades de configuración avanzadas. Se puede usar localmente y en implementaciones de directiva de grupo (GPO).", d: "Ninguna de las respuestas anteriores es correcta." }, correct: "c", reason: "WFAS es un snap-in de la consola MMC que se puede administrar a nivel de host local o desplegar de forma centralizada en un dominio corporativo mediante directivas de grupo (GPOs)." },
+{ originalId: 17, text: "¿Qué comando permite abrir directamente el \"Administrador de sistema\" en Windows 10 y 11?", answers: { a: "control.exe", b: "compmgmt.msc", c: "msconfig.exe", d: "regedit.exe" }, correct: "b", reason: "compmgmt.msc abre la consola integrada de Administración de equipos (Computer Management) en sistemas Microsoft Windows." },
+{ originalId: 18, text: "¿Qué herramienta de cifrado de discos ofrece Windows 10 de manera nativa?", answers: { a: "BitLocker", b: "FileVault", c: "DiskSecure", d: "TrueCrypt" }, correct: "a", reason: "BitLocker es la tecnología nativa de cifrado de volúmenes completos incluida por Microsoft en sus versiones Pro, Enterprise y Education." },
+{ originalId: 21, text: "En el contexto de los sistemas de gestión de bases de datos relacionales (RDBMS), ¿cuál es el objetivo principal del proceso de normalización?", answers: { a: "Mejorar la velocidad de las consultas (SELECT) mediante la desestructuración de los datos.", b: "Reducir la redundancia de datos y mejorar su integridad, evitando anomalías de inserción, actualización y borrado.", c: "Garantizar la persistencia de los objetos de la capa de aplicación directamente en la base de datos.", d: "Implementar un esquema flexible que permita almacenar documentos con estructuras variables." }, correct: "b", reason: "La normalización organiza las tablas para asegurar la consistencia, eliminar la redundancia y mitigar los problemas lógicos en transacciones DML." },
+{ originalId: 22, text: "¿Qué característica define a una base de datos NoSQL de tipo clave-valor?", answers: { a: "Los datos se almacenan en un formato de documento JSON flexible.", b: "Cada valor se asocia con una clave única, permitiendo un acceso rápido a los datos.", c: "Los datos se organizan en nodos y aristas para representar relaciones complejas.", d: "Los datos se almacenan en tablas con un esquema rígido." }, correct: "b", reason: "Los almacenes clave-valor son bases de datos NoSQL simples donde los datos corresponden a un par estructurado indexado por una clave única." },
+{ originalId: 23, text: "En inteligencia artificial, ¿cuál es la función principal de los \"pesos\" en un algoritmo de red neuronal?", answers: { a: "Definir el objetivo final del sistema.", b: "Establecer las reglas de programación del algoritmo.", c: "Determinar el número total de nodos del sistema.", d: "Ponderar la influencia de las entradas en el cálculo de la salida de un nodo." }, correct: "d", reason: "Los pesos en las redes neuronales artificiales cuantifican la fuerza o importancia de un parámetro de entrada concreto que alimenta a la neurona matemática." },
+{ originalId: 24, text: "En Inteligencia artificial, ¿qué es el \"sesgo\" (\"bias\") y dónde puede aparecer?", answers: { a: "Una desviación en los resultados que solo puede aparecer en sistemas de IA.", b: "Un error en el código de un algoritmo que siempre produce discriminación.", c: "Una desviación inadecuada en el proceso de inferencia que puede ocurrir tanto en sistemas de IA como en procesos de toma de decisión humanos o automáticos.", d: "Un fallo de seguridad que solo afecta a los datos de entrenamiento." }, correct: "c", reason: "El sesgo conceptualmente es una distorsión sistemática o prejuicio que puede incorporarse tanto en modelos matemáticos por datos de entrenamiento desbalanceados como en la cognición humana." },
+{ originalId: 25, text: "¿Cuál de la función de una clave ajena en una tabla de una base de datos relacional?", answers: { a: "Identificar de forma única a un registro dentro de la tabla.", b: "Garantizar que los datos no tengan valores nulos.", c: "Acelerar el acceso a los datos de la tabla.", d: "Establecer un vínculo entre una tabla y la clave primaria de otra tabla." }, correct: "d", reason: "Una clave ajena (Foreign Key) modela restricciones de integridad referencial vinculando una columna con la clave primaria de otra entidad relacional." },
+{ originalId: 26, text: "Una tabla está en Forma Normal de Boyce-Codd (FNBC) si:", answers: { a: "Está en Tercera Forma Normal (3FN) y ningún atributo no-primario de la tabla es dependiente transitivamente de una clave primaria.", b: "Está en Tercera Forma Normal (3FN) y cada dependencia funcional no trivial tiene una clave candidata como determinante.", c: "La tabla no tiene atributos nulos.", d: "La tabla contiene solo dependencias de la clave completa." }, correct: "b", reason: "La FNBC es una versión más estricta de la 3FN. Requiere obligatoriamente que para cualquier dependencia funcional X a Y, X sea superclave o clave candidata." },
+{ originalId: 27, text: "¿Cuál de los siguientes bucles se ejecuta al menos una vez, independientemente de la condición?", answers: { a: "while", b: "do...while", c: "for", d: "if" }, correct: "b", reason: "El bucle do-while evalúa la condición de salida en la parte inferior (post-condición), asegurando siempre la ejecución del bloque de código inicial." },
+{ originalId: 28, text: "¿Cuál es la ventaja de encapsular datos en programación orientada a objetos?", answers: { a: "Hace el programa más lento.", b: "Facilita que cualquier parte acceda a las variables.", c: "Protege los datos y controla su acceso mediante métodos.", d: "Evita usar memoria." }, correct: "c", reason: "El encapsulamiento oculta el estado interno de un objeto, exponiendo la interacción con sus propiedades exclusivamente mediante modificadores y selectores de acceso (getters y setters)." },
+{ originalId: 29, text: "¿Cuál de los siguientes patrones de diseño de la clasificación GoF (Gang of Four) se utiliza para asegurar que una clase tenga solo una instancia y proporcionar un punto de acceso global a ella?", answers: { a: "Factory Method", b: "Singleton", c: "Observer", d: "Adapter" }, correct: "b", reason: "El patrón creacional Singleton restringe la instanciación de una clase a un único objeto global en toda la ejecución de la aplicación." },
+{ originalId: 30, text: "Cuando un parámetro se pasa a una función por valor, ¿qué ocurre con la copia del dato original dentro de la función?", answers: { a: "La función puede modificar la variable original fuera de la función.", b: "La función trabaja con una copia del valor y los cambios no afectan a la variable original.", c: "La función solo puede leer el valor, pero no modificarlo.", d: "La dirección de memoria de la variable original se pasa a la función." }, correct: "b", reason: "En el paso por valor, la memoria asigna una copia independiente del dato. Cualquier manipulación interna se descarta al finalizar el ámbito de la función, sin alterar la variable llamadora." },
+{ originalId: 31, text: "En el contexto de las funciones de bases de datos, ¿cuál es el propósito de la función LISTAGG de Oracle?", answers: { a: "Concatenar los valores de una columna en una única cadena, agrupados por un criterio específico.", b: "Exportar un fichero en formato csv con una lista con los diferentes valores posibles de una columna, excluyendo el valor null.", c: "Calcular la suma total de los valores de una columna numérica.", d: "Devolver el valor más alto de un conjunto de datos." }, correct: "a", reason: "LISTAGG permite ordenar e hilar strings o valores de registros en una única cadena concatenada usando un delimitador definido en cláusulas agregadas." },
+{ originalId: 32, text: "Si se desea obtener un conjunto de resultados que incluya todas las filas de la tabla A y las filas coincidentes de la tabla B, ¿qué tipo de JOIN se debe utilizar?", answers: { a: "INNER JOIN", b: "FULL OUTER JOIN", c: "LEFT JOIN", d: "CROSS JOIN" }, correct: "c", reason: "Un LEFT OUTER JOIN conserva todos los registros de la tabla izquierda (Tabla A) combinándolos con los valores coincidentes o nulos de la tabla derecha (Tabla B)." },
+{ originalId: 33, text: "En el estándar ANSI SQL, ¿cuál es la diferencia fundamental entre las cláusulas WHERE y HAVING en una sentencia SELECT?", answers: { a: "WHERE se utiliza exclusivamente con la función COUNT(), mientras que HAVING se usa con SUM() y AVG().", b: "WHERE filtra las filas individuales antes de que se apliquen las funciones de agregación, mientras que HAVING filtra los grupos creados por la cláusula GROUP BY.", c: "HAVING es una extensión no estándar de SQL, mientras que WHERE forma parte del núcleo del estándar ANSI.", d: "WHERE solo permite condiciones sobre una columna, mientras que HAVING permite condiciones sobre múltiples columnas." }, correct: "b", reason: "WHERE opera sobre el conjunto inicial filtrando filas atómicas del origen de datos, mientras que HAVING aplica restricciones post-agrupación sobre resultados resumidos por funciones de grupo." },
+{ originalId: 34, text: "En Spring Framework, ¿qué anotación se usa para definir un componente que maneja entrada de solicitudes o peticiones web?", answers: { a: "@Service", b: "@Controller", c: "@Repository", d: "@Entity" }, correct: "b", reason: "La anotación estereotipo @Controller (o @RestController) registra componentes Spring MVC encargados de interceptar y despachar peticiones HTTP de entrada." },
+{ originalId: 35, text: "En los servicios web SOAP, ¿qué componente es el responsable de describir cómo acceder a ellos y qué operaciones ofrecen?", answers: { a: "WSDL", b: "HTTP", c: "JSON", d: "REST" }, correct: "a", reason: "WSDL (Web Services Description Language) es el archivo de especificación en formato XML que define la interfaz, tipos de datos, mensajes y endpoints de un servicio web SOAP." },
+{ originalId: 36, text: "¿Qué diferencia existe entre XML y HTML en cuanto a su propósito principal?", answers: { a: "XML se usa para dar estilo y presentación, mientras que HTML se usa para los datos.", b: "XML se usa para estructurar los datos, mientras que HTML especifica como aparecerán los datos en una interfaz o navegador.", c: "XML tiene etiquetas predefinidas, mientras que HTML permite crear etiquetas personalizadas.", d: "XML es un lenguaje de programación, mientras que HTML es un lenguaje de marcado." }, correct: "b", reason: "HTML está diseñado para renderizar interfaces y estructurar la representación visual en navegadores, mientras que XML se enfoca de manera pura en el transporte, almacenamiento y autodescripción de datos sin semántica de renderizado predefinida." },
+{ originalId: 37, text: "¿Qué método se utiliza en JavaScript para detener la propagación de un evento en el DOM (Document Object Model)?", answers: { a: "stopEvent()", b: "stopPropagation()", c: "preventDefault()", d: "stopBubbling()" }, correct: "b", reason: "event.stopPropagation() detiene la propagación del evento evitando que se propague hacia arriba (bubbling) o hacia abajo (capturing) en el árbol DOM." },
+{ originalId: 38, text: "Para inicializar un repositorio en GIT se usa el comando:", answers: { a: "git spawn", b: "git create", c: "git start", d: "git init" }, correct: "d", reason: "git init crea un nuevo repositorio local Git inicializando una carpeta oculta .git en el directorio de trabajo activo." },
+{ originalId: 39, text: "Artifactory es un gestor de repositorios de artefactos universal que almacena y gestiona artefactos binarios a lo largo del ciclo de vida del desarrollo de software.", answers: { a: "Es correcto.", b: "Es incorrecto.", c: "Es incorrecto porque no se permiten los artefactos binarios.", d: "Es incorrecto porque Artifactory es un gestor de código fuente." }, correct: "a", reason: "JFrog Artifactory actúa como repositorio para el almacenamiento centralizado de binarios generados en flujos de integración y despliegue continuo (CI/CD)." },
+{ originalId: 40, text: "En el contexto del mantenimiento del sistema, ¿qué es la \"desfragmentación\" y en qué tipo de almacenamiento es relevante y beneficiosa?", answers: { a: "Es el proceso de eliminar ficheros duplicados y es beneficioso en discos SSD.", b: "Es el proceso de reorganizar los bloques de datos de los ficheros para que sean contiguos, y es beneficioso en discos duros mecánicos (HDD) para reducir el tiempo de búsqueda del cabezal.", c: "Es el proceso de comprobar y reparar errores lógicos del sistema de ficheros, relevante tanto para HDD como para SSD.", d: "Es el proceso de borrar de forma segura los datos eliminados, relevante para ambos tipos de discos." }, correct: "b", reason: "La desfragmentación consolida clústeres dispersos de datos en posiciones físicas consecutivas, minimizando el desplazamiento mecánico de los cabezales de lectura en discos HDD. En SSDs no es necesaria y acorta su vida útil." },
+{ originalId: 41, text: "En Windows, el Registro (Registry) es una base de datos jerárquica fundamental. ¿Qué \"hive\" (colmena) contiene la información sobre las asociaciones de tipos de archivo y la configuración de objetos COM/ActiveX?", answers: { a: "HKEY_CURRENT_USER (HKCU)", b: "HKEY_USERS (HKU)", c: "HKEY_LOCAL_MACHINE (HKLM)", d: "HKEY_CLASSES_ROOT (HKCR)" }, correct: "d", reason: "HKCR (HKEY_CLASSES_ROOT) une información de configuración y extensión de archivos procedentes de los hives del sistema y del perfil del usuario." },
+{ originalId: 42, text: "En un sistema Linux moderno que utiliza systemd, ¿cuál es la función principal del fichero initramfs (initial RAM filesystem) durante el proceso de arranque?", answers: { a: "Cargar la configuración de red para permitir un arranque remoto a través de PXE.", b: "Contener el shell de recuperación y las utilidades básicas para que el administrador repare el sistema en caso de fallo del kernel.", c: "Montar un sistema de ficheros raíz temporal en memoria que contiene los módulos del kernel (ej. para controladoras de disco o sistemas de ficheros como LVM) necesarios para montar el sistema de ficheros raíz real.", d: "Almacenar el registro (log) completo del proceso de arranque para su posterior análisis con journalctl." }, correct: "c", reason: "initramfs provee al núcleo inicial un sistema mínimo con los drivers, módulos criptográficos o lógicos requeridos antes de poder montar el verdadero directorio raíz /." },
+{ originalId: 43, text: "¿Qué nivel de RAID ofrece protección contra el fallo simultáneo de dos discos duros, pero con una mayor \"penalidad de escritura\" que otros niveles de paridad?", answers: { a: "RAID 1 (Espejo).", b: "RAID 0 (Stripe).", c: "RAID 5 (Paridad distribuida).", d: "RAID 6 (Doble paridad distribuida)." }, correct: "d", reason: "RAID 6 implementa un esquema de doble paridad distribuida tolerando la caída de 2 discos cualesquiera de forma simultánea, incurriendo en un cálculo matemático adicional en la escritura." },
+{ originalId: 44, text: "¿Qué tecnología de infraestructura de escritorios virtuales (VDI) proporciona a cada usuario un escritorio que revierte a un estado original y limpio después de cada cierre de sesión?", answers: { a: "VDI Persistente (Persistent VDI).", b: "VDI No Persistente (Non-persistent VDI).", c: "Remote Desktop Session Host (RDSH).", d: "Virtualización de aplicaciones (Application Virtualization)." }, correct: "b", reason: "Los escritorios en un despliegue VDI No Persistente se destruyen o reajustan de forma automática a la plantilla base original cada vez que se cierra la sesión." },
+{ originalId: 45, text: "En la monitorización de redes, ¿cuál es la función de un agente SNMP?", answers: { a: "Enviar peticiones a los dispositivos gestionados para obtener información.", b: "Almacenar un histórico de todo el tráfico de la red.", c: "Residir en un dispositivo gestionado y responder a las peticiones SNMP.", d: "Autenticar a los usuarios que intentan acceder a la red." }, correct: "c", reason: "El agente SNMP es el software residente en los sistemas de red remotos encargado de recopilar estadísticas internas y responder a las peticiones de los sistemas gestores centralizados (NMS)." },
+{ originalId: 46, text: "¿Cuál de las siguientes afirmaciones describe mejor una comunicación en modo full-duplex?", answers: { a: "Los datos se envían a todos los dispositivos de la red al mismo tiempo.", b: "Los datos pueden viajar en ambas direcciones, pero no simultáneamente.", c: "Los datos pueden viajar en ambas direcciones simultáneamente.", d: "Los datos solo pueden viajar en una dirección." }, correct: "c", reason: "El canal Full-Duplex habilita la transmisión y recepción binaria de información en ambas direcciones de manera concurrente a través del medio físico." },
+{ originalId: 47, text: "En el estándar de cableado Ethernet 1000BASE-T (Gigabit Ethernet), ¿cuántos pares de hilos de un cable UTP Cat 5e o superior se utilizan?", answers: { a: "4 pares.", b: "3 pares.", c: "2 pares.", d: "1 par." }, correct: "a", reason: "A diferencia de estándares previos de 10/100 Mbps que solo usaban 2 pares, Gigabit Ethernet utiliza la totalidad de los 4 pares trenzados de cobre (8 hilos) operando simultáneamente bidireccional." },
+{ originalId: 48, text: "¿Qué tipo de amenaza se produce cuando un atacante busca obtener información personal o confidencial de los usuarios por medio del engaño o la picaresca, recurriendo a la suplantación de la identidad digital de una entidad de confianza en el ciberespacio?", answers: { a: "Malware.", b: "Phishing.", c: "Rootkit.", d: "Ransomware." }, correct: "b", reason: "El phishing es una técnica de ingeniería social basada en la suplantación fraudulenta de marcas legítimas para engañar a un operador y capturar credenciales de acceso." },
+{ originalId: 49, text: "¿Qué tipo de criptografía utiliza la misma clave tanto para cifrar como para descifrar la información?", answers: { a: "Criptografía cuántica.", b: "Criptografía de clave asimétrica.", c: "Criptografía de clave simétrica.", d: "Criptografía de hash." }, correct: "c", reason: "La criptografía de clave simétrica requiere que los dos extremos compartan de forma segura una clave idéntica secreta para todos los procesos criptográficos." },
+{ originalId: 50, text: "¿Cuál de los siguientes medios de transmisión no se ve afectado por las interferencias electromagnéticas?", answers: { a: "Cable coaxial.", b: "Cable de par trenzado STP.", c: "Fibra óptica.", d: "Cable de par trenzado UTP." }, correct: "c", reason: "La fibra óptica transmite pulsos de luz refractados a través de filamentos de vidrio no conductores, lo que la hace inmune al ruido de inducción electromagnética." },
+{ originalId: 51, text: "El término \"Wi-Fi\" se basa en qué estándar de comunicaciones inalámbricas.", answers: { a: "IEEE 802.16", b: "IEEE 802.11", c: "IEEE 802.15", d: "IEEE 802.3" }, correct: "b", reason: "El grupo de trabajo 802.11 del instituto IEEE define los estándares internacionales para las arquitecturas de raíces locales inalámbricas (WLAN)." },
+{ originalId: 52, text: "¿Qué significa TLS en el contexto de HTTPS?", answers: { a: "Terminal Login System", b: "Transmission Link Service", c: "Transport Layer Security", d: "Trusted LAN Security" }, correct: "c", reason: "TLS (Seguridad de la Capa de Transporte) es el protocolo estándar sucesor de SSL encargado de proveer cifrado de extremo a extremo en la capa intermedia de comunicaciones." },
+{ originalId: 53, text: "En modelo OSI ¿Cuál de las siguientes NO es una responsabilidad de la capa física?", answers: { a: "Definir los niveles de voltaje para representar un 1 y un 0.", b: "Especificar el tipo de medio de transmisión (cobre, fibra, etc.).", c: "Determinar la asignación de pines de los conectores.", d: "Realizar el control de acceso al medio (MAC)." }, correct: "d", reason: "El control de acceso al medio (MAC) se localiza en la subcapa inferior asignada a la Capa 2 (Capa de Enlace de Datos) del modelo OSI, no en la capa física." },
+{ originalId: 54, text: "¿Para qué se utiliza el protocolo ARP (Address Resolution Protocol)?", answers: { a: "Para traducir un nombre de dominio a una dirección IP.", b: "Para fragmentar paquetes que son demasiado grandes para la red.", c: "Para encontrar la dirección MAC correspondiente a una dirección IP conocida.", d: "Para asignar una dirección IP a un host de forma automática." }, correct: "c", reason: "El protocolo ARP resuelve mapeos de direcciones lógicas de Capa 3 (IPv4) a direcciones físicas hardware globales de Capa 2 (MAC) en un segmento local." },
+{ originalId: 55, text: "Indica cuál de las siguientes afirmaciones sobre las capas de los modelos OSI y TCP/IP es verdadera.", answers: { a: "La capa de Transporte del modelo TCP/IP se corresponde con la capa de Sesión del modelo OSI.", b: "El modelo OSI tiene 4 capas, mientras que el modelo TCP/IP tiene 7.", c: "Los switches o conmutadores operan en la capa de Red (Capa 3) del modelo OSI.", d: "Las capas de Presentación y Sesión del modelo OSI, no están definidas en el modelo TCP/IP" }, correct: "d", reason: "El modelo TCP/IP aglutina las responsabilidades lógicas correspondientes a las capas de Aplicación, Presentación y Sesión del modelo OSI clásico en una única capa superior unificada de Aplicación." },
+{ originalId: 65, text: "Si necesitas transmitir señal de vídeo y de audio desde un ORDENADOR a un PROYECTOR con alta calidad a través de un único cable ¿qué utilizarías?", answers: { a: "Cable coaxial con RCA", b: "Cable VGA", c: "HDMI", d: "DISPLAY PORT" }, correct: "c", reason: "El conector e interfaz estándar multimedia HDMI transmite flujos simultáneos de audio multicanal y vídeo digital sin comprimir de forma nativa. (Nota: DisplayPort también puede, pero en el contexto típico de proyectores comerciales el HDMI es la opción principal y la respuesta esperada en esta plantilla)." },
+{ originalId: 66, text: "De los siguientes, ¿cuáles son ejemplos comunes de estándares de codificación y compresión utilizados respectivamente para vídeo y audio en sistemas audiovisuales digitales?", answers: { a: "MPEG-4 (H.264) para vídeo y AAC para audio.", b: "MPEG-4 (H.264) para audio y AAC para vídeo.", c: "MP3 para vídeo y JPEG para audio.", d: "HDMI para vídeo y XLR para audio." }, correct: "a", reason: "H.264 (MPEG-4 AVC) es un formato altamente estandarizado para códecs de compresión de streaming de vídeo, mientras que AAC (Advanced Audio Coding) es su contraparte habitual para el codificado de audio digital." },
+{ originalId: 71, text: "Según el Reglamento (UE) 2016/679 ¿qué derecho tiene una persona física en relación con sus datos personales?", answers: { a: "Derecho a la protección de los datos de carácter personal que le conciernan.", b: "Derecho a obtener beneficios económicos por sus datos personales.", c: "Derecho a compartir libremente los datos de otras personas.", d: "Ninguna de las respuestas anteriores es correcta." }, correct: "a", reason: "El Reglamento General de Protección de Datos de la Unión Europea reconoce formalmente el derecho fundamental e inalienable a la autodeterminación informativa y protección de los datos personales." },
+{ originalId: 72, text: "En el contexto de las tablas hash, ¿qué es una colisión?", answers: { a: "Cuando un elemento no puede ser insertado en la tabla.", b: "Cuando dos claves distintas generan el mismo índice hash.", c: "Cuando el tamaño de la tabla es demasiado pequeño.", d: "Cuando un elemento se elimina incorrectamente de la tabla." }, correct: "b", reason: "Una colisión ocurre cuando dos valores clave distintos producen de manera coincidente el mismo valor indexado tras ser pasados por una función hash común." },
+{ originalId: 73, text: "¿Qué hace el comando GIT checkout -b b34?", answers: { a: "No es un comando válido en GIT.", b: "Crea una rama llamada b34 y se sitúa en ella.", c: "Crea una rama llamada b34.", d: "Baja la rama b34 del repositorio remoto." }, correct: "b", reason: "El flag -b adjunto a git checkout instruye la creación automatizada de una rama local ramificada mientras realiza la conmutación inmediata hacia este nuevo entorno de confirmaciones." },
+{ originalId: 74, text: "En una red conmutada con enlaces redundantes, ¿cuál es la función principal del protocolo STP (Spanning Tree Protocol)?", answers: { a: "Seleccionar la ruta más rápida para el tráfico entre dos hosts.", b: "Autenticar los dispositivos que se conectan a los puertos del switch.", c: "Agregar múltiples enlaces físicos en un único enlace lógico de mayor ancho de banda.", d: "Prevenir bucles en la red bloqueando lógicamente los puertos redundantes." }, correct: "d", reason: "STP (IEEE 802.1D) detecta topologías de red en malla forzando el descarte lógico de enlaces de datos alternativos duplicados, evitando tormentas de difusión catastróficas." }
+    ];
+
+    let currentIdx = 0;
+    const userAnswers = {};
+    const checkedQuestions = {};
+
+    function renderQuestion() {
+        const qSpace = document.getElementById('quiz-space');
+        const q = questions[currentIdx];
+        const isChecked = checkedQuestions[currentIdx] === true;
+        const selectedKey = userAnswers[currentIdx];
+        
+        let optionsHtml = '';
+        for (const [key, value] of Object.entries(q.answers)) {
+            let stateClass = '';
+            
+            if (isChecked) {
+                if (key === q.correct) {
+                    stateClass = 'correct';
+                } else if (selectedKey === key && selectedKey !== q.correct) {
+                    stateClass = 'incorrect';
+                }
+            } else {
+                if (selectedKey === key) {
+                    stateClass = 'selected';
+                }
+            }
+            
+            const clickAttr = isChecked ? '' : `onclick="selectOption('${key}')"`;
+            optionsHtml += `<li class="option-item ${stateClass}" ${clickAttr}><strong>${key.toUpperCase()})</strong> ${value}</li>`;
+        }
+
+        let explanationHtml = '';
+        if (isChecked) {
+            const isCorrect = selectedKey === q.correct;
+            const titleText = isCorrect ? '¡Correcto!' : 'Incorrecto';
+            
+            explanationHtml = `
+                <div class="explanation-box show" style="border-left-color: ${isCorrect ? '#2ecc71' : '#e74c3c'}">
+                    <div class="explanation-title" style="color: ${isCorrect ? '#27ae60' : '#c0392b'}">${titleText} (Respuesta correcta: ${q.correct.toUpperCase()})</div>
+                    <div>${q.reason}</div>
+                </div>
+            `;
+        }
+
+        qSpace.innerHTML = `
+            <div class="question-card">
+                <div class="question-text">Pregunta ${currentIdx + 1}: ${q.text}</div>
+                <ul class="options-list">${optionsHtml}</ul>
+                ${explanationHtml}
+            </div>
+        `;
+
+        document.getElementById('btn-prev').disabled = currentIdx === 0;
+        const actionBtn = document.getElementById('btn-action');
+        
+        if (!selectedKey) {
+            actionBtn.innerText = "Siguiente";
+            actionBtn.className = "btn-primary";
+            actionBtn.disabled = true;
+        } else if (selectedKey && !isChecked) {
+            actionBtn.innerText = "Comprobar";
+            actionBtn.className = "btn-success";
+            actionBtn.disabled = false;
+        } else {
+            actionBtn.disabled = false;
+            actionBtn.className = "btn-primary";
+            if (currentIdx === questions.length - 1) {
+                actionBtn.innerText = "Finalizar y Calificar";
+            } else {
+                actionBtn.innerText = "Siguiente";
+            }
+        }
+
+        const progressPercent = (currentIdx / questions.length) * 100;
+        document.getElementById('progress').style.width = `${progressPercent}%`;
+    }
+
+    function selectOption(key) {
+        userAnswers[currentIdx] = key;
+        renderQuestion();
+    }
+
+    function handleAction() {
+        const isChecked = checkedQuestions[currentIdx] === true;
+        
+        if (!isChecked) {
+            checkedQuestions[currentIdx] = true;
+            renderQuestion();
+        } else {
+            if (currentIdx < questions.length - 1) {
+                currentIdx++;
+                renderQuestion();
+            } else {
+                showResults();
+            }
+        }
+    }
+
+    function prevQuestion() {
+        if (currentIdx > 0) {
+            currentIdx--;
+            renderQuestion();
+        }
+    }
+
+    function showResults() {
+        let correctCount = 0;
+        let incorrectCount = 0;
+
+        questions.forEach((q, idx) => {
+            if(userAnswers[idx] === q.correct) {
+                correctCount++;
+            } else {
+                incorrectCount++;
+            }
+        });
+
+        const percent = ((correctCount / questions.length) * 100).toFixed(2);
+        
+        document.getElementById('progress').style.width = `100%`;
+        const qSpace = document.getElementById('quiz-space');
+        
+        qSpace.innerHTML = `
+            <div class="results-card">
+                <h2>Resultados del Cuestionario</h2>
+                <div class="stat-box success"><strong>Preguntas acertadas:</strong> ${correctCount}</div>
+                <div class="stat-box danger"><strong>Preguntas erróneas o falladas:</strong> ${incorrectCount}</div>
+                <div class="stat-box info"><strong>Porcentaje total de respuestas acertadas:</strong> ${percent}%</div>
+                <button class="btn-primary" style="margin-top:20px;" onclick="resetQuiz()">Reiniciar Cuestionario</button>
+            </div>
+        `;
+        
+        document.getElementById('btn-prev').style.display = 'none';
+        document.getElementById('btn-action').style.display = 'none';
+    }
+
+    function resetQuiz() {
+        currentIdx = 0;
+        for (const key in userAnswers) delete userAnswers[key];
+        for (const key in checkedQuestions) delete checkedQuestions[key];
+        document.getElementById('btn-prev').style.display = 'block';
+        document.getElementById('btn-action').style.display = 'block';
+        renderQuestion();
+    }
+
+    renderQuestion();
+</script>
+
+</body>
+</html>

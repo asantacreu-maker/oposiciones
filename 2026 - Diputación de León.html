@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cuestionario Interactivo - TAI Diputación de León 2026</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .selected {
+            border-color: #3b82f6 !important;
+            background-color: #eff6ff !important;
+        }
+        .bg-correct {
+            background-color: #bbf7d0 !important;
+            border-color: #22c55e !important;
+        }
+        .bg-incorrect {
+            background-color: #fecaca !important;
+            border-color: #ef4444 !important;
+        }
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen py-8">
+    <div class="max-w-3xl mx-auto px-4">
+        <div id="quiz-container" class="bg-white rounded-xl shadow-lg p-6 md:p-8">
+            <div class="flex justify-between items-center mb-4">
+                <span id="q-counter" class="text-sm font-medium text-gray-500">Pregunta 1 de 46</span>
+                <div class="flex gap-4 text-sm">
+                    <span class="text-green-600">Aciertos: <strong id="hits">0</strong></span>
+                    <span class="text-red-600">Fallos: <strong id="misses">0</strong></span>
+                </div>
+            </div>
+
+            <div class="w-full bg-gray-200 rounded-full h-2.5 mb-6">
+                <div id="progress" class="bg-blue-600 h-2.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+
+            <h2 id="question-text" class="text-xl font-semibold text-gray-800 mb-6 leading-relaxed"></h2>
+            <div id="options-container" class="space-y-3 mb-6"></div>
+            <div id="feedback" class="hidden mt-6 p-4 rounded border-l-4"></div>
+
+            <button id="action-btn" type="button" onclick="handleBtn()"
+                class="mt-6 w-full bg-blue-600 text-white py-3 rounded-lg font-bold hover:bg-blue-700 transition-colors">
+                Comprobar
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+{ id: 1, pregunta: "1. Señale cuál de las siguientes IP es correcta para un host de red:", opciones: ["A. 192.168.1.256/24", "B. 10.255.255.255/8", "C. 172.16.0.0/16", "D. 172.21.1.1/16"], correcta: 3, explicacion: "172.21.1.1/16 es una IPv4 privada válida asignable a un host dentro de 172.21.0.0/16 (rango útil 172.21.0.1 a 172.21.255.254). 192.168.1.256/24 supera el límite 255 de un octeto; 10.255.255.255/8 es la dirección de broadcast de la red 10.0.0.0/8; y 172.16.0.0/16 es la dirección de red." },
+{ id: 2, pregunta: "2. Señale cuál de los siguientes comandos/protocolos NO es un método habitual para diagnosticar desde internet la disponibilidad de un servidor web:", opciones: ["A. Conexión HTTP o HTTPS a sus puertos estándar mediante navegador", "B. Conexión HTTP o HTTPS a sus puertos estándar por comando (wget, curl o Invoke-WebRequest)", "C. Conexión SSH", "D. nslookup (DNS)"], correcta: 2, explicacion: "SSH (TCP 22) sirve para administración remota, no para comprobar si el servicio HTTP/HTTPS responde, y no debe exponerse públicamente para ese fin. El navegador, curl/wget/Invoke-WebRequest y nslookup sí forman parte del diagnóstico habitual." },
+{ id: 3, pregunta: "3. Señale cuál de las siguientes capas del modelo TCP/IP (estándar IETF) se refiere a la capa de aplicación:", opciones: ["A. 1", "B. 2", "C. 3", "D. 4"], correcta: 3, explicacion: "El modelo TCP/IP clásico de 4 capas (RFC 1122) ordena: 1 Acceso a la Red, 2 Internet, 3 Transporte y 4 Aplicación (que reúne funciones de sesión, presentación y aplicación de OSI)." },
+{ id: 4, pregunta: "4. Señale cuál de los siguientes protocolos es exclusivamente UDP:", opciones: ["A. QUIC HTTP", "B. HTTP", "C. DNS", "D. LDAP"], correcta: 0, explicacion: "QUIC (base de HTTP/3, RFC 9000) opera exclusivamente sobre UDP. HTTP (1.1/2) y LDAP usan TCP; DNS usa UDP/53 para consultas habituales y TCP/53 para transferencias de zona o respuestas extensas." },
+{ id: 5, pregunta: "5. Denominación del protocolo que permite ofrecer DHCP a través de capa 3 OSI de encaminamiento:", opciones: ["A. DHCP-relay", "B. DHCP-routing", "C. DHCP-delivery", "D. DHCP-layer3"], correcta: 0, explicacion: "DHCP-relay (RFC 1542 / RFC 2131) intercepta los broadcast DHCP locales de una VLAN/subred y los reenvía como unicast de Capa 3 hacia el servidor DHCP remoto." },
+{ id: 6, pregunta: "6. Señale cuál de las siguientes afirmaciones es correcta sobre controladores de dominio Windows Server:", opciones: ["A. Deben estar en el mismo segmento de red", "B. Deben estar en al menos dos segmentos diferentes", "C. Pueden estar en el segmento LAN de equipos del dominio", "D. Pueden estar en diferentes segmentos de red mientras puedan comunicarse entre sí y con los equipos"], correcta: 3, explicacion: "Active Directory admite controladores de dominio en distintos segmentos de red (mediante Sitios y Subredes y con los puertos TCP/IP necesarios abiertos) para segmentación y disponibilidad." },
+{ id: 7, pregunta: "7. Señale cuál de las siguientes afirmaciones es correcta sobre DHCP en Windows Server:", opciones: ["A. Únicamente permite configurar 2 servidores DNS", "B. Impide configurar DNS que no sean Controlador de Dominio", "C. Permite configurar varios servidores DNS (Controladores de Dominio o de internet, entre otros)", "D. Garantiza GPO configurando solo DNS públicos de Internet"], correcta: 2, explicacion: "La opción 006 del servidor DHCP admite múltiples DNS (internos o externos). En equipos de dominio, los DNS internos son obligatorios para localizar controladores de dominio y aplicar GPO." },
+{ id: 8, pregunta: "8. Elemento que NO es propio de una red WIFI:", opciones: ["A. Punto de Acceso", "B. SSID", "C. Hot-Spot", "D. HoneyPot"], correcta: 3, explicacion: "Un HoneyPot es un sistema trampa de ciberseguridad para detectar o desviar atacantes, no un componente de redes Wi-Fi." },
+{ id: 9, pregunta: "9. ¿Qué protocolo, por seguridad, NO debe utilizarse para transmitir información confidencial?", opciones: ["A. SSH", "B. SCP", "C. FTPS", "D. Telnet"], correcta: 3, explicacion: "Telnet (TCP 23) transmite usuarios, contraseñas y comandos en texto claro. SSH, SCP y FTPS cifran la comunicación." },
+{ id: 10, pregunta: "10. Tipo de protección que NO es propio de un cortafuegos de nueva generación (NGFW):", opciones: ["A. Protección Antivirus", "B. Protección HIDS", "C. Protección IPS", "D. Protección AntiDDoS"], correcta: 1, explicacion: "HIDS es un agente residente en el host; un NGFW actúa en el perímetro de red (IPS, antivirus de pasarela, control de aplicaciones y mitigación básica)." },
+{ id: 11, pregunta: "11. Medida de protección específica para la prevención de la fuga de información:", opciones: ["A. AntiDDoS", "B. IPS", "C. WAF", "D. DLP"], correcta: 3, explicacion: "DLP (Data Loss Prevention) inspecciona y bloquea la exfiltración no autorizada de información confidencial." },
+{ id: 12, pregunta: "12. Tipo de VPN para teletrabajo desde equipos personales sin interferir en la navegación a internet:", opciones: ["A. Split tunneling", "B. Full tunneling", "C. a y b son ambas correctas", "D. Todas las anteriores son incorrectas"], correcta: 0, explicacion: "Split tunneling encamina por la VPN solo el tráfico corporativo y deja salir por la conexión local el resto del tráfico a Internet." },
+{ id: 13, pregunta: "13. Comando PowerShell correcto para crear una cuenta de usuario local sin contraseña:", opciones: ["A. New-User-User 'User02' -Description 'Usuario' -NoPassword", "B. New-LocalUser -Name 'User02' -Description 'Usuario' -NoPassword", "C. New-User-Id 'User02' -Description 'Usuario' -NoPassword", "D. New-LocalUser -Id 'User02' -Description 'Usuario' -NoPassword"], correcta: 1, explicacion: "New-LocalUser con -Name, -Description y -NoPassword pertenece al módulo Microsoft.PowerShell.LocalAccounts." },
+{ id: 14, pregunta: "14. Término que NO se refiere a estándares o protocolos de arranque de sistemas Linux:", opciones: ["A. Secure-boot", "B. GRUB", "C. System-launch", "D. UEFI"], correcta: 2, explicacion: "System-launch no es un estándar de arranque; UEFI, Secure Boot y GRUB sí forman parte del arranque." },
+{ id: 15, pregunta: "15. Denominación que NO se refiere a comandos habituales Linux relacionados con nombres de dominio:", opciones: ["A. whoami", "B. dig", "C. host", "D. nslookup"], correcta: 0, explicacion: "whoami muestra el usuario efectivo actual; dig, host y nslookup consultan registros DNS." },
+{ id: 16, pregunta: "16. Código HTTP que indica que el recurso solicitado no existe o la URL está mal escrita:", opciones: ["A. 404", "B. 503", "C. 200", "D. 301"], correcta: 0, explicacion: "404 (Not Found) indica que el recurso no existe en la ruta solicitada. 200 es OK, 301 es redirección permanente y 503 es servicio no disponible." },
+{ id: 17, pregunta: "17. Agente de correo encargado de transferir mensajes entre servidores y encaminarlos mediante SMTP:", opciones: ["A. MDA (Mail Delivery Agent)", "B. MRA (Mail Retrieval Agent)", "C. MTA (Mail Transfer Agent)", "D. MSA (Mail Submission Agent)"], correcta: 2, explicacion: "El MTA (Mail Transfer Agent) encamina y transfiere correos entre servidores mediante SMTP. MSA recibe el envío inicial, MDA entrega al buzón y MRA descarga." },
+{ id: 18, pregunta: "18. ¿Qué imprime el código Java \"int n=9; System.out.println(n % 2)\"?", opciones: ["A. 1", "B. 4", "C. 4.5", "D. 0.18"], correcta: 0, explicacion: "El operador módulo (%) devuelve el resto de la división entera: 9 entre 2 da cociente 4 y resto 1." },
+{ id: 19, pregunta: "19. Orden obligatorio al inicio de un archivo .java:", opciones: ["A. import -> package -> declaración de clase", "B. package -> import -> declaración de clase", "C. package -> declaración de clase -> import", "D. El orden es indiferente siempre que estén antes de los métodos"], correcta: 1, explicacion: "La especificación Java exige primero package (si existe), después import y por último la declaración de clase, interfaz o enum." },
+{ id: 20, pregunta: "20. En Java, ¿qué palabra clave se usa para que una clase herede de otra?", opciones: ["A. implements", "B. extends", "C. import", "D. void"], correcta: 1, explicacion: "extends indica herencia de clase en Java; implements se reserva para interfaces." },
+{ id: 21, pregunta: "21. Comportamiento de Java respecto al valor inicial de las variables sin asignación explícita:", opciones: ["A. Variables de instancia reciben valores por defecto (0, 0.0, '\\u0000', false, null); las locales deben inicializarse antes de leerse", "B. Java asigna -1 a cualquier variable local sin inicializar", "C. Las variables locales se inicializan automáticamente con valores por defecto", "D. Los atributos dan error obligatorio si no se inicializan en la misma línea"], correcta: 0, explicacion: "Los campos de clase se inicializan por defecto al instanciarse o cargarse; las variables locales exigen asignación explícita previa a su lectura." },
+{ id: 22, pregunta: "22. Objeto implícito JSP que mantiene los datos del usuario activos al navegar por distintas páginas:", opciones: ["A. response", "B. out", "C. request", "D. session"], correcta: 3, explicacion: "session (HttpSession) conserva atributos durante múltiples peticiones mientras dure la sesión. request vive solo en una petición." },
+{ id: 23, pregunta: "23. Diferencia estructural entre Flexbox y CSS Grid:", opciones: ["A. Flexbox es unidimensional (filas o columnas) y CSS Grid es bidimensional (filas y columnas a la vez)", "B. Flexbox requiere JavaScript y CSS Grid funciona solo con HTML", "C. Flexbox solo se aplica a texto en línea y CSS Grid a bloques", "D. Flexbox no admite Media Queries y CSS Grid sí"], correcta: 0, explicacion: "Flexbox distribuye elementos en un eje (fila o columna) y CSS Grid controla filas y columnas simultáneamente. Ambos admiten Media Queries." },
+{ id: 24, pregunta: "24. En JavaScript, ¿qué método selecciona un elemento HTML por su identificador?", opciones: ["A. document.getElementsByClassName()", "B. window.getElementById()", "C. document.getElementById()", "D. window.getElementsByClassName()"], correcta: 2, explicacion: "document.getElementById() consulta el DOM por el atributo id." },
+{ id: 25, pregunta: "25. ¿Qué etiqueta se utiliza para insertar código JavaScript en un HTML?", opciones: ["A. \u003cscript\u003e", "B. \u003cinsert\u003e", "C. \u003ccode\u003e", "D. \u003ctag-JavaScript\u003e"], correcta: 0, explicacion: "La etiqueta script inserta o enlaza código JavaScript en HTML. code solo da formato visual a texto de código; insert y tag-JavaScript no existen." },
+{ id: 27, pregunta: "26. En Git, ¿qué comando sube los commits locales hacia un repositorio remoto?", opciones: ["A. git init", "B. git add", "C. git commit", "D. git push"], correcta: 3, explicacion: "git push envía los commits locales al remoto; init crea el repo, add prepara cambios y commit confirma en local." },
+{ id: 28, pregunta: "27. En bases de datos relacionales, ¿qué es una clave primaria?", opciones: ["A. El campo o conjunto de campos que identifica exclusivamente una fila", "B. El campo usado exclusivamente para contraseñas", "C. La contraseña del administrador", "D. La contraseña para acceder a la base de datos"], correcta: 0, explicacion: "La clave primaria (PK) identifica de forma única y no nula cada registro de una tabla." },
+{ id: 29, pregunta: "28. ¿Qué instrucción SQL elimina una tabla como objeto de la base de datos?", opciones: ["A. DELETE TABLE", "B. DROP TABLE", "C. ERASE TABLE", "D. ALTER TABLE"], correcta: 1, explicacion: "DROP TABLE elimina la tabla y su definición; DELETE borra filas manteniendo la estructura y ALTER TABLE modifica columnas." },
+{ id: 30, pregunta: "29. ¿Qué función SQL permite contar los registros de una tabla?", opciones: ["A. ALL()", "B. TOTAL()", "C. SUM()", "D. COUNT()"], correcta: 3, explicacion: "COUNT() devuelve el número de filas o valores no nulos; SUM() suma valores numéricos." },
+{ id: 31, pregunta: "30. Dos módulos RAM de igual tecnología (3.200 MHz y 2.666 MHz) instalados juntos:", opciones: ["A. El equipo NO arrancará", "B. Cada módulo funcionará a su frecuencia nominal", "C. Ambos funcionarán a 3.200 MHz", "D. Ambos funcionarán a 2.666 MHz"], correcta: 3, explicacion: "El controlador de memoria sincroniza el bus a la frecuencia común más baja soportada (2.666 MHz)." },
+{ id: 32, pregunta: "31. En la gestión de incidencias, la prioridad se determina a partir de:", opciones: ["A. El orden de llegada", "B. La combinación de su impacto y de su urgencia", "C. El nivel de soporte", "D. El tiempo que lleva abierta"], correcta: 1, explicacion: "En ITIL, la prioridad resulta de cruzar el impacto (alcance del fallo) y la urgencia (rapidez requerida de resolución)." },
+{ id: 34, pregunta: "32. Funcionalidad disponible en Windows 11 Pro y NO en Windows 11 Home:", opciones: ["A. Windows Hello", "B. Cifrado de dispositivo", "C. Microsoft Defender Antivirus", "D. Unión del equipo a un dominio de Active Directory"], correcta: 3, explicacion: "La unión a un dominio de Active Directory y la gestión por GPO requieren Windows 11 Pro o superior." },
+{ id: 35, pregunta: "33. Causa de no poder copiar un vídeo de 6 GB a un USB en FAT32 con espacio libre:", opciones: ["A. FAT32 no admite unidades mayores de 4 GB", "B. FAT32 impone un tamaño máximo de 4 GB por fichero", "C. Windows impide copiar archivos mayores de 4 GB a USB", "D. Debe comprimirse antes de copiarse"], correcta: 1, explicacion: "FAT32 limita cada archivo individual a 4 GB menos 1 byte (4.294.967.295 bytes). Para archivos mayores se usa exFAT o NTFS." },
+{ id: 36, pregunta: "34. En Windows, la variable de entorno PATH determina:", opciones: ["A. Las carpetas donde el sistema busca ejecutables sin indicar su ruta completa", "B. La carpeta de temporales del usuario", "C. La ruta del perfil de usuario", "D. La unidad y carpeta de arranque"], correcta: 0, explicacion: "PATH define la lista de directorios donde se buscan comandos y ejecutables invocados sin ruta absoluta." },
+{ id: 37, pregunta: "35. Almacén donde queda instalado un certificado de firma con clave privada en Windows:", opciones: ["A. Entidades de certificación raíz de confianza", "B. Entidades de certificación intermedias", "C. Personal", "D. Editores de confianza"], correcta: 2, explicacion: "El almacén Personal custodia los certificados del titular con su clave privada asociada para firmar o autenticarse." },
+{ id: 38, pregunta: "36. En PowerShell, la variable automática $_ ($PSItem) representa:", opciones: ["A. El código de salida del último comando", "B. La ruta del directorio actual", "C. El último argumento del script", "D. El objeto que se está procesando en ese momento dentro de la canalización"], correcta: 3, explicacion: "$_ / $PSItem referencia al objeto actual dentro de un pipeline (por ejemplo, en ForEach-Object o Where-Object)." },
+{ id: 40, pregunta: "37. El ransomware se caracteriza por:", opciones: ["A. Registrar pulsaciones de teclado", "B. Mostrar publicidad intrusiva", "C. Cifrar los ficheros del equipo y exigir el pago de un rescate", "D. Replicarse automáticamente por red sin intervención"], correcta: 2, explicacion: "El ransomware cifra archivos o bloquea sistemas y exige un rescate económico para recuperarlos." },
+{ id: 41, pregunta: "38. La regla 3-2-1 de copias de seguridad establece:", opciones: ["A. 3 diarias, 2 semanales y 1 mensual", "B. 3 copias, en 2 tipos de soporte distintos y 1 fuera de las instalaciones", "C. 3 días, 2 semanas y 1 mes", "D. 3 servidores replicados"], correcta: 1, explicacion: "Tres copias de los datos, en dos soportes diferentes y al menos una fuera de las instalaciones físicas." },
+{ id: 42, pregunta: "39. Afirmación correcta sobre formatos multimedia:", opciones: ["A. PNG comprime con pérdida y JPEG sin pérdida", "B. MP3 es sin pérdida como WAV", "C. MP4 es códec y H.264 contenedor", "D. MP4 es un formato contenedor que puede albergar flujos codificados con H.264 y AAC"], correcta: 3, explicacion: "MP4 es un contenedor multimedia que encapsula vídeo y audio codificados con códecs como H.264 y AAC." },
+{ id: 43, pregunta: "40. Capacidad útil de un RAID 5 con 4 discos de 2 TB:", opciones: ["A. 6 TB", "B. 8 TB", "C. 4 TB", "D. 2 TB"], correcta: 0, explicacion: "En RAID 5 la capacidad útil es (N - 1) x tamaño: (4 - 1) x 2 TB = 6 TB." },
+{ id: 44, pregunta: "41. En recuperación ante desastres, el RPO expresa:", opciones: ["A. Tiempo máximo de interrupción del servicio", "B. Tiempo medio entre fallos (MTBF)", "C. Volumen máximo de datos, medido en tiempo, que se acepta perder", "D. Tiempo medio de reparación (MTTR)"], correcta: 2, explicacion: "RPO mide la pérdida máxima tolerable de datos en tiempo; RTO mide el tiempo máximo de caída del servicio." },
+{ id: 45, pregunta: "42. Una instantánea (snapshot) de máquina virtual permite:", opciones: ["A. Duplicarla en otro host simultáneamente", "B. Devolver la máquina al estado exacto en que se encontraba al tomarla", "C. Sustituir a la copia de seguridad indefinidamente", "D. Ampliar RAM y CPU de forma permanente"], correcta: 1, explicacion: "Un snapshot restaura el estado capturado; no sustituye a una copia de seguridad." },
+{ id: 51, pregunta: "43. Comando que NO se apoya en mensajes ICMP:", opciones: ["A. ping", "B. tracert", "C. traceroute", "D. dig"], correcta: 3, explicacion: "dig consulta servidores DNS (UDP/TCP 53); ping, tracert y traceroute utilizan mensajes ICMP." },
+{ id: 52, pregunta: "44. Servicio con protocolo incorrecto:", opciones: ["A. HTTP:80 UDP", "B. HTTP:80 TCP", "C. DNS:53 UDP", "D. DNS:53 TCP"], correcta: 0, explicacion: "HTTP tradicional en el puerto 80 usa TCP; DNS en el puerto 53 usa tanto UDP como TCP." },
+{ id: 53, pregunta: "45. Propiedad CSS que modifica el color del texto:", opciones: ["A. background-color", "B. display", "C. color", "D. background-image"], correcta: 2, explicacion: "color define el color del texto; background-color y background-image afectan al fondo." },
+{ id: 54, pregunta: "46. En Java, palabra clave delante de un método para indicar que no devuelve nada:", opciones: ["A. void", "B. nothing", "C. static", "D. boolean"], correcta: 0, explicacion: "void indica ausencia de valor de retorno en un método Java." }
+                ];
+
+        let idx = 0, hits = 0, misses = 0, selected = null, answered = false;
+
+        function render() {
+            const q = questions[idx];
+            document.getElementById("q-counter").textContent = `Pregunta ${idx + 1} de ${questions.length}`;
+            document.getElementById("progress").style.width = `${((idx + 1) / questions.length) * 100}%`;
+            document.getElementById("question-text").textContent = q.pregunta;
+
+            const c = document.getElementById("options-container");
+            c.innerHTML = "";
+            q.opciones.forEach((opt, i) => {
+                const b = document.createElement("button");
+                b.type = "button";
+                b.className = "w-full p-4 border-2 border-gray-200 rounded cursor-pointer hover:bg-gray-50 transition-all text-left";
+                b.textContent = opt;
+                b.onclick = () => {
+                    if (!answered) {
+                        selected = i;
+                        [...c.children].forEach(x => x.classList.remove("selected"));
+                        b.classList.add("selected");
+                    }
+                };
+                c.appendChild(b);
+            });
+
+            document.getElementById("feedback").classList.add("hidden");
+            document.getElementById("action-btn").textContent = "Comprobar";
+            answered = false;
+            selected = null;
+        }
+
+        function handleBtn() {
+            const q = questions[idx];
+            if (!answered) {
+                if (selected === null) { alert("Selecciona una opción"); return; }
+                answered = true;
+                const c = document.getElementById("options-container");
+                const ok = selected === q.correcta;
+
+                c.children[q.correcta].classList.add("bg-correct");
+                if (!ok) {
+                    c.children[selected].classList.add("bg-incorrect");
+                }
+
+                if (ok) hits++; else misses++;
+                document.getElementById("hits").textContent = hits;
+                document.getElementById("misses").textContent = misses;
+
+                const fb = document.getElementById("feedback");
+                fb.className = `mt-6 p-4 rounded border-l-4 ${ok ? "bg-green-100 border-green-500" : "bg-red-100 border-red-500"}`;
+                fb.innerHTML = "";
+                const strong = document.createElement("strong");
+                strong.textContent = ok ? "¡Correcto!" : "Incorrecto.";
+                const p = document.createElement("p");
+                p.className = "mt-1 leading-relaxed";
+                p.textContent = q.explicacion;
+                fb.appendChild(strong);
+                fb.appendChild(p);
+                fb.classList.remove("hidden");
+
+                document.getElementById("action-btn").textContent = idx === questions.length - 1 ? "Finalizar" : "Siguiente";
+            } else if (idx < questions.length - 1) {
+                idx++;
+                render();
+            } else {
+                const pct = Math.round((hits / questions.length) * 100);
+                document.getElementById("quiz-container").innerHTML = `
+                    <h2 class="text-2xl font-bold mb-4 text-center">¡Cuestionario finalizado!</h2>
+                    <div class="text-lg text-center space-y-4 my-8 p-6 bg-gray-50 rounded-lg border">
+                        <p>Has acertado: <strong class="text-green-600 text-2xl">${hits}</strong> preguntas.</p>
+                        <p>Has fallado: <strong class="text-red-600 text-2xl">${misses}</strong> preguntas.</p>
+                        <div class="mt-6 pt-6 border-t border-gray-300">
+                            <p>Porcentaje de acierto:</p>
+                            <strong class="text-4xl ${pct >= 50 ? "text-green-600" : "text-red-600"}">${pct}%</strong>
+                        </div>
+                    </div>
+                    <button type="button" class="mt-6 w-full bg-blue-600 text-white py-3 rounded font-bold hover:bg-blue-700 transition-colors" onclick="location.reload()">Reiniciar Cuestionario</button>
+                `;
+            }
+        }
+
+        render();
+    </script>
+</body>
+</html>

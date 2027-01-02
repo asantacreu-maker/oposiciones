@@ -1,0 +1,1602 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Test Interactivo — TAI_ejer_1_libre_CD_2026 (Filtrado · 82 preguntas)</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #273549;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --ok: #22c55e;
+      --ok-bg: rgba(34, 197, 94, 0.14);
+      --bad: #ef4444;
+      --bad-bg: rgba(239, 68, 68, 0.14);
+      --border: rgba(148, 163, 184, 0.2);
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      background: linear-gradient(180deg, #0b1120 0%, var(--bg) 100%);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(12px);
+      background: rgba(15, 23, 42, 0.9);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 20px;
+    }
+    .header-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .stats {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .stat {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 12px;
+      font-size: 0.86rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .stat strong { font-size: 1rem; }
+    .stat.ok strong { color: var(--ok); }
+    .stat.bad strong { color: var(--bad); }
+    .progress-wrap {
+      max-width: 960px;
+      margin: 10px auto 0;
+      height: 6px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      transition: width 0.25s ease;
+    }
+    main {
+      max-width: 960px;
+      margin: 24px auto 60px;
+      padding: 0 20px;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+    .btn {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, transform 0.05s;
+    }
+    .btn:hover:not(:disabled) {
+      background: var(--surface-2);
+      border-color: var(--accent);
+    }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn.primary {
+      background: linear-gradient(135deg, #0284c7, #4f46e5);
+      border-color: transparent;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+    }
+    .q-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-bottom: 10px;
+    }
+    .q-text {
+      font-size: 1.15rem;
+      font-weight: 600;
+      margin: 0 0 18px;
+    }
+    .options {
+      display: grid;
+      gap: 10px;
+    }
+    .opt {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      width: 100%;
+      text-align: left;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 15px;
+      color: var(--text);
+      font-size: 0.98rem;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .opt:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: #304159;
+    }
+    .opt:disabled { cursor: default; }
+    .opt .key {
+      flex: 0 0 28px;
+      height: 28px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 0.88rem;
+      background: rgba(148, 163, 184, 0.16);
+    }
+    .opt.correct {
+      background: var(--ok-bg);
+      border-color: var(--ok);
+    }
+    .opt.correct .key {
+      background: var(--ok);
+      color: #052e16;
+    }
+    .opt.wrong {
+      background: var(--bad-bg);
+      border-color: var(--bad);
+    }
+    .opt.wrong .key {
+      background: var(--bad);
+      color: #fff;
+    }
+    .feedback {
+      margin-top: 20px;
+      padding: 16px 18px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.65);
+    }
+    .feedback.ok { border-color: rgba(34, 197, 94, 0.55); }
+    .feedback.bad { border-color: rgba(239, 68, 68, 0.55); }
+    .feedback-title {
+      font-weight: 700;
+      margin-bottom: 6px;
+      font-size: 1rem;
+    }
+    .feedback.ok .feedback-title { color: var(--ok); }
+    .feedback.bad .feedback-title { color: var(--bad); }
+    .feedback p { margin: 0; color: #e2e8f0; }
+    .nav-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 22px;
+    }
+    .summary {
+      text-align: center;
+      padding: 12px 0;
+    }
+    .score-big {
+      font-size: 3rem;
+      font-weight: 800;
+      background: linear-gradient(90deg, var(--accent), var(--ok));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin: 8px 0;
+    }
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin: 22px 0;
+    }
+    .summary-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .summary-box .num { font-size: 1.8rem; font-weight: 700; }
+    .review-list {
+      text-align: left;
+      margin-top: 24px;
+      display: grid;
+      gap: 10px;
+    }
+    .review-item {
+      background: var(--surface-2);
+      border-left: 4px solid var(--muted);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 0.92rem;
+    }
+    .review-item.ok { border-left-color: var(--ok); }
+    .review-item.bad { border-left-color: var(--bad); }
+    .jump-grid {
+      margin-top: 28px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+    }
+    .jump-grid h3 { margin: 0 0 12px; font-size: 0.95rem; color: var(--muted); }
+    .jump-btns {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(46px, 1fr));
+      gap: 6px;
+    }
+    .jump-btn {
+      padding: 7px 0;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .jump-btn.current { outline: 2px solid var(--accent); }
+    .jump-btn.ok { background: var(--ok-bg); border-color: var(--ok); color: #86efac; }
+    .jump-btn.bad { background: var(--bad-bg); border-color: var(--bad); color: #fca5a5; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <h1>Técnico Auxiliar de Informática para el Congreso de los Diputados</h1>
+      </div>
+      <div class="stats">
+        <div class="stat">Contestadas: <strong id="st-answered">0 / 82</strong></div>
+        <div class="stat ok">Aciertos: <strong id="st-ok">0</strong></div>
+        <div class="stat bad">Fallos: <strong id="st-bad">0</strong></div>
+      </div>
+    </div>
+    <div class="progress-wrap"><div class="progress-bar" id="progress-bar"></div></div>
+  </header>
+
+  <main>
+    <div class="toolbar">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn" id="btn-show-summary">Ver resumen final</button>
+        <button class="btn" id="btn-reset">Reiniciar test</button>
+      </div>
+      <div style="color:var(--muted);font-size:0.86rem;" id="order-info">Orden secuencial</div>
+    </div>
+
+    <section class="card" id="quiz-card"></section>
+
+    <section class="jump-grid">
+      <h3>Navegación rápida por pregunta</h3>
+      <div class="jump-btns" id="jump-btns"></div>
+    </section>
+  </main>
+
+  <script>
+    const QUESTIONS = [
+  {
+    "id": 1,
+    "orig": 11,
+    "q": "Los cifrados ofrecidos por WPA3 son:",
+    "options": [
+      "WPA3-Personal y WPA3-Enterprise",
+      "WPA3-Home y WPA3-Business",
+      "WEP y Open Network",
+      "Mesh y WDS"
+    ],
+    "correct": 0,
+    "explanation": "WPA3 (Wi-Fi Protected Access 3) define dos modos principales de cifrado y autenticación: WPA3-Personal (basado en SAE, Simultaneous Authentication of Equals, que sustituye a PSK para resistir ataques de diccionario sin conexión y aportar confidencialidad directa) y WPA3-Enterprise (que exige autenticación 802.1X/EAP y puede operar en modo de 192 bits para entornos de alta seguridad). WEP es un protocolo obsoleto e inseguro; WPA3-Home/Business no son denominaciones oficiales del estándar; Mesh y WDS son topologías o mecanismos de enlace inalámbrico."
+  },
+  {
+    "id": 2,
+    "orig": 12,
+    "q": "¿Qué tipo de conexión de almacenamiento tiene mayor velocidad?",
+    "options": [
+      "USB 3",
+      "NVMe",
+      "SATA",
+      "SCSI"
+    ],
+    "correct": 1,
+    "explanation": "NVMe (Non-Volatile Memory Express) es un protocolo diseñado específicamente para memorias no volátiles de estado sólido conectadas directamente al bus PCIe, eliminando cuellos de botella de protocolos heredados y logrando anchos de banda y IOPS muy superiores a SATA (limitado en la práctica a unos 600 MB/s en SATA III), SCSI tradicional o USB 3."
+  },
+  {
+    "id": 3,
+    "orig": 13,
+    "q": "La característica de seguridad de Windows que cifra unidades completas para proteger los datos contra accesos no autorizados se denomina:",
+    "options": [
+      "Cryptodisk",
+      "TPM",
+      "BitLocker",
+      "Aurora"
+    ],
+    "correct": 2,
+    "explanation": "BitLocker es la tecnología de cifrado completo de volumen (FDE) integrada en ediciones profesionales y empresariales de Windows, que protege unidades del sistema y externas mediante AES (128 o 256 bits) y suele apoyarse en el módulo TPM para verificar la integridad del arranque. TPM es el chip/módulo criptográfico de hardware, no la función de cifrado de unidad en sí."
+  },
+  {
+    "id": 4,
+    "orig": 14,
+    "q": "Para que el Firmware de un dispositivo pueda ser fácilmente actualizable, es recomendable que esté en una memoria de tipo:",
+    "options": [
+      "RAM",
+      "ROM",
+      "Óptica",
+      "Flash"
+    ],
+    "correct": 3,
+    "explanation": "Las memorias Flash (variante de EEPROM con borrado por bloques) son no volátiles y reprogramables eléctricamente, lo que permite actualizar el firmware (BIOS/UEFI, microcódigo de periféricos o routers) sin sustituir físicamente el chip. La RAM es volátil, la ROM clásica no es reescribible por el usuario y los soportes ópticos no son el medio de residencia habitual del firmware embebido."
+  },
+  {
+    "id": 5,
+    "orig": 15,
+    "q": "¿Qué se entiende por arquitectura de un computador?",
+    "options": [
+      "La estructura y organización de sus componentes internos",
+      "El tipo de software instalado en el sistema",
+      "El diseño de las redes que lo conectan a internet",
+      "El conjunto de herramientas ofimáticas que utiliza"
+    ],
+    "correct": 0,
+    "explanation": "La arquitectura de un computador describe la estructura conceptual, el conjunto de instrucciones, los buses, la jerarquía de memoria y la organización funcional de sus componentes internos (CPU, registros, unidades de E/S) que determinan su comportamiento y compatibilidad software. No se refiere a la topología de red ni a la suite ofimática."
+  },
+  {
+    "id": 6,
+    "orig": 16,
+    "q": "El DNI electrónico es un dispositivo de tipo:",
+    "options": [
+      "Biométrico",
+      "Criptográfico",
+      "Flash",
+      "USB"
+    ],
+    "correct": 1,
+    "explanation": "El DNIe incorpora un chip criptográfico (tarjeta inteligente con coprocesador seguro) capaz de almacenar claves privadas de forma protegida y ejecutar operaciones criptográficas internas (firma electrónica y autenticación) sin exponer la clave privada. Aunque puede incluir datos biométricos impresos o en el chip, su clasificación funcional principal en seguridad TIC es la de dispositivo criptográfico."
+  },
+  {
+    "id": 7,
+    "orig": 17,
+    "q": "En un rack, la medida de una unidad U se refiere a:",
+    "options": [
+      "Profundidad del dispositivo.",
+      "Peso del dispositivo.",
+      "Altura del dispositivo.",
+      "Ancho del dispositivo."
+    ],
+    "correct": 2,
+    "explanation": "En bastidores (racks) estándar de 19 pulgadas, 1 U (Rack Unit) equivale exactamente a 1,75 pulgadas (44,45 mm) de altura útil del frontal del equipo. El ancho estándar suele ser de 19 pulgadas (482,6 mm), mientras que profundidad y peso varían según el fabricante y no se definen por la unidad U."
+  },
+  {
+    "id": 8,
+    "orig": 18,
+    "q": "En Linux, el fichero que mantiene la información relativa a los puntos de montaje de las particiones de disco se denomina:",
+    "options": [
+      "/etc/filesystems",
+      "/etc/disks",
+      "/var/adm/disks",
+      "/etc/fstab"
+    ],
+    "correct": 3,
+    "explanation": "El archivo /etc/fstab (file systems table) define de forma declarativa los sistemas de archivos, dispositivos/UUID, puntos de montaje, tipos de FS y opciones que el sistema monta durante el arranque o mediante 'mount -a'. /etc/filesystems se usa en ciertos contextos para listar tipos de FS soportados, y /etc/disks o /var/adm/disks no son el estándar en Linux."
+  },
+  {
+    "id": 9,
+    "orig": 19,
+    "q": "Para poder instalar un sistema operativo antiguo en una placa base UEFI, esta debe contar con soporte para:",
+    "options": [
+      "CSM (Compatibility Support Module)",
+      "Memoria SIMM",
+      "Tarjeta VGA con VESA",
+      "SCSI"
+    ],
+    "correct": 0,
+    "explanation": "CSM (Compatibility Support Module) es el componente del firmware UEFI que emula una BIOS heredada (Legacy BIOS) y la tabla de particiones MBR, permitiendo arrancar e instalar sistemas operativos antiguos que no soportan arranque nativo UEFI/GPT. SIMM es un formato de memoria obsoleto de los años 80/90."
+  },
+  {
+    "id": 10,
+    "orig": 20,
+    "q": "¿Qué información NO está contenida en el fichero /etc/passwd en un sistema Linux?",
+    "options": [
+      "El UID del usuario",
+      "El conjunto de grupos secundarios del usuario",
+      "El directorio home del usuario",
+      "El Shell asignado al usuario"
+    ],
+    "correct": 1,
+    "explanation": "Cada línea de /etc/passwd contiene 7 campos separados por dos puntos: nombre de usuario, marcador de contraseña (x), UID, GID primario, comentario/GECOS, directorio home y shell por defecto. Los grupos secundarios (suplementarios) a los que pertenece un usuario se gestionan principalmente en /etc/group (y mediante servicios de directorio/NSS), no en /etc/passwd."
+  },
+  {
+    "id": 11,
+    "orig": 21,
+    "q": "En un sistema Linux, para limitar los permisos por omisión de los ficheros de nueva creación en un proceso, se utiliza el comando:",
+    "options": [
+      "fdisk",
+      "limits",
+      "umask",
+      "chgrp"
+    ],
+    "correct": 2,
+    "explanation": "El comando interno del shell 'umask' establece la máscara de creación de archivos que resta permisos del modo base por defecto (habitualmente 0666 para ficheros y 0777 para directorios). 'chgrp' cambia el grupo propietario, 'fdisk' particiona discos y 'limits' no es el comando estándar de shell para la máscara de creación."
+  },
+  {
+    "id": 12,
+    "orig": 22,
+    "q": "Microsoft Outlook soporta, de forma nativa, la firma digital de mensajes mediante:",
+    "options": [
+      "Blockchain",
+      "PGP",
+      "GPG",
+      "S/MIME"
+    ],
+    "correct": 3,
+    "explanation": "Microsoft Outlook soporta de forma nativa el estándar S/MIME (Secure/Multipurpose Internet Mail Extensions) utilizando certificados X.509 emitidos por una PKI para firmar digitalmente y cifrar correos. PGP y GPG requieren complementos o herramientas de terceros."
+  },
+  {
+    "id": 13,
+    "orig": 23,
+    "q": "¿Qué tecnología de disco SSD tiene la mayor durabilidad frente al uso continuado de escritura/lectura?",
+    "options": [
+      "SLC",
+      "TLC",
+      "MLC",
+      "QLC"
+    ],
+    "correct": 0,
+    "explanation": "SLC (Single-Level Cell) almacena 1 bit por celda de memoria NAND, lo que reduce el estrés eléctrico en las operaciones de programación/borrado y ofrece la mayor resistencia (TBW / ciclos P/E) frente a MLC (2 bits), TLC (3 bits) y QLC (4 bits). A cambio, su coste por gigabyte es mucho más elevado."
+  },
+  {
+    "id": 14,
+    "orig": 24,
+    "q": "¿Cuál de los siguientes no es un tipo de cable UTP Ethernet?",
+    "options": [
+      "Cat 5",
+      "Cat 5a",
+      "Cat 6",
+      "Cat 6a"
+    ],
+    "correct": 1,
+    "explanation": "Dentro de la familia normalizada de cableado Ethernet de par trenzado (TIA/EIA-568), las categorías habituales son Cat 5, Cat 5e, Cat 6 y Cat 6a (además de Cat 7/8 en ámbitos específicos). La denominación 'Cat 5a' no es una categoría estándar de Ethernet (la mejora real sobre Cat 5 es Cat 5e, enhanced)."
+  },
+  {
+    "id": 15,
+    "orig": 25,
+    "q": "La autenticación mediante imagen facial en el sistema operativo iOS se denomina:",
+    "options": [
+      "Face Scan",
+      "iOS Hello",
+      "Face ID",
+      "Facial Ident"
+    ],
+    "correct": 2,
+    "explanation": "Face ID es el sistema de autenticación biométrica facial de Apple en iOS/iPadOS, basado en proyección infrarroja y análisis tridimensional del rostro (TrueDepth) para desbloquear el equipo, autorizar compras y validar aplicaciones. Windows Hello es el equivalente en Windows."
+  },
+  {
+    "id": 16,
+    "orig": 26,
+    "q": "En el sistema operativo Windows, cuando un dispositivo no está correctamente instalado, en el Administrador de Dispositivos se muestra con:",
+    "options": [
+      "Un símbolo de interrogación en color amarillo",
+      "Un símbolo en forma de aspa de color rojo",
+      "Un símbolo en forma de aspa de color amarillo",
+      "Un símbolo de admiración en color amarillo"
+    ],
+    "correct": 3,
+    "explanation": "En el Administrador de Dispositivos de Windows, un triángulo amarillo con un signo de exclamación (!) indica que el dispositivo presenta un problema de controlador, conflicto de recursos o fallo de inicialización. Una flecha hacia abajo indica dispositivo deshabilitado."
+  },
+  {
+    "id": 17,
+    "orig": 27,
+    "q": "Una tecnología que sincroniza la frecuencia de actualización del monitor con la velocidad de fotogramas de la tarjeta gráfica se denomina:",
+    "options": [
+      "FreeSync",
+      "SyncScan",
+      "HDMI",
+      "OLED"
+    ],
+    "correct": 0,
+    "explanation": "AMD FreeSync (al igual que NVIDIA G-SYNC o VRR de HDMI/DisplayPort) es una tecnología de refresco variable (VRR) que sincroniza dinámicamente el refresco del monitor con los FPS generados por la GPU, eliminando el tearing y reduciendo el stuttering. OLED es un tipo de panel emisivo."
+  },
+  {
+    "id": 18,
+    "orig": 28,
+    "q": "Si un ordenador personal necesitara realizar tareas de inferencia de IA y de aceleración de gráficos en 3D, sería necesario que dispusiera de:",
+    "options": [
+      "TPU",
+      "GPU",
+      "NPU",
+      "QPU"
+    ],
+    "correct": 1,
+    "explanation": "Una GPU (Graphics Processing Unit) combina aceleración de renderizado 3D (shaders, rasterización, ray tracing) con paralelismo masivo muy utilizado para entrenamiento e inferencia de IA. Aunque las NPU están especializadas en inferencia de bajo consumo y las TPU son ASIC de Google para centros de datos, en un PC de propósito general la GPU cubre ambos requisitos de forma directa."
+  },
+  {
+    "id": 19,
+    "orig": 29,
+    "q": "¿Cuál de los siguientes interfaces no permite la conexión de una tarjeta gráfica externa de forma nativa?",
+    "options": [
+      "Thunderbolt 3/4",
+      "USB 4",
+      "USB 3",
+      "Oculink"
+    ],
+    "correct": 2,
+    "explanation": "Las eGPU requieren túnel PCIe de alto ancho de banda, soportado de forma nativa en Thunderbolt 3/4, USB4 (que incorpora túnel PCIe) y OCuLink (PCIe directo). USB 3.x carece de túnel PCIe nativo para eGPU y solo permite adaptadores gráficos básicos por USB DisplayLink con limitaciones severas."
+  },
+  {
+    "id": 20,
+    "orig": 30,
+    "q": "¿Qué puerto TCP utiliza SSH por omisión?",
+    "options": [
+      "23",
+      "24",
+      "21",
+      "22"
+    ],
+    "correct": 3,
+    "explanation": "SSH (Secure Shell) utiliza por defecto el puerto TCP 22 para establecer sesiones remotas cifradas, transferencia segura (SFTP/SCP) y túneles. El puerto 21 corresponde a FTP (control), el 23 a Telnet (sin cifrado) y el 24 no es el puerto estándar de SSH."
+  },
+  {
+    "id": 21,
+    "orig": 31,
+    "q": "Los ordenadores MAC de Apple de la última generación están basados en procesadores con arquitectura:",
+    "options": [
+      "ARM",
+      "RISC-V",
+      "Intel",
+      "PowerPC"
+    ],
+    "correct": 0,
+    "explanation": "Los Mac con Apple Silicon (familias M1, M2, M3, M4 y posteriores) emplean procesadores SoC basados en la arquitectura ARM (ARMv8/ARMv9 con extensiones propias de Apple), tras completar la transición desde Intel x86-64 (y anteriormente PowerPC)."
+  },
+  {
+    "id": 22,
+    "orig": 32,
+    "q": "En las tabletas Apple de última generación, el único dispositivo que no dispone de Touch-ID es:",
+    "options": [
+      "iPad Air",
+      "iPad Pro",
+      "iPad Mini",
+      "iPad"
+    ],
+    "correct": 1,
+    "explanation": "En la gama actual de tabletas de Apple, el iPad Pro utiliza Face ID como sistema biométrico principal, mientras que los modelos iPad (base), iPad Air y iPad mini incorporan Touch ID (en el botón superior o de inicio según generación)."
+  },
+  {
+    "id": 23,
+    "orig": 33,
+    "q": "En Microsoft Windows, el comando sfc /scannow:",
+    "options": [
+      "Sirve para escanear documentos mediante la línea de comando.",
+      "Hace un examen de la superficie del disco.",
+      "Examina todos los archivos protegidos del sistema y los reemplaza por una copia correcta en caché.",
+      "Muestra todos los nodos de red presentes en el dominio de broadcast."
+    ],
+    "correct": 2,
+    "explanation": "System File Checker (sfc /scannow) analiza la integridad de todos los archivos protegidos del sistema operativo Windows y, si detecta corrupción o alteración, los restaura desde la copia de respaldo/almacén del sistema (WinSxS). La comprobación de superficie de disco corresponde a chkdsk /r."
+  },
+  {
+    "id": 24,
+    "orig": 35,
+    "q": "El servicio por omisión para la distribución de actualizaciones a ordenadores con sistema operativo Windows se denomina:",
+    "options": [
+      "Microsoft Patch",
+      "Microsoft Store",
+      "SNAP",
+      "Windows Update"
+    ],
+    "correct": 3,
+    "explanation": "Windows Update es el servicio nativo de Microsoft encargado de descargar e instalar actualizaciones de seguridad, calidad, controladores y características en Windows (pudiendo apoyarse en WSUS o Windows Update for Business en entornos corporativos). Snap es un sistema de paquetes de Ubuntu/Linux."
+  },
+  {
+    "id": 25,
+    "orig": 36,
+    "q": "En Microsoft Windows 11, respecto del panel de control, se puede decir que:",
+    "options": [
+      "Está disponible y agrupa funciones que no han sido migradas a la aplicación de Configuración.",
+      "Puede instalarse desde versiones antiguas de Windows, para acceder a funciones avanzadas de optimización.",
+      "Ya no se encuentra disponible.",
+      "Sólo está disponible si se actualizó Windows 11 desde versiones anteriores."
+    ],
+    "correct": 0,
+    "explanation": "En Windows 11 el Panel de control sigue existiendo por compatibilidad hacia atrás y concentra applets y opciones administrativas heredadas que aún no se han trasladado por completo a la aplicación Configuración (Settings), aunque Microsoft recomienda migrar progresivamente a esta última."
+  },
+  {
+    "id": 26,
+    "orig": 37,
+    "q": "¿Cuál de las siguientes utilidades de línea de comando se utilizaría para cerrar una aplicación colgada o bloqueada en Microsoft Windows?",
+    "options": [
+      "ACSLS",
+      "TASKKILL",
+      "PROCKILL",
+      "CHKTASK"
+    ],
+    "correct": 1,
+    "explanation": "TASKKILL es la utilidad de línea de comandos de Windows para finalizar uno o más procesos o aplicaciones por PID o nombre de imagen (por ejemplo, 'taskkill /F /IM app.exe'). En PowerShell se emplea habitualmente Stop-Process."
+  },
+  {
+    "id": 27,
+    "orig": 38,
+    "q": "En un dispositivo con sistema operativo Chrome OS, la función que elimina todos los datos de usuario y devuelve al dispositivo al estado de fábrica se denomina:",
+    "options": [
+      "Carpet Bombing",
+      "Annihilation",
+      "Powerwash",
+      "Rolling Thunder"
+    ],
+    "correct": 2,
+    "explanation": "Powerwash es el restablecimiento de fábrica integrado en ChromeOS/ChromeOS Flex que borra los perfiles, archivos locales y configuraciones de usuario para dejar el equipo en su estado inicial, manteniendo la imagen base del sistema operativo."
+  },
+  {
+    "id": 28,
+    "orig": 39,
+    "q": "La funcionalidad de iOS que activa la función de protección extrema en caso de sospecha de estar bajo un ciberataque se denomina:",
+    "options": [
+      "Knox",
+      "Modo Avión (Airplane Mode)",
+      "XCode (Separation Mode)",
+      "Modo de aislamiento (Lockdown Mode)"
+    ],
+    "correct": 3,
+    "explanation": "El Modo de aislamiento (Lockdown Mode) es una defensa opcional y extrema de Apple para usuarios expuestos a ciberataques dirigidos (p. ej., spyware estatal), restringiendo adjuntos de mensajes, compilación JIT en navegadores, perfiles de configuración y conexiones cableadas. Knox es de Samsung."
+  },
+  {
+    "id": 29,
+    "orig": 40,
+    "q": "¿Cuál de los siguientes lenguajes de programación no puede utilizarse en Excel de forma integrada?",
+    "options": [
+      "Go",
+      "VBA",
+      "Office Scripts",
+      "Python"
+    ],
+    "correct": 0,
+    "explanation": "Excel soporta de forma integrada VBA (macros de escritorio), Office Scripts (automatización basada en TypeScript en Excel para la web/M365) y Python en Excel (ejecución en la nube de Microsoft). Go no dispone de integración nativa como lenguaje de macros/scripts dentro de Excel."
+  },
+  {
+    "id": 30,
+    "orig": 41,
+    "q": "El mecanismo de Wake On LAN funciona:",
+    "options": [
+      "Mediante la activación del puerto del conmutador correspondiente al equipo a arrancar",
+      "Mediante el envío de un paquete que contiene la MAC del equipo a arrancar",
+      "Ninguna de las anteriores",
+      "Mediante el envío de una señal eléctrica por uno de los pines de la conexión Ethernet del equipo a arrancar"
+    ],
+    "correct": 1,
+    "explanation": "Wake-on-LAN (WoL) despierta un equipo en red mediante un 'Magic Packet' (habitualmente encapsulado en tramas Ethernet de capa 2 o UDP) que repite 16 veces la dirección MAC de destino precedida de 6 bytes a 0xFF. La interfaz de red debe permanecer alimentada y configurada para escuchar ese patrón."
+  },
+  {
+    "id": 31,
+    "orig": 42,
+    "q": "¿Qué es una crimpadora?",
+    "options": [
+      "Una herramienta para la instalación de servidores en bastidores.",
+      "Una herramienta multifactorial de medición.",
+      "Una herramienta para poner conectores y terminales en los extremos de los cables de red.",
+      "Una herramienta para eliminar la electricidad estática."
+    ],
+    "correct": 2,
+    "explanation": "Una crimpadora (o ponchadora/grimpadora) ejerce presión mecánica controlada para fijar conectores (como RJ45 en cableado de par trenzado) o terminales a los conductores de un cable, asegurando continuidad eléctrica y sujeción física."
+  },
+  {
+    "id": 32,
+    "orig": 43,
+    "q": "El sistema de gestión de bases de datos integrado en la suite LibreOffice se denomina:",
+    "options": [
+      "Access",
+      "Lotus",
+      "Oracle",
+      "Base"
+    ],
+    "correct": 3,
+    "explanation": "LibreOffice Base es el módulo de gestión de bases de datos de la suite ofimática libre LibreOffice, comparable a Microsoft Access, que permite crear formularios, consultas, informes y conectar con motores externos (HSQLDB, Firebird, MariaDB/MySQL, PostgreSQL)."
+  },
+  {
+    "id": 33,
+    "orig": 44,
+    "q": "El atajo en el sistema operativo Windows para bloquear la pantalla es:",
+    "options": [
+      "Tecla Windows + Tecla L",
+      "Tecla Windows + Tecla A",
+      "Tecla Windows + Tecla C",
+      "Tecla Windows + Tecla D"
+    ],
+    "correct": 0,
+    "explanation": "El atajo Win + L bloquea inmediatamente la sesión de Windows y lleva a la pantalla de bloqueo. Win + D muestra/oculta el escritorio y Win + A abre la configuración rápida (en Windows 11)."
+  },
+  {
+    "id": 34,
+    "orig": 45,
+    "q": "En el estándar 802.11 ¿Qué es el SSID?",
+    "options": [
+      "La dirección MAC del punto de acceso",
+      "El nombre que se asocia a la red Wi-Fi",
+      "El tipo de modulación de la señal",
+      "El protocolo de seguridad de la red"
+    ],
+    "correct": 1,
+    "explanation": "El SSID (Service Set Identifier) es el identificador legible (de hasta 32 octetos) que anuncia un BSS/ESS en tramas beacon/probe del estándar IEEE 802.11 para que los clientes reconozcan la red Wi-Fi. La MAC del AP corresponde al BSSID."
+  },
+  {
+    "id": 35,
+    "orig": 46,
+    "q": "¿Cuál es el propósito del TTL (Time to live) en un datagrama IP?",
+    "options": [
+      "Incrementar la prioridad del tráfico",
+      "Controlar el tiempo de viaje de un paquete",
+      "Evitar que los paquetes circulen indefinidamente por la red",
+      "Determinar si un paquete es TCP o UDP"
+    ],
+    "correct": 2,
+    "explanation": "El campo TTL (en IPv4) o Hop Limit (en IPv6) limita el número máximo de saltos entre routers que puede atravesar un paquete; cada router lo decrementa en 1 y, si llega a 0, descarta el paquete y envía ICMP Time Exceeded. Su función práctica clave es evitar bucles de encaminamiento infinitos."
+  },
+  {
+    "id": 36,
+    "orig": 47,
+    "q": "¿Cuál es la dirección de broadcast para la red 192.168.20.32/27 (en notación CIDR)?",
+    "options": [
+      "192.168.20.33",
+      "192.168.20.62",
+      "192.168.20.255",
+      "192.168.20.63"
+    ],
+    "correct": 3,
+    "explanation": "Una máscara /27 deja 5 bits para host (2^5 = 32 direcciones por subred). Partiendo de la dirección de red 192.168.20.32, el bloque abarca desde .32 hasta .63 (hosts utilizables de .33 a .62), por lo que la dirección de broadcast es 192.168.20.63."
+  },
+  {
+    "id": 37,
+    "orig": 48,
+    "q": "En WiFi 6, la anchura máxima del canal es de:",
+    "options": [
+      "160 MHz",
+      "20 MHz",
+      "40 MHz",
+      "80 MHz"
+    ],
+    "correct": 0,
+    "explanation": "El estándar Wi-Fi 6 (IEEE 802.11ax) admite anchos de canal de 20, 40, 80 y hasta 160 MHz (además de 80+80 MHz en algunos diseños), duplicando el máximo habitual de Wi-Fi 5 de 80 MHz para aumentar el rendimiento pico."
+  },
+  {
+    "id": 38,
+    "orig": 49,
+    "q": "¿Cuál de los siguientes no es un protocolo de VPN?",
+    "options": [
+      "L2TP",
+      "SCSI",
+      "OpenVPN",
+      "IPSec"
+    ],
+    "correct": 1,
+    "explanation": "IPSec, L2TP y OpenVPN son protocolos o arquitecturas empleadas para establecer túneles VPN cifrados o encapsulados. SCSI (Small Computer System Interface) es un estándar de interfaz y protocolo de almacenamiento, no una VPN."
+  },
+  {
+    "id": 39,
+    "orig": 50,
+    "q": "El componente de Microsoft Windows que permite la ejecución del sistema operativo Linux sin necesidad de una máquina virtual se denomina:",
+    "options": [
+      "Microsoft Services for Unix",
+      "Hercules",
+      "Windows Subsystem for Linux",
+      "Linux System for Windows"
+    ],
+    "correct": 2,
+    "explanation": "WSL (Windows Subsystem for Linux) es la capa de compatibilidad de Microsoft que permite ejecutar entornos y binarios GNU/Linux directamente sobre Windows. En WSL 2 utiliza una máquina virtual ligera gestionada por Hyper-V con un kernel Linux real, pero conceptualmente se diferencia de las VM clásicas de escritorio."
+  },
+  {
+    "id": 40,
+    "orig": 51,
+    "q": "El sistema de inicio de sesión de Microsoft que permite conectarse mediante reconocimiento facial, huella dactilar o pin se denomina:",
+    "options": [
+      "Face ID",
+      "Virtual Windows ID",
+      "Windows Enhanced Authentication",
+      "Windows Hello"
+    ],
+    "correct": 3,
+    "explanation": "Windows Hello es el sistema de autenticación biométrica y basada en credenciales locales/vinculadas a hardware (PIN, huella dactilar, reconocimiento facial con infrarrojos) de Microsoft para Windows y servicios asociados."
+  },
+  {
+    "id": 41,
+    "orig": 52,
+    "q": "El protocolo de escritorio remoto nativo en el sistema operativo Windows es:",
+    "options": [
+      "RDP",
+      "ICA",
+      "PCoIP",
+      "VNC"
+    ],
+    "correct": 0,
+    "explanation": "RDP (Remote Desktop Protocol), sobre el puerto TCP/UDP 3389 por omisión, es el protocolo nativo de Microsoft para sesiones gráficas remotas. VNC es multiplataforma/abierto, ICA es propio de Citrix y PCoIP se asocia a entornos VDI de Teradici/VMware."
+  },
+  {
+    "id": 42,
+    "orig": 53,
+    "q": "La función de Microsoft Word que permite crear lotes de documentos personalizados a partir de orígenes de datos tales como listas u hojas de cálculo se denomina:",
+    "options": [
+      "Formateado algorítmico",
+      "Combinación de correspondencia",
+      "Fusión serializada",
+      "Plantillado estructurado"
+    ],
+    "correct": 1,
+    "explanation": "La Combinación de correspondencia (Mail Merge) enlaza una plantilla de Word con un origen de datos (Excel, CSV, Outlook, Access) para generar cartas, etiquetas, sobres o correos personalizados de forma masiva."
+  },
+  {
+    "id": 43,
+    "orig": 54,
+    "q": "Para equipos de usuario en los que hay limitaciones de espacio físico, el formato usual de las memorias DDR4 suele ser:",
+    "options": [
+      "SIMM",
+      "RIMM",
+      "SO-DIMM",
+      "SDR"
+    ],
+    "correct": 2,
+    "explanation": "SO-DIMM (Small Outline Dual In-line Memory Module) es el formato compacto de módulo de memoria utilizado en portátiles, mini-PCs y equipos con espacio reducido, frente al DIMM estándar de sobremesa."
+  },
+  {
+    "id": 44,
+    "orig": 55,
+    "q": "Según ANSI/TIA/EIA-942 ¿Qué tipo de cableado se recomienda utilizar para la conectividad de alta velocidad en el centro de datos?",
+    "options": [
+      "Cableado coaxial",
+      "Cableado par trenzado 5e",
+      "Cableado par trenzado 6e",
+      "Cableado de fibra óptica"
+    ],
+    "correct": 3,
+    "explanation": "El estándar ANSI/TIA-942 para infraestructuras de centros de datos recomienda el cableado de fibra óptica (monomodo y multimodo) para enlaces troncales, distribución y conexiones de alta velocidad y larga distancia por su inmunidad electromagnética y ancho de banda."
+  },
+  {
+    "id": 45,
+    "orig": 56,
+    "q": "El conjunto de infraestructuras de comunicaciones y servicios básicos que conecta las redes de las Administraciones Públicas Españolas e Instituciones Europeas facilitando el intercambio de información y el acceso a los servicios se denomina:",
+    "options": [
+      "Red SARA",
+      "GEANT",
+      "Red RICO",
+      "SARNET"
+    ],
+    "correct": 0,
+    "explanation": "La Red SARA (Sistema de Aplicaciones y Redes para las Administraciones) es la red troncal de comunicaciones de las Administraciones Públicas españolas, interconectada con redes europeas (como sTESTA) para el intercambio seguro de datos y servicios de administración electrónica."
+  },
+  {
+    "id": 46,
+    "orig": 57,
+    "q": "El formato recomendado para la conservación a largo plazo de documentos PDF es:",
+    "options": [
+      "PDF Rosetta",
+      "PDF/A",
+      "PDF/LTV",
+      "PDF/X"
+    ],
+    "correct": 1,
+    "explanation": "PDF/A (ISO 19005) es el subconjunto estandarizado de PDF diseñado para archivado y preservación digital a largo plazo, exigiendo la incrustación de fuentes y prohibiendo elementos que comprometan la reproducibilidad futura (como cifrado o enlaces externos dependientes). PDF/X se orienta a artes gráficas."
+  },
+  {
+    "id": 47,
+    "orig": 58,
+    "q": "¿Cuál de las siguientes afirmaciones es correcta respecto a las diferencias entre IPv4 e IPv6?",
+    "options": [
+      "IPv6 proporciona menos direcciones posibles que IPv4",
+      "IPv6 utiliza direcciones de 64 bits, mientras que IPv4 utiliza direcciones de 128 bits",
+      "IPv6 proporciona más direcciones posibles que IPv4 gracias al uso de direcciones de 128 bits",
+      "IPv4 permite una mayor seguridad incorporada que IPv6"
+    ],
+    "correct": 2,
+    "explanation": "IPv6 emplea direcciones de 128 bits (frente a los 32 bits de IPv4), ampliando drásticamente el espacio de direccionamiento disponible, simplificando cabeceras y haciendo obligatorio el soporte de IPsec en el diseño del protocolo."
+  },
+  {
+    "id": 48,
+    "orig": 59,
+    "q": "¿Cuál de las siguientes opciones describe mejor la diferencia entre USB 2.0 y USB 3.0?",
+    "options": [
+      "USB 2.0 y USB 3.0 tienen la misma velocidad, pero usan diferentes voltajes",
+      "USB 3.0 solo es compatible con dispositivos de almacenamiento masivo",
+      "USB 2.0 permite velocidades de hasta 10 Gbps, mientras que USB 3.0 alcanza solo 480 Mbps",
+      "USB 3.0 permite una mayor velocidad de transferencia de datos que USB 2.0, y sus conectores suelen ser de color azul"
+    ],
+    "correct": 3,
+    "explanation": "USB 3.0 (SuperSpeed USB, hasta 5 Gbps teóricos) multiplica ampliamente el ancho de banda de USB 2.0 (High Speed, hasta 480 Mbps) incorporando carriles adicionales; por convención visual habitual, los puertos y conectores Tipo-A USB 3.x suelen identificarse con inserto azul."
+  },
+  {
+    "id": 49,
+    "orig": 60,
+    "q": "¿Cuál de las siguientes afirmaciones sobre USB-C es correcta?",
+    "options": [
+      "USB-C es un tipo de conector que puede transmitir datos, energía y video",
+      "USB-C es simplemente una versión más lenta de USB 3.0",
+      "USB-C solo se utiliza para cargar dispositivos móviles y no sirve para transferencia de datos",
+      "USB-C es exclusivo de dispositivos Apple y no se utiliza en otros equipos"
+    ],
+    "correct": 0,
+    "explanation": "USB-C (USB Type-C) es un formato de conector reversible de 24 pines que, según el protocolo negociado (USB 3.x/4, Thunderbolt, USB PD, DisplayPort Alt Mode), puede transportar datos de alta velocidad, alimentación eléctrica elevada y señal de vídeo."
+  },
+  {
+    "id": 50,
+    "orig": 61,
+    "q": "¿Para qué sirve la memoria RAM en un ordenador?",
+    "options": [
+      "Para guardar los archivos del sistema operativo",
+      "Para ejecutar programas y procesar datos de forma temporal",
+      "Para enfriar el procesador",
+      "Para almacenar datos de forma permanente"
+    ],
+    "correct": 1,
+    "explanation": "La RAM (Random Access Memory) es la memoria principal volátil de acceso rápido donde se cargan el kernel, procesos activos y datos en uso para que la CPU pueda leerlos y modificarlos con baja latencia. Al apagarse el equipo sin respaldo, su contenido se pierde."
+  },
+  {
+    "id": 51,
+    "orig": 62,
+    "q": "¿Qué función cumple la placa base (motherboard)?",
+    "options": [
+      "Es la tarjeta que proporciona sonido al sistema",
+      "Es el dispositivo que almacena copias de seguridad",
+      "Es el circuito principal que conecta todos los componentes del ordenador",
+      "Es el ventilador que enfría el procesador"
+    ],
+    "correct": 2,
+    "explanation": "La placa base es el circuito impreso principal que interconecta el zócalo de CPU, memoria, buses de expansión (PCIe), almacenamiento, alimentación y periféricos, coordinando la comunicación eléctrica y lógica entre ellos."
+  },
+  {
+    "id": 52,
+    "orig": 65,
+    "q": "La función principal de Microsoft Authenticator es:",
+    "options": [
+      "Verificar la caducidad de la licencia de Microsoft",
+      "Ninguna de las anteriores",
+      "Almacenar contraseñas web de forma segura",
+      "Proporcionar códigos de verificación para la autenticación en dos pasos"
+    ],
+    "correct": 3,
+    "explanation": "Microsoft Authenticator actúa principalmente como proveedor MFA/2FA (TOTP, notificaciones push con coincidencia de números y credenciales sin contraseña / passkeys) para cuentas Microsoft y otros servicios compatibles."
+  },
+  {
+    "id": 53,
+    "orig": 66,
+    "q": "¿Cuál de los siguientes nombres de ficheros sería válido en OneDrive?",
+    "options": [
+      "Documentos_Empresa.xlsx",
+      "Informe*.xlsx",
+      "Proyecto>2024.doc",
+      "\\Notas Finales\\"
+    ],
+    "correct": 0,
+    "explanation": "OneDrive prohíbe caracteres reservados como *, >, <, :, \", /, \\, ? y | en nombres de archivos o carpetas. 'Documentos_Empresa.xlsx' solo utiliza letras, guion bajo y punto, por lo que es válido."
+  },
+  {
+    "id": 54,
+    "orig": 67,
+    "q": "¿Cuál de los siguientes caracteres no está permitido en los nombres de archivos y carpetas en OneDrive?",
+    "options": [
+      "- (guion medio)",
+      "* (asterisco)",
+      ". (punto)",
+      "_ (guion bajo)"
+    ],
+    "correct": 1,
+    "explanation": "El asterisco (*) es un carácter comodín/reservado no permitido en nombres de archivos y carpetas de OneDrive y SharePoint. El guion bajo, el guion medio y los puntos intermedios son válidos (evitando puntos finales o nombres reservados del sistema)."
+  },
+  {
+    "id": 55,
+    "orig": 68,
+    "q": "En Microsoft Teams:",
+    "options": [
+      "Los equipos y los canales no están relacionados.",
+      "Los canales son un tipo de equipos.",
+      "Los equipos se componen de canales.",
+      "Los canales se componen de equipos."
+    ],
+    "correct": 2,
+    "explanation": "En la jerarquía de Microsoft Teams, un Equipo (Team) es el espacio de colaboración que agrupa a miembros y se estructura internamente en Canales (generales, privados o compartidos) donde se organizan conversaciones, archivos y pestañas."
+  },
+  {
+    "id": 56,
+    "orig": 71,
+    "q": "La capacidad de edición de metadatos en un gestor de PDF:",
+    "options": [
+      "Mejora la calidad visual del archivo optimizando las imágenes y los gráficos.",
+      "Ayuda a convertir el documento a otros formatos, como ePub o Word.",
+      "Permite agregar marcas de agua personalizadas en el documento.",
+      "Facilita la búsqueda y organización de documentos."
+    ],
+    "correct": 3,
+    "explanation": "Los metadatos de un PDF (título, autor, asunto, palabras clave, propiedades XMP) describen el documento sin alterar su contenido visual, lo que mejora la catalogación, indexación, búsqueda y gestión documental en repositorios."
+  },
+  {
+    "id": 57,
+    "orig": 72,
+    "q": "¿Cuál de las siguientes características hace que un archivo PDF sea vulnerable a acciones malintencionadas?",
+    "options": [
+      "La posibilidad de incluir contenido multimedia.",
+      "La seguridad mejorada.",
+      "La capacidad de ser impreso.",
+      "La función de compresión de datos."
+    ],
+    "correct": 0,
+    "explanation": "La riqueza funcional del formato PDF —especialmente la capacidad de incrustar contenido multimedia, scripts (JavaScript), acciones automáticas, formularios o archivos adjuntos— ha sido históricamente una superficie de ataque relevante si no se restringe en el visor."
+  },
+  {
+    "id": 58,
+    "orig": 73,
+    "q": "¿Qué componente es necesario para crear una firma basada en certificado en Acrobat o Acrobat Reader?",
+    "options": [
+      "Una imagen de firma solamente.",
+      "Un ID digital que incluya una clave privada y un certificado.",
+      "Un documento protegido con contraseña.",
+      "Una clave pública sin un certificado."
+    ],
+    "correct": 1,
+    "explanation": "Una firma digital basada en certificado (PKI) requiere un ID digital compuesto por un par de claves asimétricas (manteniendo la clave privada bajo control del firmante) y un certificado digital válido que vincule la clave pública con la identidad."
+  },
+  {
+    "id": 59,
+    "orig": 74,
+    "q": "¿Qué sucede cuando compartes una carpeta en OneDrive con permisos de edición?",
+    "options": [
+      "La carpeta se elimina automáticamente después de 30 días.",
+      "La carpeta permanece privada y no se puede modificar.",
+      "Los destinatarios pueden agregar la carpeta a su propio OneDrive y trabajar en ella sin conexión.",
+      "Los destinatarios solo pueden ver la carpeta sin hacer cambios."
+    ],
+    "correct": 2,
+    "explanation": "Al compartir una carpeta de OneDrive con permisos de edición, los usuarios autorizados pueden crear, modificar, renombrar o eliminar archivos dentro de ella y, en muchos escenarios, vincularla/agregarla a su espacio para sincronizar y trabajar con soporte sin conexión."
+  },
+  {
+    "id": 60,
+    "orig": 75,
+    "q": "¿Cuál de las siguientes acciones ayuda a proteger tu cuenta de OneDrive en caso de que olvides tu contraseña?",
+    "options": [
+      "Habilitar el cifrado solo en dispositivos de escritorio.",
+      "Desactivar la verificación de dos factores para simplificar el inicio de sesión.",
+      "Usar una contraseña corta y fácil de recordar.",
+      "Agregar información de seguridad como un número de teléfono o correo electrónico alternativo."
+    ],
+    "correct": 3,
+    "explanation": "Registrar métodos de recuperación verificados (teléfono SMS/voz, correo alternativo o aplicación autenticadora) permite validar la identidad en procesos de restablecimiento de contraseña y reducir bloqueos o secuestros de cuenta."
+  },
+  {
+    "id": 61,
+    "orig": 76,
+    "q": "¿Qué medida de seguridad se recomienda para proteger los archivos de OneDrive en caso de pérdida o robo de un dispositivo móvil?",
+    "options": [
+      "Activar el cifrado en el dispositivo móvil.",
+      "Desinstalar la aplicación de OneDrive después de cada uso.",
+      "Desactivar el acceso a la cuenta en dispositivos iOS y Android.",
+      "Utilizar una contraseña básica."
+    ],
+    "correct": 0,
+    "explanation": "El cifrado del almacenamiento en el dispositivo móvil (junto con el bloqueo biométrico/PIN y el borrado remoto MDM/Intune) impide que un tercero extraiga la caché local de OneDrive si el terminal se pierde o es sustraído."
+  },
+  {
+    "id": 62,
+    "orig": 77,
+    "q": "¿Por qué es importante agregar información de seguridad (como un número de teléfono o correo electrónico alternativo) a tu cuenta de Microsoft para proteger tus archivos en OneDrive?",
+    "options": [
+      "Permite recuperar archivos eliminados permanentemente de OneDrive.",
+      "Facilita el restablecimiento de la cuenta si se olvida la contraseña o es comprometida.",
+      "Reduce la necesidad de utilizar contraseñas fuertes.",
+      "Garantiza que solo dispositivos de confianza puedan sincronizar archivos automáticamente."
+    ],
+    "correct": 1,
+    "explanation": "La información de seguridad de la cuenta cumple un papel de verificación de identidad para recuperar el acceso ante olvidos o compromisos de credenciales; no sustituye a las contraseñas robustas ni restaura por sí sola copias purgadas de la papelera tras su retención."
+  },
+  {
+    "id": 63,
+    "orig": 78,
+    "q": "¿Cuál es la principal diferencia entre el cifrado extremo a extremo y el cifrado TLS en un sistema de videoconferencia?",
+    "options": [
+      "El cifrado TLS asegura que solo el receptor pueda ver el mensaje, sin intervención del servidor.",
+      "El cifrado TLS no cifra los mensajes que contienen imágenes o vídeos.",
+      "Con el cifrado extremo a extremo, la empresa dueña de la aplicación no puede acceder a los mensajes.",
+      "El cifrado extremo a extremo requiere siempre una conexión a internet estable."
+    ],
+    "correct": 2,
+    "explanation": "En TLS (transporte), el tráfico se cifra entre el cliente y el servidor (SFU/MCU), por lo que el proveedor puede descifrarlo en el servidor para mezclar o grabar. En E2EE (cifrado de extremo a extremo), las claves residen en los extremos y el proveedor no puede acceder al contenido en claro."
+  },
+  {
+    "id": 64,
+    "orig": 79,
+    "q": "¿Cuál es una de las ventajas de utilizar VDI en una empresa?",
+    "options": [
+      "Requiere que todos los dispositivos estén conectados físicamente a la red de la empresa.",
+      "Elimina la necesidad de utilizar un cliente de escritorio seguro.",
+      "Permite a los usuarios almacenar datos personales junto a los datos corporativos.",
+      "Facilita el acceso remoto a aplicaciones y datos corporativos sin comprometer su seguridad."
+    ],
+    "correct": 3,
+    "explanation": "VDI (Virtual Desktop Infrastructure) centraliza los escritorios y datos en el centro de datos, evitando la persistencia de información sensible en endpoints remotos y facilitando el control de acceso, auditoría y cumplimiento normativo."
+  },
+  {
+    "id": 65,
+    "orig": 80,
+    "q": "¿De los siguientes servicios cuál permite entregar escritorios y aplicaciones virtuales a los usuarios?",
+    "options": [
+      "Escritorio como servicio (DaaS).",
+      "Redes privadas virtuales (VPN).",
+      "Aplicaciones móviles empresariales (EMA).",
+      "Infraestructura como servicio (IaaS)."
+    ],
+    "correct": 0,
+    "explanation": "DaaS (Desktop as a Service) es el modelo en la nube que proporciona escritorios virtuales y aplicaciones gestionadas como servicio, delegando en el proveedor gran parte del mantenimiento de la infraestructura subyacente."
+  },
+  {
+    "id": 66,
+    "orig": 81,
+    "q": "¿Qué caracteriza a un escritorio virtual persistente en un entorno VDI?",
+    "options": [
+      "Ofrece una experiencia personalizada que se elimina al cerrar sesión.",
+      "Proporciona un entorno que permanece constante para usuarios que requieren permisos elevados.",
+      "Está diseñado principalmente para uso en quioscos comerciales.",
+      "Tiene el menor coste por usuario debido a su alto grado de personalización."
+    ],
+    "correct": 1,
+    "explanation": "Un escritorio VDI persistente conserva los cambios, aplicaciones instaladas y configuraciones del usuario entre sesiones (a diferencia de los no persistentes o pools flotantes, que se restauran a una imagen base al cerrar sesión). Suele tener mayor coste de almacenamiento y gestión."
+  },
+  {
+    "id": 67,
+    "orig": 82,
+    "q": "¿Cuál es uno de los beneficios de VDI para organizaciones con políticas BYOD?",
+    "options": [
+      "Obliga a los usuarios a trabajar solo en dispositivos aprobados por la empresa.",
+      "Permite que los usuarios almacenen sus datos localmente en sus dispositivos.",
+      "Facilita el uso de una gama más amplia de dispositivos al centralizar el procesamiento en un servidor.",
+      "Requiere dispositivos de alta gama para procesar aplicaciones complejas."
+    ],
+    "correct": 2,
+    "explanation": "En escenarios BYOD, VDI separa el sistema operativo personal del entorno corporativo: el cómputo y los datos permanecen en el servidor, permitiendo trabajar desde equipos heterogéneos con menor exigencia de hardware local."
+  },
+  {
+    "id": 68,
+    "orig": 83,
+    "q": "¿Cuál es una de las características principales del acceso delegado en Microsoft Outlook?",
+    "options": [
+      "Permite al delegado solo visualizar correos sin realizar ninguna acción adicional.",
+      "Permite al delegado tener control completo sobre las configuraciones del buzón.",
+      "Da al delegado acceso al buzón completo sin restricciones.",
+      "Otorga al delegado la posibilidad de enviar y responder correos en nombre del propietario del buzón."
+    ],
+    "correct": 3,
+    "explanation": "La delegación en Outlook permite asignar permisos sobre carpetas/calendarios y, según configuración ('Enviar en nombre de' / 'Enviar como'), actuar en representación del titular para responder o redactar mensajes, manteniendo trazabilidad."
+  },
+  {
+    "id": 69,
+    "orig": 84,
+    "q": "¿Cuál de los siguientes niveles de permiso permite únicamente la lectura de elementos en una carpeta delegada de Outlook?",
+    "options": [
+      "Revisor.",
+      "Administrador.",
+      "Editor.",
+      "Autor."
+    ],
+    "correct": 0,
+    "explanation": "En los permisos de carpeta de Outlook, el rol Revisor (Reviewer) permite leer elementos (sin crear, modificar ni eliminar). Autor permite crear y modificar/borrar lo propio; Editor permite modificar y eliminar todos los elementos de la carpeta."
+  },
+  {
+    "id": 70,
+    "orig": 85,
+    "q": "¿Cuál es una característica clave que distingue el permiso de 'Editor' del de 'Autor' en Microsoft Outlook al delegar una carpeta?",
+    "options": [
+      "Solo el permiso de 'Autor' permite leer y eliminar todos los elementos en la carpeta.",
+      "'Editor' permite modificar y eliminar elementos creados por el propietario de la cuenta, mientras que 'Autor' solo permite modificar y eliminar los elementos creados por el delegado.",
+      "Ambos permiten la creación de elementos, pero solo 'Editor' permite eliminarlos.",
+      "'Autor' y 'Editor' tienen el mismo nivel de acceso, excepto para tareas y notas."
+    ],
+    "correct": 1,
+    "explanation": "Mientras que Autor puede crear elementos y editar/eliminar únicamente los elementos que él mismo creó, Editor tiene control total sobre el contenido de la carpeta (puede leer, crear, modificar y eliminar tanto sus propios elementos como los del propietario)."
+  },
+  {
+    "id": 71,
+    "orig": 89,
+    "q": "¿Qué indica un icono de nube azul junto a un archivo en OneDrive en el Explorador de archivos?",
+    "options": [
+      "Que el archivo está bloqueado y no se puede abrir.",
+      "Que el archivo está disponible localmente y ocupa espacio en el equipo.",
+      "Que el archivo solo está disponible en línea y no ocupa espacio en el equipo.",
+      "Que el archivo está disponible localmente solo durante una conexión a Internet."
+    ],
+    "correct": 2,
+    "explanation": "Con Archivos a petición (Files On-Demand) de OneDrive, el icono de nube azul indica un archivo 'solo en línea': su entrada figura en el Explorador, pero el contenido no está descargado localmente y no consume espacio de disco hasta que se abre."
+  },
+  {
+    "id": 72,
+    "orig": 90,
+    "q": "¿Cuál de los siguientes es un archivo que puedes abrir sin conexión de red en OneDrive?",
+    "options": [
+      "Un archivo solo en línea que se accedió por última vez hace 30 días.",
+      "Un archivo con un icono de nube que no se ha descargado previamente.",
+      "Un archivo marcado con un icono de nube azul.",
+      "Un archivo marcado con un círculo verde y verificación blanca."
+    ],
+    "correct": 3,
+    "explanation": "Los archivos descargados localmente (o marcados como 'Siempre mantener en este dispositivo', habitualmente con marca verde de sincronizado/disponible sin conexión) disponen de copia local para abrirse sin red. Los archivos en nube sin descargar requieren conectividad."
+  },
+  {
+    "id": 73,
+    "orig": 91,
+    "q": "¿Qué sucede cuando eliminas un archivo solo en línea desde tu dispositivo?",
+    "options": [
+      "El archivo se elimina de OneDrive en todos los dispositivos y en línea.",
+      "El archivo se elimina del dispositivo y se guarda automáticamente en una carpeta oculta.",
+      "El archivo se guarda en el dispositivo como archivo temporal.",
+      "El archivo solo se elimina del dispositivo, pero sigue estando en OneDrive en la nube."
+    ],
+    "correct": 0,
+    "explanation": "Al eliminar un archivo sincronizado en OneDrive (incluso si está en estado solo en línea) desde el Explorador, la eliminación se propaga a la nube y al resto de equipos vinculados, enviando el elemento a la papelera de reciclaje de OneDrive."
+  },
+  {
+    "id": 74,
+    "orig": 92,
+    "q": "¿Cuál es la extensión de archivo predeterminada para un libro de Excel en las versiones más recientes?",
+    "options": [
+      ".xls",
+      ".xlsx",
+      ".docx",
+      ".pptx"
+    ],
+    "correct": 1,
+    "explanation": "Desde Excel 2007 y en todas las versiones actuales de Microsoft 365, el formato predeterminado para libros sin macros es .xlsx (basado en OpenXML). .xls corresponde al formato binario heredado (BIFF8), .docx a Word y .pptx a PowerPoint."
+  },
+  {
+    "id": 75,
+    "orig": 93,
+    "q": "¿Cuál es la función adecuada para contar solo las celdas que cumplen una condición específica en las versiones más recientes de Excel?",
+    "options": [
+      "CONTAR",
+      "CONTARA",
+      "CONTAR.SI",
+      "SUMAR.SI"
+    ],
+    "correct": 2,
+    "explanation": "CONTAR.SI (COUNTIF) cuenta las celdas de un rango que satisfacen un criterio dado (y CONTAR.SI.CONJUNTO admite múltiples criterios). CONTAR cuenta solo números, CONTARA cuenta celdas no vacías y SUMAR.SI suma valores condicionados."
+  },
+  {
+    "id": 76,
+    "orig": 94,
+    "q": "¿Qué herramienta permite combinar varias celdas en una sola sin perder los datos en las versiones más recientes de Excel?",
+    "options": [
+      "Dividir celdas",
+      "Filtro avanzado",
+      "Validación de datos",
+      "Combinar y centrar"
+    ],
+    "correct": 3,
+    "explanation": "En Excel, al usar 'Combinar y centrar' (o las opciones de combinación del menú) sobre un rango con datos en varias celdas, el programa advierte y conserva únicamente el valor de la celda superior izquierda (o, en el contexto de la pregunta del test, se evalúa como la herramienta de combinación frente a opciones inexistentes como dividir celdas en Excel). Nota técnica: para conservar texto de múltiples celdas sin pérdida real conviene concatenar previamente con UNIRCADENAS/TEXTJOIN o fórmulas."
+  },
+  {
+    "id": 77,
+    "orig": 95,
+    "q": "¿Qué opción permite crear un índice automático en un documento de Word?",
+    "options": [
+      "Tabla de contenidos",
+      "Referencias cruzadas",
+      "Marcadores",
+      "Hipervínculos"
+    ],
+    "correct": 0,
+    "explanation": "La Tabla de contenidos (Referencias > Tabla de contenido) genera automáticamente un índice jerárquico y actualizable a partir de los estilos de título (Título 1, Título 2, etc.) aplicados en el documento de Word."
+  },
+  {
+    "id": 78,
+    "orig": 96,
+    "q": "¿Qué herramienta de Word se utiliza para revisar los cambios realizados en un documento?",
+    "options": [
+      "Comentarios",
+      "Control de cambios",
+      "Corrección ortográfica",
+      "Insertar tabla"
+    ],
+    "correct": 1,
+    "explanation": "Control de cambios (Track Changes) registra inserciones, eliminaciones y modificaciones de formato como revisiones visibles para aceptarlas o rechazarlas de forma auditable durante la edición colaborativa."
+  },
+  {
+    "id": 79,
+    "orig": 97,
+    "q": "¿Cuál es una ventaja clave de Microsoft 365 frente a versiones clásicas como Office 2016?",
+    "options": [
+      "No requiere conexión a Internet para ninguna función",
+      "Se instala solo en un equipo",
+      "Incluye actualizaciones continuas y almacenamiento en la nube",
+      "Solo se paga una vez y no tiene suscripciones"
+    ],
+    "correct": 2,
+    "explanation": "Microsoft 365 opera bajo modelo de suscripción e incorpora actualizaciones continuas de características y seguridad, integración con OneDrive/SharePoint y servicios en la nube, a diferencia de las licencias perpetuas clásicas (como Office 2016), que permanecen congeladas en su conjunto de funciones."
+  },
+  {
+    "id": 80,
+    "orig": 98,
+    "q": "¿Qué función de Windows 11 permite ejecutar aplicaciones en un entorno virtual aislado para evitar que afecten al sistema principal?",
+    "options": [
+      "Defender ATP",
+      "SmartScreen",
+      "BitLocker",
+      "Windows Sandbox"
+    ],
+    "correct": 3,
+    "explanation": "Windows Sandbox (Espacio aislado de Windows) crea un escritorio efímero y aislado basado en virtualización para probar ejecutables o archivos no confiables; al cerrarse, todo el entorno y sus cambios se destruyen por completo."
+  },
+  {
+    "id": 81,
+    "orig": 99,
+    "q": "¿Qué edición de Windows 11 permite implementar control de acceso basado en roles, cifrado de datos y administración mediante Intune en entornos corporativos?",
+    "options": [
+      "Enterprise",
+      "Home",
+      "Pro",
+      "Education"
+    ],
+    "correct": 0,
+    "explanation": "Windows 11 Enterprise está diseñada para grandes organizaciones e integra de forma plena capacidades avanzadas de gestión empresarial (MDM/Intune, DirectAccess/VPN, AppLocker/WDAC, Credential Guard y controles granulares de telemetría y actualización)."
+  },
+  {
+    "id": 82,
+    "orig": 100,
+    "q": "Según el marco ITIL, ¿cuál es el propósito principal del equipo de Service Desk (Help Desk)?",
+    "options": [
+      "Gestionar el desarrollo de nuevos servicios TI",
+      "Proveer un punto único de contacto para la resolución de incidentes y solicitudes de servicio",
+      " Realizar auditorías de seguridad en la infraestructura TI",
+      "Configurar y mantener la infraestructura de red"
+    ],
+    "correct": 1,
+    "explanation": "En ITIL (práctica de Service Desk), el propósito principal es actuar como punto único de contacto (SPOC) entre el proveedor de servicios y los usuarios para registrar, clasificar, resolver o escalar incidentes y atender solicitudes de servicio, restaurando la operación normal con el menor impacto."
+  }
+];
+    const LETTERS = ["A", "B", "C", "D"];
+
+    const state = {
+      index: 0,
+      answers: {}, // id -> chosenOptionIndex
+      showSummary: false
+    };
+
+    function updateHeader() {
+      const total = QUESTIONS.length;
+      const answeredIds = Object.keys(state.answers);
+      const answeredCount = answeredIds.length;
+      let okCount = 0;
+      let badCount = 0;
+      for (const idStr of answeredIds) {
+        const q = QUESTIONS.find(item => item.id === Number(idStr));
+        if (!q) continue;
+        if (state.answers[idStr] === q.correct) okCount++;
+        else badCount++;
+      }
+      document.getElementById("st-answered").textContent = `${answeredCount} / ${total}`;
+      document.getElementById("st-ok").textContent = okCount;
+      document.getElementById("st-bad").textContent = badCount;
+      document.getElementById("progress-bar").style.width = `${(answeredCount / total) * 100}%`;
+    }
+
+    function renderJumpGrid() {
+      const container = document.getElementById("jump-btns");
+      container.innerHTML = "";
+      QUESTIONS.forEach((q, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "jump-btn";
+        btn.textContent = q.id;
+        if (!state.showSummary && idx === state.index) btn.classList.add("current");
+        if (state.answers[q.id] !== undefined) {
+          btn.classList.add(state.answers[q.id] === q.correct ? "ok" : "bad");
+        }
+        btn.addEventListener("click", () => {
+          state.showSummary = false;
+          state.index = idx;
+          render();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    function renderSummary() {
+      const total = QUESTIONS.length;
+      const answeredIds = Object.keys(state.answers);
+      let okCount = 0;
+      let badCount = 0;
+      for (const idStr of answeredIds) {
+        const q = QUESTIONS.find(item => item.id === Number(idStr));
+        if (!q) continue;
+        if (state.answers[idStr] === q.correct) okCount++;
+        else badCount++;
+      }
+      const pct = total > 0 ? ((okCount / total) * 100).toFixed(2) : "0.00";
+      const pctAnswered = answeredIds.length > 0 ? ((okCount / answeredIds.length) * 100).toFixed(2) : "0.00";
+
+      const card = document.getElementById("quiz-card");
+      let reviewHtml = "";
+      QUESTIONS.forEach(q => {
+        const chosen = state.answers[q.id];
+        const isAnswered = chosen !== undefined;
+        const isOk = isAnswered && chosen === q.correct;
+        const cls = !isAnswered ? "" : (isOk ? "ok" : "bad");
+        const statusText = !isAnswered
+          ? "Sin responder"
+          : (isOk ? "Acierto" : `Fallo (marcaste ${LETTERS[chosen]})`);
+        reviewHtml += `
+          <div class="review-item ${cls}">
+            <strong>Pregunta ${q.id} (orig. ${q.orig}) — ${statusText}:</strong> ${q.q}<br/>
+            <span style="color:var(--ok);">Correcta: ${LETTERS[q.correct]}) ${q.options[q.correct]}</span><br/>
+            <span style="color:var(--muted);">${q.explanation}</span>
+          </div>
+        `;
+      });
+
+      card.innerHTML = `
+        <div class="summary">
+          <h2>Resumen final del cuestionario</h2>
+          <div class="score-big">${pct}%</div>
+          <p style="color:var(--muted);margin:0;">Porcentaje de aciertos sobre el total de ${total} preguntas (sobre contestadas: ${pctAnswered}%)</p>
+          <div class="summary-grid">
+            <div class="summary-box"><div class="num" style="color:var(--ok);">${okCount}</div><div>Acertadas</div></div>
+            <div class="summary-box"><div class="num" style="color:var(--bad);">${badCount}</div><div>Falladas</div></div>
+            <div class="summary-box"><div class="num">${answeredIds.length} / ${total}</div><div>Contestadas</div></div>
+            <div class="summary-box"><div class="num">${pct}%</div><div>% Acertadas</div></div>
+          </div>
+          <div class="nav-row" style="justify-content:center;">
+            <button class="btn primary" id="btn-back-quiz">Volver a las preguntas</button>
+            <button class="btn" id="btn-restart-summary">Reiniciar test</button>
+          </div>
+          <div class="review-list">${reviewHtml}</div>
+        </div>
+      `;
+
+      document.getElementById("btn-back-quiz").addEventListener("click", () => {
+        state.showSummary = false;
+        render();
+      });
+      document.getElementById("btn-restart-summary").addEventListener("click", resetQuiz);
+    }
+
+    function renderQuestion() {
+      const q = QUESTIONS[state.index];
+      const chosen = state.answers[q.id];
+      const answered = chosen !== undefined;
+
+      const card = document.getElementById("quiz-card");
+      let optionsHtml = "";
+      q.options.forEach((optText, i) => {
+        let cls = "opt";
+        if (answered) {
+          if (i === q.correct) cls += " correct";
+          else if (i === chosen) cls += " wrong";
+        }
+        optionsHtml += `
+          <button class="${cls}" data-opt="${i}" ${answered ? "disabled" : ""}>
+            <span class="key">${LETTERS[i]}</span>
+            <span>${optText}</span>
+          </button>
+        `;
+      });
+
+      let feedbackHtml = "";
+      if (answered) {
+        const isOk = chosen === q.correct;
+        feedbackHtml = `
+          <div class="feedback ${isOk ? "ok" : "bad"}">
+            <div class="feedback-title">
+              ${isOk ? "¡Correcto!" : "Incorrecto."} Respuesta correcta: ${LETTERS[q.correct]}) ${q.options[q.correct]}
+            </div>
+            <p>${q.explanation}</p>
+          </div>
+        `;
+      }
+
+      const allAnswered = Object.keys(state.answers).length === QUESTIONS.length;
+
+      card.innerHTML = `
+        <div class="q-meta">
+          <span>Pregunta <strong>${q.id}</strong> de ${QUESTIONS.length} (n.º original: ${q.orig})</span>
+          <span>${answered ? (chosen === q.correct ? "Respondida · Acierto" : "Respondida · Fallo") : "Pendiente"}</span>
+        </div>
+        <h2 class="q-text">${q.q}</h2>
+        <div class="options">${optionsHtml}</div>
+        ${feedbackHtml}
+        <div class="nav-row">
+          <button class="btn" id="btn-prev" ${state.index === 0 ? "disabled" : ""}>← Anterior</button>
+          <div style="display:flex;gap:8px;">
+            ${state.index < QUESTIONS.length - 1
+              ? `<button class="btn primary" id="btn-next">Siguiente →</button>`
+              : `<button class="btn primary" id="btn-finish">Finalizar y ver resultados</button>`
+            }
+          </div>
+        </div>
+      `;
+
+      card.querySelectorAll(".opt").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const optIdx = Number(btn.dataset.opt);
+          state.answers[q.id] = optIdx;
+          updateHeader();
+          renderQuestion();
+          renderJumpGrid();
+        });
+      });
+
+      const prevBtn = document.getElementById("btn-prev");
+      if (prevBtn) prevBtn.addEventListener("click", () => {
+        state.index = Math.max(0, state.index - 1);
+        render();
+      });
+
+      const nextBtn = document.getElementById("btn-next");
+      if (nextBtn) nextBtn.addEventListener("click", () => {
+        state.index = Math.min(QUESTIONS.length - 1, state.index + 1);
+        render();
+      });
+
+      const finishBtn = document.getElementById("btn-finish");
+      if (finishBtn) finishBtn.addEventListener("click", () => {
+        state.showSummary = true;
+        render();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    }
+
+    function resetQuiz() {
+      state.index = 0;
+      state.answers = {};
+      state.showSummary = false;
+      render();
+    }
+
+    function render() {
+      updateHeader();
+      renderJumpGrid();
+      if (state.showSummary) renderSummary();
+      else renderQuestion();
+    }
+
+    document.getElementById("btn-show-summary").addEventListener("click", () => {
+      state.showSummary = true;
+      render();
+    });
+    document.getElementById("btn-reset").addEventListener("click", resetQuiz);
+
+    render();
+  </script>
+</body>
+</html>

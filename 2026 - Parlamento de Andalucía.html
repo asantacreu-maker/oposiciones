@@ -1,0 +1,1299 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cuestionario Interactivo - Parlamento de Andalucía (Depurado)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .selected {
+            border-color: #3b82f6 !important;
+            background-color: #eff6ff !important;
+        }
+        .bg-correct {
+            background-color: #bbf7d0 !important;
+            border-color: #22c55e !important;
+        }
+        .bg-incorrect {
+            background-color: #fecaca !important;
+            border-color: #ef4444 !important;
+        }
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen py-8">
+    <div class="max-w-3xl mx-auto px-4">
+        <div id="quiz-container" class="bg-white rounded-xl shadow-lg p-6 md:p-8">
+            <div class="flex flex-wrap justify-between items-center gap-2 mb-4">
+                <span id="q-counter" class="text-sm font-medium text-gray-500">Pregunta 1 de 96</span>
+                <div class="flex gap-4 text-sm">
+                    <span class="text-gray-700">Total: <strong>96</strong></span>
+                    <span class="text-green-600">Aciertos: <strong id="hits">0</strong></span>
+                    <span class="text-red-600">Fallos: <strong id="misses">0</strong></span>
+                </div>
+            </div>
+
+            <div class="w-full bg-gray-200 rounded-full h-2.5 mb-6">
+                <div id="progress" class="bg-blue-600 h-2.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+
+            <h2 id="question-text" class="text-xl font-semibold text-gray-800 mb-6 leading-relaxed whitespace-pre-line"></h2>
+
+            <div id="options-container" class="space-y-3 mb-6"></div>
+
+            <div id="feedback" class="hidden mt-6 p-4 rounded border-l-4"></div>
+
+            <button id="action-btn" onclick="handleBtn()"
+                class="mt-6 w-full bg-blue-600 text-white py-3 rounded-lg font-bold hover:bg-blue-700 transition-colors">
+                Comprobar
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+        {
+                "id": "19",
+                "pregunta": "19. Conforme al artículo 5 del Reglamento General de Protección de Datos, la minimización de datos exige que estos sean:",
+                "opciones": [
+                        "a) Exactos, actualizados y conservados durante un máximo de cinco años",
+                        "b) Adecuados, pertinentes y limitados a lo necesario en relación con los fines para los que son tratados",
+                        "c) Exclusivamente los imprescindibles para identificar al interesado",
+                        "d) Recogidos únicamente cuando exista consen timiento expreso del interesado"
+                ],
+                "correcta": "b",
+                "explicacion": "El artículo 5.1.c del RGPD consagra el principio de minimización de datos, exigiendo que los datos personales sean adecuados, pertinentes y limitados a lo necesario en relación con los fines para los que son tratados. Las demás opciones mezclan otros principios (exactitud, limitación del plazo) o introducen requisitos inexistentes como el consentimiento expreso como única base."
+        },
+        {
+                "id": "20",
+                "pregunta": "20. ¿Cuál es la principal ventaja de la memoria ECC frente a la RAM convencional en un servidor?",
+                "opciones": [
+                        "a) Detecta y corrige errores de bit en los datos almacenados",
+                        "b) Menor consumo energético en reposo",
+                        "c) Es bastante más barata al tener menos demanda y ser sopor tada por todos los procesadores",
+                        "d) Mayor velocidad de transferencia de datos"
+                ],
+                "correcta": "a",
+                "explicacion": "La memoria ECC (Error-Correcting Code) añade bits de paridad/comprobación adicionales que permiten detectar y corregir automáticamente errores simples de bit (y detectar errores dobles) en la RAM. Esto es crítico en servidores para evitar corrupción silenciosa de datos o caídas del kernel. No es más barata ni más rápida por sí sola."
+        },
+        {
+                "id": "21",
+                "pregunta": "21. En una placa base de servidor moderno, ¿qué interfaz se emplea habitualmente para conectar unidades de almacenamiento NVMe de alto rendimiento?",
+                "opciones": [
+                        "a) SATA III",
+                        "b) PCIe",
+                        "c) IDE/PATA",
+                        "d) SATA II"
+                ],
+                "correcta": "b",
+                "explicacion": "Las unidades NVMe (Non-Volatile Memory Express) aprovechan el bus PCIe (PCI Express) directamente —ya sea en ranuras M.2/U.2/U.3 o tarjetas AIC—, ofreciendo mucha mayor paralelización y menor latencia que las interfaces heredadas SATA III o IDE/PATA."
+        },
+        {
+                "id": "22",
+                "pregunta": "22. ¿Qué tecnología sería más apropiad a usar en caso de querer convertir un texto manuscrito a texto digital?",
+                "opciones": [
+                        "a) OMR",
+                        "b) HCR",
+                        "c) OCR",
+                        "d) ICR"
+                ],
+                "correcta": "d",
+                "explicacion": "ICR (Intelligent Character Recognition) es una evolución del OCR especializada en el reconocimiento de escritura manuscrita o cursiva, adaptándose a variaciones de trazo. OCR se centra principalmente en caracteres impresos, OMR en marcas/casillas (como formularios tipo test) y HCR no es el acrónimo estándar."
+        },
+        {
+                "id": "23",
+                "pregunta": "23. ¿Cuál es la velocidad máxima teórica del estándar Wi-Fi 6 (802.11ax)?",
+                "opciones": [
+                        "a) Hasta 9.6 Gbps",
+                        "b) Hasta 1 Gbps",
+                        "c) Hasta 5.4 Gbps",
+                        "d) Hasta 600 Mbps"
+                ],
+                "correcta": "a",
+                "explicacion": "El estándar Wi-Fi 6 (IEEE 802.11ax) alcanza una velocidad máxima teórica agregada en PHY de hasta 9,6 Gbps (sumando flujos espaciales y anchos de canal de 160 MHz en condiciones ideales), mejorando además la eficiencia en entornos de alta densidad mediante OFDMA y MU-MIMO."
+        },
+        {
+                "id": "24",
+                "pregunta": "24. En Active Directory, ¿qué objeto se utiliza para aplicar configuraciones de seguridad de forma centralizada a usuarios y equipos?",
+                "opciones": [
+                        "a) Directiva de Grupo para usuarios y Directivas de Dominio para equipos",
+                        "b) Unidad Organizativa",
+                        "c) Directiva de Grupo",
+                        "d) Esquema del Dominio"
+                ],
+                "correcta": "c",
+                "explicacion": "En Active Directory (servicios de directorio), las Directivas de Grupo (GPO) permiten aplicar de forma centralizada configuraciones de seguridad, políticas de contraseñas, auditoría, scripts y preferencias tanto a usuarios como a equipos vinculados a Unidades Organizativas (OU), sitios o dominios."
+        },
+        {
+                "id": "25",
+                "pregunta": "25. ¿Qué comando de Windows permite lanzar una ventana del símbolo del sistema con privilegios elevados de a dministrador desde la línea de comandos?",
+                "opciones": [
+                        "a) cmd /user:Administrador",
+                        "b) cmd -U Administrador --elevated",
+                        "c) No es posible",
+                        "d) runas /user:Administrador cmd"
+                ],
+                "correcta": "d",
+                "explicacion": "Desde la línea de comandos de Windows, runas /user:Administrador cmd permite lanzar una instancia de cmd.exe bajo el contexto de otra cuenta (solicitando su contraseña), aunque para obtener un token elevado completo con UAC se suele recurrir a herramientas de elevación o PowerShell con Start-Process -Verb RunAs."
+        },
+        {
+                "id": "28",
+                "pregunta": "28. ¿Qué tipo de solución permite la gestión y aprovisionamiento remoto de dispositivos móviles corporativos iOS?",
+                "opciones": [
+                        "a) Apple DCM",
+                        "b) iManager",
+                        "c) Apple Care",
+                        "d) Apple MDM"
+                ],
+                "correcta": "d",
+                "explicacion": "Apple MDM (Mobile Device Management) es el marco de gestión unificada de dispositivos (UEM/MDM) que permite administrar, configurar perfiles, aplicar restricciones, distribuir apps y realizar borrados remotos en iPhone, iPad y Mac corporativos."
+        },
+        {
+                "id": "29",
+                "pregunta": "29. En iOS, ¿qué modo permite restaurar un dispositivo a estado de fábrica cuando este se encuentra completamente bloqueado?",
+                "opciones": [
+                        "a) Modo Device Firm Update",
+                        "b) Modo Low Level Recovery",
+                        "c) Modo Access Device Boot",
+                        "d) Modo iBoot"
+                ],
+                "correcta": "d",
+                "explicacion": "En la secuencia de arranque de iOS/iPadOS, iBoot es el cargador de arranque de segunda fase que verifica y carga el kernel, y en escenarios de recuperación/restauración de bajo nivel intervienen los modos Recovery y DFU (Device Firmware Update)."
+        },
+        {
+                "id": "30",
+                "pregunta": "30. ¿Qué elemento de Microsoft Teams almacena automáticamente sus archivos en una biblioteca de SharePoint?",
+                "opciones": [
+                        "a) No está permitido. Esa función solo la realiza OneDrive",
+                        "b) La biblioteca de cada chat personal",
+                        "c) Los canales de un equipo",
+                        "d) El calendario compartido"
+                ],
+                "correcta": "c",
+                "explicacion": "En Microsoft Teams, cada canal de un equipo dispone de su propia carpeta vinculada a una biblioteca de documentos en el sitio de SharePoint asociado al equipo, donde se almacenan y comparten los archivos del canal."
+        },
+        {
+                "id": "31",
+                "pregunta": "31. ¿Qué herramienta permite crear una imagen maestra de un sistema operativo Windows configurado para desplegarla en múltiples equipos?",
+                "opciones": [
+                        "a) DISM",
+                        "b) sysprep",
+                        "c) Mozilla",
+                        "d) fdisk"
+                ],
+                "correcta": "b",
+                "explicacion": "Sysprep (System Preparation Tool) prepara una instalación de Windows para su clonación o captura como imagen maestra, eliminando identificadores únicos del equipo (SID), controladores específicos de hardware y configuraciones de OOBE para que el despliegue masivo sea válido."
+        },
+        {
+                "id": "32",
+                "pregunta": "32. ¿Qué herramienta de Microsoft permite distribuir de forma centralizada las actualizaciones de Windows en una organización?",
+                "opciones": [
+                        "a) WUPD",
+                        "b) WSUS",
+                        "c) SMB 3.0",
+                        "d) DISM"
+                ],
+                "correcta": "b",
+                "explicacion": "WSUS (Windows Server Update Services) es la solución clásica de Microsoft para aprobar, descargar y distribuir de forma centralizada actualizaciones de Windows y otros productos Microsoft dentro de una red corporativa."
+        },
+        {
+                "id": "33",
+                "pregunta": "33. ¿Qué es una CMDB en el contexto de la gestión de activos TI?",
+                "opciones": [
+                        "a) Una base de datos que almacena los elementos de configuración (CIs) y sus relaciones",
+                        "b) Un protocolo de comunicación de red",
+                        "c) Un lenguaje de programación",
+                        "d) Un almacén de incidencias diarias"
+                ],
+                "correcta": "a",
+                "explicacion": "Una CMDB (Configuration Management Database) es el repositorio central de la gestión de la configuración (ITSM/ITIL) que almacena los Elementos de Configuración (CIs) —servidores, aplicaciones, licencias, servicios— y las relaciones y dependencias entre ellos."
+        },
+        {
+                "id": "34",
+                "pregunta": "34. En la gestión de incidencias según ITIL, ¿cuál es la diferencia principal entre un 'incidente' y un 'problema'?",
+                "opciones": [
+                        "a) No hay diferencia, son términos sinónimos",
+                        "b) El incidente es una interrupción puntual del servicio; el problema es la causa raíz que puede generar incidentes recurrentes",
+                        "c) El problema siempre es de hardware y el incidente siempre de software",
+                        "d) El término 'problema' no existe en ITIL solo 'incidente'"
+                ],
+                "correcta": "b",
+                "explicacion": "En ITIL, un incidente es una interrupción no planificada o degradación de la calidad de un servicio TI que debe restaurarse cuanto antes; un problema es la causa raíz, conocida o desconocida, de uno o varios incidentes recurrentes."
+        },
+        {
+                "id": "35",
+                "pregunta": "35. Según el Lenguaje de Modelado Unificado (UML, Unified Modeling Languaje) en su versión 2.5 , ¿cuál de los siguientes es un diagrama de estructura?",
+                "opciones": [
+                        "a) Diagrama de componentes",
+                        "b) Diagrama de secuencia",
+                        "c) Diagrama de jerarquía",
+                        "d) Diagrama de casos de uso"
+                ],
+                "correcta": "a",
+                "explicacion": "En UML 2.5, los diagramas de estructura representan los elementos estáticos de un sistema y sus relaciones; el diagrama de componentes es un diagrama estructural. Los diagramas de secuencia y de casos de uso pertenecen a los diagramas de comportamiento/interacción."
+        },
+        {
+                "id": "36",
+                "pregunta": "36. Si en BPMN 2.0 quisiera representar una elección de alternativas donde solo una de ellas pudiera ser elegida, tendría que hacer uso de una:",
+                "opciones": [
+                        "a) Condición (condition)",
+                        "b) Compuerta exclusiva (exclusive gateway)",
+                        "c) Condición exclusiva (exclusive condition)",
+                        "d) Compuerta única (unique gateway)"
+                ],
+                "correcta": "b",
+                "explicacion": "En BPMN 2.0, la compuerta exclusiva (Exclusive Gateway, XOR basada en datos) representa una bifurcación condicional donde exactamente una de las ramas salientes es elegida y activada."
+        },
+        {
+                "id": "37",
+                "pregunta": "37. En el contexto de la construcción del software, ¿cuál de estas herramientas permite generación automática de código mediante IA?",
+                "opciones": [
+                        "a) Django",
+                        "b) Codeium",
+                        "c) Spring Boot",
+                        "d) Code Master Writer"
+                ],
+                "correcta": "b",
+                "explicacion": "Codeium es un asistente de programación impulsado por IA orientado a autocompletado, generación y sugerencia de código en el IDE. Django y Spring Boot son frameworks web, y Code Master Writer no es una herramienta estándar de referencia."
+        },
+        {
+                "id": "38",
+                "pregunta": "38. En el contexto de la construcción del software, ¿cuál de los siguientes se puede considerar un repositorio de artefactos?",
+                "opciones": [
+                        "a) GitFlow",
+                        "b) Little Artifactory",
+                        "c) Sonatype Nexus",
+                        "d) Flask Repository"
+                ],
+                "correcta": "c",
+                "explicacion": "Sonatype Nexus Repository es un gestor/repositorio de artefactos binario utilizado en pipelines CI/CD para almacenar y distribuir paquetes (Maven, npm, NuGet, Docker, etc.). GitFlow es un flujo de ramificación en Git."
+        },
+        {
+                "id": "39",
+                "pregunta": "39. Según s e indica en el libro Refactoring: Improving the Design of Existing Code (1999), escrito por Martin Fowler junto a Ken Beck, ¿en qué consiste la refactorización del código fuente?",
+                "opciones": [
+                        "a) En una secuencia de pequeñas transformaciones estructuradas, seguida de pruebas, asegurando que el comportamiento ex terno del código nunca se rompa",
+                        "b) En realizar un buen diseño y luego escribir el código",
+                        "c) En realizar el diseño de pruebas unitarias, coherentes con el comportamiento externo esperado. Una vez escritas, implementar el código que pase esas pruebas",
+                        "d) En restructurar los componentes del código de manera que se aumente la cohesión y se reduzca el acoplamiento sin modificar internamente los componentes que integran la aplicación"
+                ],
+                "correcta": "a",
+                "explicacion": "Según Martin Fowler y Kent Beck, la refactorización consiste en aplicar una secuencia de pequeñas transformaciones estructuradas sobre el código interno —verificadas con pruebas— para mejorar su diseño y legibilidad sin alterar su comportamiento observable externo."
+        },
+        {
+                "id": "40",
+                "pregunta": "40. De las siguientes estrategias de despliegue, ¿cuál de ellas mantiene dos entornos idénticos de manera que se conmuta al entorno nuevo una vez este ha sido validado?",
+                "opciones": [
+                        "a) Canary Deployment",
+                        "b) Blue-Green Deployment",
+                        "c) Two-Steps Deployment",
+                        "d) Switch Deployment"
+                ],
+                "correcta": "b",
+                "explicacion": "En Blue-Green Deployment se mantienen dos entornos de producción idénticos (Azul y Verde): uno sirve el tráfico actual mientras se despliega y valida la nueva versión en el otro, conmutando el enrutador/balanceador de forma instantánea y reversible."
+        },
+        {
+                "id": "41",
+                "pregunta": "41. Si dentro de una estrategia de integración, entrega y despli egue continuos hablamos de pruebas SAST y DAST, estaremos aplicando la filosofía y las prácticas:",
+                "opciones": [
+                        "a) De DevOps",
+                        "b) De DevTestOps",
+                        "c) Del ciclo de vida de prototipos",
+                        "d) De DevSecOps"
+                ],
+                "correcta": "d",
+                "explicacion": "Integrar pruebas de seguridad estática (SAST) y dinámica (DAST) dentro del ciclo CI/CD es una práctica característica de DevSecOps, que incorpora la seguridad de forma continua desde el diseño y el código hasta el despliegue."
+        },
+        {
+                "id": "42",
+                "pregunta": "42. Si queremos disponer de una aplicación web que siga los preceptos del diseño web adaptivo, necesitaremos:",
+                "opciones": [
+                        "a) Un diseño único para todo dispositivo",
+                        "b) Varios diseños predefinidos y específicos, uno para cada rango de dispositivos",
+                        "c) Solo dos diseños: uno específico para dispositivos móviles y otro general para tablets y equipos de sobremesa con pantalla de cualquier tamaño",
+                        "d) Aplicar los principios de Lamarck de adaptación al medio"
+                ],
+                "correcta": "b",
+                "explicacion": "El diseño web adaptativo (adaptive design) emplea plantillas o diseños predefinidos orientados a rangos concretos de dispositivos o resoluciones, a diferencia del enfoque fluido/continuo puramente responsive basado en rejillas flexibles y media queries."
+        },
+        {
+                "id": "43",
+                "pregunta": "43. De las siguientes, ¿qué definición describe el concepto Diseño mobile-first?",
+                "opciones": [
+                        "a) Metodología de análisis que se enfoca en la priorización del diseño y el desarrollo para dispositivos móviles por encima del diseño y desarrol lo para pantallas de escritorio",
+                        "b) Enfoque de desarrollo y diseño web que se enfoca en la priorización del diseño y el desarrollo responsive orientado a cualquier dispo sitivo de visualización",
+                        "c) Estrategia que persig ue el diseño más usable y eficiente, pero solo para aplicaciones móviles que no se vayan a ejecutar en entornos de escritorio",
+                        "d) Enfoque de desarrollo y diseño web que se centra en la priorización del diseño y el desarrollo para dispositivos móviles por encima del diseño y desarrollo para pantallas de escritorio"
+                ],
+                "correcta": "d",
+                "explicacion": "El enfoque mobile-first consiste en diseñar y desarrollar primero para pantallas y capacidades de dispositivos móviles (priorizando rendimiento, jerarquía y espacio) y escalar progresivamente hacia pantallas mayores de escritorio."
+        },
+        {
+                "id": "44",
+                "pregunta": "44. ¿A qué generación de lenguajes de programación pertenecerían los lenguajes ensamblador?",
+                "opciones": [
+                        "a) Primera Generación (1GL)",
+                        "b) Segunda Generación (2GL)",
+                        "c) Tercera Generación (3GL)",
+                        "d) Cuarta Generación (4GL)"
+                ],
+                "correcta": "b",
+                "explicacion": "Los lenguajes ensamblador se clasifican como lenguajes de segunda generación (2GL), ya que ofrecen una abstracción simbólica (mnemónicos) directamente sobre el conjunto de instrucciones del código máquina (1GL)."
+        },
+        {
+                "id": "45",
+                "pregunta": "45. ¿Cuáles son las principales características de un lenguaje de scripting?",
+                "opciones": [
+                        "a) Simple, interpretado en tiempo real, y que cuenta con tipado dinámico",
+                        "b) Simple, compilado, y que cuenta con tipado estático",
+                        "c) Simple, compilado, y de ejecución más rápida y eficiente que los lenguajes interpretados",
+                        "d) Simple, interpretado en tiempo real, pero que solo se puede ejecutar en entornos Unix/Linux"
+                ],
+                "correcta": "a",
+                "explicacion": "Los lenguajes de scripting (como Python, Bash o JavaScript) suelen caracterizarse por una sintaxis accesible, ejecución interpretada o JIT y tipado dinámico, facilitando la automatización y el prototipado rápido."
+        },
+        {
+                "id": "46",
+                "pregunta": "46. Si hablamos de los conceptos Editor ( Publisher) y Abonado ( Subscriber), estamos ante una programación:",
+                "opciones": [
+                        "a) Estructurada",
+                        "b) Orientada a aspectos",
+                        "c) Reactiva",
+                        "d) Funcional"
+                ],
+                "correcta": "c",
+                "explicacion": "El patrón Editor/Publicador (Publisher) y Suscriptor/Abonado (Subscriber) —o modelo pub/sub— es fundamental en la programación reactiva y en arquitecturas orientadas a eventos para desacoplar productores y consumidores de flujos asíncronos."
+        },
+        {
+                "id": "47",
+                "pregunta": "47. En el lenguaje Python, ¿qué es un decorador?",
+                "opciones": [
+                        "a) Funciones que modifican el comportamiento de otras funciones y que se indican mediante el carácter #",
+                        "b) Funciones que modifican el comportamiento de otras funciones y que se indican mediante el carácter @",
+                        "c) Metainformación que se añade a una clase o tipo y que s e indica mediante el carácter #",
+                        "d) Metainformación que se añade a una clase o tipo y que s e indica mediante el carácter @"
+                ],
+                "correcta": "b",
+                "explicacion": "En Python, un decorador es una función (o callable) de orden superior que envuelve y modifica o amplía el comportamiento de otra función o método, aplicándose de forma declarativa mediante la sintaxis @decorador."
+        },
+        {
+                "id": "48",
+                "pregunta": "48. De los siguientes, ¿cuál es un framework para persistencia de datos?",
+                "opciones": [
+                        "a) MongoDB",
+                        "b) React ORM",
+                        "c) Hibernate",
+                        "d) PDPE (Power Data Persistence Engine)"
+                ],
+                "correcta": "c",
+                "explicacion": "Hibernate es un framework ORM (Object-Relational Mapping) de referencia en el ecosistema Java para la persistencia de datos sobre bases de datos relacionales. MongoDB es una base de datos documental NoSQL."
+        },
+        {
+                "id": "49",
+                "pregunta": "49. En un contexto web, si nos piden progr amar una aplicación que exponga, mediante un API, datos leídos de una base de datos, estamos ante:",
+                "opciones": [
+                        "a) Un desarrollo full-stack",
+                        "b) La capa de acceso a los datos del servidor dentro de un a arquitectura cliente-servidor",
+                        "c) Un desarrollo back-end",
+                        "d) Un desarrollo front-end"
+                ],
+                "correcta": "c",
+                "explicacion": "Exponer datos procedentes de una base de datos mediante una API (REST, GraphQL, gRPC) con lógica de negocio, autenticación y serialización corresponde al desarrollo back-end."
+        },
+        {
+                "id": "50",
+                "pregunta": "50. Si queremos realizar un diseño multiplataforma para una aplicación móvil que funcione tanto para Android como para iOS, se utilizaría:",
+                "opciones": [
+                        "a) Android Studio como IDE y Kotlin como lenguaje de programación",
+                        "b) Xcode como IDE y Swift como lenguaje",
+                        "c) Visual Studio Code como IDE y Flutter como SDK",
+                        "d) Django Mobile Studio como IDE y Python como lenguaje"
+                ],
+                "correcta": "c",
+                "explicacion": "Flutter (SDK de Google, basado en Dart) permite desarrollar aplicaciones multiplataforma nativas compiladas para Android e iOS desde una única base de código, habitualmente editadas en Visual Studio Code o Android Studio."
+        },
+        {
+                "id": "51",
+                "pregunta": "51. De acuerdo con la Guía básica de anonimización de la Agencia Española de Protección de Datos, una técnica básica de anonimización de datos es:",
+                "opciones": [
+                        "a) El enmascaramiento de caracteres",
+                        "b) La encriptación de datos sensibles",
+                        "c) La discretización",
+                        "d) El uso de siglas"
+                ],
+                "correcta": "c",
+                "explicacion": "Según la Guía básica de anonimización de la AEPD, la discretización (agrupación en intervalos o rangos) es una técnica de anonimización; el cifrado o el enmascaramiento reversible son técnicas de seudonimización, no de anonimización irreversible."
+        },
+        {
+                "id": "52",
+                "pregunta": "52. De acuerdo con la Guía de Protección de Datos por defecto de la Agencia Española de Protección de Datos, la aplicación de las medidas descritas se centra en las siguientes estrategias:",
+                "opciones": [
+                        "a) Anticipar, configurar, y restringir",
+                        "b) Optimizar, respaldar, y restringir",
+                        "c) Optimizar, configurar, y securizar",
+                        "d) Optimizar, configurar, y restringir"
+                ],
+                "correcta": "d",
+                "explicacion": "En la guía de Protección de Datos por defecto de la AEPD, las medidas se articulan en torno a tres estrategias operativas: optimizar, configurar y restringir el tratamiento para limitar el alcance y exposición de los datos."
+        },
+        {
+                "id": "53",
+                "pregunta": "53. En el diseño y gestión de bases de datos , ¿qué división propone la arquitectura ANSI/X3/SPARC?",
+                "opciones": [
+                        "a) Nivel externo, nivel conceptual, nivel interno",
+                        "b) Nivel de frontal, nivel conceptual, nivel de datos",
+                        "c) Capa externa, capa intermedia, capa interna",
+                        "d) Nivel externo, nivel intermedio, nivel interno"
+                ],
+                "correcta": "a",
+                "explicacion": "La arquitectura ANSI/X3/SPARC para sistemas de gestión de bases de datos divide el sistema en tres niveles: nivel externo (vistas de usuario), nivel conceptual (esquema lógico global) y nivel interno (almacenamiento físico)."
+        },
+        {
+                "id": "54",
+                "pregunta": "54. ¿Qué elemento gráfico se utiliza en el diagrama entidad/relación extendido para representar una jerarquía?",
+                "opciones": [
+                        "a) b.",
+                        "c) d."
+                ],
+                "correcta": "a",
+                "explicacion": "En el modelo Entidad-Relación Extendido (EER), las jerarquías de especialización/generalización se representan mediante un triángulo o arco de conexión que enlaza la supertipo con las entidades subtipo, indicando disyunción/solapamiento y participación."
+        },
+        {
+                "id": "55",
+                "pregunta": "55. Los elementos fundamentales del formato LDIF ( LDAP Data Interchange Format) son:",
+                "opciones": [
+                        "a) El dn (distinguished name) y los pares atributo-valor",
+                        "b) El en (entry name) y los pares atributo-valor",
+                        "c) El dn (distinguished name) y las ternas nombre, tipo y valor",
+                        "d) El en (entry name) y las ternas nombre, tipo y valor"
+                ],
+                "correcta": "a",
+                "explicacion": "El formato LDIF (LDAP Data Interchange Format) representa entradas de directorio mediante una línea inicial con el DN (Distinguished Name) seguida de líneas con pares atributo: valor para altas, bajas o modificaciones."
+        },
+        {
+                "id": "56",
+                "pregunta": "56. ¿Cuál es la principal diferencia entre un EDR y un antivirus tradicional?",
+                "opciones": [
+                        "a) Ambos hacen exactamente lo mismo, antiguamente se llamaban antivirus y ahora por temas comerciales EDR",
+                        "b) El EDR detecta sobre todo amenazas conocidas por firmas, mientras que el antivirus también supervisa el comportamiento para detectar ataques más avanzados y responder a ellos",
+                        "c) El antivirus funciona sin supervisión en el equipo, mientras que el EDR sí necesita supervisión",
+                        "d) El antivirus detecta s obre todo amenazas conocidas por firmas, mientras que el EDR también supervisa el comportamiento para detectar ataques más avanzados y responder a ellos"
+                ],
+                "correcta": "d",
+                "explicacion": "Un antivirus tradicional se ha apoyado históricamente en firmas y heurísticas básicas, mientras que un EDR (Endpoint Detection and Response) monitoriza de forma continua telemetría y comportamiento en el endpoint para detectar amenazas avanzadas y responder a ellas."
+        },
+        {
+                "id": "57",
+                "pregunta": "57. ¿Cuál de estas afirmaciones diferencia mejor EDR de XDR?",
+                "opciones": [
+                        "a) EDR se centra en endpoints, mientras que XDR correlaciona señales de múltiples capas como correo, identidad, nube y red",
+                        "b) EDR protege solo el correo electrónico y XDR solo los servidores",
+                        "c) XDR es simplemente un antivirus con otro nombre",
+                        "d) EDR y XDR son exactamente lo mismo, solo cambia la interfaz"
+                ],
+                "correcta": "a",
+                "explicacion": "Mientras que EDR focaliza su telemetría y respuesta en los endpoints, XDR (Extended Detection and Response) unifica y correlaciona señales de múltiples dominios (endpoints, correo, identidad, red y nube) para mejorar la detección y contención."
+        },
+        {
+                "id": "61",
+                "pregunta": "61. Un servidor tiene conectado directamente una cabina de disco mediante un puerto SAS, ¿qué tipo de almacenamiento representa esta conexión?",
+                "opciones": [
+                        "a) SAN",
+                        "b) NAS",
+                        "c) DAS",
+                        "d) TAS"
+                ],
+                "correcta": "c",
+                "explicacion": "Un servidor conectado directamente a una cabina de discos mediante un enlace dedicado (como SAS o FC directo) sin red de almacenamiento compartida constituye almacenamiento de conexión directa o DAS (Direct-Attached Storage)."
+        },
+        {
+                "id": "62",
+                "pregunta": "62. ¿Cuál de los siguientes NO es un programa de backup?",
+                "opciones": [
+                        "a) Veeam Backup",
+                        "b) Nakivo",
+                        "c) Bacula",
+                        "d) GetDataBack"
+                ],
+                "correcta": "d",
+                "explicacion": "Veeam Backup, Nakivo y Bacula son soluciones de copia de seguridad y recuperación. GetDataBack es una utilidad orientada a la recuperación de datos de particiones o discos dañados, no una plataforma de backup corporativo."
+        },
+        {
+                "id": "63",
+                "pregunta": "63. ¿Qué topología de red se caracteriza porque los dispositivos están interconectados entre sí mediante múltiples enlaces, proporcionando rutas alternativas y una mayor tolerancia a fallos?",
+                "opciones": [
+                        "a) Malla",
+                        "b) Estrella",
+                        "c) Anillo",
+                        "d) Bus"
+                ],
+                "correcta": "a",
+                "explicacion": "En la topología en malla (mesh), los nodos disponen de múltiples interconexiones entre sí, ofreciendo rutas alternativas redundantes, alta tolerancia a fallos y menor dependencia de un único punto central."
+        },
+        {
+                "id": "64",
+                "pregunta": "64. ¿Qué dispositivo se encarga de encaminar paquetes entre distintas redes?",
+                "opciones": [
+                        "a) Hub",
+                        "b) Switch",
+                        "c) Router",
+                        "d) Repetidor"
+                ],
+                "correcta": "c",
+                "explicacion": "El router opera en la capa 3 (Red) y es el dispositivo encargado de encaminar paquetes entre distintas redes IP utilizando tablas de encaminamiento y protocolos de ruta."
+        },
+        {
+                "id": "65",
+                "pregunta": "65. ¿En cuál de las siguientes categorías cloud encuadraría el producto Office 365?",
+                "opciones": [
+                        "a) PaaS",
+                        "b) IaaS",
+                        "c) SaaS",
+                        "d) CaaS"
+                ],
+                "correcta": "c",
+                "explicacion": "Microsoft 365 / Office 365 se encuadra en SaaS (Software as a Service), ya que el proveedor opera, mantiene y actualiza las aplicaciones ofimáticas y servicios colaborativos listos para su consumo."
+        },
+        {
+                "id": "66",
+                "pregunta": "66. ¿Cuál de los siguientes protocolos o estándares se utiliza habitualmente para realizar el etiquetado de VLAN en tramas Ethernet?",
+                "opciones": [
+                        "a) IEEE 802.1Q",
+                        "b) IEEE 802.1D",
+                        "c) IEEE 802.3",
+                        "d) IEEE 802.11"
+                ],
+                "correcta": "a",
+                "explicacion": "El estándar IEEE 802.1Q define el etiquetado de VLAN (añadiendo una etiqueta de 4 bytes con el VID) en tramas Ethernet para transportar múltiples VLAN por un enlace troncal (trunk)."
+        },
+        {
+                "id": "67",
+                "pregunta": "67. ¿Qué protocolo se usa para evitar bucles de capa 2 en una red conmutada?",
+                "opciones": [
+                        "a) STP",
+                        "b) DHCP",
+                        "c) TCP",
+                        "d) IP"
+                ],
+                "correcta": "a",
+                "explicacion": "STP (Spanning Tree Protocol) y sus variantes (RSTP, MSTP) evitan bucles de capa 2 en redes conmutadas redundantes calculando una topología libre de ciclos y bloqueando enlaces redundantes."
+        },
+        {
+                "id": "68",
+                "pregunta": "68. ¿Cómo interpreta STP un enlace agregado con LACP?",
+                "opciones": [
+                        "a) Como varios enlaces independientes",
+                        "b) Como un único enlace lógico",
+                        "c) Como una red inalámbrica",
+                        "d) Como un servidor de acceso"
+                ],
+                "correcta": "b",
+                "explicacion": "LACP (Link Aggregation Control Protocol, IEEE 802.3ad/802.1AX) agrupa varios enlaces físicos en un único canal lógico (Port-Channel/LAG), que STP evalúa como un solo enlace lógico a efectos de cálculo de árbol."
+        },
+        {
+                "id": "69",
+                "pregunta": "69. ¿Qué afirmación es CORRECTA sobre DNS?",
+                "opciones": [
+                        "a) Usa solo TCP en todas sus consultas",
+                        "b) Usa UDP y TCP, y el puerto habitual es el 53",
+                        "c) Funciona únicamente en UDP puerto 53",
+                        "d) Se usa para sincronizar la hora en servidores"
+                ],
+                "correcta": "b",
+                "explicacion": "DNS utiliza habitualmente UDP en el puerto 53 para consultas y respuestas estándar, y TCP en el puerto 53 para transferencias de zona (AXFR/IXFR) y respuestas que exceden el tamaño del datagrama UDP o requieren sesión."
+        },
+        {
+                "id": "70",
+                "pregunta": "70. ¿Señale cuál de los siguientes NO es un producto de hiperconvergencia nativa?",
+                "opciones": [
+                        "a) VMware vSAN",
+                        "b) Nutanix",
+                        "c) VirtualBox",
+                        "d) Dell VxRail"
+                ],
+                "correcta": "c",
+                "explicacion": "VMware vSAN, Nutanix y Dell VxRail son soluciones o plataformas de hiperconvergencia (HCI). Oracle VM VirtualBox es un hipervisor de escritorio/tipo 2, no una plataforma HCI nativa."
+        },
+        {
+                "id": "71",
+                "pregunta": "71. ¿Qué integra una infraestructura hiperconvergente?",
+                "opciones": [
+                        "a) Solo servidores y virtualización",
+                        "b) Cómputo, almacenamiento y redes en un sistema unificado",
+                        "c) Únicamente redes inalámbricas y seguridad",
+                        "d) Solo máquinas virtuales sin almacenamiento"
+                ],
+                "correcta": "b",
+                "explicacion": "Una infraestructura hiperconvergente (HCI) integra cómputo, almacenamiento definido por software y redes/virtualización en nodos x86 unificados y gestionados desde un plano común."
+        },
+        {
+                "id": "72",
+                "pregunta": "72. ¿Cuál de los siguientes elementos NO es un componente o elemento de infraestructura de VMware vSphere?",
+                "opciones": [
+                        "a) Datastore",
+                        "b) VMkernel Port",
+                        "c) Distributed switch",
+                        "d) Data File"
+                ],
+                "correcta": "d",
+                "explicacion": "En VMware vSphere, Datastore, VMkernel Port y Distributed Switch son componentes propios de la infraestructura; 'Data File' es un término genérico de ficheros y no un objeto arquitectónico específico de vSphere."
+        },
+        {
+                "id": "73",
+                "pregunta": "73. ¿Cuál es la función principal de DRS en un clúster VMware?",
+                "opciones": [
+                        "a) Detectar fallos físicos del disco y repararlos",
+                        "b) Redistribuir dinámicamente las VMs para equilibrar recursos",
+                        "c) Crear copias de seguridad automáticas",
+                        "d) Sustituir a ESXi en la virtualización"
+                ],
+                "correcta": "b",
+                "explicacion": "DRS (Distributed Resource Scheduler) monitoriza continuamente el uso de CPU y memoria en un clúster vSphere y redistribuye o recomienda la migración de máquinas virtuales (vMotion) para equilibrar la carga."
+        },
+        {
+                "id": "78",
+                "pregunta": "78. Un usuario un poco maniático de los cables nos indica que quiere evitar a toda costa tener que conectar al monitor un cable de sonido para poder oír por el monitor los Plenos del Parlamento . ¿Qué tipo de conexiones le podemos proponer?",
+                "opciones": [
+                        "a) Solo HDMI",
+                        "b) DVI, HDMI y DisplayPort",
+                        "c) HDMI y DisplayPort",
+                        "d) VGA, DVI, HDMI y DisplayPort"
+                ],
+                "correcta": "c",
+                "explicacion": "Tanto HDMI como DisplayPort transportan de forma nativa vídeo y audio digital multicanal por un único cable. DVI es principalmente de vídeo (con excepciones propietarias) y VGA es analógico solo de vídeo."
+        },
+        {
+                "id": "79",
+                "pregunta": "79. Un usuario indica que, en su casa, al intentar usar su ratón bluetooth con el PC a través de un dongle, sufre de cort es intermitentes cuando está funcionando el microondas . ¿Cuál de estas causas le podemos indicar que está pasando para que sufra esa incidencia?",
+                "opciones": [
+                        "a) El microondas emite en la banda de 2,4Ghz, la misma que usa Bl uetooth y genera interferencias",
+                        "b) El microondas satura la red eléctrica del hogar y provoca caídas de tensión en el USB donde está conectado el dongle",
+                        "c) El campo magnético que genera el microondas desco necta los aparatos inalámbricos",
+                        "d) El microondas no puede causar ningún tipo de desconexión. Los cortes deben venir por otro motivo"
+                ],
+                "correcta": "a",
+                "explicacion": "Los hornos microondas domésticos operan en la banda ISM de 2,4 GHz, compartiendo espectro con Bluetooth y Wi-Fi 2,4 GHz, por lo que una fuga o emisión cercana puede provocar interferencias y microcortes."
+        },
+        {
+                "id": "80",
+                "pregunta": "80. Necesitamos crear un archivo vacío en Windows. ¿Qué comandos usaríamos en un terminal de línea de comandos estándar y en uno de Powershell?",
+                "opciones": [
+                        "a) “type null > archivo.txt” y “New-Item archivo.txt -Type File”",
+                        "b) “touch archivo.txt” y “NewItem archivo.txt -ItemType File”",
+                        "c) “type nul > archivo.txt” y “New-Item archivo.txt -ItemType File”",
+                        "d) “type nul >> archivo.txt” y “New-Item archivo.txt -File”"
+                ],
+                "correcta": "c",
+                "explicacion": "En CMD de Windows, type nul > archivo.txt crea un archivo vacío; en PowerShell, New-Item archivo.txt -ItemType File crea un fichero vacío de forma equivalente."
+        },
+        {
+                "id": "81",
+                "pregunta": "81. Un usuario nos aborda con un problema urgente: necesita imprimir, pero no encuentra la impresora de su departamento en el ordenador. Al mirar la configuración, comprobamos que, efectivamente, el equipo no tiene instalada ninguna impresora. La opción más rápida es listar las impresoras que tenemos disponibles en el servidor de impresión con nombre ‘PA -Print’ a través de Powershell y proceder desde ahí a su instalación . ¿Qué sentencia listaría dichas impresoras?",
+                "opciones": [
+                        "a) Get-Printers -Remote PA-Print",
+                        "b) Get-Printer -ComputerName PA-Print",
+                        "c) Get-Printers -RemoteName PA-Print",
+                        "d) Get-Printer -Name PA-Print"
+                ],
+                "correcta": "b",
+                "explicacion": "En el módulo PrintManagement de PowerShell, Get-Printer -ComputerName PA-Print permite consultar las colas y recursos de impresión publicados en un servidor de impresión remoto."
+        },
+        {
+                "id": "82",
+                "pregunta": "82. Necesitamos crea r de forma remota en un equipo macOS a través de un terminal un usuario, ¿qué comando usaríamos?",
+                "opciones": [
+                        "a) dscl",
+                        "b) useradd",
+                        "c) net user",
+                        "d) adduser"
+                ],
+                "correcta": "a",
+                "explicacion": "En macOS, el servicio de directorio local (OpenDirectory) se administra desde terminal con dscl (Directory Service Command Line). useradd y adduser son habituales en distribuciones Linux y net user pertenece a Windows."
+        },
+        {
+                "id": "83",
+                "pregunta": "83. De igual manera , necesitamos comprobar en el mismo equipo macOS y de la misma forma los procesos que están corriendo , ¿qué comando nos permitiría consultarlos?",
+                "opciones": [
+                        "a) tasklist",
+                        "b) launchctl list",
+                        "c) systemctl list-process",
+                        "d) ps aux --startup"
+                ],
+                "correcta": "b",
+                "explicacion": "En macOS, launchd es el gestor de servicios y procesos del sistema, y launchctl list permite listar los trabajos/servicios cargados; ps aux también lista procesos, mientras que tasklist es de Windows y systemctl es de Linux."
+        },
+        {
+                "id": "84",
+                "pregunta": "84. En un terminal Android en modo depuración inalámbrica, con IP 192.168.1.138 y puerto de conexión 5555, necesitamos enviar un texto a través de la herramienta ADB, ¿qué comando deberemos utilizar?",
+                "opciones": [
+                        "a) adb.exe -s 192.168.1.138 -p 5555 input text “hola mundo”",
+                        "b) adb.exe -s 192.168.1.138:5555 shell text “hola mundo”",
+                        "c) adb.exe -s 192.168.1.138:5555 shell input text “hola mundo”",
+                        "d) adb.exe -s 192.168.1.138 -p 5555 shell input “hola mundo”"
+                ],
+                "correcta": "c",
+                "explicacion": "Para enviar texto a un dispositivo Android conectado por depuración inalámbrica con ADB, se especifica el objetivo con -s IP:puerto y se invoca el gestor de entrada: adb.exe -s 192.168.1.138:5555 shell input text \"hola mundo\"."
+        },
+        {
+                "id": "85",
+                "pregunta": "85. Un usuario indica que su smartphone Android se reinicia de forma constante y sospecha que puede deberse a una aplicación de terceros que instaló recientemente. Sin conectar el dispositivo a un ordenador, ¿qué método le permitiría arrancarlo desactivando temporalmente todas las apps de terceros para comprobar si el problema desaparece?",
+                "opciones": [
+                        "a) Mantener pulsado el botón de encendido y, desde el menú que aparece, seleccionar \"Reiniciar en modo seguro\" (Safe Mode)",
+                        "b) Entrar en el modo Recovery y ejecutar \"Wipe cache partition\"",
+                        "c) Activar el Modo Avión antes de reiniciar el dispositivo",
+                        "d) Mantener pulsados a la vez los botones de volumen y encendido durante 10 segundos"
+                ],
+                "correcta": "a",
+                "explicacion": "El Modo Seguro (Safe Mode) de Android inicia el sistema cargando únicamente los componentes base y desactivando temporalmente las aplicaciones de terceros instaladas por el usuario, permitiendo diagnosticar reinicios o bloqueos."
+        },
+        {
+                "id": "86",
+                "pregunta": "86. Es necesario acceder al OneDrive de un usuario que se encuentra de baja . Desde el Servicio de Personal se nos indica la no idoneidad de ponernos en contacto con él debido a su situación. Teniendo en cuenta que no podemos cambiar la contraseña puesto que afectaría al usuario en cualquier dispositivo en el que tuviera sesión iniciada , ¿qué opciones tenemos siendo administradores de Microsoft 365?",
+                "opciones": [
+                        "a) Revocar los tokens de inicio de sesión y crear una clave de paso temporal que permita el acceso solo desde las IPs del Parlamento",
+                        "b) Desde el Centro de Administración de Sharepoint busca r la URL del sitio personal y agregar en la “Lista de Administradores de la colección d e sitios” a un usuario delegado",
+                        "c) Utilizar la herramienta Microsoft Purge eXpace para crear una copia del OneDrive del usuario y poder trasladar los datos a otra ubicació n accesible",
+                        "d) No hay forma de acceder a los datos del usua rio por parte del administrador"
+                ],
+                "correcta": "b",
+                "explicacion": "En Microsoft 365, el sitio personal de OneDrive for Business reside en una colección de sitios de SharePoint; un administrador puede asignar temporalmente un administrador de colección de sitios desde el Centro de administración de SharePoint para acceder a los archivos."
+        },
+        {
+                "id": "88",
+                "pregunta": "88. En pos de una mayor productividad y de hacernos la vida más fácil , necesitamos crear una serie de grupos dinámicos en Intune en función del nombre de los dispositivos , ¿qué sentencia usaríamos para crear un grupo dinámico con todos los equipos del Servicio de Publicaciones Oficiales sabiendo que su nomenclatura incluye el texto “-SERPO-“?",
+                "opciones": [
+                        "a) (device.displayName -contains “-SERPO-“)",
+                        "b) (device.displayName -contains [“-SERPO-“])",
+                        "c) (devices.deviceName -contains “-SERPO-“)",
+                        "d) (device.deviceName -contains “-SERPO-“)"
+                ],
+                "correcta": "a",
+                "explicacion": "En las reglas de pertenencia dinámica de Microsoft Entra ID / Intune para dispositivos, la sintaxis de propiedad y operador es (device.displayName -contains \"-SERPO-\") (o expresión equivalente según el editor de reglas)."
+        },
+        {
+                "id": "89",
+                "pregunta": "89. A la hora de distribuir una aplicación observamos que se produce un error. Al intentar encontrar qué está provocando el error , vemos que los logs que genera Microsoft no son de utilidad por el gran volumen de información que genera. Decidimos distribuir la aplicación usando un log propio a través de un script de Powershell , ¿qué comando debemos aplicar en la tarea de despliegue de esta aplicación Win32 en Intune?",
+                "opciones": [
+                        "a) powershell.exe -ExecutionPolite Bypass -File script.ps1",
+                        "b) powershell.exe -ExecutionPolicy Bypass -File script.ps1",
+                        "c) powershell.exe -ExecutionPolite Bypass -Filename script.ps1",
+                        "d) powershell.exe -ExecutionPolicy Bypass -Filetype -File script.p1"
+                ],
+                "correcta": "b",
+                "explicacion": "Al ejecutar un script de PowerShell desde el despliegue de una aplicación Win32 en Intune, la sintaxis correcta es powershell.exe -ExecutionPolicy Bypass -File script.ps1."
+        },
+        {
+                "id": "90",
+                "pregunta": "90. A través del ITSM se han recibido más de 40 incidencias de usuarios distintos que han perdido conectividad con una aplicación cliente -servidor. Ha afectado a diferentes servicios y equipos de distinto hardware. Se identifica una actualización como causa raíz . ¿Cuál de la s siguientes actuaciones describe mejor el procedimiento a seguir?",
+                "opciones": [
+                        "a) Agrupar todas las incidencias en una sola y asociar a esta los equipos afectados. Cerrar posteriormente de forma individualizada las incidencias tras desinstalar la actualización",
+                        "b) Crear directamente una solicitud de cambio para retirar la actualización de todos los equipos afectados, asociarla a los activos correspondientes de la CMDB y utilizarla como registro y documentación de diagnóstico y resolución",
+                        "c) Crear un problema a partir de cada incidencia para conservar la trazabilidad individual, tras ejecutar el cambio y comprobada la solución relacionar posteriormente los problemas entre sí en la CMDB",
+                        "d) Crear un registro de problema relacionado con las incidencias afectadas, analizar la causa común y, identificada la solución permanente, tramitar mediante el flujo de trabajo correspondiente el cambio necesario, manteniendo las relaciones entre incidencias, problema, cambio y datos de la CMDB afectados"
+                ],
+                "correcta": "d",
+                "explicacion": "Según las buenas prácticas ITSM/ITIL, ante incidencias masivas con causa raíz común debe crearse un registro de problema vinculado a las incidencias, investigar el origen, tramitar la solicitud de cambio para la solución permanente y mantener la trazabilidad en la CMDB."
+        },
+        {
+                "id": "91",
+                "pregunta": "91. El Servicio de Informática del Parlamento pretende permitir que sus trabajadores se conecten remotamente para teletrabajar. Para ello, desea utilizar una solución de máxima seguridad que verifique la identidad del usuario y la postura de seguridad de cada equipo antes de permitir su acceso a la red corporativa mediante VPN. ¿Qué solución utilizaría?",
+                "opciones": [
+                        "a) VPN con antivirus integrado",
+                        "b) VPN ZTNA",
+                        "c) VPN y RDP",
+                        "d) VPN IPSEC"
+                ],
+                "correcta": "b",
+                "explicacion": "Las soluciones ZTNA (Zero Trust Network Access) o VPN con enfoque Zero Trust verifican de forma continua tanto la identidad del usuario como la postura de seguridad del dispositivo (cumplimiento, cifrado, parches) antes de conceder acceso segmentado."
+        },
+        {
+                "id": "92",
+                "pregunta": "92. Tras varios intentos de ataques de phishing, el Parlamento de Andalucía decide implementar un mecanismo de seguridad que no sea vulnerable a estos tipos de ataque. ¿Qué mecanismo implementaría para evitarlo?",
+                "opciones": [
+                        "a) Password de longitud mínima de 16 caracteres combinando números, letras y símbolos",
+                        "b) Rotación de contraseñas cada 15 días",
+                        "c) Passkey FIDO2",
+                        "d) Código de un solo uso enviado por SMS"
+                ],
+                "correcta": "c",
+                "explicacion": "Las passkeys basadas en FIDO2/WebAuthn emplean criptografía de clave pública vinculada al origen (dominio) real, por lo que son resistentes al phishing tradicional y a la suplantación de páginas de inicio de sesión."
+        },
+        {
+                "id": "93",
+                "pregunta": "93. Necesita administrar de forma remota, centralizada y homogénea todos los servidores Linux de su CPD. ¿Qué herramienta elegiría si requiere un enfoque declarativo y capacidad para gestionar el estado deseado de los sistemas?",
+                "opciones": [
+                        "a) Ansible",
+                        "b) Terraform",
+                        "c) Zabbix",
+                        "d) Bash"
+                ],
+                "correcta": "a",
+                "explicacion": "Ansible es una herramienta de automatización y gestión de configuración sin agente que permite definir de forma declarativa el estado deseado de servidores Linux y aplicar cambios de manera homogénea e idempotente."
+        },
+        {
+                "id": "94",
+                "pregunta": "94. Es necesario implantar una herramienta de código ab ierto diseñada para crear imágenes de máquinas Linux idénticas para múltiples plataformas (como AWS, GCP, Azure o entornos locales) a partir de una única plantilla de configuración. ¿Qué herramienta es la apropiada para este propósito?",
+                "opciones": [
+                        "a) Terraform",
+                        "b) Filezilla",
+                        "c) Packer",
+                        "d) Norton Ghost"
+                ],
+                "correcta": "c",
+                "explicacion": "HashiCorp Packer es la herramienta de código abierto orientada a construir imágenes de máquina idénticas y automatizadas (AMI, Azure Managed Image, OVA, etc.) para múltiples plataformas a partir de una plantilla."
+        },
+        {
+                "id": "95",
+                "pregunta": "95. ¿Cuál de las siguientes afirmaciones diferencia correctamente el almacenamiento NAS del almacenamiento SAN?",
+                "opciones": [
+                        "a) NAS proporciona acceso a archivos mediante la red, mientras que SAN proporciona almacenamiento a nivel de bloque para los servidores",
+                        "b) NAS requiere una red de almacenamiento dedicada, mientras que SAN funciona exclusivamente mediante carpetas compartidas",
+                        "c) NAS solo puede utilizarse en equipos individuales, mientras que SAN está destinado únicamente a servidores",
+                        "d) NAS y SAN ofrecen exactamente el mismo tipo de acceso; solo se diferencian en la capacidad de almacenamiento"
+                ],
+                "correcta": "a",
+                "explicacion": "NAS (Network Attached Storage) expone sistemas de archivos compartidos sobre red (SMB/NFS), mientras que SAN (Storage Area Network) ofrece almacenamiento a nivel de bloque (FC, iSCSI) presentado como discos a los servidores."
+        },
+        {
+                "id": "96",
+                "pregunta": "96. El Parlamento utiliza dos conexiones a Internet con distintos operadores y desea anunciar su propio rango de direccionamiento IP por ambos enlaces para proporcionar redundancia y continuidad del servicio. ¿Qué protocolo debe utilizar para intercambiar rutas con los proveedores?",
+                "opciones": [
+                        "a) RIP",
+                        "b) OSPF",
+                        "c) BGP",
+                        "d) STP"
+                ],
+                "correcta": "c",
+                "explicacion": "BGP (Border Gateway Protocol) es el protocolo de enrutamiento exterior (EGP) utilizado en Internet para intercambiar prefijos IP y políticas de encaminamiento entre sistemas autónomos (AS) y multi-homed con distintos operadores."
+        },
+        {
+                "id": "97",
+                "pregunta": "97. El equipo de desarrollo ejecuta una aplicación en su nube privada y necesita trasladarla asiduamente a una nube pública sin modificar su código. ¿Qué combinación facilita mejor este objetivo y facilita la portabilidad entre plataformas?",
+                "opciones": [
+                        "a) Contenedores y una plataforma de orquestación como Kubernetes",
+                        "b) Máquinas virtuales y almacenamiento local",
+                        "c) Servidores físicos configurados manualmente en cada nube",
+                        "d) SaaS y almacenamiento local sin replicación"
+                ],
+                "correcta": "a",
+                "explicacion": "Empaquetar la aplicación en contenedores (OCI/Docker) y orquestarla con Kubernetes maximiza la portabilidad entre nubes privadas y públicas al desacoplar dependencias del sistema operativo anfitrión."
+        },
+        {
+                "id": "98",
+                "pregunta": "98. Una aplicación cloud native está formada por microservicios. Cuando un servicio externo comienza a fallar, los reintentos masivos provocan una sobrecarga en cadena. ¿Qué diseño ayudaría a evitar este problema?",
+                "opciones": [
+                        "a) Aumentar indefinidamente el número de réplicas",
+                        "b) Usar un circuit breaker, límites de tiempo y reintentos con retroceso exponencial",
+                        "c) Unificar todos los microservicios en un único contenedor",
+                        "d) Desactivar la monitorización para reducir el consumo de recursos"
+                ],
+                "correcta": "b",
+                "explicacion": "Para evitar fallos en cascada por reintentos masivos ante dependencias degradadas, se combinan patrones de resiliencia como circuit breaker, timeouts acotados y reintentos con backoff exponencial (y jitter)."
+        },
+        {
+                "id": "99",
+                "pregunta": "99. Dos switches están conectados mediante cuatro enlaces físicos y se desea aumentar el ancho de banda y mantener la conectividad si falla uno de ellos. ¿Qué tecnología debe configurarse?",
+                "opciones": [
+                        "a) VLAN mediante 802.1Q",
+                        "b) LACP mediante 802.1AX",
+                        "c) STP mediante 802.1D",
+                        "d) DHCP"
+                ],
+                "correcta": "b",
+                "explicacion": "Para agregar varios enlaces físicos entre switches aumentando el ancho de banda y logrando conmutación por error (failover), se utiliza Link Aggregation con LACP (IEEE 802.3ad / 802.1AX)."
+        },
+        {
+                "id": "100",
+                "pregunta": "100. En una red con varios switches y enlaces redundantes, se detectan bucles de capa 2. Además, se desea que distintas VLAN puedan utilizar árboles de expansión independientes. ¿Qué solución es la más adecuada?",
+                "opciones": [
+                        "a) DHCP con varias subredes",
+                        "b) RSTP",
+                        "c) MSTP, asociando grupos de VLAN a distintas instancias de spanning tree",
+                        "d) LACP, creando un árbol por cada enlace agregado"
+                ],
+                "correcta": "c",
+                "explicacion": "MSTP (Multiple Spanning Tree Protocol, IEEE 802.1s) permite mapear múltiples VLAN a distintas instancias de spanning tree (MSTI), equilibrando rutas y evitando bucles de capa 2 por grupos de VLAN."
+        },
+        {
+                "id": "101",
+                "pregunta": "101. Un usuario quiere consultar su correo desde varios dispositivos y conservar los mensajes sincronizados en el servidor. ¿Qué protocolo debe utilizar?",
+                "opciones": [
+                        "a) SMTP",
+                        "b) POP3",
+                        "c) IMAP",
+                        "d) MIME"
+                ],
+                "correcta": "c",
+                "explicacion": "IMAP (Internet Message Access Protocol) mantiene los correos y carpetas almacenados y sincronizados en el servidor, permitiendo acceder desde múltiples clientes con estado coherente. POP3 descarga habitualmente el correo y SMTP se usa para el envío."
+        },
+        {
+                "id": "102",
+                "pregunta": "102. Un servidor SMTP debe entregar un correo a usuario@parlamento -and.es. ¿Qué consulta DNS realizará y cómo elegirá el servidor de destino si existen varios registros?",
+                "opciones": [
+                        "a) Consultará un registro A y elegirá siempre el servidor con mayor prioridad",
+                        "b) Consultará registros MX y utilizará primero el que tenga e l valor de preferencia más bajo",
+                        "c) Consultará un registro CNAME y elegirá el nombre más corto",
+                        "d) Consultará un registro PTR y utilizará el servidor con la IP más baja"
+                ],
+                "correcta": "b",
+                "explicacion": "Para enrutar un correo hacia un dominio, el servidor remitente consulta los registros DNS MX y prioriza el servidor de correo con el valor numérico de preferencia (prioridad) más bajo."
+        },
+        {
+                "id": "103",
+                "pregunta": "103. En un clúster hiperconvergente del centro de datos, falla uno de los nodos que aloja máquinas virtuales. ¿Qué característica permite mantener la disponibilidad del servicio?",
+                "opciones": [
+                        "a) El almacenamiento local de cada nodo se comb ina y replica mediante software",
+                        "b) Todas las máquinas virtuales dependen de una cabina SAN externa única",
+                        "c) El nodo averiado continúa ejecutando las máquinas virtuales",
+                        "d) La hiperconvergencia elimina la necesidad de redundancia"
+                ],
+                "correcta": "a",
+                "explicacion": "En un clúster hiperconvergente (HCI), el almacenamiento local de cada nodo se agrega y replica entre nodos mediante software (vSAN, Ceph, etc.), permitiendo que las VMs reinicien o mantengan disponibilidad ante la caída de un nodo."
+        },
+        {
+                "id": "104",
+                "pregunta": "104. Una organización quiere que los usuarios accedan a escritorios completos desde equipos ligeros manteniendo el sistema operativo y las aplicaciones centralizados en máquinas virtuales. ¿Qué elemento asigna a cada usuario su escritorio virtual?",
+                "opciones": [
+                        "a) El hipervisor",
+                        "b) El connection broker",
+                        "c) El cliente ligero",
+                        "d) RDP"
+                ],
+                "correcta": "b",
+                "explicacion": "En una infraestructura de escritorio virtual (VDI), el connection broker (agente de conexión) autentica al usuario, evalúa políticas y le asigna o conecta con la máquina virtual de escritorio correspondiente."
+        },
+        {
+                "id": "105",
+                "pregunta": "105. En una plataforma VMware, ¿c uál es la princip al diferencia entre vSphere High Availability (HA) y vSphere Fault Tolerance (FT)?",
+                "opciones": [
+                        "a) vSphere HA y vSphere FT ofrecen exactamente el mismo nivel de protección y se diferencian únicamente en el nombre",
+                        "b) vSphere HA mantiene dos copias sincronizadas de cada máquina virtual, mientras que vSphere FT solo reinicia la máquina virtual manualmente",
+                        "c) vSphere HA se utiliza exclusivamente para optimizar el almacenamiento, mientras que vSphere FT se utiliza para migrar máquinas virtuales entre hosts",
+                        "d) vSphere HA reinicia la máqu ina virtual en otro host tras un fallo, mientras que vSphere FT mantiene una réplica secundaria sincronizada para continuar la ejecución con una interrupción mínima"
+                ],
+                "correcta": "d",
+                "explicacion": "vSphere HA protege frente a fallos de host reiniciando las máquinas virtuales afectadas en otro nodo del clúster, mientras que vSphere FT mantiene una réplica secundaria sincronizada en ejecución continua para evitar pérdida de estado o interrupción perceptible."
+        },
+        {
+                "id": "106",
+                "pregunta": "106. Un administrador necesita trasladar una máquina virtual encendida a otro host ESXi para realizar mantenimiento sin interrumpir el servicio. ¿Qué tecnología debe utilizar?",
+                "opciones": [
+                        "a) VMware Tools",
+                        "b) vMotion",
+                        "c) vSphere HA",
+                        "d) Thin Provisioning"
+                ],
+                "correcta": "b",
+                "explicacion": "vMotion es la tecnología de VMware vSphere que permite migrar en caliente (sin interrupción del servicio) una máquina virtual en ejecución de un host ESXi a otro."
+        },
+        {
+                "id": "108",
+                "pregunta": "108. La arquitectura diseñada internamente para optimizar el rendimiento de un modelo de inteligencia artificial (IA) conectándolo con una base de datos externa para que el sistema pueda responder preguntas utilizando información actu alizada, privada o específica que no venía en su entrenamiento original, se llama:",
+                "opciones": [
+                        "a) IA Convolucional",
+                        "b) ChatGPT DB",
+                        "c) RAG",
+                        "d) IA DB"
+                ],
+                "correcta": "c",
+                "explicacion": "RAG (Retrieval-Augmented Generation) combina modelos de lenguaje con recuperación de información externa (índices vectoriales, bases documentales o corporativas) para fundamentar respuestas en datos actualizados o privados."
+        },
+        {
+                "id": "109",
+                "pregunta": "109. Según el Lenguaje de Modelado Unificado (UML, Unified Modeling Languaje) en su versión 2.5, considerando los diagramas de máquinas de estados, ¿qué elementos indican , por un lado , el evento que provoca el cambio de estado y , por otro, la condición que indica cuándo puede ocurrir ese cambio?",
+                "opciones": [
+                        "a) Disparador (trigger) y condición (condition)",
+                        "b) Disparador (trigger) y guarda (guard)",
+                        "c) Evento (event) y condición (condition)",
+                        "d) Evento (event) y guarda (guard)"
+                ],
+                "correcta": "b",
+                "explicacion": "En los diagramas de máquinas de estados de UML 2.5, una transición puede especificar un disparador (trigger) —el evento que la invoca— y una guarda (guard) —la condición booleana que debe cumplirse para que se dispare—."
+        },
+        {
+                "id": "110",
+                "pregunta": "110. Si disponemos de un equipo de desarrollo de dos personas donde una de ellas escribe código fuente y la otra revisa el código escrito para realizar recomendaciones de mejora, estaremos ante la práctica de desarrollo:",
+                "opciones": [
+                        "a) Pair programming",
+                        "b) Peer reviews",
+                        "c) Program Review to improve",
+                        "d) Mob programming"
+                ],
+                "correcta": "a",
+                "explicacion": "Pair programming (programación en pareja) es una práctica ágil en la que dos desarrolladores trabajan juntos en una estación: uno escribe el código (driver) y el otro revisa, detecta errores y propone mejoras (navigator)."
+        },
+        {
+                "id": "111",
+                "pregunta": "111. Le encargan depurar un desarrollo back-end y, para ello, ha de parar la ejecución de la aplicación en una línea concreta del código fuente para ejecutar paso a paso. ¿Qué elemento o elementos de depuración tendría que utilizar?",
+                "opciones": [
+                        "a) Las herramientas de desarrollador del navegador web",
+                        "b) Un punto de ruptura",
+                        "c) Un punto de parada",
+                        "d) Utilizar salidas por consola para mostrar el valor de las variables utilizadas"
+                ],
+                "correcta": "b",
+                "explicacion": "Un punto de ruptura (breakpoint) detiene la ejecución del programa en una línea específica dentro de un depurador para inspeccionar el estado, la pila y avanzar instrucción a instrucción."
+        },
+        {
+                "id": "112",
+                "pregunta": "112. Según el estándar ISO/IEC/IEEE 14764:2022 Software engineering – Software life cycle processes – Maintenance, ¿qué mantenimiento tendrá que aplicar si el entorno de una aplicación ha cambiado y han aparecido incompatibilidades de la aplicación respecto a ese entorno?",
+                "opciones": [
+                        "a) El mantenimiento correctivo",
+                        "b) El mantenimiento perfectivo",
+                        "c) El mantenimiento preventivo",
+                        "d) El mantenimiento adaptativo"
+                ],
+                "correcta": "d",
+                "explicacion": "Según ISO/IEC/IEEE 14764:2022, el mantenimiento adaptativo modifica un sistema software para mantener su operatividad tras cambios en su entorno (SO, librerías, hardware, normativas o APIs)."
+        },
+        {
+                "id": "113",
+                "pregunta": "113. ¿En qué entorno debería realizar las pruebas de aceptación para una distribución de la nueva versión de una aplicación software?",
+                "opciones": [
+                        "a) Entorno de desarrollo",
+                        "b) Entorno de staging",
+                        "c) Entorno de producción",
+                        "d) Entorno de validación"
+                ],
+                "correcta": "b",
+                "explicacion": "Las pruebas de aceptación (UAT) previas al pase a producción deben ejecutarse en un entorno de preproducción o staging lo más fiel posible al entorno real, sin impactar a los usuarios finales."
+        },
+        {
+                "id": "114",
+                "pregunta": "114. Dispone de git como sistema de control de versiones. Usted acaba de enviar al servidor la rama develop en la cual están los últimos cambios de su aplicación y quiere incluir esos cambios en la rama main. ¿Qué secuencia de comandos tendría que ejecutar para asegurarnos que los cambios realizados en la rama develop pasan a la rama main del servidor?",
+                "opciones": [
+                        "a) git checkout main git pull origin main git merge delevop git push origin main",
+                        "b) git download main git pull origin main git merge delevop git push origin main",
+                        "c) git checkout main git download origin main git merge delevop git upload origin main",
+                        "d) git checkout main git pull origin main git join delevop git push origin main"
+                ],
+                "correcta": "a",
+                "explicacion": "Para integrar develop en main de forma segura, se cambia a main (git checkout main), se actualiza con el remoto (git pull origin main), se fusiona la rama (git merge develop) y se sube el resultado (git push origin main)."
+        },
+        {
+                "id": "116",
+                "pregunta": "116. Dado el siguiente código en Python, donde se aplica programación funcional lista = [1, 2, 3, 4, 5] lista_prima = map(lambda x: 3*x, lista) lista_prima2 = filter(lambda x: x % 2 == 0, lista_prima) print(list(lista_prima2)) ¿Qué resultado se imprimiría?",
+                "opciones": [
+                        "a) # [2, 4]",
+                        "b) # [0.5, 1, 1.5, 2, 2.5]",
+                        "c) # [6, 12]",
+                        "d) # [1.5, 3, 4,5, 6, 7.5]"
+                ],
+                "correcta": "c",
+                "explicacion": "Con lista = [1, 2, 3, 4, 5], map(lambda x: 3*x, lista) produce [3, 6, 9, 12, 15]; al filtrar por x % 2 == 0 quedan [6, 12]."
+        },
+        {
+                "id": "117",
+                "pregunta": "117. Dado el siguiente código en Java, donde se aplica programación orientada a objetos: import java.util.*; import java.util.stream.*; public class Main { public static void main(String[] args) throws Exception { List<String> lista = new ArrayList<>(); List<String> listaBis = new ArrayList<>(); Set<String> conjunto = new TreeSet<>(); lista = Arrays.asList(\"Cádiz\",\"Almería\", \"Sevilla\", \"Córdoba\", \"Granada\",\"Huelva\", \"Almería\", \"Jaén\", \"Málaga\", \"Sevilla\", \"Granada\",\"Almería\"); listaBis = lista.stream() .map(s -> s = s.toUpperCase()) .collect(Collectors.toList()); listaBis.forEach(s -> conjunto.add(s)); System.out.println(conjunto); } } ¿Qué resultado se imprimiría?",
+                "opciones": [
+                        "a) Al tratarse de un código erróneo, su ejecución mostraría la traza del error.",
+                        "b) [ALMERÍA, CÁDIZ, CÓRDOBA, GRANADA, HUELVA, JAÉN, MÁLAGA , SEVILLA]",
+                        "c) [CÁDIZ, ALMERÍA, SEVILLA, CÓRDOBA, GRANADA, HUELVA, ALMERÍA, JAÉN, MÁLAGA, SEVILLA, GRANADA, ALMERÍA]",
+                        "d) [CÁDIZ, ALMERÍA, SEVILLA, CÓRDOBA, GRANADA, HUELVA, JAÉN, MÁLAGA]"
+                ],
+                "correcta": "b",
+                "explicacion": "El stream convierte las cadenas a mayúsculas y TreeSet las almacena ordenadas alfabéticamente y sin duplicados: [ALMERÍA, CÁDIZ, CÓRDOBA, GRANADA, HUELVA, JAÉN, MÁLAGA, SEVILLA]."
+        },
+        {
+                "id": "119",
+                "pregunta": "119. Usted está realizando un desarrollo en tecnología java que recibe llamadas y parámetros desde un frontal, ¿qué librería tendría que utilizar para manejar y procesar texto en formato JSON?",
+                "opciones": [
+                        "a) Json module",
+                        "b) Jackson",
+                        "c) Open Jsonator",
+                        "d) Lombok"
+                ],
+                "correcta": "b",
+                "explicacion": "Jackson es la librería de referencia en Java para serializar y deserializar objetos hacia y desde JSON (junto con alternativas como Gson o Jakarta JSON)."
+        },
+        {
+                "id": "120",
+                "pregunta": "120. Si quisiera realizar un desarrollo front-end en javascript, ¿qué tecnologías debería aplicar?",
+                "opciones": [
+                        "a) Vue 3, HTML5, CSS 3",
+                        "b) Servlets, HTML 5 y CSS 3",
+                        "c) HTMX y CSS 3",
+                        "d) WebAssembly, HTML5 y CSS 3"
+                ],
+                "correcta": "a",
+                "explicacion": "Vue 3 es un framework progresivo de desarrollo front-end en JavaScript/TypeScript que se combina con HTML5 y CSS3 para construir interfaces web."
+        },
+        {
+                "id": "121",
+                "pregunta": "121. Si quisiera realizar un desarrollo back-end en Python, ¿qué trío de tecnologías serían válidas?",
+                "opciones": [
+                        "a) Django, Flask y Avalone",
+                        "b) Django, Spring y Fast API",
+                        "c) Django, Flask y Fast API",
+                        "d) Avalone, Flask y Fast API"
+                ],
+                "correcta": "c",
+                "explicacion": "Django, Flask y FastAPI son tres frameworks web consolidados para desarrollo back-end en Python (orientados a full-stack/ORM, microframework y APIs de alto rendimiento con tipado)."
+        },
+        {
+                "id": "122",
+                "pregunta": "122. Según la Guía de Privacidad desde el Diseño de la Agencia Española de Protección de Datos, las estrategias de diseño de la privacidad son:",
+                "opciones": [
+                        "a) Minimizar, seudonimizar, separar, abstraer, informar, controlar, cumplir, y demostrar",
+                        "b) Minimizar, ocultar, separar, generalizar, informar, controlar, cumplir, y demostrar",
+                        "c) Minimizar, ocultar, separar, abstraer, informar, controlar, cumplir, y demostrar",
+                        "d) Minimizar, ocultar, separar, abstraer, difundir, controlar, cumplir, y demostrar"
+                ],
+                "correcta": "a",
+                "explicacion": "En la Guía de Privacidad desde el Diseño de la AEPD, las estrategias de diseño de la privacidad son: minimizar, seudonimizar, separar, abstraer, informar, controlar, cumplir y demostrar."
+        },
+        {
+                "id": "123",
+                "pregunta": "123. En el portal web de nuestra institución pueden aparecer matrículas de vehículos, pero queremos que queden sujetas a las norma s de seudonimización propuestas por la Agencia Española de Protección de Datos. Si la matrícula 4587TZA la mostramos como 547xxxx, estaremos aplicando las técnicas de:",
+                "opciones": [
+                        "a) Modificación aleatoria y ocultación",
+                        "b) Enmascaramiento de caracteres e intercambio",
+                        "c) Generalización e intercambio",
+                        "d) Intercambio y ocultación"
+                ],
+                "correcta": "b",
+                "explicacion": "En 4587TZA -> 547xxxx se reordenan/intercambian dígitos iniciales (intercambio) y se ocultan los caracteres finales con 'x' (enmascaramiento de caracteres)."
+        },
+        {
+                "id": "124",
+                "pregunta": "124. Por cuestiones de rendimiento, pretende desnormalizar un esquema relacional. ¿Cuál de las siguientes es considerada como una técnica de desnormalización?",
+                "opciones": [
+                        "a) Vistas materializadas",
+                        "b) Aplicar la 4FN (cuarta forma normal)",
+                        "c) Aplicar la técnica del caos controlado",
+                        "d) Evitar columnas redundantes"
+                ],
+                "correcta": "a",
+                "explicacion": "Las vistas materializadas almacenan resultados precalculados de consultas y son una técnica habitual de desnormalización controlada para acelerar lecturas en bases de datos relacionales."
+        },
+        {
+                "id": "R1.2",
+                "pregunta": "R1.2. (Casilla 152) Según el concepto de código limpio (clean code), propuesto y popularizado por Robert C. Martin, uno de sus principios generales es:",
+                "opciones": [
+                        "a) La regla de la jerarquía",
+                        "b) Parchear el código siempre que sea posible",
+                        "c) La regla del boy scout",
+                        "d) Programar en lenguaje Python siempre que se pueda"
+                ],
+                "correcta": "c",
+                "explicacion": "La regla del boy scout (Boy Scout Rule) en Clean Code establece que siempre debemos dejar el código y el entorno un poco más limpios de como los encontramos: al tocar un módulo o función, conviene corregir pequeñas deudas técnicas, mejorar nombres o simplificar lógica sin romper el comportamiento. Es un principio práctico de calidad continua en ingeniería del software (Tema 17/19)."
+        },
+        {
+                "id": "R1.4",
+                "pregunta": "R1.4. (Casilla 154) ¿Qué herramienta de línea de comandos permite a un técnico depurar, instalar, desinstalar o consultar logs en un dispositivo Android tanto por USB como de forma inalámbrica?",
+                "opciones": [
+                        "a) No es posible de forma inalámbrica realizar esas acciones, solo por USB",
+                        "b) DbgX32",
+                        "c) ADB",
+                        "d) Xcode"
+                ],
+                "correcta": "c",
+                "explicacion": "ADB (Android Debug Bridge) es la herramienta cliente-servidor de línea de comandos del SDK de Android que permite comunicarse con dispositivos físicos o emuladores tanto por USB como por TCP/IP (depuración inalámbrica) para instalar/desinstalar APKs, abrir shells, depurar y consultar logs (logcat). Xcode es propio de Apple y DbgX32 no es la herramienta estándar de Android."
+        },
+        {
+                "id": "R2.2",
+                "pregunta": "R2.2. (Casilla 156) En una red pequeña se desea utilizar un protocolo de enrutamiento dinámico sencillo que seleccione las rutas según el número de saltos, ¿cuál sería el más adecuado?",
+                "opciones": [
+                        "a) RIP",
+                        "b) BGP",
+                        "c) STP",
+                        "d) DNS"
+                ],
+                "correcta": "a",
+                "explicacion": "RIP (Routing Information Protocol) es un protocolo de enrutamiento dinámico interior (IGP) de vector de distancia que utiliza el conteo de saltos (hop count) como métrica principal, con un máximo de 15 saltos (16 indica inalcanzable). BGP es un protocolo de pasarela exterior (EGP) basado en políticas y atributos para Internet; STP opera en capa 2 evitando bucles; DNS resuelve nombres."
+        }
+];
+
+        let idx = 0, hits = 0, misses = 0, selected = null, answered = false;
+
+        function letraAIndice(letra) {
+            return {'a': 0, 'b': 1, 'c': 2, 'd': 3}[letra.toLowerCase()] ?? 0;
+        }
+
+        function render() {
+            if (questions.length === 0) return;
+            const q = questions[idx];
+            document.getElementById('q-counter').innerText = `Pregunta ${idx + 1} de ${questions.length}`;
+            document.getElementById('progress').style.width = `${((idx + 1) / questions.length) * 100}%`;
+
+            document.getElementById('question-text').innerText = q.pregunta;
+
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+
+            q.opciones.forEach((opt, i) => {
+                const div = document.createElement('div');
+                div.className = 'w-full p-4 border-2 border-gray-200 rounded cursor-pointer hover:bg-gray-50 transition-all text-left';
+                div.innerText = opt;
+                div.onclick = () => {
+                    if(!answered) {
+                        selected = i;
+                        document.querySelectorAll('#options-container div').forEach(el => el.classList.remove('selected'));
+                        div.classList.add('selected');
+                    }
+                };
+                container.appendChild(div);
+            });
+            document.getElementById('feedback').classList.add('hidden');
+            document.getElementById('action-btn').innerText = 'Comprobar';
+            answered = false; selected = null;
+        }
+
+        function handleBtn() {
+            if (!answered) {
+                if (selected === null) { alert('Selecciona una opción'); return; }
+                answered = true;
+                const q = questions[idx];
+                const options = document.querySelectorAll('#options-container div');
+
+                const correctIndex = letraAIndice(q.correcta);
+                const correctText = q.opciones[correctIndex] || q.correcta.toUpperCase();
+
+                options[correctIndex].classList.add('bg-correct');
+                if (selected !== correctIndex) {
+                    options[selected].classList.add('bg-incorrect');
+                }
+
+                const feedback = document.getElementById('feedback');
+                feedback.className = `mt-6 p-4 rounded border-l-4 ${selected === correctIndex ? 'bg-green-100 border-green-500' : 'bg-red-100 border-red-500'}`;
+
+                const estado = selected === correctIndex ? '¡Correcto!' : 'Incorrecto.';
+                feedback.innerHTML = `<strong>${estado}</strong><br><strong>Respuesta correcta:</strong> ${correctText}<br><br>${q.explicacion}`;
+                feedback.classList.remove('hidden');
+
+                if (selected === correctIndex) hits++; else misses++;
+                document.getElementById('hits').innerText = hits;
+                document.getElementById('misses').innerText = misses;
+                document.getElementById('action-btn').innerText = idx === questions.length - 1 ? 'Finalizar' : 'Siguiente';
+            } else {
+                if (idx < questions.length - 1) {
+                    idx++;
+                    render();
+                } else {
+                    const porcentaje = Math.round((hits / questions.length) * 100);
+                    const container = document.getElementById('quiz-container');
+
+                    let resultHtml = `
+                        <h2 class="text-2xl font-bold mb-4 text-center">¡Cuestionario finalizado!</h2>
+                        <div class="text-lg text-center space-y-4 my-8 p-6 bg-gray-50 rounded-lg border">
+                            <p>Total de preguntas: <strong class="text-gray-800 text-2xl">${questions.length}</strong></p>
+                            <p>Has acertado: <strong class="text-green-600 text-2xl">${hits}</strong> preguntas.</p>
+                            <p>Has fallado: <strong class="text-red-600 text-2xl">${misses}</strong> preguntas.</p>
+                            <div class="mt-6 pt-6 border-t border-gray-300">
+                                <p>Porcentaje de acierto:</p>
+                                <strong class="text-4xl ${porcentaje >= 50 ? 'text-green-600' : 'text-red-600'}">${porcentaje}%</strong>
+                            </div>
+                        </div>
+                        <button class="mt-6 w-full bg-blue-600 text-white py-3 rounded font-bold hover:bg-blue-700 transition-colors" onclick="location.reload()">Reiniciar Cuestionario</button>
+                    `;
+                    container.innerHTML = resultHtml;
+                }
+            }
+        }
+
+        render();
+    </script>
+</body>
+</html>

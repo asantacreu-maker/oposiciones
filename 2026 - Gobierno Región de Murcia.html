@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cuestionario Interactivo - Informática Administración Pública</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            color: #333;
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+        h1 {
+            color: #1e3a8a;
+            border-bottom: 2px solid #3b82f6;
+            padding-bottom: 10px;
+            font-size: 24px;
+            margin-top: 0;
+        }
+        .subtitle {
+            font-size: 14px;
+            color: #4b5563;
+            font-family: monospace;
+            margin-top: -5px;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+        .progress-bar {
+            background-color: #e5e7eb;
+            border-radius: 4px;
+            height: 10px;
+            width: 100%;
+            margin-bottom: 25px;
+        }
+        .progress {
+            background-color: #2563eb;
+            height: 100%;
+            border-radius: 4px;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+        .question-card {
+            margin-bottom: 25px;
+        }
+        .question-text {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #1f2937;
+        }
+        .question-number {
+            inline-block;
+            background-color: #dbeafe;
+            color: #1e40af;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 14px;
+            font-bold;
+            margin-right: 8px;
+        }
+        .options-list {
+            list-style: none;
+            padding: 0;
+        }
+        .option-item {
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            padding: 12px 15px;
+            margin-bottom: 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 15px;
+        }
+        .option-item:hover {
+            background: #f3f4f6;
+            border-color: #d1d5db;
+        }
+        .option-item.selected {
+            background: #eff6ff;
+            border-color: #bfdbfe;
+            color: #1e40af;
+            font-weight: bold;
+        }
+        .option-item.correct {
+            background-color: #ecfdf5 !important;
+            border-color: #10b981 !important;
+            color: #065f46 !important;
+            font-weight: bold;
+        }
+        .option-item.incorrect {
+            background-color: #fef2f2 !important;
+            border-color: #ef4444 !important;
+            color: #991b1b !important;
+        }
+        .explanation-box {
+            margin-top: 15px;
+            padding: 15px;
+            background-color: #f3f4f6;
+            border-left: 5px solid #4b5563;
+            border-radius: 4px;
+            display: none;
+            font-size: 14px;
+        }
+        .explanation-box.show {
+            display: block;
+        }
+        .explanation-title {
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #111827;
+        }
+        .actions {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+            border-top: 1px solid #e5e7eb;
+            padding-top: 20px;
+        }
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background 0.2s;
+            font-weight: 600;
+        }
+        .btn-primary {
+            background-color: #2563eb;
+            color: white;
+        }
+        .btn-primary:hover { background-color: #1d4ed8; }
+        .btn-success {
+            background-color: #10b981;
+            color: white;
+        }
+        .btn-success:hover { background-color: #059669; }
+        .btn-secondary {
+            background-color: #4b5563;
+            color: white;
+        }
+        .btn-secondary:hover { background-color: #374151; }
+        button:disabled {
+            background-color: #d1d5db;
+            color: #9ca3af;
+            cursor: not-allowed;
+        }
+        .results-card {
+            text-align: center;
+            padding: 10px 0;
+        }
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(1, minmax(0, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        @media (min-width: 640px) {
+            .results-grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+        }
+        .stat-box {
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #e5e7eb;
+            background: #fff;
+        }
+        .stat-number {
+            display: block;
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        .stat-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #6b7280;
+            font-weight: 600;
+        }
+        .success-text { color: #10b981; }
+        .danger-text { color: #ef4444; }
+        .info-text { color: #2563eb; }
+        .global-container {
+            background-color: #eff6ff;
+            border: 1px solid #bfdbfe;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Técnicos Especialistas en Informática — Región de Murcia</h1>
+    
+    <div class="progress-bar">
+        <div class="progress" id="progress"></div>
+    </div>
+
+    <div id="quiz-space"></div>
+
+    <div class="actions">
+        <button id="btn-prev" class="btn-secondary" onclick="prevQuestion()" disabled>Anterior</button>
+        <button id="btn-action" class="btn-primary" onclick="handleAction()" disabled>Siguiente</button>
+    </div>
+</div>
+
+<script>
+    const quizData = [
+{
+            id: 1,
+            question: "Según el artículo 10.2 del TÍTULO I 'De los derechos y deberes fundamentales' de la Constitución Española de 1978:",
+            options: {
+                a: "La dignidad de la persona, los derechos inviolables que le son inherentes, el libre desarrollo de la personalidad, el respeto a la ley y a los derechos de los demás son fundamento del orden político y de la paz social.",
+                b: "Las normas relativas a los derechos fundamentales y a las libertades que la Constitución reconoce se interpretarán de conformidad con la Declaración Universal de Derechos Humanos.",
+                c: "Las normas relativas a los derechos fundamentales y a las libertades que la Constitución reconoce se interpretarán de conformidad con la Declaración Universal de Derechos Humanos y los tratados y acuerdos internacionales sobre las mismas materias ratificados por España.",
+                d: "La nacionalidad española se adquiere, se conserva y se pierde de acuerdo con lo establecido por la ley."
+            },
+            correct: "c",
+            explanation: "El Art. 10.2 de la CE exige la interpretación de los derechos fundamentales de acuerdo con la DUDH y los tratados internacionales ratificados por España."
+        },
+{
+            id: 7,
+            question: "¿Qué directorio contiene los archivos de configuración del sistema en GNU/Linux?",
+            options: { a: "/bin", b: "/etc", c: "/usr", d: "/var" },
+            correct: "b",
+            explanation: "El directorio `/etc` está reservado de manera exclusiva para almacenar los ficheros de configuración del sistema operativo y de los servicios instalados."
+        },
+{
+            id: 8,
+            question: "En un S.O. GNU/Linux ¿qué tipo de enlace permite acceder a un archivo desde otro lugar sin duplicarlo?",
+            options: { a: "Enlace fuerte", b: "Enlace duro", c: "Enlace simbólico", d: "Enlace físico" },
+            correct: "c",
+            explanation: "Un enlace simbólico (o acceso directo) apunta a la ruta de un archivo original, permitiendo referenciarlo de manera remota sin duplicar sus bloques de datos."
+        },
+{
+            id: 9,
+            question: "En Linux ¿qué comando permite ver el uso del disco por archivos y directorios?",
+            options: { a: "df", b: "du", c: "ls", d: "diskuse" },
+            correct: "b",
+            explanation: "El comando `du` (disk usage) estima y muestra el espacio de disco utilizado por archivos y directorios de forma detallada."
+        },
+{
+            id: 10,
+            question: "¿Qué protocolo se utiliza para acceder a la base de datos de Active Directory?",
+            options: { a: "HTTP", b: "FTP", c: "LDAP", d: "SMB" },
+            correct: "c",
+            explanation: "Active Directory implementa y responde de forma nativa a peticiones basadas en el protocolo de acceso a directorios LDAP."
+        },
+{
+            id: 11,
+            question: "¿Qué elementos forman parte de la arquitectura lógica de Active Directory?",
+            options: {
+                a: "Bosques, dominios, unidades organizativas",
+                b: "Servidores, subredes, vínculos",
+                c: "Usuarios, impresoras, discos",
+                d: "Controladores de impresión"
+            },
+            correct: "a",
+            explanation: "La estructura lógica organiza los objetos mediante elementos jerárquicos como bosques, árboles, dominios y unidades organizativas (OU)."
+        },
+{
+            id: 12,
+            question: "¿Qué permite la desduplicación de datos en Windows Server?",
+            options: {
+                a: "Eliminar archivos duplicados manualmente",
+                b: "Optimizar el espacio libre en un volumen",
+                c: "Cifrar carpetas compartidas",
+                d: "Crear particiones extendidas"
+            },
+            correct: "b",
+            explanation: "La desduplicación busca porciones repetidas en los datos del volumen y las reemplaza por una referencia única, optimizando enormemente el espacio."
+        },
+{
+            id: 13,
+            question: "¿Qué permite el servicio DFS?",
+            options: {
+                a: "Compartir impresoras",
+                b: "Agrupar carpetas compartidas en espacios de nombres",
+                c: "Crear discos virtuales",
+                d: "Configurar directivas de grupo"
+            },
+            correct: "b",
+            explanation: "El Sistema de Archivos Distribuido (DFS) unifica carpetas compartidas físicamente en distintos servidores dentro de un único espacio de nombres lógico."
+        },
+{
+            id: 14,
+            question: "En qué formato se transfieren correos electrónicos de un servidor a otro?",
+            options: { a: "ISO 8001", b: "SMTP", c: "MIME", d: "CMMI" },
+            correct: "b",
+            explanation: "SMTP (Simple Mail Transfer Protocol) es el estándar por excelencia de la capa de aplicación usado para el transporte y transferencia de correos electrónicos."
+        },
+{
+            id: 15,
+            question: "¿Qué comando SMTP inicia la transmisión del mensaje?",
+            options: { a: "MAIL FROM", b: "RCPT TO", c: "DATA", d: "HELO" },
+            correct: "c",
+            explanation: "El comando `DATA` le indica al servidor de correo que las siguientes líneas corresponden al cuerpo y contenido íntegro del mensaje."
+        },
+{
+            id: 16,
+            question: "¿Qué protocolo permite acceso remoto completo al buzón de correo?",
+            options: { a: "SMTP", b: "POP3", c: "MAPI", d: "IMAP" },
+            correct: "d",
+            explanation: "A diferencia de POP3, IMAP mantiene los correos en el servidor permitiendo una sincronización y gestión bidireccional completa desde múltiples clientes."
+        },
+{
+            id: 22,
+            question: "¿Qué lenguaje estándar han aceptado tanto ANSI como ISO/IEC para bases de datos relacionales?",
+            options: { a: "PostgreSQL", b: "SQL", c: "phpPgAdmin", d: "PostGIS" },
+            correct: "b",
+            explanation: "SQL (Structured Query Language) es el estándar unificado e internacional oficializado por los comités reguladores de bases de datos relacionales."
+        },
+{
+            id: 23,
+            question: "¿Qué extensión tiene por defecto el fichero primario de una base de datos en SQL Server?",
+            options: { a: ".ndf", b: ".ldf", c: ".mdf", d: ".sql" },
+            correct: "c",
+            explanation: "El fichero de datos primario en Microsoft SQL Server utiliza por defecto la extensión `.mdf` (Master Data File)."
+        },
+{
+            id: 26,
+            question: "¿Qué cláusula se utiliza en una consulta SQL para restringir los grupos de filas seleccionados por la cláusula GROUP BY a aquellos para los que la condición especificada sea verdadera?",
+            options: { a: "ORDER BY", b: "SELECT", c: "HAVING", d: "JOIN" },
+            correct: "c",
+            explanation: "La cláusula `HAVING` actúa de filtro restrictivo sobre las funciones agregadas y agrupaciones de la cláusula `GROUP BY`."
+        },
+{
+            id: 28,
+            question: "¿Cuál es una característica clave de los archivos de imagen WIM (Windows Imaging Format) que los hace flexibles para implementaciones en grandes empresas?",
+            options: {
+                a: "Solo pueden contener una única imagen de sistema operativo por archivo.",
+                b: "No permiten la compresión, ocupando siempre el tamaño completo del disco.",
+                c: "Requieren que el hardware del equipo de destino sea idéntico al de origen.",
+                d: "Permite guardar varias imágenes del sistema operativo en un único archivo."
+            },
+            correct: "d",
+            explanation: "WIM permite agrupar múltiples variantes e imágenes de instalación en un solo archivo contenedor mediante el uso de almacenamiento de instancia única."
+        },
+{
+            id: 29,
+            question: "Al crear una nueva cuenta de usuario en Windows 10, el sistema genera un SID (Identificador de Seguridad). ¿Cuál es la implicación más importante de esto?",
+            options: {
+                a: "El SID se puede cambiar fácilmente para transferir la propiedad de los archivos.",
+                b: "El SID es una contraseña secundaria que el usuario puede utilizar para iniciar sesión.",
+                c: "Si se elimina y recrea un usuario con el mismo nombre, el nuevo usuario no tendrá los permisos del antiguo.",
+                d: "El SID determina el nombre de la carpeta de perfil del usuario."
+            },
+            correct: "c",
+            explanation: "Dado que cada SID generado es único de forma absoluta, recrear un usuario con idéntico nombre producirá un SID distinto perdiendo los privilegios del anterior."
+        },
+{
+            id: 30,
+            question: "En un entorno sin dominio, desde Windows 10, ¿qué comando se puede ejecutar para abrir directamente el editor que permite configurar las directivas de cuenta y las directivas locales de seguridad?",
+            options: { a: "secpol.msc", b: "gpedit.exe", c: "dsa.msc", d: "control admintools" },
+            correct: "a",
+            explanation: "El archivo de consola `secpol.msc` lanza directamente el panel enfocado en la Directiva de Seguridad Local del equipo."
+        },
+{
+            id: 31,
+            question: "¿Qué función permite NTFS en Windows 10 que mejora la seguridad de los datos?",
+            options: {
+                a: "Compatibilidad con sistemas Linux",
+                b: "Cifrado de archivos mediante EFS",
+                c: "Desfragmentación automática",
+                d: "Limitación del tamaño de archivo a 4 GB"
+            },
+            correct: "b",
+            explanation: "EFS (Encrypting File System) es una característica propia de NTFS que permite el cifrado transparente de archivos individuales basados en claves de usuario."
+        },
+{
+            id: 32,
+            question: "¿Qué tipo de arquitectura permite instalar programas de 32 y 64 bits?",
+            options: {
+                a: "Arquitectura de 32 bits",
+                b: "Arquitectura de 64 bits",
+                c: "Arquitectura ARM",
+                d: "Arquitectura x86"
+            },
+            correct: "b",
+            explanation: "Los sistemas operativos y procesadores con arquitectura de 64 bits (x86_64) mantienen retrocompatibilidad completa para ejecutar software compilado en 32 bits."
+        },
+{
+            id: 33,
+            question: "En Windows 10, con versión predeterminada de Internet Explorer 11, ¿qué opción permite bloquear elementos emergentes?",
+            options: {
+                a: "En Opciones de Internet > pestaña Seguridad",
+                b: "En Opciones de Internet > pestaña Privacidad",
+                c: "En Herramientas > Contenido",
+                d: "En Herramientas > Avanzadas"
+            },
+            correct: "b",
+            explanation: "La administración del Bloqueador de elementos emergentes está ubicada bajo los parámetros de la pestaña de 'Privacidad' de las Opciones de Internet."
+        },
+{
+            id: 34,
+            question: "¿Qué paso es imprescindible realizar en Windows 10 antes de poder crear un punto de restauración del sistema?",
+            options: {
+                a: "Ejecutar un análisis completo del sistema con Windows Defender.",
+                b: "Iniciar sesión con una cuenta de Microsoft en lugar de una cuenta local.",
+                c: "Activar la funcionalidad de protección del sistema en la unidad correspondiente.",
+                d: "Formatear una partición específica para los puntos de restauración."
+            },
+            correct: "c",
+            explanation: "Para guardar instantáneas de restauración en un volumen de disco, se requiere activar de forma explícita la opción de 'Protección del sistema' para esa unidad."
+        },
+{
+            id: 35,
+            question: "Para automatizar tareas en Windows Defender desde la línea de comandos, se usa la herramienta mpcmdrun.exe. ¿Qué opción se utilizaría para comprobar si hay nuevas actualizaciones de definición de virus?",
+            options: { a: "RestoreDefaults", b: "Scan", c: "RemoveDefinitions", d: "SignatureUpdate" },
+            correct: "d",
+            explanation: "El argumento `-SignatureUpdate` (o escrito junto de acuerdo al examen) fuerza a la herramienta a conectarse y descargar nuevas firmas de malware."
+        },
+{
+            id: 36,
+            question: "En el Firewall de Windows 10, ¿qué tipo de regla se utiliza específicamente para proteger el tráfico entre dos equipos mediante autenticación o cifrado con IPsec?",
+            options: {
+                a: "Reglas de salida",
+                b: "Reglas de seguridad de conexión",
+                c: "Reglas de auditoría",
+                d: "Reglas de entrada"
+            },
+            correct: "b",
+            explanation: "Las 'Reglas de seguridad de conexión' configuran los parámetros de túnel o negociación IPsec requeridos para validar y cifrar paquetes entre hosts específicos."
+        },
+{
+            id: 37,
+            question: "¿Qué categoría de cable de par trenzado fue definida para manejar anchos de banda de 250 MHz, sirviendo como base para el estándar 1000BASE-T (Gigabit Ethernet)?",
+            options: { a: "Categoría 6", b: "Categoría 5e", c: "Categoría 3", d: "Categoría 7" },
+            correct: "a",
+            explanation: "La Categoría 6 define especificaciones de hasta 250 MHz y está diseñada estructuralmente para soportar entornos Gigabit Ethernet estables de forma nativa."
+        },
+{
+            id: 38,
+            question: "En el contexto de redes de comunicaciones, ¿qué tipo de fibra óptica está diseñada para enlaces de larga distancia gracias a su menor atenuación y mayor capacidad de transmisión?",
+            options: {
+                a: "Fibra óptica Multimodo",
+                b: "Fibra óptica Monomodo",
+                c: "Fibra óptica RG-6",
+                d: "Fibra óptica coaxial"
+            },
+            correct: "b",
+            explanation: "La fibra monomodo transporta un solo haz de luz axial evitando la dispersión modal, idónea para trayectos geográficos extensos sin repetidores intermedios."
+        },
+{
+            id: 39,
+            question: "Según la norma ANSI/TIA/EIA 568, en los sistemas de cableado estructurado que utilizan par trenzado, ¿cuál es la longitud máxima que no debe superar el cable horizontal fijo?",
+            options: { a: "Longitud de 100 m.", b: "Longitud de 15m.", c: "Longitud de 90m.", d: "Longitud de 5m." },
+            correct: "c",
+            explanation: "La norma dictamina un máximo estricto de 90 metros para el tramo sólido horizontal fijo (dejando 10 metros extra para los latiguillos en los extremos)."
+        },
+{
+            id: 40,
+            question: "¿Cuál es la principal desventaja de los radioenlaces digitales frente a los medios guiados?",
+            options: {
+                a: "Su incapacidad para transmitir señales de voz y datos simultáneamente.",
+                b: "Su alto coste de instalación y mantenimiento en zonas urbanas.",
+                c: "Su dependencia de la línea de visión directa y sensibilidad a condiciones atmosféricas.",
+                d: "Su limitada capacidad de ancho de banda en comparación con el cable coaxial."
+            },
+            correct: "c",
+            explanation: "Los enlaces inalámbricos por microondas sufren atenuación por lluvia o niebla y exigen obligatoriamente línea de visión limpia entre antenas."
+        },
+{
+            id: 41,
+            question: "En el estándar de redes inalámbricas (IEEE 802.11), el método más común en cuanto al acceso al medio, trata de:",
+            options: {
+                a: "Utilizar la detección de portadora y detectar las colisiones (CSMA/CD).",
+                b: "Detectar si el medio está ocupado y evita transmitir si detecta otra señal (CSMA/CA).",
+                c: "Reducir la potencia de la señal transmitida para evitar la superposición de ondas.",
+                d: "Implementar el algoritmo de retroceso por separado para cada estación, independientemente de la corriente de datos."
+            },
+            correct: "b",
+            explanation: "Dado que las redes inalámbricas no pueden escuchar colisiones mientras emiten, implementan CSMA/CA para prevenir colisiones escuchando antes de transmitir."
+        },
+{
+            id: 42,
+            question: "Dentro del modelo OSI, ¿qué subcapa del nivel de enlace de datos se encarga de funciones como el control de flujo y la gestión de la repetición de tramas y el ACK?",
+            options: {
+                a: "La capa MAC.",
+                b: "La subcapa LLC (Control de Acceso Lógico).",
+                c: "La capa física (Nivel Físico).",
+                d: "La capa de Internet (Nivel 3)."
+            },
+            correct: "b",
+            explanation: "El nivel de enlace se bifurca en la MAC (acceso al medio) y la LLC (Control de Enlace Lógico), encargada de la fiabilidad y el control de flujo."
+        },
+{
+            id: 43,
+            question: "El estándar IEEE 802.1Q fue publicado para poder implementar:",
+            options: {
+                a: "La prevención de colisiones mediante RTS/CTS.",
+                b: "La redundancia de enlaces usando el Protocolo Spanning Tree.",
+                c: "Las Redes Virtuales de Área Local (VLANs) mediante el etiquetado de tramas.",
+                d: "El modo full-duplex en Fast Ethernet."
+            },
+            correct: "c",
+            explanation: "El protocolo 802.1Q estandariza la inserción de una etiqueta (tag) en la trama Ethernet para identificar la pertenencia a una VLAN específica en enlaces Trunk."
+        },
+{
+            id: 44,
+            question: "¿Cuál de los siguientes es el rango de direccionamiento privado definido en el RFC 1918 para la Clase B de IPv4?",
+            options: {
+                a: "10.0.0.0 - 10.255.255.255.",
+                b: "192.168.0.0 - 192.168.255.255.",
+                c: "172.16.0.0 - 172.31.255.255.",
+                d: "127.X.Y.Z."
+            },
+            correct: "c",
+            explanation: "El RFC 1918 reserva explícitamente el rango que va desde `172.16.0.0` hasta `172.31.255.255` para el direccionamiento privado de Clase B."
+        },
+{
+            id: 45,
+            question: "En una red de clase A con dirección IP 10.0.0.0 se necesita crear al menos 500 subredes. ¿Cuál de las siguientes máscaras de subred lo permite?",
+            options: { a: "255.255.0.0", b: "255.255.255.0", c: "255.255.252.0", d: "255.0.0.0" },
+            correct: "b",
+            explanation: "Una máscara /24 (`255.255.255.0`) en una clase A utiliza 16 bits para subredes (2^16 = 65536), lo cual cubre con creces el requisito de albergar 'al menos 500 subredes' de forma limpia."
+        },
+{
+            id: 47,
+            question: "El protocolo TCP (Protocolo de Control de Transmisión) de la capa de transporte ofrece un servicio orientado a conexión con la siguiente característica fundamental:",
+            options: {
+                a: "Proporcionar un servicio no fiable, ya que no garantiza el orden de llegada.",
+                b: "Garantiza que los mensajes de la capa de aplicación serán entregados al receptor sin errores and en el mismo orden que han sido transmitidos.",
+                c: "Es un servicio no orientado a conexión y carece de control de flujo.",
+                d: "Se utiliza únicamente para transferir datagramas."
+            },
+            correct: "b",
+            explanation: "TCP proporciona entrega fiable controlando errores, retransmitiendo descartes y reordenando el tráfico de bytes en destino."
+        },
+{
+            id: 48,
+            question: "¿Cuál es la principal diferencia estructural entre el Modelo de Referencia TCP/IP y el Modelo OSI, basándose en la presencia de capas específicas?",
+            options: {
+                a: "El Modelo de Referencia TCP/IP es un modelo que incluye las capas de Sesión, Presentación y Física como elementos obligatorios para la comunicación, a diferencia del Modelo OSI que las ignora.",
+                b: "El modelo TCP/IP, que es el que se utiliza comúnmente, carece de las capas de Sesión, Presentación y Física, ya que estas no están presentes explícitamente en dicho modelo de referencia.",
+                c: "El Modelo OSI utiliza solo tres capas principales para describir el proceso de comunicación (Aplicación, Transporte y Enlace), mientras que el Modelo TCP/IP usa siete capas para mayor detalle.",
+                d: "La capa de Interred en TCP/IP es la única que utiliza el protocolo TCP, mientras que la capa de Transporte utiliza el protocolo IP para asegurar la comunicación orientada a conexión."
+            },
+            correct: "b",
+            explanation: "El modelo conceptual original de la arquitectura TCP/IP colapsa las funciones de las capas de Sesión y Presentación dentro de la capa de Aplicación, agrupando además el nivel físico."
+        },
+{
+            id: 49,
+            question: "¿Cuál es el número máximo de saltos permitido por el protocolo RIP (Routing Information Protocol)?",
+            options: { a: "Máximo de 10 saltos", b: "Máximo de 15 saltos", c: "Máximo de 20 saltos", d: "Máximo de 255 saltos" },
+            correct: "b",
+            explanation: "RIP tiene una métrica límite de 15 saltos para evitar bucles infinitos; el salto número 16 se interpreta directamente como infinito (red inalcanzable)."
+        },
+{
+            id: 50,
+            question: "¿Qué requisitos mínimos del Esquema Nacional de Seguridad (ENS) se mencionan en el Real Decreto 311/2022?",
+            options: {
+                a: "Exclusividad, rentabilidad y mínimo privilegio.",
+                b: "Gestión de personal, gestión de riesgos y mejora continua.",
+                c: "Integridad, accesibilidad y sostenibilidad.",
+                d: "Privacidad, confidencialidad y exclusión."
+            },
+            correct: "b",
+            explanation: "El Real Decreto 311/2022 detalla entre sus requisitos esenciales la gestión sistemática de los riesgos, del personal implicado y la implantación de un proceso de mejora continua."
+        },
+{
+            id: 51,
+            question: "Según el Real Decreto 311/2022, ¿qué órgano es el competente para garantizar la debida interoperabilidad en materia de ciberseguridad y criptografía?",
+            options: {
+                a: "Ministerio de Asuntos Económicos y Transformación Digital.",
+                b: "Centro Criptológico Nacional (CCN).",
+                c: "Instituto Nacional de Ciberseguridad (INCIBE).",
+                d: "Ministerio de Hacienda."
+            },
+            correct: "b",
+            explanation: "El CCN (Centro Criptológico Nacional) actúa como la autoridad técnica de referencia legal encargada de velar por la criptografía y seguridad gubernamental."
+        },
+{
+            id: 52,
+            question: "Según el Real Decreto 311/2022, ¿qué niveles de seguridad determina como requeridos en una dimensión de seguridad?",
+            options: { a: "Bajo, Medio y Alto.", b: "Básico, Medio y Alto.", c: "Bajo, Sustancial y Alto.", d: "Ninguna de las anteriores." },
+            correct: "a",
+            explanation: "Las dimensiones de seguridad de los sistemas regulados bajo el amparo del ENS se categorizan de forma oficial en niveles Bajo, Medio o Alto."
+        },
+{
+            id: 53,
+            question: "¿Cuánto establece el Real Decreto 311/2022 qué puede extenderse el plazo de dos años respecto a las auditorías de seguridad cuando concurran impedimentos de fuerza mayor no imputables a la entidad titular del sistema o sistemas de información concernidos?",
+            options: { a: "Un mes.", b: "Dos meses.", c: "Tres meses.", d: "Seis meses." },
+            correct: "d",
+            explanation: "El ENS permite posponer de manera justificada la auditoría obligatoria bienal por un plazo límite excepcional de hasta 6 meses por causas de fuerza mayor."
+        },
+{
+            id: 62,
+            question: "¿Qué atributo HTML hace que un &lt;input&gt; sea obligatorio?",
+            options: { a: "required", b: "mandatory", c: "must", d: "validate" },
+            correct: "a",
+            explanation: "El atributo booleano de validación nativa en HTML5 es `required`."
+        },
+{
+            id: 68,
+            question: "¿Qué ataque aprovecha contraseñas débiles probando millones de combinaciones rápidamente?",
+            options: {
+                a: "Ataque de diccionario.",
+                b: "Ataque de fuerza bruta.",
+                c: "Ataque Rainbow Table.",
+                d: "Ataque de ingeniería social."
+            },
+            correct: "b",
+            explanation: "El ataque de fuerza bruta itera de manera exhaustiva combinaciones alfanuméricas aleatorias con el fin de forzar accesos por pura computación."
+        },
+{
+            id: 69,
+            question: "¿Qué herramienta de red se utiliza principalmente para detectar dispositivos conectados y puertos abiertos en una red corporativa (que también usan los atacantes en la fase de reconocimiento)?",
+            options: { a: "Wireshark", b: "Nmap", c: "Metasploit", d: "John the Ripper" },
+            correct: "b",
+            explanation: "Nmap (Network Mapper) mapea la topología, detecta hosts activos en las subredes y escanea el estado de los puertos de red."
+        },
+{
+            id: 70,
+            question: "¿Qué ataque se produce cuando un usuario hace clic en un enlace malicioso que ejecuta código en su navegador para robar cookies de sesión?",
+            options: {
+                a: "Cross-Site Scripting (XSS)",
+                b: "Buffer Overflow",
+                c: "SQL Injection",
+                d: "Directory Traversal"
+            },
+            correct: "a",
+            explanation: "Un ataque XSS inyecta scripts maliciosos en páginas de confianza para que se ejecuten del lado del navegador del cliente afectado."
+        },
+{
+            id: 71,
+            question: "¿Cuál es el puerto TCP predeterminado usado por el protocolo RDP (Remote Desktop Protocol) de Windows?",
+            options: { a: "22", b: "3389", c: "443", d: "1494" },
+            correct: "b",
+            explanation: "Microsoft reserva de forma por defecto el puerto TCP/UDP 3389 para las conexiones entrantes del servicio de Escritorio Remoto."
+        },
+{
+            id: 72,
+            question: "Marque la respuesta correcta: ¿la norma ANSI/TIA-942 es un estándar para Centros de Procesos de Datos?",
+            options: {
+                a: "Sí, establece los requisitos mínimos y cubre toda la infraestructura física incluyendo requisitos de localización, de arquitectura, mecánicos, de incendios, telecomunicaciones, entre otros.",
+                b: "Sí, establece los requisitos mínimos y divide los CPD en tres niveles, de TIER I a TIER III",
+                c: "Sí, cubre exclusivamente los subsistemas mecánicos, eléctricos y de arquitectura.",
+                d: "No, no es un estándar sino un conjunto de buenas prácticas recogido y aceptado internacionalmente."
+            },
+            correct: "a",
+            explanation: "El estándar internacional TIA-942 abarca de manera holística la infraestructura física de un CPD, dividiendo los niveles en cuatro niveles lógicos (Tiers)."
+        },
+{
+            id: 73,
+            question: "Los requisitos respecto a salas de UPS se describen dentro del subsistema:",
+            options: { a: "Mecánico", b: "Arquitectura", c: "Eléctrico", d: "Ninguno de los anteriores" },
+            correct: "c",
+            explanation: "Los sistemas de alimentación ininterrumpida (UPS), cableados e interruptores caen bajo la supervisión del subsistema Eléctrico."
+        },
+{
+            id: 74,
+            question: "Niveles de seguridad del CPD. Señale la respuesta correcta.",
+            options: {
+                a: "TIER 0 para los centros de proceso de datos que están del despacho del responsable de sistemas",
+                b: "TIER I permite una disponibilidad del 99,842%",
+                c: "TIER II tiene alguna redundancia que le permite seguir disponible aunque haya algún incidente.",
+                d: "TIER III tiene líneas diferenciadas, redundancia en cada una de ellas, con una disponibilidad del 99,995%"
+            },
+            correct: "c",
+            explanation: "La especificación TIER II introduce componentes redundantes básicos (N+1) que minimizan impactos ante fallos lógicos aislados de hardware."
+        },
+{
+            id: 75,
+            question: "Marque la opción más correcta: Un sistema RAID 5 consta como mínimo de:",
+            options: { a: "4 discos, uno de ellos en hot-spare", b: "5 discos", c: "3 discos", d: "2 discos" },
+            correct: "c",
+            explanation: "Para poder distribuir los bloques de datos alternando la paridad a lo largo del volumen físico, RAID 5 exige disponer de un umbral base de 3 discos."
+        },
+{
+            id: 76,
+            question: "Marque la opción correcta: si tengo 3 discos de 100 Gb y quiero hacer RAID 1, qué espacio útil tendré una vez configurado.",
+            options: { a: "100 Gb", b: "150 Gb", c: "200 Gb", d: "300 Gb" },
+            correct: "a",
+            explanation: "RAID 1 se basa en espejo estricto; los datos se escriben de manera idéntica en todos los elementos del arreglo, por lo que la capacidad total útil es equivalente a la de un único disco."
+        },
+{
+            id: 77,
+            question: "Cuál de los siguientes no es un producto de virtualización",
+            options: { a: "XEN", b: "AWS", c: "VirtualBox", d: "Ivanti" },
+            correct: "b",
+            explanation: "Amazon Web Services (AWS) es un ecosistema global de servicios en la nube pública, no una aplicación o hipervisor aislado de virtualización local."
+        },
+{
+            id: 78,
+            question: "Marque la opción correcta: la norma ISO20000-1:2018, en su punto 1.1 de generalidades, especifica los requisitos para que una organización:",
+            options: {
+                a: "Establezca, implemente, mantenga y mejore continuamente un sistema de gestión de servicios (SGS).",
+                b: "Defina, establezca, desarrolle, mantenga y mejore continuamente un sistema de gestión de servicios (SGS)",
+                c: "De soporte a todos los procesos del sistema de gestión de servicios (SGS)",
+                d: "Planifique, realice, controle y mejore continuamente el sistema de gestión de servicios basado en el ciclo de mejora continua."
+            },
+            correct: "a",
+            explanation: "La redacción exacta de la norma especifica el marco metodológico para que una entidad logre: establecer, implementar, mantener y mejorar continuamente un SGS."
+        },
+{
+            id: 79,
+            question: "Marque la opción correcta: según la ISO20000:2018, el subproceso de 'relación y acuerdo' está dentro del proceso de:",
+            options: { a: "Operación", b: "Evaluación del desempeño", c: "Apoyo", d: "Mejora" },
+            correct: "a",
+            explanation: "Bajo la estructura de alto nivel revisada, los acuerdos y bloques relacionales se encuadran operativamente en la fase de Operación."
+        },
+{
+            id: 80,
+            question: "Marque la opción correcta: en la norma ISO20000:2018, los procesos resolución y ejecución son:",
+            options: {
+                a: "Gestión de incidencias, gestión de cambios, gestión de problemas",
+                b: "Gestión de incidencias, gestión de peticiones de servicio, gestión de problemas.",
+                c: "Gestión de problemas, gestión de cambios, gestión de solicitudes",
+                d: "Gestión de cambios, gestión de entregas y despliegues, diseño y transición de servicios."
+            },
+            correct: "b",
+            explanation: "Los procesos operacionales inmediatos vinculados a dar resolución y atención al usuario comprenden incidencias, problemas y solicitudes de servicio."
+        },
+{
+            id: 81,
+            question: "En ITIL v4, indique la afirmación correcta.",
+            options: {
+                a: "Dos de los componentes son las oportunidades y los principios guía",
+                b: "Dos de los componentes son la gobernanza (Governance) y valor (Value)",
+                c: "Dos de los componentes son las prácticas (Practices) y mejora continua (Continual improvement)",
+                d: "Un componente es la cadena de valor del proyecto (Project Value Chain)"
+            },
+            correct: "c",
+            explanation: "El Sistema de Valor del Servicio (SVS) de ITIL v4 enumera explícitamente los componentes esenciales de Prácticas y Mejora Continua."
+        },
+{
+            id: 82,
+            question: "Marque la afirmación correcta: algunos de los principios guía en ITILv4 son:",
+            options: {
+                a: "Progresa iterativamente sin retroacción.",
+                b: "Mantenerlo práctico, aunque no sea sencillo.",
+                c: "Foco en la calidad, empieza donde estés",
+                d: "Pensar y trabajar de manera holística"
+            },
+            correct: "d",
+            explanation: "'Pensar y trabajar de manera holística' es uno de los 7 principios guía inalterables introducidos en la cuarta versión de ITIL."
+        },
+{
+            id: 83,
+            question: "ITIL V4 describe la cadena de valor del servicio como una combinación de las siguientes seis actividades clave:",
+            options: {
+                a: "Planificar, Mejorar, Revisar, Diseño y transición, Obtener, Entregar y brindar soporte.",
+                b: "Planificar, Mejorar, Involucrar, Diseño y transición, Obtener, Entregar y brindar soporte.",
+                c: "Analizar, Mejorar, Involucrar, Diseño y transición, Obtener, Entregar y brindar soporte.",
+                d: "Planificar, Analizar, Mejorar, Diseño y transición, Obtener, Entregar y brindar soporte."
+            },
+            correct: "b",
+            explanation: "Las seis actividades oficiales que tejen la Cadena de Valor (SVC) son de forma literal: Plan, Improve, Engage, Design & Transition, Obtain/Build y Deliver & Support."
+        },
+{
+            id: 87,
+            question: "Indique cuál de las siguientes afirmaciones define mejor lo que es SCRUM",
+            options: {
+                a: "Scrum es una metodología basada en Métrica versión 3 para gestionar proyectos ágiles, que se basa en la autoorganización del equipo, entregas incrementales y la adaptación continua",
+                b: "Scrum es un marco de trabajo ágil para gestionar proyectos complejos, que se basa en la autoorganización del equipo, entregas incrementales y la adaptación continua",
+                c: "Scrum es una metodología para para gestionar proyectos simples, que se basa en la autoorganización del equipo, entregas incrementales y la adaptación continua",
+                d: "Scrum es un marco de trabajo ágil para para gestionar proyectos bien definidos desde su inicio, que se basa en la autoorganización del equipo, entregas incrementales y la adaptación continua"
+            },
+            correct: "b",
+            explanation: "La guía oficial define taxativamente a Scrum como un 'marco de trabajo' (framework), no como una metodología lineal rígida."
+        },
+{
+            id: 88,
+            question: "En SCRUM, el ejemplo más correcto de historia de usuario sería:",
+            options: {
+                a: "La aplicación debe ser accesible por todo tipo de personas.",
+                b: "Como administrador debo poder acceder a todos los pedidos y personas",
+                c: "Como cliente quiero seleccionar el carrito para poder acceder a lo que llevo en la cesta.",
+                d: "El cliente tiene que poder tener a la vista todas las opciones que dispone el programa."
+            },
+            correct: "c",
+            explanation: "La opción C cumple de forma impecable con el patrón canónico ágil: 'Como [Rol], quiero [Acción] para [Beneficio o Valor]'."
+        },
+{
+            id: 89,
+            question: "El gráfico burn-down en SCRUM",
+            options: {
+                a: "Es un artefacto",
+                b: "Es un gráfico de avance del sprint",
+                c: "Es un elemento básico en la planificación del sprint.",
+                d: "Es un gráfico de avance de la pila de producto"
+            },
+            correct: "b",
+            explanation: "El Burn-down chart es una herramienta visual dinámica que plasma el trabajo pendiente frente al tiempo remanente dentro del ciclo de un Sprint."
+        },
+{
+            id: 90,
+            question: "En el ámbito de los certificados digitales los componentes clave de una PKI son:",
+            options: {
+                a: "El operador, la Autoridad de Certificación, la Autoridad de Registro y los certificados digitales.",
+                b: "La Autoridad de Certificación, la Autoridad de Registro y los certificados digitales.",
+                c: "La Autoridad de Registro, la plataforma de auditoría, el operador, y los certificados digitales",
+                d: "Ninguna de las anteriores"
+            },
+            correct: "b",
+            explanation: "La tríada nuclear arquitectónica de una infraestructura de clave pública (PKI) está soportada por las CA, las RA y las estructuras de los certificados emitidos."
+        },
+{
+            id: 91,
+            question: "Según el artículo 13 del ENS (Real Decreto 311/2022), acerca de la organización e implantación del proceso de seguridad, indique la afirmación correcta",
+            options: {
+                a: "El responsable de la seguridad será siempre distinto del responsable del sistema, no debiendo existir dependencia jerárquica entre ambos.",
+                b: "El responsable de la seguridad será siempre distinto del responsable del servicio, no debiendo existir dependencia jerárquica entre ambos.",
+                c: "El responsable de la seguridad será siempre distinto del responsable de la información, no debiendo existir dependencia jerárquica entre ambos.",
+                d: "El responsable de la seguridad será distinto del responsable del sistema, no debiendo existir dependencia jerárquica entre ambos, salvo situaciones excepcionales."
+            },
+            correct: "d",
+            explanation: "El ENS consagra normativamente el principio de separación de funciones entre Seguridad y Operaciones del Sistema, tolerando excepciones puntuales y motivadas."
+        },
+{
+            id: 92,
+            question: "En el ENS (Real Decreto 311/2022) la medida 'Protección de la cadena de suministro' es la medida con código:",
+            options: {
+                a: "op.exp.3 Protección de la cadena de suministro",
+                b: "op.ext.3 Protección de la cadena de suministro",
+                c: "mp.if.3 Protección de la cadena de suministro",
+                d: "org.3 Protección de la cadena de suministro"
+            },
+            correct: "b",
+            explanation: "El código formal asignado en el Anexo de medidas de control del Esquema es `op.ext.3` (Operación / Servicios Externos)."
+        },
+{
+            id: 93,
+            question: "Un certificado digital cualificado:",
+            options: {
+                a: "Está emitido por una Autoridad de Certificación internacional",
+                b: "Está emitido por una Autoridad de Certificación cualificada",
+                c: "Es un archivo que identifica unívocamente a un empleado público",
+                d: "Ninguna de las anteriores"
+            },
+            correct: "b",
+            explanation: "De acuerdo al reglamento europeo eIDAS, se denomina cualificado a aquel certificado expedido bajo el respaldo directo de un Prestador de Servicios de Confianza Cualificado."
+        },
+{
+            id: "R1",
+            question: "[RESERVA 1] ¿Cuál es la característica de seguridad de Windows 10 que permite a los profesionales especificar exactamente las aplicaciones que se pueden ejecutar en los equipos utilizando la configuración de una lista denegada y una lista aceptada para las aplicaciones?",
+            options: { a: "Control de cuentas de usuario (UAC).", b: "Windows Defender.", c: "Windows Applocker", d: "Firewall de Windows." },
+            correct: "c",
+            explanation: "AppLocker permite el control granular y la creación de listas blancas y negras sobre archivos ejecutables, scripts o instaladores MSI corporativos."
+        },
+{
+            id: "R4",
+            question: "[RESERVA 4] Indique la respuesta correcta en el ámbito de los certificados digitales.",
+            options: {
+                a: "Los certificados digitales son archivos electrónicos que actúan como una identidad virtual para personas, empresas o sitios web, utilizando criptografía para verificar la autenticidad, asegurar la integridad de datos y permitir firmas electrónicas con plena validez legal.",
+                b: "Las Autoridades de Certificación emiten todas siempre todos los tipos de certificados posibles.",
+                c: "Los certificados digitales son archivos electrónicos que actúan como una identidad física para personas, utilizando criptografía simétrica para verificar la autenticidad, asegurar la integridad de datos y permitir firmas electrónicas con plena validez legal.",
+                d: "Los certificados más comunes son los certificados de sede electrónica, que garantizan la autenticidad de los sitios en los que se pueden realizar transacciones electrónicas."
+            },
+            correct: "a",
+            explanation: "La opción A conceptualiza de forma intachable el papel integrador de un certificado digital sustentado bajo criptografía asimétrica."
+        }
+        ];
+
+    let currentIdx = 0;
+    let selectedAnswers = {}; 
+    let validatedQuestions = {}; 
+    let score = { correct: 0, incorrect: 0 };
+
+    function updateProgress() {
+        const progressPercent = ((currentIdx) / quizData.length) * 100;
+        document.getElementById("progress").style.width = `${progressPercent}%`;
+    }
+
+    function renderCurrentQuestion() {
+        updateProgress();
+        const container = document.getElementById("quiz-space");
+        container.innerHTML = "";
+
+        if (currentIdx >= quizData.length) {
+            showFinalResults();
+            return;
+        }
+
+        const q = quizData[currentIdx];
+        const card = document.createElement("div");
+        card.className = "question-card";
+
+        const textDiv = document.createElement("div");
+        textDiv.className = "question-text";
+        textDiv.innerHTML = `<span class="question-number">${currentIdx + 1}</span> ${q.question}`;
+        card.appendChild(textDiv);
+
+        const list = document.createElement("ul");
+        list.className = "options-list";
+
+        const isValidated = validatedQuestions[currentIdx] !== undefined;
+
+        for (const key in q.options) {
+            const item = document.createElement("li");
+            item.className = "option-item";
+            item.innerHTML = `<strong>${key.toUpperCase()})</strong> ${q.options[key]}`;
+
+            if (!isValidated) {
+                if (selectedAnswers[currentIdx] === key) {
+                    item.classList.add("selected");
+                }
+                item.onclick = () => selectOption(key);
+            } else {
+                const userAns = selectedAnswers[currentIdx];
+                if (key === q.correct) {
+                    item.classList.add("correct");
+                } else if (key === userAns) {
+                    item.classList.add("incorrect");
+                }
+            }
+            list.appendChild(item);
+        }
+        card.appendChild(list);
+
+        const expBox = document.createElement("div");
+        expBox.className = "explanation-box";
+        if (isValidated) {
+            expBox.classList.add("show");
+            const userAns = selectedAnswers[currentIdx];
+            const isCorrect = userAns === q.correct;
+            expBox.innerHTML = `
+                <div class="explanation-title">${isCorrect ? '✅ ¡Correcto!' : `❌ Incorrecto (La respuesta correcta era la ${q.correct.toUpperCase()})`}</div>
+                <div style="color: #4b5563;"><span style="font-weight:600; color:#111827;">💡 Explicación:</span> ${q.explanation}</div>
+            `;
+        }
+        card.appendChild(expBox);
+
+        container.appendChild(card);
+        updateActionButtons();
+    }
+
+    function selectOption(key) {
+        selectedAnswers[currentIdx] = key;
+        const items = document.querySelectorAll(".option-item");
+        items.forEach((item, index) => {
+            const currentKey = Object.keys(quizData[currentIdx].options)[index];
+            if (currentKey === key) {
+                item.classList.add("selected");
+            } else {
+                item.classList.remove("selected");
+            }
+        });
+        updateActionButtons();
+    }
+
+    function updateActionButtons() {
+        const btnPrev = document.getElementById("btn-prev");
+        const btnAction = document.getElementById("btn-action");
+
+        btnPrev.disabled = currentIdx === 0;
+
+        if (currentIdx >= quizData.length) {
+            btnAction.style.display = "none";
+            return;
+        }
+
+        btnAction.style.display = "inline-block";
+        const hasSelected = selectedAnswers[currentIdx] !== undefined;
+        const isValidated = validatedQuestions[currentIdx] !== undefined;
+
+        if (!hasSelected) {
+            btnAction.disabled = true;
+            btnAction.innerText = "Validar";
+            btnAction.className = "btn-primary";
+        } else if (!isValidated) {
+            btnAction.disabled = false;
+            btnAction.innerText = "Validar";
+            btnAction.className = "btn-success";
+        } else {
+            btnAction.disabled = false;
+            btnAction.innerText = (currentIdx === quizData.length - 1) ? "Ver Resultados" : "Siguiente";
+            btnAction.className = "btn-primary";
+        }
+    }
+
+    function handleAction() {
+        const isValidated = validatedQuestions[currentIdx] !== undefined;
+        if (!isValidated) {
+            const userAns = selectedAnswers[currentIdx];
+            const q = quizData[currentIdx];
+            validatedQuestions[currentIdx] = userAns;
+            
+            if (userAns === q.correct) {
+                score.correct++;
+            } else {
+                score.incorrect++;
+            }
+            renderCurrentQuestion();
+        } else {
+            currentIdx++;
+            renderCurrentQuestion();
+        }
+    }
+
+    function prevQuestion() {
+        if (currentIdx > 0) {
+            currentIdx--;
+            renderCurrentQuestion();
+        }
+    }
+
+    function showFinalResults() {
+        document.getElementById("progress").style.width = "100%";
+        document.getElementById("btn-prev").style.display = "none";
+        document.getElementById("btn-action").style.display = "none";
+
+        const container = document.getElementById("quiz-space");
+        
+        const totalAnswered = score.correct + score.incorrect;
+        const accuracy = totalAnswered > 0 ? ((score.correct / totalAnswered) * 100).toFixed(1) : 0;
+
+        container.innerHTML = `
+            <div class="results-card">
+                <div class="global-container">
+                    <h2 style="margin-top:0; color:#1e40af; font-size:20px; display:flex; align-items:center; justify-content:center; gap:8px;">
+                        📊 Resultado Global del Cuestionario
+                    </h2>
+                    <div class="results-grid">
+                        <div class="stat-box">
+                            <span class="stat-number success-text">${score.correct}</span>
+                            <span class="stat-label">Respuestas Correctas</span>
+                        </div>
+                        <div class="stat-box">
+                            <span class="stat-number danger-text">${score.incorrect}</span>
+                            <span class="stat-label">Respuestas Incorrectas</span>
+                        </div>
+                        <div class="stat-box">
+                            <span class="stat-number info-text">${accuracy}%</span>
+                            <span class="stat-label">Porcentaje de Aciertos</span>
+                        </div>
+                    </div>
+                    <button class="btn-primary" onclick="resetQuiz()" style="margin-top:10px;">Reiniciar Cuestionario</button>
+                </div>
+            </div>
+        `;
+    }
+
+    function resetQuiz() {
+        currentIdx = 0;
+        selectedAnswers = {};
+        validatedQuestions = {};
+        score = { correct: 0, incorrect: 0 };
+        document.getElementById("btn-prev").style.display = "inline-block";
+        document.getElementById("btn-action").style.display = "inline-block";
+        renderCurrentQuestion();
+    }
+
+    window.onload = renderCurrentQuestion;
+</script>
+</body>
+</html>

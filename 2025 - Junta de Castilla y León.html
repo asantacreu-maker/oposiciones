@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Cuestionario Promoción Interna TAI 2025</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .bg-correct { background-color: #d1fae5 !important; border-color: #059669 !important; }
+        .bg-incorrect { background-color: #fee2e2 !important; border-color: #dc2626 !important; }
+        .selected { border-color: #2563eb !important; border-width: 3px !important; }
+    </style>
+</head>
+<body class="bg-gray-100 p-4">
+    <div class="max-w-4xl mx-auto bg-white p-6 rounded-lg shadow-lg">
+        <div class="mb-6">
+            <div class="flex justify-between text-sm font-bold mb-2">
+                <span id="q-counter">Cargando...</span>
+                <div class="flex gap-4">
+                    <span class="text-green-600">Aciertos: <span id="hits">0</span></span>
+                    <span class="text-red-600">Fallos: <span id="misses">0</span></span>
+                </div>
+            </div>
+            <div class="w-full bg-gray-200 h-4 rounded-full overflow-hidden">
+                <div id="progress" class="bg-blue-600 h-4 transition-all" style="width: 0%"></div>
+            </div>
+        </div>
+        <div id="quiz-container">
+            <h2 id="question-text" class="text-lg font-bold mb-6 leading-tight"></h2>
+            <div id="options-container" class="space-y-3"></div>
+            <div id="feedback" class="mt-6 p-4 rounded hidden border-l-4"></div>
+            <button id="action-btn" class="mt-6 w-full bg-blue-600 text-white py-3 rounded font-bold hover:bg-blue-700 transition-colors" onclick="handleBtn()">Comprobar</button>
+        </div>
+    </div>
+    <script>
+const questions = [
+{
+        "text": "5. En sentido estricto, ¿cuántos bits utiliza el código de caracteres ASCII estándar para representar un carácter?",
+        "options": [
+            "a) 12",
+            "b) 16",
+            "c) 7"
+        ],
+        "answer": 2,
+        "explanation": "El estándar ASCII original (American Standard Code for Information Interchange) utiliza 7 bits por carácter, lo que permite representar un total de 128 caracteres (desde 0 a 127). Aunque a menudo se transmite en bytes de 8 bits, el bit extra suele dejarse a cero o utilizarse como bit de paridad para detección de errores."
+    },
+{
+        "text": "6. La memoria virtual es:",
+        "options": [
+            "a) La proporcionada por dispositivos de almacenamiento externo",
+            "b) Un almacenamiento temporal que permite ejecutar programas que necesitan más memoria de la existente en el equipo",
+            "c) La que está por encima de 1 Gb"
+        ],
+        "answer": 1,
+        "explanation": "La memoria virtual es una técnica de gestión que permite al sistema operativo utilizar parte del disco duro como si fuera memoria RAM adicional. Esto permite ejecutar programas que requieren una cantidad de memoria mayor que la físicamente instalada, intercambiando bloques de datos (páginas) entre el almacenamiento secundario y la RAM principal."
+    },
+{
+        "text": "7. Tenemos el valor 'CEDA' en código hexadecimal y queremos pasarlo a binario. ¿Cuál de las siguientes respuestas es la correcta?",
+        "options": [
+            "a) 1100111011011010",
+            "b) 10010010011101",
+            "c) 1000110010100010"
+        ],
+        "answer": 0,
+        "explanation": "Para convertir hexadecimal a binario, se convierte cada dígito a su representación de 4 bits: C=1100, E=1110, D=1101 y A=1010. Uniendo estos grupos obtenemos 1100 1110 1101 1010, que coincide exactamente con la opción 'a', siendo esta la representación binaria directa del valor hexadecimal dado."
+    },
+{
+        "text": "8. La tecnología de software que permite ejecutar al mismo tiempo varios sistemas operativos y aplicaciones en el mismo servidor se denomina:",
+        "options": [
+            "a) Clustering",
+            "b) Deduplicación",
+            "c) Virtualización"
+        ],
+        "answer": 2,
+        "explanation": "La virtualización es la tecnología que utiliza un hipervisor para abstraer el hardware físico, permitiendo que múltiples sistemas operativos (invitados) se ejecuten de forma aislada y simultánea sobre un único servidor físico. Esto maximiza el uso de recursos, reduce costes energéticos y facilita la gestión de la infraestructura TI."
+    },
+{
+        "text": "9. Un cluster científico de servidores sería del tipo:",
+        "options": [
+            "a) Cluster de alto rendimiento (HP – High Performance)",
+            "b) Cluster de alta disponibilidad (HA – High Availability)",
+            "c) Cluster de alta eficiencia o balanceo de carga (HT – High Throughput)"
+        ],
+        "answer": 0,
+        "explanation": "Los clústeres de alto rendimiento (HPC - High Performance Computing) están diseñados específicamente para realizar cálculos complejos y científicos a gran velocidad utilizando el cómputo paralelo. A diferencia de los de alta disponibilidad que buscan evitar tiempos de caída, los HPC se optimizan para procesar grandes volúmenes de datos numéricos en el menor tiempo posible."
+    },
+{
+        "text": "10. Una arquitectura escalable es aquella que permite:",
+        "options": [
+            "a) Mejorar la capacidad de almacenamiento sin ningún coste",
+            "b) Incrementar el rendimiento sin necesidad de rediseñarse, aprovechando los recursos que tiene asociados",
+            "c) Estar al día en Tecnologías de la Información y Comunicación (TIC)"
+        ],
+        "answer": 1,
+        "explanation": "La escalabilidad es la capacidad de un sistema para manejar un incremento en la carga de trabajo aumentando sus recursos de manera eficiente, sin necesidad de modificar el diseño estructural básico de la arquitectura. Permite crecer de forma horizontal (añadiendo más nodos) o vertical (mejorando componentes existentes) manteniendo la operatividad."
+    },
+{
+        "text": "11. ¿Qué es un fichero?",
+        "options": [
+            "a) Un conjunto de programas",
+            "b) Un conjunto ordenado de datos relacionados lógicamente",
+            "c) Un tipo de hardware de almacenamiento"
+        ],
+        "answer": 1,
+        "explanation": "Un fichero, o archivo, es la unidad básica de almacenamiento lógico en un sistema informático, consistiendo en un conjunto ordenado de datos relacionados que residen en un soporte físico permanente. Esta estructura permite que el sistema operativo y las aplicaciones gestionen, accedan y organicen la información de manera persistente."
+    },
+{
+        "text": "12. ¿Cuál de los siguientes sistemas de ficheros es el usado actualmente en los ordenadores Apple?",
+        "options": [
+            "a) APFS",
+            "b) HPFS",
+            "c) NTFS"
+        ],
+        "answer": 0,
+        "explanation": "APFS (Apple File System) es el sistema de archivos predeterminado para macOS, iOS y otros dispositivos de Apple desde 2017. Fue diseñado específicamente para optimizar el rendimiento en unidades de estado sólido (SSD) y memoria flash, priorizando la seguridad, el cifrado y la integridad de los datos."
+    },
+{
+        "text": "13. Una copia de seguridad que incluye todos los archivos creados o modificados desde la última copia, y los marca individualmente como copiados, es una copia de seguridad:",
+        "options": [
+            "a) Intermedia",
+            "b) Incremental",
+            "c) Diferencial"
+        ],
+        "answer": 1,
+        "explanation": "La copia de seguridad incremental es aquella que solo guarda los archivos que han cambiado desde la última copia de seguridad (ya sea completa o incremental) y marca dichos archivos como respaldados. Este método es muy eficiente en términos de espacio y velocidad, aunque requiere todas las copias incrementales previas para realizar una restauración completa."
+    },
+{
+        "text": "14. ¿Cuál de las siguientes configuraciones de almacenamiento en RAID, NO ofrece redundancia de datos?",
+        "options": [
+            "a) RAID 0",
+            "b) RAID 5",
+            "c) RAID 1"
+        ],
+        "answer": 0,
+        "explanation": "El RAID 0 (striping) distribuye los datos entre varios discos para mejorar el rendimiento de lectura y escritura, pero carece de cualquier tipo de redundancia o tolerancia a fallos. Si un solo disco de la configuración falla, se pierde la totalidad de la información contenida en el volumen lógico."
+    },
+{
+        "text": "15. ¿Qué significan las siglas USB?",
+        "options": [
+            "a) Universal Serial Bus",
+            "b) Upgraded Serial Bus",
+            "c) Universal Synchronous Bus"
+        ],
+        "answer": 0,
+        "explanation": "USB son las siglas de Universal Serial Bus (Bus Universal en Serie), que es un estándar industrial desarrollado en los años 90 para definir cables, conectores y protocolos de comunicación para la conexión, comunicación y alimentación entre ordenadores y dispositivos electrónicos."
+    },
+{
+        "text": "16. ¿Cuál de los siguientes estándares de conexión permite mayor velocidad de transferencia?",
+        "options": [
+            "a) Thunderbolt 3",
+            "b) USB 3.0",
+            "c) HDMI 2.0"
+        ],
+        "answer": 0,
+        "explanation": "Thunderbolt 3 es una interfaz de conexión de hardware de alta velocidad que ofrece hasta 40 Gbps de ancho de banda, superando significativamente las velocidades de USB 3.0 (que suele llegar a 5 Gbps) y siendo un estándar orientado a periféricos profesionales y pantallas de alta resolución."
+    },
+{
+        "text": "17. ¿Cuál es el propósito principal de un sistema de alimentación ininterrumpida (UPS) en un CPD?",
+        "options": [
+            "a) Proveer de energía continua durante cortes de suministro",
+            "b) Mejorar la velocidad de la red",
+            "c) Enfriar los servidores"
+        ],
+        "answer": 0,
+        "explanation": "Un UPS (Uninterruptible Power Supply) o SAIs (Sistema de Alimentación Ininterrumpida) tiene como función principal proporcionar energía eléctrica de emergencia a la carga cuando la fuente de alimentación de entrada (red eléctrica) falla. En un CPD, esto evita la pérdida de datos, corrupción de sistemas de archivos y el apagado abrupto de servidores críticos."
+    },
+{
+        "text": "18. En un rack para albergar servidores, una U se refiere a:",
+        "options": [
+            "a) Una medida estándar de la anchura de los equipos que se pueden conectar",
+            "b) Una medida estándar de la altura de los equipos que se pueden conectar",
+            "c) Una medida estándar de la longitud de los raíles horizontales para fijar los equipos"
+        ],
+        "answer": 1,
+        "explanation": "La 'U' (o Unidad de Rack) es una unidad de medida estándar utilizada para definir la altura de los equipos montados en racks (estantes) de servidores. Equivale a 1,75 pulgadas (aproximadamente 44,45 milímetros), lo que permite estandarizar el espacio físico necesario para cada dispositivo en un centro de datos."
+    },
+{
+        "text": "20. ¿Cuál de los siguientes NO es un producto de virtualización?",
+        "options": [
+            "a) XEN",
+            "b) VirtualBox",
+            "c) Atheros"
+        ],
+        "answer": 2,
+        "explanation": "XEN es un hipervisor de código abierto y VirtualBox es un software de virtualización de escritorio desarrollado por Oracle. Por el contrario, Atheros es una empresa (adquirida por Qualcomm) especializada en semiconductores y tecnologías de comunicaciones inalámbricas (Wi-Fi), no en soluciones de virtualización."
+    },
+{
+        "text": "21. El PCB (Process Control Block) es:",
+        "options": [
+            "a) Una estructura de almacenamiento de un sistema de ficheros (file system)",
+            "b) Una estructura de datos (lista encadenada) para almacenar la información de cada proceso",
+            "c) El sistema encargado de crear y modificar los procesos"
+        ],
+        "answer": 1,
+        "explanation": "El PCB (Bloque de Control de Proceso) es una estructura de datos utilizada por el sistema operativo para almacenar toda la información necesaria sobre un proceso, incluyendo su estado actual, identificador (PID), contador de programa, registros y prioridades, permitiendo así la multitarea."
+    },
+{
+        "text": "22. De los siguientes sistemas operativos, indique cuál NO es multiusuario:",
+        "options": [
+            "a) MS-DOS",
+            "b) UNIX",
+            "c) Windows 10"
+        ],
+        "answer": 0,
+        "explanation": "MS-DOS es un sistema operativo monousuario y monotarea, lo que significa que solo puede ejecutar un proceso a la vez y gestionar una única sesión de usuario. Por el contrario, sistemas como UNIX o Windows 10 son intrínsecamente multiusuario."
+    },
+{
+        "text": "23. En una arquitectura de tres capas y un nivel:",
+        "options": [
+            "a) La capa de presentación reside en un ordenador distinto a donde residen las otras capas.",
+            "b) Cada capa reside en un ordenador distinto.",
+            "c) Las capas de presentación, lógica del negocio y datos residen en un único ordenador."
+        ],
+        "answer": 2,
+        "explanation": "En el contexto de arquitecturas de software, cuando se habla de 'un nivel' (one-tier), se refiere a que todos los componentes funcionales —presentación, lógica de negocio y gestión de datos— se despliegan y ejecutan físicamente sobre una misma máquina."
+    },
+{
+        "text": "24. En una arquitectura multicapa, cuál de las siguientes afirmaciones es correcta:",
+        "options": [
+            "a) Tiene al menos cuatro capas",
+            "b) Permite crear diferentes interfaces sobre un mismo sistema",
+            "c) Necesita ejecutarse simultáneamente en varios ordenadores"
+        ],
+        "answer": 1,
+        "explanation": "La arquitectura multicapa busca la separación de responsabilidades. Una de sus ventajas principales es la independencia de capas, lo que permite modificar o crear diferentes interfaces de usuario (capa de presentación) manteniendo intacta la lógica de negocio y los datos."
+    },
+{
+        "text": "25. ¿Cuál de las siguientes NO es una edición de Windows 10?",
+        "options": [
+            "a) Windows 10 Pro",
+            "b) Windows 10 Home",
+            "c) Windows 10 Datacenter"
+        ],
+        "answer": 2,
+        "explanation": "Aunque Microsoft ofrece varias ediciones como Home, Pro, Enterprise y Education, 'Windows 10 Datacenter' no existe como edición comercial; la denominación 'Datacenter' es característica de las versiones de Windows Server."
+    },
+{
+        "text": "26. ¿Qué característica de Windows 11 permite la integración de aplicaciones de Android?",
+        "options": [
+            "a) Windows Subsystem for Linux",
+            "b) Windows Subsystem for Android",
+            "c) Windows Android Mobile"
+        ],
+        "answer": 1,
+        "explanation": "Windows 11 introdujo el 'Windows Subsystem for Android' (WSA), que permite a los usuarios ejecutar aplicaciones nativas de Android directamente en su escritorio, integrándolas en el sistema operativo como cualquier otra aplicación."
+    },
+{
+        "text": "27. La orden chmod:",
+        "options": [
+            "a) Bloquea un archivo en Windows",
+            "b) Cambia los permisos de un archivo en Linux – UNIX",
+            "c) Crea un directorio modificable en UNIX"
+        ],
+        "answer": 1,
+        "explanation": "'chmod' (Change Mode) es el comando estándar en sistemas operativos tipo UNIX (incluyendo Linux) utilizado para modificar los permisos de acceso (lectura, escritura y ejecución) de un archivo o directorio para los usuarios, grupos u otros."
+    },
+{
+        "text": "28. ¿Qué símbolo es utilizado para direccionar el resultado de la ejecución de un comando del sistema operativo UNIX sustituyendo el contenido de un fichero?",
+        "options": [
+            "a) >",
+            "b) <<",
+            "c) >>"
+        ],
+        "answer": 0,
+        "explanation": "En UNIX, el operador '>' redirige la salida estándar de un comando a un archivo, sobrescribiendo (reemplazando) todo su contenido previo. Por otro lado, '>>' se utiliza para añadir datos al final del fichero sin borrar el contenido existente."
+    },
+{
+        "text": "29. En un sistema UNIX, un proceso ‘zombie’ es aquel que:",
+        "options": [
+            "a) Está listo y esperando a entrar en ejecución",
+            "b) Ha finalizado su ejecución y se encuentra a la espera de que su proceso padre lea su información de finalización",
+            "c) Ha finalizado su ejecución con un error que le impide una finalización completa"
+        ],
+        "answer": 1,
+        "explanation": "Un proceso se convierte en 'zombie' cuando ha terminado su tarea pero todavía aparece en la tabla de procesos del sistema porque el proceso padre aún no ha leído su estado de salida, consumiendo así una entrada en dicha tabla."
+    },
+{
+        "text": "30. ¿Cuál de los siguientes elementos NO se corresponde con un procesador de textos?",
+        "options": [
+            "a) Bloc de notas (Notepad)",
+            "b) WordPad",
+            "c) PC-WORD"
+        ],
+        "answer": 0,
+        "explanation": "El Bloc de notas (Notepad) es un editor de texto plano que no permite el formato de documentos (fuentes, colores, imágenes, tabulaciones), a diferencia de WordPad o procesadores de textos completos que sí gestionan estilos y maquetación."
+    },
+{
+        "text": "31. ¿Cómo se denomina la función de Excel que nos permite encontrar un subconjunto de los datos contenidos en una lista según unos criterios de búsqueda?",
+        "options": [
+            "a) Buscar una lista",
+            "b) Filtrar una lista",
+            "c) Ordenar una lista"
+        ],
+        "answer": 1,
+        "explanation": "La función de filtrar una lista en Excel permite ocultar temporalmente las filas que no cumplen con los criterios de búsqueda definidos por el usuario, mostrando solo el subconjunto de datos relevantes para un análisis rápido."
+    },
+{
+        "text": "32. De acuerdo con los últimos estándares de seguridad, además de usuario/contraseña, ¿qué medida se recomienda para verificar la identidad del usuario para acceder al correo web corporativo?",
+        "options": [
+            "a) Doble Factor de Autenticación",
+            "b) Chip Biónico",
+            "c) Tarjeta de Crédito"
+        ],
+        "answer": 0,
+        "explanation": "El Doble Factor de Autenticación (2FA) o Autenticación de Múltiples Factores (MFA) es la medida estándar de seguridad recomendada, ya que añade una capa extra de protección que verifica la identidad del usuario mediante un código temporal o dispositivo físico, protegiendo el acceso incluso si la contraseña ha sido comprometida."
+    },
+{
+        "text": "33. ¿Qué es el spam?",
+        "options": [
+            "a) Un virus informático",
+            "b) La transmisión masiva de correo electrónico no solicitado",
+            "c) Un mensaje de correo electrónico con información falsa"
+        ],
+        "answer": 1,
+        "explanation": "El spam, también conocido como correo basura, consiste en el envío masivo de correos electrónicos no solicitados, generalmente con fines publicitarios, promocionales o fraudulentos, saturando los buzones de los receptores."
+    },
+{
+        "text": "34. En un diagrama de entidad-relación (ER), ¿qué simboliza un rombo?",
+        "options": [
+            "a) Una entidad",
+            "b) Un atributo",
+            "c) Una relación"
+        ],
+        "answer": 2,
+        "explanation": "En la notación estándar de los diagramas Entidad-Relación, los rombos se utilizan específicamente para representar las relaciones o vínculos existentes entre dos o más entidades del modelo."
+    },
+{
+        "text": "35. En los modelos de bases de datos, el número de atributos de una relación se conoce como:",
+        "options": [
+            "a) Cardinalidad",
+            "b) Tupla",
+            "c) Grado"
+        ],
+        "answer": 2,
+        "explanation": "En el modelo relacional, el 'grado' de una relación (o tabla) es el número total de atributos (columnas) que la componen, mientras que la 'cardinalidad' hace referencia al número de tuplas (filas) que contiene."
+    },
+{
+        "text": "36. En el lenguaje SQL, ¿cuál de las siguientes órdenes formaría parte de la categoría DML?",
+        "options": [
+            "a) INSERT",
+            "b) GRANT",
+            "c) COMMIT"
+        ],
+        "answer": 0,
+        "explanation": "INSERT es un comando del DML (Data Manipulation Language) utilizado para añadir nuevos registros a las tablas. GRANT pertenece al DCL (Data Control Language) y COMMIT al TCL (Transaction Control Language)."
+    },
+{
+        "text": "37. ¿Cuál de las siguientes es una funcionalidad clave de XML?",
+        "options": [
+            "a) Definir la apariencia visual de los documentos",
+            "b) Permitir la creación de juegos en línea",
+            "c) Facilitar el intercambio de datos entre sistemas heterogéneos"
+        ],
+        "answer": 2,
+        "explanation": "XML (eXtensible Markup Language) fue diseñado fundamentalmente para estructurar datos de manera que sean legibles tanto por máquinas como por humanos, facilitando enormemente el intercambio de información entre sistemas informáticos con diferentes tecnologías o plataformas."
+    },
+{
+        "text": "38. ¿Qué extensión tienen los archivos de secuencias de comandos de Windows PowerShell?",
+        "options": [
+            "a) Pws",
+            "b) Ps1",
+            "c) Psw"
+        ],
+        "answer": 1,
+        "explanation": "Los archivos de script de Windows PowerShell utilizan de forma estándar la extensión '.ps1'. Esto los diferencia de los archivos batch tradicionales de MS-DOS que utilizan '.bat' o '.cmd'."
+    },
+{
+        "text": "42. Según el Reglamento General de Protección de Datos, una empresa NO tiene la obligación de nombrar a un delegado de protección de datos cuando:",
+        "options": [
+            "a) Supervise periódica o sistemáticamente a los ciudadanos o trate categorías especiales de datos",
+            "b) Envíe material publicitario a sus clientes una vez al año",
+            "c) Los datos personales se traten para orientar la publicidad de los motores de búsqueda en función del comportamiento de las personas"
+        ],
+        "answer": 1,
+        "explanation": "El RGPD establece la obligatoriedad del Delegado de Protección de Datos (DPD) para autoridades públicas o entidades que realicen tratamientos a gran escala. El envío de publicidad ocasional y limitada (una vez al año) a clientes no suele requerir esta figura ni el tratamiento sistemático a gran escala que exige el reglamento."
+    },
+{
+        "text": "43. De acuerdo con el Reglamento General de Protección de Datos, ¿cuál es el plazo máximo para que el responsable del tratamiento notifique a la autoridad de control una violación de seguridad de los datos personales?",
+        "options": [
+            "a) 48 horas",
+            "b) 72 horas",
+            "c) 7 días"
+        ],
+        "answer": 1,
+        "explanation": "El artículo 33 del RGPD estipula que, en caso de violación de la seguridad de los datos personales, el responsable debe notificarla a la autoridad de control competente sin dilación indebida y, a más tardar, en un plazo de 72 horas después de que haya tenido constancia de ella."
+    },
+{
+        "text": "44. La suplantación de identidad del remitente de correo electrónico, bien de personas o de entidades, con el objetivo de llevar a cabo el envío masivo de spam es una técnica de:",
+        "options": [
+            "a) Sniffing",
+            "b) Spoofing",
+            "c) Hacking"
+        ],
+        "answer": 1,
+        "explanation": "El 'Spoofing' de correo electrónico consiste en falsificar la información de la cabecera del mensaje (especialmente el campo 'From') para que parezca que el correo proviene de una fuente legítima o de confianza, ocultando el origen real del spam o ataques."
+    },
+{
+        "text": "45. Indique que uso NO es válido para los certificados emitidos por la Dirección General de la Policía (Ministerio del Interior):",
+        "options": [
+            "a) Cifrado de información",
+            "b) Autenticación",
+            "c) Firma electrónica"
+        ],
+        "answer": 0,
+        "explanation": "Los certificados electrónicos integrados en el DNIe están diseñados principalmente para la autenticación de identidad y la firma electrónica de documentos. El cifrado de información (confidencialidad de los datos durante la transmisión o almacenamiento) requiere protocolos distintos y no es la función nativa de estos certificados."
+    },
+{
+        "text": "46. ¿Cuál de los siguientes NO es uno de los tres factores principales de autenticación para confirmar una identidad?",
+        "options": [
+            "a) Algo que se conoce",
+            "b) Algo que se tiene",
+            "c) Algo a lo que se pertenece"
+        ],
+        "answer": 2,
+        "explanation": "Los tres factores de autenticación clásicos son: algo que se conoce (contraseña), algo que se tiene (tarjeta, token, dispositivo) y algo que se es (biometría: huella, retina, reconocimiento facial). 'Algo a lo que se pertenece' no es una categoría reconocida como factor de autenticación."
+    },
+{
+        "text": "47. ¿Qué solución del CCN-CERT es una herramienta para la Gestión de Ciberincidentes en las entidades del ámbito de aplicación del Esquema Nacional de Seguridad?",
+        "options": [
+            "a) LUCIA",
+            "b) CLAUDIA",
+            "c) AMPARO"
+        ],
+        "answer": 0,
+        "explanation": "LUCIA (Listado de Usuarios y Ciberincidentes de la Administración) es la plataforma diseñada por el CCN-CERT para la gestión de incidentes de seguridad que afectan a los organismos del sector público español bajo el marco del Esquema Nacional de Seguridad (ENS)."
+    },
+{
+        "text": "48. ¿Qué es una ‘honeypot’?",
+        "options": [
+            "a) Una herramienta de seguridad que actúa como equipo y sirve de señuelo para los ciberdelincuentes",
+            "b) Un ataque informático caracterizado por suplantar los servicios de mensajería",
+            "c) Un servicio de monitorización para mejorar la seguridad de la red"
+        ],
+        "answer": 0,
+        "explanation": "Una 'honeypot' (tarro de miel) es un sistema diseñado deliberadamente con vulnerabilidades aparentes para atraer, distraer y estudiar a los atacantes, permitiendo a los especialistas en seguridad analizar sus técnicas y tácticas sin comprometer los activos reales."
+    },
+{
+        "text": "49. Según el Real Decreto 311/2022 sobre el Esquema Nacional de Seguridad en el ámbito de la Administración Electrónica, ¿qué organismo es el encargado de actuar ante cualquier agresión recibida en los sistemas de información de las entidades del sector público?",
+        "options": [
+            "a) El CCN-CERT (Centro Criptológico Nacional-Computer Emergency Response Team)",
+            "b) El GDT (Grupo de Delitos Telemáticos)",
+            "c) El CCN-STIC (Centro Criptológico Nacional-Seguridad de las Tecnologías de Información y Comunicaciones)"
+        ],
+        "answer": 0,
+        "explanation": "El CCN-CERT es el Centro de Respuesta ante Incidentes de Seguridad de las Tecnologías de la Información y las Comunicaciones del Centro Criptológico Nacional, y es la autoridad técnica encargada de gestionar y responder ante ataques cibernéticos en el sector público."
+    },
+{
+        "text": "50. Tenemos un ataque de denegación de servicio (DoS). ¿Qué respuesta es la correcta?",
+        "options": [
+            "a) El ataque busca robar información confidencial de los sistemas",
+            "b) El ataque sobrecarga los recursos del sistema para que no pueda atender solicitudes legitimas",
+            "c) El ataque DoS es ilegal solo si se realiza desde fuera de España"
+        ],
+        "answer": 1,
+        "explanation": "Un ataque de denegación de servicio (DoS) tiene como objetivo agotar los recursos (ancho de banda, CPU, memoria) de un servidor o red para impedir que los usuarios legítimos puedan acceder a sus servicios, no necesariamente robar datos."
+    },
+{
+        "text": "51. ¿Cuál de los siguientes NO es un Principio fundamental de la Política de Seguridad de la Información y Protección de Datos?",
+        "options": [
+            "a) Principio de alcance estratégico",
+            "b) Principio de proporcionalidad",
+            "c) Principio de robustez"
+        ],
+        "answer": 2,
+        "explanation": "Los principios de seguridad de la información, definidos normativamente en marcos como el Esquema Nacional de Seguridad (ENS), incluyen la proporcionalidad y el alcance estratégico. La 'robustez' es una característica deseable o un objetivo de seguridad, pero no está categorizada como uno de los principios fundamentales de la política de seguridad."
+    },
+{
+        "text": "52. ¿Qué capa de las siguientes coincide en el modelo OSI y en el modelo TCP/IP?",
+        "options": [
+            "a) Presentación",
+            "b) Aplicación",
+            "c) Transporte"
+        ],
+        "answer": 2,
+        "explanation": "La capa de transporte es común a ambos modelos; en el modelo OSI es la capa 4, encargada de la comunicación extremo a extremo, y en el modelo TCP/IP cumple una función análoga gestionando la segmentación y control de flujo de los datos."
+    },
+{
+        "text": "53. En el modelo OSI, ¿qué dos capas se encuentran por debajo de la capa de Red?",
+        "options": [
+            "a) Física y Transporte",
+            "b) Física y Enlace",
+            "c) Enlace y Transporte"
+        ],
+        "answer": 1,
+        "explanation": "El modelo OSI tiene 7 capas. La capa 3 es la de Red, por lo que las capas que se encuentran por debajo, hacia el hardware, son la capa 2 (Enlace de datos) y la capa 1 (Física)."
+    },
+{
+        "text": "54. Las redes Ethernet se definen en el estándar:",
+        "options": [
+            "a) IEEE 802.3",
+            "b) IEEE 802.4",
+            "c) IEEE 802.5"
+        ],
+        "answer": 0,
+        "explanation": "El estándar IEEE 802.3 define la tecnología Ethernet, que especifica los métodos de acceso al medio y las características físicas de las redes de área local (LAN) por cable, siendo el estándar predominante en la industria."
+    },
+{
+        "text": "55. El estándar WPA3 ofrece dos variantes:",
+        "options": [
+            "a) WPA3-Personal y WPA3-Enterprise",
+            "b) WPA3-Home y WPA3-Business",
+            "c) WPA3-Standard y WPA3-Pro"
+        ],
+        "answer": 0,
+        "explanation": "WPA3 (Wi-Fi Protected Access 3) simplifica y mejora la seguridad inalámbrica ofreciendo dos versiones principales: WPA3-Personal, para uso doméstico o pequeñas redes, y WPA3-Enterprise, para entornos corporativos con autenticación avanzada."
+    },
+{
+        "text": "56. La Red de Comunicaciones de las Administraciones Públicas españolas se llama:",
+        "options": [
+            "a) Administración Electrónica",
+            "b) Red SARA (Sistema de Aplicaciones y Redes para las Administraciones)",
+            "c) Red REAP (Red Española de Administraciones Públicas)"
+        ],
+        "answer": 1,
+        "explanation": "La Red SARA (Sistema de Aplicaciones y Redes para las Administraciones) es la infraestructura de comunicaciones que interconecta las redes de las distintas Administraciones Públicas españolas y las instituciones de la Unión Europea."
+    },
+{
+        "text": "57. Un proxy es un:",
+        "options": [
+            "a) Servidor intermediario entre el cliente y el servidor final al que intentas acceder",
+            "b) Lenguaje de programación",
+            "c) Sistema de copias de seguridad"
+        ],
+        "answer": 0,
+        "explanation": "Un servidor proxy actúa como intermediario para las peticiones de los clientes; el cliente conecta con el proxy solicitando un recurso, y este realiza la petición al servidor de destino, pudiendo filtrar, anonimizar o cachear el tráfico."
+    },
+{
+        "text": "58. Respecto a los servicios en la nube, desde el punto de vista del cliente, ¿qué afirmación es correcta?",
+        "options": [
+            "a) En la arquitectura SaaS se tiene control sobre los datos de usuario",
+            "b) En la arquitectura IaaS no es necesario realizar el mantenimiento del Sistema Operativo",
+            "c) En la arquitectura PaaS se puede elegir la versión de las aplicaciones"
+        ],
+        "answer": 0,
+        "explanation": "En el modelo SaaS (Software as a Service), aunque el proveedor gestiona el software, el cliente mantiene el control y la propiedad sobre sus propios datos, siendo su responsabilidad la gestión de los mismos."
+    },
+{
+        "text": "60. ¿Cuál de las siguientes NO es una etiqueta HTML?",
+        "options": [
+            "a) <meta>",
+            "b) <tc></tc>",
+            "c) <body></body>"
+        ],
+        "answer": 1,
+        "explanation": "<meta> es una etiqueta válida para metadatos y <body> es el contenedor principal del contenido visible de la página. En cambio, <tc> no existe en la sintaxis estándar de HTML (para celdas de tabla se utiliza <td> o <th>)."
+    },
+{
+        "text": "61. Un programa malicioso capaz de alojarse en computadoras y permitir el acceso a usuarios externos, a través de una red local o de Internet, con el fin de recabar información o controlar remotamente a la máquina anfitriona, se denomina:",
+        "options": ["a) Caballo de Troya", "b) Virus", "c) Gusano"],
+        "answer": 0,
+        "explanation": "El Caballo de Troya es un programa que se presenta como legítimo, pero al ejecutarse permite puertas traseras que otorgan acceso remoto no autorizado, a diferencia de los virus (que necesitan autorreplicarse infectando otros archivos) o los gusanos (que se propagan automáticamente por la red sin requerir necesariamente control remoto)."
+    },
+{
+        "text": "62. ¿Cuál es una función principal del firmware de arranque en un ordenador?",
+        "options": ["a) Ejecutar aplicaciones de usuario", "b) Gestionar la memoria RAM", "c) Inicializar y probar el hardware"],
+        "answer": 2,
+        "explanation": "El firmware de arranque (BIOS/UEFI) es el primer software que se ejecuta al encender la máquina. Su misión es realizar el POST (Power-On Self-Test), comprobando que el hardware esencial (memoria, procesador, periféricos) funciona correctamente antes de ceder el control al gestor de arranque del sistema operativo."
+    },
+{
+        "text": "63. ¿Cuál de las siguientes cabeceras de correo electrónico NO indica un destinatario?",
+        "options": ["a) From", "b) cc", "c) bcc"],
+        "answer": 0,
+        "explanation": "La cabecera 'From' (De) indica el emisor o remitente del mensaje. Por el contrario, 'cc' (con copia) y 'bcc' (con copia oculta) son campos destinados a especificar las direcciones de los destinatarios que reciben el correo."
+    },
+{
+        "text": "64. El directorio activo dispone de la OU=”Dispositivos Moviles” para portátiles y tablets y de la OU=“Dispositivos de Escritorio” para el resto de PCs. Los portátiles recibidos tienen preinstalado Windows 11 Home. ¿En qué OU debería colocar dichos equipos?",
+        "options": ["a) OU=”Dispositivos Móviles”", "b) OU=”Dispositivos de Escritorio”", "c) Ninguna, Windows 11 Home no soporta dominios"],
+        "answer": 2,
+        "explanation": "Las ediciones 'Home' de Windows están diseñadas para usuarios domésticos y carecen de las funcionalidades necesarias para unirse a un dominio de Active Directory. Solo las versiones 'Pro' o 'Enterprise' soportan la gestión centralizada mediante dominios."
+    },
+{
+        "text": "65. Una de las redes tiene las siguientes características: IP 192.168.4.0 y Máscara: 255.255.255.0. ¿Cuántas direcciones hay?",
+        "options": ["a) 512", "b) 128", "c) 256"],
+        "answer": 2,
+        "explanation": "Una máscara de red de 255.255.255.0 corresponde a una notación /24. Esto significa que los últimos 8 bits están dedicados a los hosts ($2^8 = 256$). Por tanto, el rango abarca 256 direcciones IP totales, incluyendo la dirección de red y la de broadcast."
+    },
+{
+        "text": "66. Para conocer qué cuentas de usuario pertenecen al grupo Administradores de una máquina, ¿qué comando de Windows utilizaría?",
+        "options": ["a) net local administradores", "b) net localgroup admin", "c) net localgroup administradores"],
+        "answer": 2,
+        "explanation": "El comando 'net localgroup' es el estándar en Windows para gestionar grupos locales. Al escribir 'net localgroup administradores', el sistema lista los usuarios y grupos contenidos dentro de ese grupo administrativo específico."
+    },
+{
+        "text": "67. La red 172.0.0.0 con máscara 255.255.192.0 de un departamento cuenta con 25 equipos y se van a incorporar otros 25 equipos. Para racionalizar el uso del direccionamiento IP, reservando un 10% más de espacio del imprescindible, ¿cuál sería la nueva máscara de red?",
+        "options": ["a) /27", "b) /18", "c) /26"],
+        "answer": 2,
+        "explanation": "Sumando los 25 actuales más los 25 nuevos, necesitamos cubrir 50 equipos. Añadiendo un 10% adicional (5 equipos), requerimos espacio para 55 direcciones. Una máscara /27 ofrece $2^{(32-27)} - 2 = 30$ hosts (insuficiente), mientras que /26 proporciona $2^{(32-26)} - 2 = 62$ hosts, siendo la opción que cubre las necesidades de forma racional."
+    },
+{
+        "text": "68. Una cabina de discos dispone de 5 discos duros de 6 TB y se decide configurarlos en RAID 6, ¿qué capacidad neta de almacenamiento se obtendrá?",
+        "options": ["a) 12 TB", "b) 18 TB", "c) 24 TB"],
+        "answer": 1,
+        "explanation": "El RAID 6 utiliza una configuración de doble paridad para proteger frente al fallo de hasta dos discos. La capacidad neta se calcula como $(n - 2) * Capacidad\_disco$. En este caso, $(5 - 2) * 6 = 18$ TB."
+    },
+{
+        "text": "69. ¿Qué comando muestra información del conjunto resultante de directivas (RSoP) para un usuario y equipo dentro del dominio?",
+        "options": ["a) gpprint", "b) gpresult", "c) gplist"],
+        "answer": 1,
+        "explanation": "El comando 'gpresult' es la herramienta de línea de comandos utilizada en Windows para verificar qué políticas de grupo (GPO) se están aplicando efectivamente sobre un usuario o equipo, permitiendo diagnosticar problemas de configuración."
+    },
+{
+        "text": "70. Para crear una copia de seguridad de una base de datos Oracle, ¿qué comando es el adecuado?",
+        "options": ["a) RMAN", "b) DUMPALL", "c) COPYDB"],
+        "answer": 0,
+        "explanation": "RMAN (Recovery Manager) es la utilidad nativa y recomendada por Oracle para gestionar copias de seguridad, restauraciones y recuperación de bases de datos, permitiendo backups en caliente y de alto rendimiento."
+    },
+{
+        "text": "71. Alguno de los equipos Windows no tiene habilitado el firewall. ¿Qué comando utilizaría para habilitarlo?",
+        "options": ["a) netsh advfirewall set allprofiles enable", "b) netsh advfirewall set allprofiles state on", "c) netsh advfirewall set allprofiles on"],
+        "answer": 1,
+        "explanation": "La sintaxis correcta para activar el Firewall de Windows mediante 'netsh' es 'netsh advfirewall set allprofiles state on' o, dependiendo de la versión y sintaxis abreviada aceptada para el estado global, 'set allprofiles state on'. Analizando las opciones, la forma técnica estándar completa es 'netsh advfirewall set allprofiles state on'."
+    },
+{
+        "text": "72. ¿Cómo asignaría la dirección de la impresora Ethernet 00-aa-00-62-c6-09 a la dirección IP 172.1.1.22 mediante arp inverso desde un equipo Windows?",
+        "options": ["a) ping 172.1.1.22 y a continuacion arp -s 172.1.1.22 00-aa-00-62-c6-09", "b) arp -s 172.1.1.22 00-aa-00-62-c6-09 y a continuacion ping 172.1.1.22", "c) No es posible"],
+        "answer": 2,
+        "explanation": "El comando 'arp -s' permite crear una entrada estática en la tabla ARP para asociar una IP a una MAC (mapping manual). Sin embargo, el 'arp inverso' no es una función realizable mediante estos comandos básicos de Windows para asignar una IP a un dispositivo; dicho protocolo (RARP) es obsoleto y no se gestiona de esta forma."
+    },
+{
+        "text": "73. En Excel, ¿cuál de las siguientes características es específica de la función BUSCARX?",
+        "options": ["a) El valor a buscar tiene que estar siempre a la izquierda del valor que desea devolver", "b) El valor a buscar no tiene por qué estar a la izquierda del valor que desea devolver", "c) Para que funcione correctamente, el valor de búsqueda debe estar siempre en la primera columna del rango"],
+        "answer": 1,
+        "explanation": "A diferencia de BUSCARV, que obliga a que la columna de búsqueda sea la primera a la izquierda, BUSCARX permite buscar en cualquier dirección y devolver resultados sin importar la posición relativa de las columnas, eliminando las restricciones de diseño de la tabla original."
+    },
+{
+        "text": "74. En Word, ¿cuál de las siguientes herramientas de la pestaña Insertar emplearía para incluir el carácter especial Copyrigt \"©\" en un texto?",
+        "options": ["a) Marcador", "b) WordArt", "c) Símbolo"],
+        "answer": 2,
+        "explanation": "La herramienta 'Símbolo' dentro de la cinta de opciones 'Insertar' permite acceder a una tabla de caracteres especiales y símbolos tipográficos que no se encuentran directamente en el teclado estándar, como el símbolo de Copyright (©)."
+    },
+{
+        "text": "75. ¿Qué barra se encuentra en la parte inferior de nuestra ventana de Word 365?",
+        "options": ["a) La barra de desplazamiento vertical", "b) La barra de estado", "c) La barra de título"],
+        "answer": 1,
+        "explanation": "La barra de estado es el elemento que se sitúa en el extremo inferior de la ventana de Word. Proporciona información contextual como el número de página actual, recuento de palabras, idioma y controles de zoom."
+    },
+{
+        "text": "76. ¿Qué comando utilizaría para crear un perfil nuevo de correo en Office 365?",
+        "options": ["a) mlcfg32.cpl", "b) mlcfg32.clp", "c) mlcgf32.cpl"],
+        "answer": 0,
+        "explanation": "El archivo 'mlcfg32.cpl' es el applet del Panel de Control de Windows ('Correo') que permite gestionar los perfiles de Outlook. Ejecutarlo directamente permite abrir el diálogo de configuración de cuentas."
+    },
+{
+        "text": "77. Al enviar un mensaje público a un contacto se desea garantizar la procedencia del mismo. ¿Cómo lo haría?",
+        "options": ["a) Codificando el mensaje con la clave pública del receptor", "b) Codificando el mensaje con la clave privada del emisor", "c) Al ser público, no es necesario codificar el mensaje"],
+        "answer": 1,
+        "explanation": "Para garantizar la autenticidad (procedencia), el emisor debe 'firmar' el mensaje. Esto se logra cifrando un hash del mensaje con su propia clave privada; de esta forma, cualquier receptor puede verificar con la clave pública del emisor que el mensaje solo pudo ser generado por él."
+    },
+{
+        "text": "78. ¿Cuál de estos contenidos enviados por correo NO incluye código o elementos potencialmente peligrosos para el destinatario que lo recibe?",
+        "options": ["a) Vínculos o enlaces Web", "b) Un archivo de scripting tipo *.vbs", "c) Un archivo *.csv"],
+        "answer": 2,
+        "explanation": "Un archivo *.csv es un formato de texto plano que contiene datos estructurados separados por comas. A diferencia de los archivos VBS (scripts ejecutables) o los vínculos (que pueden dirigir a sitios de phishing), el CSV puro no contiene código ejecutable."
+    },
+{
+        "text": "79. ¿Cuál es la extensión de archivos de datos de Outlook que se guardan en su PC y contienen mensajes y otros elementos?",
+        "options": ["a) *.pst", "b) *.mil", "c) *.php"],
+        "answer": 0,
+        "explanation": "El archivo *.pst (Personal Storage Table) es el formato de archivo estándar de Outlook para almacenar localmente copias de mensajes, contactos, calendarios y otros elementos de correo."
+    },
+{
+        "text": "80. ¿Qué acción puede realizar para acercar o alejar el documento en pantalla?",
+        "options": ["a) Girar la rueda del ratón", "b) Dobleclic en la zona que desea ampliar o reducir mientras se mantiene pulsada Ctrl", "c) Girar la rueda del ratón mientras se mantiene pulsada la tecla Ctrl"],
+        "answer": 2,
+        "explanation": "En la mayoría de aplicaciones de Office, incluyendo Word, la combinación de 'Ctrl' + scroll (rueda del ratón) es el atajo estándar para modificar el nivel de zoom o ampliación del documento visualizado."
+    },
+{
+        "text": "81. En el cliente de escritorio de Outlook 365, ¿qué combinación de teclas nos permite ver el calendario?",
+        "options": ["a) CTRL+1", "b) CTRL+2", "c) CTRL+3"],
+        "answer": 1,
+        "explanation": "En la interfaz de Outlook, los accesos rápidos suelen organizarse de izquierda a derecha en la barra de navegación: Ctrl+1 para Correo, Ctrl+2 para Calendario, y Ctrl+3 para Contactos."
+    },
+{
+        "text": "82. Después de un error, la impresora \"impresora23\" se ha quedado en pausa. ¿Cuál de las siguientes órdenes utilizaría para continuar con los trabajos?",
+        "options": ["a) cscript %windir%\\System32\\Printing_Admin_Scripts\\es-ES\\prnmngr.vbs -m -p impresora23", "b) cscript %windir%\\System32\\Printing_Admin_Scripts\\es-ES\\prnqctl.vbs -m -p impresora23", "c) print /p impresora23/resume"],
+        "answer": 1,
+        "explanation": "Para gestionar impresoras desde la línea de comandos en Windows, se utiliza el script 'prnqctl.vbs'. La opción '-r' (resume) permite continuar los trabajos en pausa, y '-p' especifica la impresora."
+    },
+{
+        "text": "83. Tras una migración, no se conservó el propietario del fichero \"Anzuelos.doc\" de la carpeta Documentos en el Escritorio del usuario BocaDePez. ¿Qué comando nos permite cambiar dicho propietario?",
+        "options": ["a) del /user BocaDePez c:\\Users\\BocaDePez\\Desktop\\Documentos\\Anzuelos.doc", "b) icacls \\Desktop\\Documentos\\Anzuelos.doc /setowner BocaDePez", "c) icacls c:\\Users\\BocaDePez\\Desktop\\Documentos\\Anzuelos.doc /setowner BocaDePez"],
+        "answer": 2,
+        "explanation": "El comando 'icacls' permite modificar las ACLs y el propietario de archivos. La sintaxis correcta requiere la ruta completa del archivo y el modificador '/setowner' seguido del usuario o grupo al que se desea asignar la propiedad."
+    },
+{
+        "text": "84. ¿Qué comando muestra las conexiones de red de nuestro ordenador con Windows 10?",
+        "options": ["a) Ncpa.cpl", "b) itnet.cpl", "c) ipnet.cpl"],
+        "answer": 0,
+        "explanation": "Ncpa.cpl es el applet del Panel de Control (Network Connections) que abre la ventana de 'Conexiones de red', permitiendo ver, habilitar o deshabilitar los adaptadores de red y sus estados."
+    },
+{
+        "text": "85. Se necesita reiniciar el ordenador \"equipo1\" en remoto con las herramientas básicas de Windows 10. ¿Cómo lo haría?",
+        "options": ["a) shutdown /m \\\\equipo1 /r", "b) reboot /m \\\\equipo1 /r", "c) reboot /l \\\\equipo1"],
+        "answer": 0,
+        "explanation": "El comando 'shutdown' es la utilidad nativa. El parámetro '/m \\\\equipo1' especifica el nombre del equipo remoto y '/r' indica la acción de reinicio."
+    },
+{
+        "text": "86. Varios usuarios necesitan que cada vez que llegue un correo a la cuenta de su departamento lo reciban todos ellos en sus buzones corporativos. ¿Qué necesitan?",
+        "options": ["a) Que se les incluya en una lista de distribución", "b) Que se les configure un correo compartido", "c) No es posible realizar ese tipo de configuración"],
+        "answer": 0,
+        "explanation": "Una lista de distribución es la solución estándar para que un correo enviado a una dirección única (la del departamento) se replique automáticamente en los buzones personales de todos los miembros añadidos a esa lista."
+    },
+{
+        "text": "87. Después de determinados cambios en la red de su organización se precisa limpiar la cache dns en los equipos cliente. ¿Cuál de los siguientes es el comando apropiado?",
+        "options": ["a) ipconfig /flushdns", "b) dns /clearcache", "c) ipconfig /registerdns"],
+        "answer": 0,
+        "explanation": "El comando 'ipconfig /flushdns' fuerza al sistema operativo Windows a vaciar la caché de resolución DNS local, obligando a una nueva consulta ante cualquier intento posterior de conexión."
+    },
+{
+        "text": "88. El teletrabajador BocaDePez indica que no puede conectarse a su ordenador. Usted observa que no está en el grupo \"Usuarios de Escritorio Remoto\". ¿De qué manera añadiría usted al usuario a ese grupo?",
+        "options": ["a) net group \"Usuarios de Escritorio Remoto\" BocaDePez /add", "b) net localgroup \"Usuarios de Escritorio Remoto\" BocaDePez /add", "c) useradd /group \"Usuarios de Escritorio Remoto\" BocaDePez"],
+        "answer": 1,
+        "explanation": "El grupo 'Usuarios de Escritorio Remoto' es un grupo local de la máquina. Para añadir un miembro a un grupo local, la sintaxis correcta es 'net localgroup [nombre_grupo] [usuario] /add'."
+    },
+{
+        "text": "89. Al conectar un equipo comprueba que no tiene acceso a la red. Se observa que los indicadores luminosos del conector de red parpadean. ¿Cuál de los siguientes diagnósticos NO es apropiado?",
+        "options": ["a) El cable de red está averiado", "b) En el puerto del conmutador no está configurada la VLAN pertinente", "c) El equipo no está dado de alta en el sistema de control de acceso a la red"],
+        "answer": 0,
+        "explanation": "Si los indicadores luminosos (LEDs) parpadean, significa que hay actividad física y enlace eléctrico con el conmutador (switch). Por tanto, un cable averiado que impida el enlace es poco probable como causa de la falta de acceso."
+    },
+{
+        "text": "90. Al iniciar sesión en el dominio de nuestra organización nos aparece el siguiente mensaje: \"Se produjo un error en la relación de confianza entre esta estación de trabajo y el dominio principal\". ¿Cómo se puede solucionar este error?",
+        "options": ["a) Cambiando la contraseña de nuestro usuario para que nos vuelva a reconocer el acceso", "b) Eliminando el equipo del dominio y volviéndolo a añadir", "c) Accediendo con un usuario local y mediante la herramienta sfc /scannow corregir el error"],
+        "answer": 1,
+        "explanation": "Este error indica que el canal seguro entre la cuenta de la máquina en Active Directory y el controlador de dominio está roto. La forma más eficaz de repararlo es sacar el equipo del dominio (pasarlo a grupo de trabajo) y volver a unirlo para regenerar la contraseña secreta de la cuenta del equipo."
+    },
+{
+        "text": "91. Un usuario solicita ayuda para renovar su certificado electrónico. Al intentarlo, desde el navegador, se comprueba que carece de clave privada. ¿Cómo se debería proceder?",
+        "options": ["a) Solicitar la renovación del certificado dado que la clave privada solo es necesaria para la solicitud inicial", "b) Realizar la renovación desde el Administrador de Certificados, dado que este es un problema que solo afecta al navegador", "c) Indicar al usuario que solicite uno nuevo dado que no se puede renovar"],
+        "answer": 2,
+        "explanation": "Para renovar un certificado digital online, la clave privada original debe estar presente en el almacén de certificados del usuario para firmar la petición de renovación. Si el usuario ha perdido el contenedor donde reside la clave privada, es técnicamente imposible acreditar la identidad mediante el certificado antiguo, por lo que debe solicitar uno nuevo."
+    },
+{
+        "text": "92. Un usuario no puede acceder a un dispositivo de almacenamiento USB. En su organización, el acceso a dichos dispositivos se controla mediante la pertenencia del usuario al grupo de directorio activo \"Permitir_USB\". ¿Cuál de las siguientes órdenes le permite consultar si el usuario \"BocaDePez\" dispone de dicho permiso?",
+        "options": ["a) (Get-ADGroupMember -Identity \"Permitir_USB\" -Recursive | Select - ExpandProperty samaccountName) -contains \"BocaDePez\"", "b) Get-ADPrincipalGroupMembership \"Permitir_USB\"", "c) Get-ADUser \"BocaDePez\" -Properties \"Permitir_USB\""],
+        "answer": 0,
+        "explanation": "La opción (a) es la correcta porque utiliza 'Get-ADGroupMember' para listar todos los miembros del grupo (incluso de forma recursiva si hay subgrupos) y luego utiliza el operador '-contains' de PowerShell para verificar si 'BocaDePez' está presente en ese listado obtenido."
+    }
+];
+
+        // Lógica de funcionamiento del cuestionario
+        let idx = 0, hits = 0, misses = 0, selected = null, answered = false;
+
+        function render() {
+            const q = questions[idx];
+            document.getElementById('q-counter').innerText = `Pregunta ${idx + 1} de ${questions.length}`;
+            document.getElementById('progress').style.width = `${((idx)/questions.length)*100}%`;
+            document.getElementById('question-text').innerText = q.text;
+            
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+            q.options.forEach((opt, i) => {
+                const div = document.createElement('div');
+                div.id = 'opt-' + i;
+                div.className = 'w-full p-4 border-2 border-gray-200 rounded cursor-pointer hover:bg-gray-50 transition-all text-left break-words';
+                div.innerText = opt;
+                div.onclick = () => { 
+                    if(!answered) { 
+                        selected = i; 
+                        document.querySelectorAll('#options-container div').forEach(el => el.classList.remove('selected')); 
+                        div.classList.add('selected'); 
+                    }
+                };
+                container.appendChild(div);
+            });
+            document.getElementById('feedback').classList.add('hidden');
+            document.getElementById('action-btn').innerText = 'Comprobar';
+            answered = false; selected = null;
+        }
+
+        function handleBtn() {
+            if (!answered) {
+                if (selected === null) { alert('Selecciona una opción'); return; }
+                answered = true;
+                const q = questions[idx];
+                document.getElementById('opt-' + q.answer).classList.add('bg-correct');
+                if (selected !== q.answer) { document.getElementById('opt-' + selected).classList.add('bg-incorrect'); }
+                const feedback = document.getElementById('feedback');
+                feedback.classList.remove('hidden');
+                feedback.className = (selected === q.answer) ? 'mt-6 p-4 rounded bg-correct border-l-4 border-green-600' : 'mt-6 p-4 rounded bg-incorrect border-l-4 border-red-600';
+                feedback.innerHTML = `<strong>${selected === q.answer ? '¡Correcto!' : 'Incorrecto.'}</strong><br>${q.explanation}`;
+                if (selected === q.answer) hits++; else misses++;
+                document.getElementById('hits').innerText = hits; document.getElementById('misses').innerText = misses;
+                document.getElementById('action-btn').innerText = idx === questions.length - 1 ? 'Finalizar' : 'Siguiente';
+            } else {
+                if (idx < questions.length - 1) {
+                    idx++;
+                    render();
+                } else {
+                    const porcentaje = ((hits / questions.length) * 100).toFixed(2);
+                    document.getElementById('quiz-container').innerHTML = `
+                        <div class="text-center py-10">
+                            <h2 class="text-3xl font-bold mb-4">Test Finalizado</h2>
+                            <p class="text-lg">Has obtenido <strong>${hits}</strong> aciertos de ${questions.length} preguntas.</p>
+                            <p class="text-2xl font-bold text-blue-600 my-4">Puntuación: ${porcentaje}%</p>
+                            <button onclick="location.reload()" class="mt-6 w-full bg-green-600 text-white py-3 rounded font-bold hover:bg-green-700 transition-colors">
+                                Reiniciar Test
+                            </button>
+                        </div>
+                    `;
+                }
+            }
+        }
+        render();
+    </script>
+</body>
+</html>
